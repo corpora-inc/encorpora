@@ -1,0 +1,1569 @@
+{
+  "id": "composition-expression--micro",
+  "title": "Find f(g(x))",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.1,
+          -6.7,
+          8.0,
+          2.8
+        ],
+        "points": {
+          "Pf": [
+            -1.25,
+            0
+          ],
+          "P4": [
+            0.95,
+            0
+          ],
+          "Px": [
+            1.89,
+            0
+          ],
+          "Pm": [
+            3.4,
+            0
+          ],
+          "Pg": [
+            1.9,
+            -4.35
+          ],
+          "B1": [
+            -0.2,
+            -1.35
+          ],
+          "B2": [
+            3.98,
+            -1.35
+          ],
+          "B3": [
+            3.98,
+            1.35
+          ],
+          "B4": [
+            -0.2,
+            1.35
+          ],
+          "gtsa": [
+            0.15,
+            -3.6
+          ],
+          "gtsb": [
+            2.15,
+            -3.6
+          ],
+          "gtsc": [
+            2.15,
+            -1.6
+          ],
+          "gtsd": [
+            0.15,
+            -1.6
+          ],
+          "gtm": [
+            1.15,
+            -2.6
+          ],
+          "gt1a": [
+            2.35,
+            -3.6
+          ],
+          "gt1b": [
+            2.95,
+            -3.6
+          ],
+          "gt1c": [
+            2.95,
+            -3.0
+          ],
+          "gt1d": [
+            2.35,
+            -3.0
+          ],
+          "gt2a": [
+            3.03,
+            -3.6
+          ],
+          "gt2b": [
+            3.63,
+            -3.6
+          ],
+          "gt2c": [
+            3.63,
+            -3.0
+          ],
+          "gt2d": [
+            3.03,
+            -3.0
+          ],
+          "gt3a": [
+            2.35,
+            -2.92
+          ],
+          "gt3b": [
+            2.95,
+            -2.92
+          ],
+          "gt3c": [
+            2.95,
+            -2.32
+          ],
+          "gt3d": [
+            2.35,
+            -2.32
+          ],
+          "gt4a": [
+            3.03,
+            -2.92
+          ],
+          "gt4b": [
+            3.63,
+            -2.92
+          ],
+          "gt4c": [
+            3.63,
+            -2.32
+          ],
+          "gt4d": [
+            3.03,
+            -2.32
+          ],
+          "c1m": [
+            1.15,
+            -2.6
+          ],
+          "c2m": [
+            5.0,
+            -2.6
+          ],
+          "c3m": [
+            1.15,
+            -5.2
+          ],
+          "c4m": [
+            5.0,
+            -5.2
+          ],
+          "c1sa": [
+            0.15,
+            -1
+          ],
+          "c1sb": [
+            2.15,
+            -1
+          ],
+          "c1sc": [
+            2.15,
+            1
+          ],
+          "c1sd": [
+            0.15,
+            1
+          ],
+          "c11a": [
+            2.35,
+            -1
+          ],
+          "c11b": [
+            2.95,
+            -1
+          ],
+          "c11c": [
+            2.95,
+            -0.4
+          ],
+          "c11d": [
+            2.35,
+            -0.4
+          ],
+          "c12a": [
+            3.03,
+            -1
+          ],
+          "c12b": [
+            3.63,
+            -1
+          ],
+          "c12c": [
+            3.63,
+            -0.4
+          ],
+          "c12d": [
+            3.03,
+            -0.4
+          ],
+          "c13a": [
+            2.35,
+            -0.32
+          ],
+          "c13b": [
+            2.95,
+            -0.32
+          ],
+          "c13c": [
+            2.95,
+            0.28
+          ],
+          "c13d": [
+            2.35,
+            0.28
+          ],
+          "c14a": [
+            3.03,
+            -0.32
+          ],
+          "c14b": [
+            3.63,
+            -0.32
+          ],
+          "c14c": [
+            3.63,
+            0.28
+          ],
+          "c14d": [
+            3.03,
+            0.28
+          ],
+          "c2sa": [
+            0.15,
+            -1
+          ],
+          "c2sb": [
+            2.15,
+            -1
+          ],
+          "c2sc": [
+            2.15,
+            1
+          ],
+          "c2sd": [
+            0.15,
+            1
+          ],
+          "c21a": [
+            2.35,
+            -1
+          ],
+          "c21b": [
+            2.95,
+            -1
+          ],
+          "c21c": [
+            2.95,
+            -0.4
+          ],
+          "c21d": [
+            2.35,
+            -0.4
+          ],
+          "c22a": [
+            3.03,
+            -1
+          ],
+          "c22b": [
+            3.63,
+            -1
+          ],
+          "c22c": [
+            3.63,
+            -0.4
+          ],
+          "c22d": [
+            3.03,
+            -0.4
+          ],
+          "c23a": [
+            2.35,
+            -0.32
+          ],
+          "c23b": [
+            2.95,
+            -0.32
+          ],
+          "c23c": [
+            2.95,
+            0.28
+          ],
+          "c23d": [
+            2.35,
+            0.28
+          ],
+          "c24a": [
+            3.03,
+            -0.32
+          ],
+          "c24b": [
+            3.63,
+            -0.32
+          ],
+          "c24c": [
+            3.63,
+            0.28
+          ],
+          "c24d": [
+            3.03,
+            0.28
+          ],
+          "c3sa": [
+            0.15,
+            -1
+          ],
+          "c3sb": [
+            2.15,
+            -1
+          ],
+          "c3sc": [
+            2.15,
+            1
+          ],
+          "c3sd": [
+            0.15,
+            1
+          ],
+          "c31a": [
+            2.35,
+            -1
+          ],
+          "c31b": [
+            2.95,
+            -1
+          ],
+          "c31c": [
+            2.95,
+            -0.4
+          ],
+          "c31d": [
+            2.35,
+            -0.4
+          ],
+          "c32a": [
+            3.03,
+            -1
+          ],
+          "c32b": [
+            3.63,
+            -1
+          ],
+          "c32c": [
+            3.63,
+            -0.4
+          ],
+          "c32d": [
+            3.03,
+            -0.4
+          ],
+          "c33a": [
+            2.35,
+            -0.32
+          ],
+          "c33b": [
+            2.95,
+            -0.32
+          ],
+          "c33c": [
+            2.95,
+            0.28
+          ],
+          "c33d": [
+            2.35,
+            0.28
+          ],
+          "c34a": [
+            3.03,
+            -0.32
+          ],
+          "c34b": [
+            3.63,
+            -0.32
+          ],
+          "c34c": [
+            3.63,
+            0.28
+          ],
+          "c34d": [
+            3.03,
+            0.28
+          ],
+          "c4sa": [
+            0.15,
+            -1
+          ],
+          "c4sb": [
+            2.15,
+            -1
+          ],
+          "c4sc": [
+            2.15,
+            1
+          ],
+          "c4sd": [
+            0.15,
+            1
+          ],
+          "c41a": [
+            2.35,
+            -1
+          ],
+          "c41b": [
+            2.95,
+            -1
+          ],
+          "c41c": [
+            2.95,
+            -0.4
+          ],
+          "c41d": [
+            2.35,
+            -0.4
+          ],
+          "c42a": [
+            3.03,
+            -1
+          ],
+          "c42b": [
+            3.63,
+            -1
+          ],
+          "c42c": [
+            3.63,
+            -0.4
+          ],
+          "c42d": [
+            3.03,
+            -0.4
+          ],
+          "c43a": [
+            2.35,
+            -0.32
+          ],
+          "c43b": [
+            2.95,
+            -0.32
+          ],
+          "c43c": [
+            2.95,
+            0.28
+          ],
+          "c43d": [
+            2.35,
+            0.28
+          ],
+          "c44a": [
+            3.03,
+            -0.32
+          ],
+          "c44b": [
+            3.63,
+            -0.32
+          ],
+          "c44c": [
+            3.63,
+            0.28
+          ],
+          "c44d": [
+            3.03,
+            0.28
+          ]
+        },
+        "parts": [
+          {
+            "id": "fname",
+            "label": "f(x)=",
+            "at": "Pf",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "four",
+            "label": "4\\,\\cdot",
+            "at": "P4",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "xin",
+            "label": "x",
+            "at": "Px",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "minus",
+            "label": "-\\,2",
+            "at": "Pm",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "bx1",
+            "seg": [
+              "B1",
+              "B2"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 3,
+            "group": "box"
+          },
+          {
+            "id": "bx2",
+            "seg": [
+              "B2",
+              "B3"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 3,
+            "group": "box"
+          },
+          {
+            "id": "bx3",
+            "seg": [
+              "B3",
+              "B4"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 3,
+            "group": "box"
+          },
+          {
+            "id": "bx4",
+            "seg": [
+              "B4",
+              "B1"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 3,
+            "group": "box"
+          },
+          {
+            "id": "gname",
+            "label": "g(x)=x^2+4",
+            "at": "Pg",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "gts",
+            "poly": [
+              "gtsa",
+              "gtsb",
+              "gtsc",
+              "gtsd"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "gt",
+            "start": true
+          },
+          {
+            "id": "gt1",
+            "poly": [
+              "gt1a",
+              "gt1b",
+              "gt1c",
+              "gt1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "gt",
+            "start": true
+          },
+          {
+            "id": "gt2",
+            "poly": [
+              "gt2a",
+              "gt2b",
+              "gt2c",
+              "gt2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "gt",
+            "start": true
+          },
+          {
+            "id": "gt3",
+            "poly": [
+              "gt3a",
+              "gt3b",
+              "gt3c",
+              "gt3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "gt",
+            "start": true
+          },
+          {
+            "id": "gt4",
+            "poly": [
+              "gt4a",
+              "gt4b",
+              "gt4c",
+              "gt4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "gt",
+            "start": true
+          },
+          {
+            "id": "gtl",
+            "label": "x^2",
+            "at": "gtm",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "gt",
+            "start": true
+          },
+          {
+            "id": "c1s",
+            "poly": [
+              "c1sa",
+              "c1sb",
+              "c1sc",
+              "c1sd"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c1"
+          },
+          {
+            "id": "c11",
+            "poly": [
+              "c11a",
+              "c11b",
+              "c11c",
+              "c11d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c1"
+          },
+          {
+            "id": "c12",
+            "poly": [
+              "c12a",
+              "c12b",
+              "c12c",
+              "c12d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c1"
+          },
+          {
+            "id": "c13",
+            "poly": [
+              "c13a",
+              "c13b",
+              "c13c",
+              "c13d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c1"
+          },
+          {
+            "id": "c14",
+            "poly": [
+              "c14a",
+              "c14b",
+              "c14c",
+              "c14d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c1"
+          },
+          {
+            "id": "c2s",
+            "poly": [
+              "c2sa",
+              "c2sb",
+              "c2sc",
+              "c2sd"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c2"
+          },
+          {
+            "id": "c21",
+            "poly": [
+              "c21a",
+              "c21b",
+              "c21c",
+              "c21d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c2"
+          },
+          {
+            "id": "c22",
+            "poly": [
+              "c22a",
+              "c22b",
+              "c22c",
+              "c22d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c2"
+          },
+          {
+            "id": "c23",
+            "poly": [
+              "c23a",
+              "c23b",
+              "c23c",
+              "c23d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c2"
+          },
+          {
+            "id": "c24",
+            "poly": [
+              "c24a",
+              "c24b",
+              "c24c",
+              "c24d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c2"
+          },
+          {
+            "id": "c3s",
+            "poly": [
+              "c3sa",
+              "c3sb",
+              "c3sc",
+              "c3sd"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c3"
+          },
+          {
+            "id": "c31",
+            "poly": [
+              "c31a",
+              "c31b",
+              "c31c",
+              "c31d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c3"
+          },
+          {
+            "id": "c32",
+            "poly": [
+              "c32a",
+              "c32b",
+              "c32c",
+              "c32d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c3"
+          },
+          {
+            "id": "c33",
+            "poly": [
+              "c33a",
+              "c33b",
+              "c33c",
+              "c33d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c3"
+          },
+          {
+            "id": "c34",
+            "poly": [
+              "c34a",
+              "c34b",
+              "c34c",
+              "c34d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c3"
+          },
+          {
+            "id": "c4s",
+            "poly": [
+              "c4sa",
+              "c4sb",
+              "c4sc",
+              "c4sd"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c4"
+          },
+          {
+            "id": "c41",
+            "poly": [
+              "c41a",
+              "c41b",
+              "c41c",
+              "c41d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c4"
+          },
+          {
+            "id": "c42",
+            "poly": [
+              "c42a",
+              "c42b",
+              "c42c",
+              "c42d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c4"
+          },
+          {
+            "id": "c43",
+            "poly": [
+              "c43a",
+              "c43b",
+              "c43c",
+              "c43d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c4"
+          },
+          {
+            "id": "c44",
+            "poly": [
+              "c44a",
+              "c44b",
+              "c44c",
+              "c44d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "c4"
+          },
+          {
+            "id": "c1l",
+            "label": "x^2",
+            "at": "c1m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "cl"
+          },
+          {
+            "id": "c2l",
+            "label": "x^2",
+            "at": "c2m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "cl"
+          },
+          {
+            "id": "c3l",
+            "label": "x^2",
+            "at": "c3m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "cl"
+          },
+          {
+            "id": "c4l",
+            "label": "x^2",
+            "at": "c4m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "cl"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Let *f* of *x* be four *x* minus two, and *g* of *x* be *x* squared plus four. Which expression equals *f* of *g* of *x*?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Let $f(x)=4x-2$ and $g(x)=x^2+4$. Which expression equals $f(g(x))$?",
+              "choices": [
+                "$4x^2+2$",
+                "$4x^3-2x^2+16x-8$",
+                "$4x^2+14$",
+                "$16x^2-16x+8$"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fname",
+                "four",
+                "xin",
+                "minus"
+              ],
+              "at": "four",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gname",
+                "gt"
+              ],
+              "at": "squared"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Putting one function into another is called composition. The inside rule, *g*, works first. What comes out of *g* goes into the outside rule, *f*.",
+          "pause": 2.88,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=4x-2\\;\\;g(x)=x^2+4",
+              "label": "Composition"
+            },
+            {
+              "do": "term",
+              "word": "inside rule",
+              "meaning": "$g$, inside the brackets. It works first.",
+              "at": "inside"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gname",
+                "gt"
+              ],
+              "at": "inside",
+              "until": "What"
+            },
+            {
+              "do": "term",
+              "word": "outside rule",
+              "meaning": "$f$. It takes what comes out of $g$.",
+              "at": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fname",
+                "four",
+                "xin",
+                "minus"
+              ],
+              "at": "outside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try it once with a number. Put in one: *g* gives one plus four, which is five. Then *f* takes five: four times five, minus two, is eighteen.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Try it with $x=1$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gname",
+                "gt"
+              ],
+              "at": "Put",
+              "until": "Then"
+            },
+            {
+              "do": "write",
+              "tex": "g(1)=1+4=5",
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fname",
+                "four",
+                "xin",
+                "minus"
+              ],
+              "at": "Then"
+            },
+            {
+              "do": "write",
+              "tex": "f(5)=4\\cdot5-2=18",
+              "fresh": true,
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here no number is given for *x*. So the answer is not a number. It is a new rule.",
+          "pause": 1.07,
+          "do": [
+            {
+              "do": "text",
+              "text": "No number for $x$: the answer is a new rule.",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at *f*. Its *x* only marks an empty space. Lift it out, and *f* says: four times the box, minus two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "No number for $x$: the answer is a new rule.",
+              "label": "Composition"
+            },
+            {
+              "do": "write",
+              "tex": "f(x)=4x-2"
+            },
+            {
+              "do": "highlight",
+              "target": "xin",
+              "at": "empty",
+              "until": "Lift"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Px": [
+                  1.89,
+                  2.3
+                ],
+                "Pf": [
+                  -3.35,
+                  0
+                ],
+                "P4": [
+                  -1.2,
+                  0
+                ],
+                "Pm": [
+                  5.15,
+                  0
+                ]
+              },
+              "at": "Lift",
+              "dur": 1.0
+            },
+            {
+              "do": "hide",
+              "target": "xin",
+              "at": "and"
+            },
+            {
+              "do": "draw",
+              "target": "box",
+              "at": "out"
+            },
+            {
+              "do": "write",
+              "tex": "f(\\square)=4\\cdot\\square-2",
+              "at": "says"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now *g* is one tile: an *x* squared square and four unit squares. The whole tile goes into the box. On paper: replace every *x* in *f* with *g* of *x*, in brackets.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "gts",
+                "gtl"
+              ],
+              "at": "squared",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gt1",
+                "gt2",
+                "gt3",
+                "gt4"
+              ],
+              "at": "four",
+              "until": "whole"
+            },
+            {
+              "do": "slide",
+              "target": "gt",
+              "by": [
+                0,
+                2.6
+              ],
+              "at": "whole",
+              "dur": 1.6
+            },
+            {
+              "do": "dim",
+              "target": "gname",
+              "at": "box"
+            },
+            {
+              "do": "write",
+              "tex": "f(g(x))=4(x^2+4)-2",
+              "fresh": true,
+              "at": "paper"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now *f* does its work. Four times the box makes four copies of the whole tile.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "gname",
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "c1",
+                "c2",
+                "c3",
+                "c4"
+              ],
+              "at": "makes"
+            },
+            {
+              "do": "slide",
+              "target": "c1",
+              "by": [
+                0,
+                -2.6
+              ],
+              "at": "makes",
+              "dur": 1.0
+            },
+            {
+              "do": "slide",
+              "target": "c2",
+              "by": [
+                3.85,
+                -2.6
+              ],
+              "at": "copies",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "c3",
+              "by": [
+                0,
+                -5.2
+              ],
+              "at": "whole",
+              "dur": 1.3
+            },
+            {
+              "do": "slide",
+              "target": "c4",
+              "by": [
+                3.85,
+                -5.2
+              ],
+              "at": "tile",
+              "dur": 1.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count them. Four copies of *x* squared. And four units in every tile, so sixteen units, not four.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "cl",
+              "at": "Count"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1s",
+                "c2s",
+                "c3s",
+                "c4s"
+              ],
+              "at": "Four",
+              "until": "And"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c11",
+                "c12",
+                "c13",
+                "c14",
+                "c21",
+                "c22",
+                "c23",
+                "c24",
+                "c31",
+                "c32",
+                "c33",
+                "c34",
+                "c41",
+                "c42",
+                "c43",
+                "c44"
+              ],
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "=4x^2+16-2",
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Minus two takes two units away. Fourteen units are left.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c42",
+                "c44"
+              ],
+              "ink": "warm",
+              "at": "Minus",
+              "until": "away"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "c42",
+                "c44"
+              ],
+              "at": "away"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c11",
+                "c12",
+                "c13",
+                "c14",
+                "c21",
+                "c22",
+                "c23",
+                "c24",
+                "c31",
+                "c32",
+                "c33",
+                "c34",
+                "c41",
+                "c43"
+              ],
+              "at": "Fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": "minus",
+              "at": "Minus",
+              "until": "Fourteen"
+            },
+            {
+              "do": "write",
+              "tex": "=4x^2+14",
+              "at": "Fourteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *f* of *g* of *x* is four *x* squared plus fourteen.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "f(g(x))=4x^2+14",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A common slip multiplies only the first piece: four *x* squared, plus four, minus two. But four times the box multiplies everything in the box.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(g(x))=4x^2+14",
+              "label": "The new rule"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1s",
+                "c2s",
+                "c3s",
+                "c4s"
+              ],
+              "at": "first",
+              "until": "But"
+            },
+            {
+              "do": "write",
+              "tex": "4x^2+4-2",
+              "id": "slip",
+              "at": "four"
+            },
+            {
+              "do": "strike",
+              "target": "slip",
+              "at": "But"
+            },
+            {
+              "do": "write",
+              "tex": "4(x^2+4)=4x^2+16",
+              "fresh": true,
+              "at": "everything"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c11",
+                "c12",
+                "c13",
+                "c14",
+                "c21",
+                "c22",
+                "c23",
+                "c24",
+                "c31",
+                "c32",
+                "c33",
+                "c34",
+                "c41",
+                "c43"
+              ],
+              "at": "everything"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check with *x* equals one. Step by step, we found eighteen. The new rule gives four plus fourteen, eighteen. The slip gives only six.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "Check, $x=1$: step by step gave $18$.",
+              "at": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "4(1)^2+14=18\\ \\checkmark",
+              "fresh": true,
+              "at": "rule"
+            },
+            {
+              "do": "text",
+              "text": "The slip: $4+4-2=6$.",
+              "at": "slip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now work backwards. *h* of *x* is four *x* plus two, squared, plus five. It is *f* of *g* of *x*, with *g* of *x* equal to four *x* plus two. The inside rule is known, and the outside rule is not. What is *f*?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "h(x)=(4x+2)^2+5",
+              "label": "Find the outside rule"
+            },
+            {
+              "do": "text",
+              "text": "$h(x)=f(g(x))$, with",
+              "at": "It"
+            },
+            {
+              "do": "write",
+              "tex": "g(x)=4x+2",
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cover four *x* plus two with a box. What is left is the box squared, plus five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "h(x)=(\\,\\square\\,)^2+5",
+              "fresh": true,
+              "at": "Cover"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *f* of the box is the box squared plus five. Name the box *x*: *f* of *x* is *x* squared plus five.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "f(\\square)=\\square^2+5",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "f(x)=x^2+5",
+              "at": "Name"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: *f* of four *x* plus two is four *x* plus two, squared, plus five. That is *h*.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "f(4x+2)=(4x+2)^2+5\\ \\checkmark",
+              "fresh": true,
+              "at": "Check"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So remember: in *f* of *g* of *x*, the inside rule works first. The *x* in a rule is an empty box. Put all of the inside rule in the box, then do what the outside rule says.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "text",
+              "text": "In $f(g(x))$, the inside rule $g$ works first."
+            },
+            {
+              "do": "text",
+              "text": "The $x$ in a rule is an empty box.",
+              "at": "empty"
+            },
+            {
+              "do": "text",
+              "text": "Put ALL of the inside rule in the box.",
+              "at": "Put"
+            },
+            {
+              "do": "text",
+              "text": "Then do what the outside rule says.",
+              "at": "then"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

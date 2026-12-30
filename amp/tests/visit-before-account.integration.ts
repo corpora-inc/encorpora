@@ -12,6 +12,7 @@ import { registerVisitRoutes } from "../src/server/visit/routes.js";
 import { unseal, visitKeys, type VisitKeys } from "../src/server/visit/seal.js";
 import { areaLevels, dashboardLevel } from "../src/learning/area-levels.js";
 import { areaIds, strandAreas, type AreaId } from "../src/curriculum/areas.js";
+import { skills } from "../src/curriculum/catalog.js";
 import type { Frontier } from "../src/learning/frontier.js";
 
 /* Answering before an account (docs/parent-signup.md): a visitor answers
@@ -373,6 +374,103 @@ test(
       ).rows[0].n,
       0,
     );
+  },
+);
+
+test(
+  "the problem the result names is the first one the kept learner is served",
+  database,
+  async (t) => {
+    const { app, db, keys, user, as } = await fixture(t);
+    const post = (url: string, payload: object, headers = {}) =>
+      app.inject({ method: "POST", url: `/api/v1${url}`, headers, payload });
+    // Planning draws at random, so agreeing once would prove little.
+    for (const [start, who] of [
+      ["3-5", { as: "parent", birthYear: year - 9 }],
+      ["6-8", { as: "parent", birthYear: year - 9 }],
+      ["not-sure", { as: "parent", birthYear: year - 12 }],
+      [
+        "algebra-1",
+        { as: "myself", timezone: "America/New_York", birthYear: year - 30 },
+      ],
+    ] as const) {
+      const visit = await answer(
+        app,
+        keys,
+        { start, nonce: "", entries: [] },
+        8,
+      );
+      const capabilities = {
+        responseCapabilities: ["multi-select-v1"],
+        figureCapabilities: [],
+      };
+      const first = await post("/visit/result", {
+        ...sent(visit),
+        ...capabilities,
+      });
+      assert.equal(first.statusCode, 200, first.body);
+      const { next, upNext } = first.json();
+      assert.ok(next, "the result carries its next problem");
+      assert.equal(first.body.includes('"answer"'), false);
+      // Read again (a reload), it names the same.
+      const again = await post("/visit/result", { ...sent(visit), next });
+      assert.equal(again.json().upNext, upNext);
+      assert.equal(again.json().next, next);
+      // It can't be answered in the visit: that needs an account.
+      const problem = unseal<SavedProblem>(
+        keys,
+        { nonce: visit.nonce, start, index: 8 },
+        next,
+      )!;
+      const ninth = await post("/visit/attempt", {
+        visit: sent(visit),
+        problem: next,
+        attempt: {
+          problemId: problem.public.id,
+          requestId: randomUUID(),
+          response: problem.answer,
+        },
+      });
+      assert.equal(ninth.statusCode, 409, ninth.body);
+      const account = await user();
+      const keep = await post(
+        "/start/keep",
+        {
+          who,
+          visit: {
+            start,
+            nonce: visit.nonce,
+            entries: visit.entries.map(({ problem, record, mac }) => ({
+              problem,
+              record,
+              mac,
+            })),
+            next,
+          },
+        },
+        as(account),
+      );
+      assert.equal(keep.statusCode, 200, keep.body);
+      assert.equal(keep.json().next, problem.public.id);
+      const { learnerId } = keep.json();
+      const served = await post(
+        `/learners/${learnerId}/batches`,
+        { count: 1, resumeProblemId: keep.json().next, ...capabilities },
+        as(account),
+      );
+      assert.equal(served.statusCode, 200, served.body);
+      assert.equal(served.json().problems[0].id, problem.public.id);
+      assert.equal(
+        skills.find((s) => s.id === served.json().problems[0].skillId)?.title,
+        upNext,
+      );
+      // Waiting, not answered: the free problems used are the eight.
+      const used = await db.query(
+        "SELECT free_online_used FROM amp_learners WHERE id=$1",
+        [learnerId],
+      );
+      assert.equal(used.rows[0].free_online_used, 8);
+    }
   },
 );
 

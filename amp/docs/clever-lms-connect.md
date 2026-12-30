@@ -133,12 +133,9 @@ Clever's provider-differences, testing and API reference pages say `term_id` (th
 | Schoology `term_id` | Matches. Always sent on create and update; a section without a Clever term stops at `lms_term_required`. Never sent for Canvas or Classroom. |
 | Same token, `read:*` scopes | Matches. |
 
-### Follow-ups
+### LTI 1.3, when it is built
 
-1. Done (2026-12-15). Map Classroom's "ensure first that the section is active" 404 to its own code, shown to the teacher as "Accept this class in Google Classroom", with a slower retry.
-2. Build the LTI 1.3 launch: validate Clever's ID token, map its course or section to the AMP class, and land a teacher on that class's Today (`/school/<org>/classes/<class>/today`) and a student on their practice. An unmapped course lands a teacher on their classes. Clever still has to say where the launch arrives (the existing Clever redirect URI or a separate launch URL) and which claim carries the section.
-3. Done (2026-12-15). Give an unconfirmed create an operator path: ask integrations@clever.com for the ID, then attach it to the AMP assignment, instead of a second publish when the column already exists in the LMS.
-4. Ask Clever what an ungrade should do. (A Classroom reclaim keeps the old `grade_points`: tested 2026-12-17.)
+The launch has to validate Clever's ID token, map its course or section to the AMP class, and land a teacher on that class's Today and a student on their practice; an unmapped course lands a teacher on their classes. Clever still has to say where the launch arrives (the existing redirect URI or a separate launch URL) and which claim carries the section.
 
 ## Configuration
 
@@ -167,5 +164,5 @@ Tests: `tests/clever-lms.test.ts` and `tests/clever-lms-probe.test.ts` run again
 - **Live sandbox status (Canvas and Schoology 2026-12-15; Google Classroom 2026-12-17).** Canvas and Schoology pass the probe end to end: create, read, update, list submissions, grade, delete. Both set submission state themselves. A `state` sent through Clever answers 200 and changes nothing; a grade makes the submission `returned`. Canvas lists a new assignment's submissions a few seconds after the create. Google Classroom passes end to end in a class its teacher has accepted (2026-12-17): create, read, update, list, turn in with a grade, reclaim, turn in again, return, regrade after the return, delete. In a class not yet accepted, turning in answers 404 and a return answers 400 "has not been turned in" (see [Clever's guidance](#google-classroom-turn-in-return-reclaim)). An assignment Clever no longer has answers 404 "Could not find assignment" (Classroom) or 500 "Assignment mapping not found" (Schoology); both read as deleted.
 - **One-way.** AMP doesn't import teacher edits made in the LMS. A teacher's regrade there is overwritten only when AMP's own grade for that student changes.
 - **Schoology grading category.** A grade can return success yet not appear in Schoology until the teacher sets the assignment's Category in Schoology. Clever gives no signal for this.
-- **LTI 1.3.** Students reach AMP through the assignment link and Clever sign-in. AMP doesn't accept an LTI launch yet ([follow-up 2](#follow-ups)). Schoology still needs each student to launch AMP from Schoology once before their grade can be written.
+- **LTI 1.3.** Students reach AMP through the assignment link and Clever sign-in. AMP doesn't accept an LTI launch yet ([what it needs](#lti-13-when-it-is-built)). Schoology still needs each student to launch AMP from Schoology once before their grade can be written.
 - **No silent recovery.** An unanswered create waits for the teacher. A district that refuses access waits for Clever. Neither is guessed around.

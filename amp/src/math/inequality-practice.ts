@@ -119,12 +119,16 @@ export const inequalityTemplates: readonly TemplateMetadata[] = [
   {
     id: "grouped-linear-inequality",
     title: "Solve an inequality with grouped terms",
+    // Variables on both sides: grade 8 work.
+    difficultyOffset: 1,
     description:
       "Distribute, collect variable terms on both sides, and solve an inequality with an exact rational boundary.",
   },
   {
     id: "cancelled-linear-inequality",
     title: "Classify an inequality after cancellation",
+    // Variables on both sides: grade 8 work.
+    difficultyOffset: 1,
     description:
       "Determine whether an inequality with cancelling variable terms holds for every real number or none.",
   },

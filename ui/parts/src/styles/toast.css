@@ -1,0 +1,27 @@
+/* A message over the work (Toast.tsx). The place messages come to is fixed over the bottom edge of what can be seen: on the keyboard when one is
+   up (--ui-keyboard), and above the screen's bottom bar (--ui-bar-high, which AppShell keeps on the root). It is a child of the page's body, over a dialog and a sheet. It takes no
+   touch itself, so what is beside a message can still be pressed. --ui-toast-z (80): over a dialog. */
+[data-ui~="toasts"] { position: fixed; z-index: var(--ui-toast-z, 80); left: max(var(--ui-space-3), env(safe-area-inset-left, 0px)); right: max(var(--ui-space-3), env(safe-area-inset-right, 0px));
+  bottom: calc(var(--ui-keyboard, 0px) + var(--ui-bar-high, env(safe-area-inset-bottom, 0px)) + var(--ui-space-3)); display: grid; justify-items: center; gap: var(--ui-space-2); margin: 0; padding: 0; list-style: none; pointer-events: none; outline: none; }
+[data-ui~="toast"] { pointer-events: auto; box-sizing: border-box; display: flex; align-items: center; gap: var(--ui-space-2); width: 100%; max-width: 30rem; min-height: var(--ui-target-main); }
+[data-ui~="toast-text"] { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+[data-ui~="toast-act"], [data-ui~="toast-close"] { flex: none; min-width: var(--ui-target); min-height: var(--ui-target); touch-action: manipulation; }
+/* A window enlarged to 400% lets its bar go into the page: the message stands on the bottom edge. A message longer than what is seen scrolls in
+   itself, so its closing button stays in reach. */
+:root[data-ui-low] [data-ui~="toasts"] { bottom: calc(var(--ui-keyboard, 0px) + env(safe-area-inset-bottom, 0px) + var(--ui-space-3)); }
+[data-ui~="toast"] { max-height: calc(var(--ui-view, 100dvh) - var(--ui-keyboard, 0px) - var(--ui-bar-high, 0px) - var(--ui-space-3) * 2); overflow-y: auto; overscroll-behavior: contain; }
+/* While a message is shown, the region that scrolls is longer by the message's height: what lies under it can be scrolled clear. Nothing that
+   is in sight moves for it. */
+:root[data-ui-toast] [data-ui~="fit-scroll"]::after { content: ""; display: block; flex: none; height: calc(var(--ui-toast-high, 0px) + var(--ui-space-3)); }
+/* Swept away with a finger (Radix moves it by these). */
+[data-ui~="toast"][data-swipe="move"] { transform: translateX(var(--radix-toast-swipe-move-x)); }
+[data-ui~="toast"][data-swipe="cancel"] { transform: translateX(0); transition: transform var(--ui-motion-fast) ease-out; }
+[data-ui~="toast"][data-swipe="end"] { transform: translateX(var(--radix-toast-swipe-end-x)); opacity: 0; transition: transform var(--ui-motion-fast) ease-out, opacity var(--ui-motion-fast) ease-out; }
+
+:where([data-ui~="toast"]) { padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-2) var(--ui-space-4); border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-raised); color: var(--ui-ink); box-shadow: var(--ui-shade); font-size: var(--ui-text-body); line-height: var(--ui-leading); }
+:where([data-ui~="toast"][data-tone="alert"]) { border-color: var(--ui-danger); }
+:where([data-ui~="toast-act"], [data-ui~="toast-close"]) { border: 0; border-radius: var(--ui-radius-control); background: none; color: inherit; font: inherit; cursor: pointer; }
+:where([data-ui~="toast-act"]) { padding: 0 var(--ui-space-3); color: var(--ui-accent); font-weight: 600; }
+:where([data-ui~="toast-close"]) { font-size: 1.5rem; line-height: 1; }
+@media (prefers-reduced-motion: no-preference) { [data-ui~="toast"][data-state="open"] { animation: ui-toast-in var(--ui-motion) var(--ui-ease); } }
+@keyframes ui-toast-in { from { opacity: 0; transform: translateY(0.75rem); } }

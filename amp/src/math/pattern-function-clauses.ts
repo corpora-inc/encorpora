@@ -15,7 +15,8 @@ import {
 import { f, graph } from "./scene/author";
 import type { Fn, Point, Scene } from "./scene/spec";
 import { count, term } from "./agreement";
-import type { Random } from "./variation/axes";
+import { plus, times } from "./signed-terms";
+import { wordingSince, type Random } from "./variation/axes";
 
 const grid = (xMax = 10, yMax = 10, xLabel = "x", yLabel = "y") => ({
   xMin: 0,
@@ -36,6 +37,24 @@ const ext = (
   build: ClauseExtension["build"],
   capability: ClauseExtension["capability"] = "single-choice-v1",
 ): ClauseExtension => ({ variants, build, capability });
+/** Wrong-graph feedback for labels that describe the drawing: say what the
+ * chosen graph does, then the first step of the solution. */
+const describedFeedback = (surface: ClauseSurface): ClauseSurface => ({
+  ...surface,
+  choiceFeedback: Object.fromEntries(
+    Object.entries(surface.choiceFeedback!).map(([id, text]) => [
+      id,
+      text.replace(" does not match the given rule.", "."),
+    ]),
+  ),
+});
+/** Version 3 of a family whose tasks arrived in version 2: the same draws with
+ * plainer text. */
+const reworded = (extension: ClauseExtension): ClauseExtension => ({
+  ...extension,
+  since: 2,
+  wording: 1,
+});
 const table = (
   columns: string[],
   rows: { label: string; cells: (string | number)[] }[],
@@ -618,6 +637,95 @@ function allFamilies(r: Random, count = false): ClauseSurface {
   };
 }
 
+/** How many times a line meets b^x or log_b x. The answer is drawn first: a
+ * falling line meets the rising curve once, and a rising line meets it twice
+ * or never. Half the items give the equation alone. */
+function logExponentialCount(r: Random): ClauseSurface {
+  const count = r(0, 2),
+    log = r(0, 1) === 0,
+    drawn = r(0, 1) === 0,
+    base = log && count === 2 ? r(2, 3) : r(2, 4),
+    slope = count === 1 ? -1 : 1;
+  // The line x + c for a rising line, c − x for a falling one. The logarithm
+  // is the mirror image of the exponential, so its shifts are the opposites.
+  const shift =
+    count === 1
+      ? r(3, 6)
+      : count === 2
+        ? log
+          ? base === 2
+            ? -r(2, 3)
+            : -2
+          : r(2, 4)
+        : log
+          ? r(0, 3)
+          : -r(0, 3);
+  const curve = log ? `\\log_{${base}}x` : `${base}^x`;
+  const line =
+    slope < 0
+      ? `${shift}-x`
+      : shift === 0
+        ? "x"
+        : `x${shift < 0 ? "-" : "+"}${Math.abs(shift)}`;
+  const explanation =
+    count === 1
+      ? [
+          log
+            ? `$\\log_{${base}}x$ is defined for $x>0$ and always rises, from far below 0 to as high as you like. The line $${line}$ always falls.`
+            : `$${base}^x$ always rises and the line $${line}$ always falls. Far to the left the curve is below the line, and far to the right it is above.`,
+          "A rising graph that starts below a falling one crosses it, and after that the two only move apart. They meet once.",
+        ]
+      : count === 2
+        ? [
+            log
+              ? `At $x=1$ the logarithm is 0 and the line is ${1 + shift}, so the curve is above the line there.`
+              : `At $x=0$ the curve is at 1 and the line is at ${shift}, so the curve is below the line there.`,
+            log
+              ? "Near $x=0$ the logarithm falls without end, so it is below the line. Far to the right the line pulls ahead again."
+              : `Far to the left $${base}^x$ stays above 0 while the line goes below 0. Far to the right the curve grows faster than the line.`,
+            "So the graphs cross once on each side. The curve bends only one way, so a line cannot meet it more than twice.",
+          ]
+        : [
+            log
+              ? `If $y=\\log_{${base}}x$, then $x=${base}^y$. A power $${base}^y$ is always greater than its exponent $y$, so $\\log_{${base}}x$ is less than $x$ for every $x>0$.`
+              : `$${base}^x$ is greater than $x$ for every $x$: it is positive when $x$ is not, and from its value of 1 at $x=0$ it stays ahead.`,
+            shift === 0
+              ? "So the two sides are never equal, and the graphs never meet."
+              : `The line $${line}$ is ${log ? "even higher" : "even lower"} than $y=x$, so the graphs never meet.`,
+          ];
+  const surface = choice(
+    r,
+    `How many real solutions does $${curve}=${line}$ have?${drawn ? " Use the graphs." : ""}`,
+    String(count),
+    [...["0", "1", "2"].filter((n) => n !== String(count)), "Infinitely many"],
+    explanation,
+    `Picture $y=${curve}$, which always rises, and the line $y=${line}$, which ${slope < 0 ? "falls" : "rises"}. Compare their heights at $x=${log ? 1 : 0}$, then far to each side.`,
+    drawn
+      ? picture(
+          graph({
+            x: log ? [-1, 8] : [-6, 6],
+            y: log ? [-6, 8] : [-7, 8],
+            grid: 1,
+            tick: 2,
+          })
+            .curve(log ? f.log(1, base) : f.exp(1, base))
+            .curve(f.poly(slope, shift), { color: "warm" })
+            .scene(),
+        )
+      : undefined,
+  );
+  const meet =
+    count === 0
+      ? "The graphs never meet, so there is no solution."
+      : `The graphs meet at ${count === 1 ? "one point" : "two points"}, and each meeting point is one solution.`;
+  return {
+    ...surface,
+    choiceFeedback: Object.fromEntries(
+      Object.keys(surface.choiceFeedback!).map((id) => [id, meet]),
+    ),
+  };
+}
+
 function buildModel(r: Random): ClauseSurface {
   const kind = r(0, 3),
     R = r(15, 25),
@@ -818,10 +926,62 @@ function parityGraph(r: Random): ClauseSurface {
     picture(curveScene(fn)),
   );
 }
+/** The inverse of ax + b, from version 3 with every sign and coefficient
+ * written as a book does. Dividing by a half is written as doubling. */
+function linearInverse(
+  r: Random,
+  choose: boolean,
+  a: number,
+  b: number,
+): ClauseSurface {
+  const rule = `${times(a, "x")}${plus(b)}`;
+  const half = Math.abs(a) < 1;
+  const over = (top: string) =>
+    half ? times(1 / a, `(${top})`) : `\\frac{${top}}{${a}}`;
+  const inverse = over(`x${plus(-b)}`);
+  const undo = `${b > 0 ? `subtract ${b}` : `add ${-b}`}, then divide by ${a}`;
+  const steps = [
+    `In $${rule}$, $x$ is multiplied by ${a} and then ${b > 0 ? `${b} is added` : `${-b} is subtracted`}. Undo the last step first: ${undo}.`,
+    ...(half ? [`Dividing by ${a} is multiplying by ${1 / a}.`] : []),
+  ];
+  if (choose)
+    return choice(
+      r,
+      `Which function is the inverse of $f(x)=${rule}$? Check $f(g(x))=x$.`,
+      m(`g(x)=${inverse}`),
+      [
+        m(`g(x)=${over(`x${plus(b)}`)}`),
+        m(`g(x)=${half ? times(1 / a, "x") : `\\frac{x}{${a}}`}${plus(-b)}`),
+        m(`g(x)=\\frac{1}{${rule}}`),
+      ],
+      [
+        ...steps,
+        `Check: $f(g(x))=${a}\\cdot ${half ? `\\left(${inverse}\\right)` : inverse}${plus(b)}=x${plus(-b)}${plus(b)}=x$.`,
+        "The reciprocal $\\frac{1}{f(x)}$ is a different function. It does not undo the steps of $f$.",
+      ],
+      `In $${rule}$, undo the last operation first.`,
+    );
+  return blanks(
+    r,
+    `Let $f(x)=${rule}$ and $g(x)=${inverse}$. Complete the inverse check.`,
+    [
+      slot("$f(g(x))=$", "$x$", "$x+1$", "$1/x$"),
+      slot("$g(f(x))=$", "$x$", "$-x$", "$0$"),
+      slot("Therefore", "$g=f^{-1}$", "$g=1/f$", "No inverse exists"),
+    ],
+    [
+      `$f(g(x))=${a}\\cdot ${half ? `\\left(${inverse}\\right)` : inverse}${plus(b)}=x${plus(-b)}${plus(b)}=x$.`,
+      `$g(f(x))=${over(`${rule}${plus(-b)}`)}=${over(times(a, "x"))}=x$.`,
+      "Both compositions return the original input. That verifies the inverse on the stated domains.",
+    ],
+    `Substitute $g(x)$ into $${rule}$.`,
+  );
+}
 function inverseCompose(r: Random): ClauseSurface {
   const kind = r(0, 3),
     a = pick(r, [-4, -3, -2, 2, 3, 4, 0.5, -0.5]),
     b = pick(r, [-9, -6, -2, 1, 3, 7]);
+  if (kind < 2 && wordingSince(3)) return linearInverse(r, kind === 0, a, b);
   if (kind === 0)
     return choice(
       r,
@@ -997,8 +1157,16 @@ function cubeRoot(r: Random): ClauseSurface {
   const h = r(-5, 5),
     k = r(-5, 5),
     a = pick(r, [-2, -1, 1, 2]);
+  const tidy = wordingSince(3);
+  const rule = tidy
+    ? `${times(a, `\\sqrt[3]{x${plus(-h)}}`)}${plus(k)}`
+    : `${a}\\sqrt[3]{x-${term(h)}}+${term(k)}`;
+  const outside = [
+    ...(a === 1 ? [] : [`multiply by ${a}`]),
+    ...(k === 0 ? [] : [k > 0 ? `add ${k}` : `subtract ${-k}`]),
+  ].join(" and ");
   return plot(
-    `Graph $y=${a}\\sqrt[3]{x-${term(h)}}+${term(k)}$. Place its center point and the points exactly one horizontal unit to its left and right.`,
+    `Graph $y=${rule}$. Place its center point and the points exactly one horizontal unit to its left and right.`,
     [
       [h, k],
       [h - 1, k - a],
@@ -1010,7 +1178,9 @@ function cubeRoot(r: Random): ClauseSurface {
       `Since $\\sqrt[3]{-1}=-1$ and $\\sqrt[3]{1}=1$, the neighboring points are $(${h - 1},${k - a})$ and $(${h + 1},${k + a})$.`,
       "A cube-root curve continues in both directions; it has no starting endpoint.",
     ],
-    `First set $x-${term(h)}=0$. Then apply the outside multiplier ${a} and vertical shift ${k}.`,
+    tidy
+      ? `The center is where the cube root is 0, so solve $x${plus(-h)}=0$ first. For the points beside it, the cube root is 1 or $-1$.${outside ? ` Then ${outside}.` : ""}`
+      : `First set $x-${term(h)}=0$. Then apply the outside multiplier ${a} and vertical shift ${k}.`,
   );
 }
 function piecewiseGraph(r: Random): ClauseSurface {
@@ -1048,6 +1218,38 @@ function piecewiseGraph(r: Random): ClauseSurface {
   };
   const correct = make(false, 1, false);
   const option = (label: string, s: Scene) => ({ label, scene: s });
+  // From version 3 each label says what is drawn. Before, the wrong ones named
+  // the mistake, which told a screen-reader user the answer.
+  const described = wordingSince(3);
+  const leftRule = described ? `-x${plus(b)}` : `-x+${term(b)}`;
+  const rightRule = described
+    ? `2x${plus(1 - 2 * b)}`
+    : `2x+${term(1 - 2 * b)}`;
+  const heights = (values: number[], filled: "left" | "right") =>
+    `Three steps from left to right, at heights ${values[0]}, ${values[1]} and ${values[2]}. Each step has a filled ${filled} end and an open ${filled === "left" ? "right" : "left"} end`;
+  const pieces = (
+    first: "Rises" | "Falls",
+    end: number,
+    closed: boolean,
+    start: number,
+  ) => {
+    const dot = (y: number, filled: boolean) =>
+      `${filled ? "a filled" : "an open"} point at (${b}, ${y})`;
+    return `${first} to ${dot(end, closed)}. ${Math.abs(start) > 8 ? `Right of ${b}, enters from the top of the grid` : `Then starts again at ${dot(start, !closed)}`} and ${first === "Rises" ? "falls" : "rises"}`;
+  };
+  const labels = steps
+    ? [
+        heights([a, 2 * a, 3 * a], "left"),
+        heights([a, 2 * a, 3 * a], "right"),
+        heights([-a, -2 * a, -3 * a], "left"),
+        heights([3 * a, 2 * a, a], "left"),
+      ]
+    : [
+        pieces("Falls", 0, true, 1),
+        pieces("Falls", 0, false, 1),
+        pieces("Rises", 1, true, 0),
+        pieces("Rises", 2 * b, true, 1 - 4 * b),
+      ];
   const opts = steps
     ? [
         option(
@@ -1086,12 +1288,12 @@ function piecewiseGraph(r: Random): ClauseSurface {
           make(false, -1, false),
         ),
       ];
-  return figures(
+  const surface = figures(
     r,
     steps
       ? `Which graph shows $f(x)=\\begin{cases}${a}&0\\le x<1\\\\${2 * a}&1\\le x<2\\\\${3 * a}&2\\le x<3\\end{cases}$?`
-      : `Which graph shows $f(x)=\\begin{cases}-x+${term(b)}&x\\le${b}\\\\2x+${term(1 - 2 * b)}&x>${b}\\end{cases}$?`,
-    opts,
+      : `Which graph shows $f(x)=\\begin{cases}${leftRule}&x\\le${b}\\\\${rightRule}&x>${b}\\end{cases}$?`,
+    described ? opts.map((o, i) => ({ ...o, label: labels[i]! })) : opts,
     [
       "Draw each formula only on its stated interval. A filled endpoint includes the boundary; an open endpoint excludes it.",
       steps
@@ -1100,8 +1302,9 @@ function piecewiseGraph(r: Random): ClauseSurface {
     ],
     steps
       ? "Read the first interval: it includes 0 and excludes 1."
-      : `At the boundary ${b}, compare $-x+${term(b)}$ and $2x+${term(1 - 2 * b)}$; check which inequality includes equality.`,
+      : `At the boundary ${b}, compare $${leftRule}$ and $${rightRule}$; check which inequality includes equality.`,
   );
+  return described ? describedFeedback(surface) : surface;
 }
 const multiply = (a: number[], b: number[]) => {
   const c = Array(a.length + b.length - 1).fill(0) as number[];
@@ -1199,16 +1402,32 @@ function trigGraph(r: Random): ClauseSurface {
     k = pick(r, [-3, -2, -1, 1, 2, 3]),
     cosine = r(0, 1) === 0,
     b = (2 * Math.PI) / period;
-  return figures(
+  const described = wordingSince(3);
+  const wave = `\\${cosine ? "cos" : "sin"}(${period === Math.PI ? "2x" : period === 2 * Math.PI ? "x" : period === 2 ? "\\pi x" : `\\pi x/${period / 2}`})`;
+  /** What is drawn: the range, the length of a cycle and the way it sets off. */
+  const describe = (amp: number, T: number, mid: number) => {
+    const low = mid - Math.abs(amp),
+      high = mid + Math.abs(amp);
+    const inPi = T / Math.PI;
+    const cycle = Number.isInteger(round(T))
+      ? round(T)
+      : inPi >= 1
+        ? `$${inPi === 1 ? "" : round(inPi)}\\pi$`
+        : `$\\pi/${round(1 / inPi)}$`;
+    return `${cosine ? "Cosine" : "Sine"} graph from ${low} to ${high}, one cycle every ${cycle} ${cycle === 1 ? "unit" : "units"}, starting at ${cosine ? (amp > 0 ? high : low) : mid} and ${cosine === amp > 0 ? "falling" : "rising"}`;
+  };
+  const surface = figures(
     r,
-    `Which graph shows $y=${a}\\${cosine ? "cos" : "sin"}(${period === Math.PI ? "2x" : period === 2 * Math.PI ? "x" : period === 2 ? "\\pi x" : `\\pi x/${period / 2}`})+${term(k)}$?`,
+    `Which graph shows $y=${described ? `${times(a, wave)}${plus(k)}` : `${a}${wave}+${term(k)}`}$?`,
     [
       [a, period, k],
       [a, period, -k],
       [a, b, k],
       [2 * a, period, k],
     ].map(([amp, T, mid]) => ({
-      label: `${cosine ? "Cosine" : "Sine"} graph: signed height factor ${amp}, period ${round(T!)}, midline ${mid}.`,
+      label: described
+        ? describe(amp!, T!, mid!)
+        : `${cosine ? "Cosine" : "Sine"} graph: signed height factor ${amp}, period ${round(T!)}, midline ${mid}.`,
       scene: curveScene(
         cosine
           ? f.cos(amp!, (2 * Math.PI) / T!, { k: mid })
@@ -1223,6 +1442,7 @@ function trigGraph(r: Random): ClauseSurface {
     ],
     `Start with the midline $y=${k}$, then measure ${Math.abs(a)} above and below it.`,
   );
+  return described ? describedFeedback(surface) : surface;
 }
 
 export const patternClauseExtensions: Record<string, ClauseExtension> = {
@@ -1253,17 +1473,18 @@ export const patternClauseExtensions: Record<string, ClauseExtension> = {
     ["why-intersection", "all-families"],
     (r, v) => (v === "why-intersection" ? intersection(r) : allFamilies(r)),
   ),
-  "rational-abs-solution-count": ext(["log-exponential-pairs"], (r) =>
-    allFamilies(r, true),
-  ),
+  "rational-abs-solution-count": {
+    ...ext(["log-exponential-pairs"], (r) =>
+      wordingSince(3) ? logExponentialCount(r) : allFamilies(r, true),
+    ),
+    since: 2,
+  },
   "fl-function-arithmetic": ext(["build-model"], buildModel),
   "composition-expression": ext(["compose-in-context"], composeContext),
   "series-recursion": ext(["recursive-to-explicit"], recursion),
   "fl-even-odd-classify": ext(["from-graph"], parityGraph, "figure-choice-v1"),
-  "inverse-expression": ext(
-    ["verify-by-composition"],
-    inverseCompose,
-    "multi-part-choice-v1",
+  "inverse-expression": reworded(
+    ext(["verify-by-composition"], inverseCompose, "multi-part-choice-v1"),
   ),
   "sat-entry-fn-linear-notation": ext(
     ["interpret-statement"],
@@ -1275,11 +1496,9 @@ export const patternClauseExtensions: Record<string, ClauseExtension> = {
     quadraticPlot,
     "point-plot-v1",
   ),
-  "graph-sqrt-points": ext(["cube-root"], cubeRoot, "point-plot-v1"),
-  "piecewise-reading": ext(
-    ["graph-choice"],
-    piecewiseGraph,
-    "figure-choice-v1",
+  "graph-sqrt-points": reworded(ext(["cube-root"], cubeRoot, "point-plot-v1")),
+  "piecewise-reading": reworded(
+    ext(["graph-choice"], piecewiseGraph, "figure-choice-v1"),
   ),
   "polynomial-graph-match": ext(
     ["rule-to-graph"],
@@ -1291,10 +1510,8 @@ export const patternClauseExtensions: Record<string, ClauseExtension> = {
     rationalGraph,
     "figure-choice-v1",
   ),
-  "sinusoid-parameters": ext(
-    ["equation-to-graph"],
-    trigGraph,
-    "figure-choice-v1",
+  "sinusoid-parameters": reworded(
+    ext(["equation-to-graph"], trigGraph, "figure-choice-v1"),
   ),
   "coordinate-terms-slots": ext(
     ["axes-definition"],

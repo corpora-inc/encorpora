@@ -1,4 +1,5 @@
 import { count } from "./agreement";
+import { wordingSince } from "./variation/axes";
 import { createHash } from "node:crypto";
 import type {
   GeneratedProblem,
@@ -19,6 +20,8 @@ read-liquid-volume|Read liters on a scale|mass-volume|3–5|number|Read a liquid
 balance-mass|Find a mass with a balance|mass-volume|3–5|number|Find an object's mass in grams from the standard masses that balance it.
 mass-volume-story|Mass and volume stories|mass-volume|3–5|number|Solve a one-step addition, subtraction, multiplication or division story in grams, kilograms or liters.
 `;
+/** Types whose second version changed the wording only. */
+const secondVersion = new Set(["order-lengths", "compare-weights"]);
 const definitions = rows
   .trim()
   .split("\n")
@@ -31,8 +34,8 @@ const definitions = rows
 export const attributeTemplates: readonly TemplateMetadata[] = definitions.map(
   ({ id, title, skillId, gradeBand, response, description }) => ({
     id,
-    version: id === "order-lengths" ? 2 : 1,
-    ...(id === "order-lengths" ? { reprintsFrom: 1 as const } : {}),
+    version: secondVersion.has(id) ? 2 : 1,
+    ...(secondVersion.has(id) ? { reprintsFrom: 1 as const } : {}),
     title,
     skillId,
     gradeBand,
@@ -180,6 +183,9 @@ function compareWeights(r: Random): Draft {
           : "A";
   const [nameA, nameB] = [shapes[0]!, shapes[1]!];
   const same = "They weigh the same.";
+  // The choice's own letter is already beside it: "A  The box".
+  const option = (letter: string, name: string) =>
+    wordingSince(2) ? `The ${name}` : `${letter} (the ${name})`;
   const reason =
     heavier === null
       ? "The beam is level, so both sides weigh the same."
@@ -203,14 +209,14 @@ function compareWeights(r: Random): Draft {
     ],
     choices: [
       choice(
-        `A (the ${nameA})`,
+        option("A", nameA),
         target === "A",
         heavier === null
           ? `The beam is level, so the ${nameA} and the ${nameB} weigh the same. Neither is ${ask}.`
           : `The beam goes down on ${heavier}'s side, so ${heavier} is heavier and ${heavier === "A" ? "B" : "A"} is lighter. Size does not decide weight; the balance does.`,
       ),
       choice(
-        `B (the ${nameB})`,
+        option("B", nameB),
         target === "B",
         heavier === null
           ? `The beam is level, so the ${nameA} and the ${nameB} weigh the same. Neither is ${ask}.`

@@ -1,0 +1,1874 @@
+{
+  "id": "aq-weighted--micro",
+  "title": "What a rating rewards",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.5,
+          9.4,
+          10.4
+        ],
+        "points": {
+          "g0": [
+            -0.4,
+            0
+          ],
+          "g1": [
+            8.4,
+            0
+          ],
+          "sa": [
+            0,
+            0
+          ],
+          "sb": [
+            2,
+            0
+          ],
+          "sc": [
+            2,
+            7.25
+          ],
+          "sd": [
+            0,
+            7.25
+          ],
+          "m1": [
+            0,
+            5.75
+          ],
+          "m2": [
+            2,
+            5.75
+          ],
+          "k1": [
+            0,
+            6.25
+          ],
+          "k2": [
+            2,
+            6.25
+          ],
+          "u1": [
+            0,
+            6.25
+          ],
+          "u2": [
+            2,
+            6.25
+          ],
+          "j1": [
+            0,
+            6.75
+          ],
+          "j2": [
+            2,
+            6.75
+          ],
+          "t1": [
+            0,
+            6.75
+          ],
+          "t2": [
+            2,
+            6.75
+          ],
+          "t3": [
+            2,
+            7.25
+          ],
+          "t4": [
+            0,
+            7.25
+          ],
+          "ca": [
+            3,
+            0
+          ],
+          "cb": [
+            5,
+            0
+          ],
+          "cc": [
+            5,
+            5.75
+          ],
+          "cd": [
+            3,
+            5.75
+          ],
+          "da": [
+            3,
+            0
+          ],
+          "db": [
+            5,
+            0
+          ],
+          "dc": [
+            5,
+            5.75
+          ],
+          "dd": [
+            3,
+            5.75
+          ],
+          "p1c": [
+            1,
+            6
+          ],
+          "p2c": [
+            1,
+            6.5
+          ],
+          "p3c": [
+            1,
+            7
+          ],
+          "sTop": [
+            1,
+            7.25
+          ],
+          "cTop": [
+            4,
+            5.75
+          ],
+          "dTop": [
+            7,
+            5.75
+          ],
+          "sFoot": [
+            1,
+            0
+          ],
+          "cFoot": [
+            4,
+            0
+          ],
+          "dFoot": [
+            7,
+            0
+          ],
+          "sW": [
+            1,
+            -0.75
+          ],
+          "cW": [
+            4,
+            -0.75
+          ],
+          "cut1": [
+            -0.3,
+            5.75
+          ],
+          "cut2": [
+            2.3,
+            5.75
+          ],
+          "lv1": [
+            -0.4,
+            6.25
+          ],
+          "lv2": [
+            8.4,
+            6.25
+          ],
+          "a50": [
+            1,
+            6.25
+          ],
+          "b50": [
+            4,
+            6.25
+          ],
+          "c50": [
+            7,
+            6.25
+          ],
+          "q1": [
+            -0.4,
+            6.5
+          ],
+          "q2": [
+            8.4,
+            6.5
+          ],
+          "w1": [
+            -0.4,
+            9.375
+          ],
+          "w2": [
+            8.4,
+            9.375
+          ],
+          "w75": [
+            4,
+            9.375
+          ]
+        },
+        "parts": [
+          {
+            "id": "ground",
+            "seg": [
+              "g0",
+              "g1"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "sFull",
+            "poly": [
+              "sa",
+              "sb",
+              "sc",
+              "sd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true
+          },
+          {
+            "id": "sBase",
+            "poly": [
+              "sa",
+              "sb",
+              "m2",
+              "m1"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true
+          },
+          {
+            "id": "p1",
+            "poly": [
+              "m1",
+              "m2",
+              "k2",
+              "k1"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true
+          },
+          {
+            "id": "p2",
+            "poly": [
+              "u1",
+              "u2",
+              "j2",
+              "j1"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "group": "g2"
+          },
+          {
+            "id": "p3",
+            "poly": [
+              "t1",
+              "t2",
+              "t3",
+              "t4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "group": "g3"
+          },
+          {
+            "id": "c2",
+            "poly": [
+              "da",
+              "db",
+              "dc",
+              "dd"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true
+          },
+          {
+            "id": "c1",
+            "poly": [
+              "ca",
+              "cb",
+              "cc",
+              "cd"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true
+          },
+          {
+            "id": "l58",
+            "label": "58",
+            "at": "sTop",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "l46a",
+            "label": "46",
+            "at": "cTop",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "l46b",
+            "label": "46",
+            "at": "dTop",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "nS",
+            "label": "\\text{Safety}",
+            "at": "sFoot",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "nC1",
+            "label": "\\text{Comfort}",
+            "at": "cFoot",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "nC2",
+            "label": "\\text{Comfort}",
+            "at": "dFoot",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "wS",
+            "label": "\\times1",
+            "at": "sW",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "wC",
+            "label": "\\times2",
+            "at": "cW",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "twelve",
+            "dim": [
+              "m1",
+              "sd"
+            ],
+            "side": "w",
+            "tex": "12",
+            "ink": "gold"
+          },
+          {
+            "id": "cut",
+            "seg": [
+              "cut1",
+              "cut2"
+            ],
+            "ink": "ink",
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "level",
+            "seg": [
+              "lv1",
+              "lv2"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "line52",
+            "seg": [
+              "q1",
+              "q2"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "lab52",
+            "label": "52",
+            "at": "q2",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "lab50",
+            "label": "50",
+            "at": "lv1",
+            "dir": "w",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "l50a",
+            "label": "50",
+            "at": "a50",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "l50b",
+            "label": "50",
+            "at": "b50",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "l50c",
+            "label": "50",
+            "at": "c50",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "wrong",
+            "seg": [
+              "w1",
+              "w2"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "l75",
+            "label": "75\\text{?}",
+            "at": "w75",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A bicycle earns fifty-eight points for safety and forty-six for comfort. A review gives safety weight one and comfort weight two. What is the weighted average rating?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "problem",
+              "text": "A bicycle earns 58 points for safety and 46 for comfort on the same scale. A review gives safety weight 1 and comfort weight 2. What is the weighted average rating?"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sFull",
+                "nS"
+              ],
+              "at": "safety"
+            },
+            {
+              "do": "show",
+              "target": "l58",
+              "at": "safety"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "c1",
+                "nC1"
+              ],
+              "at": "comfort"
+            },
+            {
+              "do": "show",
+              "target": "l46a",
+              "at": "comfort"
+            },
+            {
+              "do": "show",
+              "target": "wS",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "wC",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sFull",
+                "c1"
+              ],
+              "at": "weighted"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A weight says how many times a score counts. An average is the level when everything is shared out evenly.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Safety 58, weight 1; comfort 46, weight 2",
+              "label": "Weighted average rating?"
+            },
+            {
+              "do": "text",
+              "text": "Weight: how many times a score counts.",
+              "at": "weight"
+            },
+            {
+              "do": "text",
+              "text": "Average: the level when everything is shared out evenly.",
+              "at": "average"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Comfort has weight two, so its forty-six counts twice. Each bar is one copy of a score: a second comfort copy slides out, forty-six again.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "wC"
+              ],
+              "at": "Comfort",
+              "until": "second"
+            },
+            {
+              "do": "write",
+              "tex": "58,\\ \\ 46,\\ \\ 46",
+              "at": "twice"
+            },
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "second"
+            },
+            {
+              "do": "slide",
+              "target": "c2",
+              "by": [
+                3,
+                0
+              ],
+              "at": "slides",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wS",
+                "wC"
+              ],
+              "at": "again"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l46b",
+                "nC2"
+              ],
+              "at": "again"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Level the three bars. Safety stands twelve points above the comfort bars: cut off that top part.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "twelve",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "58-46=12",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "cut",
+              "at": "cut"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sBase",
+                "p1",
+                "g2",
+                "g3"
+              ],
+              "at": "cut",
+              "dur": 0.4
+            },
+            {
+              "do": "hide",
+              "target": "sFull",
+              "at": "top",
+              "dur": 0.3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Share the twelve among three bars: four each. Safety keeps one piece, and one drops onto each comfort bar.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "12\\div3=4",
+              "at": "four"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "twelve",
+                "l58"
+              ],
+              "at": "keeps"
+            },
+            {
+              "do": "highlight",
+              "target": "p1",
+              "at": "keeps",
+              "until": "drops"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l46a",
+                "l46b"
+              ],
+              "at": "drops"
+            },
+            {
+              "do": "slide",
+              "target": "g3",
+              "by": [
+                6,
+                -1
+              ],
+              "at": "drops",
+              "dur": 1.4
+            },
+            {
+              "do": "slide",
+              "target": "g2",
+              "by": [
+                3,
+                -0.5
+              ],
+              "at": "each",
+              "nth": 2,
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now all three tops line up at fifty. That level is the weighted average rating.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cut"
+            },
+            {
+              "do": "draw",
+              "target": "level",
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l50a",
+                "l50b",
+                "l50c"
+              ],
+              "at": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "46+4=50",
+              "at": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "level"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "With numbers: add all three copies. Fifty-eight plus forty-six plus forty-six is one hundred fifty. Divide by three copies: fifty points.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBase",
+                "p1"
+              ],
+              "at": "add",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "p2"
+              ],
+              "at": "plus",
+              "until": "plus",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c2",
+                "p3"
+              ],
+              "at": "plus",
+              "nth": 2,
+              "until": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "58+46+46=150",
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBase",
+                "p1",
+                "c1",
+                "c2",
+                "p2",
+                "p3"
+              ],
+              "at": "Divide",
+              "until": "points"
+            },
+            {
+              "do": "answer",
+              "tex": "150\\div3=50\\text{ points}",
+              "at": "Divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful: dividing by two, the number of scores, gives seventy-five, higher than every bar. An average never sits above all it averages.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "150\\div2=75",
+              "id": "wrong75",
+              "fresh": true,
+              "at": "dividing"
+            },
+            {
+              "do": "draw",
+              "target": "wrong",
+              "at": "seventy-five"
+            },
+            {
+              "do": "show",
+              "target": "l75",
+              "at": "seventy-five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBase",
+                "p1",
+                "c1",
+                "c2",
+                "p2",
+                "p3"
+              ],
+              "at": "every",
+              "until": "never"
+            },
+            {
+              "do": "strike",
+              "target": "wrong75",
+              "at": "never"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "With equal weights it would be fifty-two, halfway between. Counting comfort twice pulled it down to fifty.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "wrong",
+                "l75",
+                "l50a",
+                "l50b",
+                "l50c"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "lab50"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "line52",
+                "lab52"
+              ],
+              "at": "fifty-two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c2"
+              ],
+              "at": "twice"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "level",
+                "lab50"
+              ],
+              "at": "pulled"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -1.5,
+          9.6,
+          10.4
+        ],
+        "points": {
+          "g0": [
+            -0.4,
+            0
+          ],
+          "g1": [
+            8.4,
+            0
+          ],
+          "sa": [
+            0,
+            0
+          ],
+          "sb": [
+            2,
+            0
+          ],
+          "sc": [
+            2,
+            8.875
+          ],
+          "sd": [
+            0,
+            8.875
+          ],
+          "m1": [
+            0,
+            6.625
+          ],
+          "m2": [
+            2,
+            6.625
+          ],
+          "k1": [
+            0,
+            7.75
+          ],
+          "k2": [
+            2,
+            7.75
+          ],
+          "q1": [
+            0,
+            7.75
+          ],
+          "q2": [
+            2,
+            7.75
+          ],
+          "q3": [
+            2,
+            8.875
+          ],
+          "q4": [
+            0,
+            8.875
+          ],
+          "ca": [
+            3,
+            0
+          ],
+          "cb": [
+            5,
+            0
+          ],
+          "cc": [
+            5,
+            6.625
+          ],
+          "cd": [
+            3,
+            6.625
+          ],
+          "ea": [
+            0,
+            0
+          ],
+          "eb": [
+            2,
+            0
+          ],
+          "ec": [
+            2,
+            8.875
+          ],
+          "ed": [
+            0,
+            8.875
+          ],
+          "fa": [
+            6,
+            0
+          ],
+          "fb": [
+            8,
+            0
+          ],
+          "fc": [
+            8,
+            7.75
+          ],
+          "fd": [
+            6,
+            7.75
+          ],
+          "r1a": [
+            6,
+            7.75
+          ],
+          "r1b": [
+            8,
+            7.75
+          ],
+          "r1c": [
+            8,
+            8.125
+          ],
+          "r1d": [
+            6,
+            8.125
+          ],
+          "r2a": [
+            6,
+            8.125
+          ],
+          "r2b": [
+            8,
+            8.125
+          ],
+          "r2c": [
+            8,
+            8.5
+          ],
+          "r2d": [
+            6,
+            8.5
+          ],
+          "r3a": [
+            6,
+            8.5
+          ],
+          "r3b": [
+            8,
+            8.5
+          ],
+          "r3c": [
+            8,
+            8.875
+          ],
+          "r3d": [
+            6,
+            8.875
+          ],
+          "f9a": [
+            8,
+            7.75
+          ],
+          "f9b": [
+            8,
+            8.875
+          ],
+          "qc": [
+            1,
+            8.3125
+          ],
+          "sTop": [
+            1,
+            8.875
+          ],
+          "cTop": [
+            4,
+            6.625
+          ],
+          "eTop": [
+            7,
+            8.875
+          ],
+          "sFoot": [
+            1,
+            0
+          ],
+          "cFoot": [
+            4,
+            0
+          ],
+          "eFoot": [
+            7,
+            0
+          ],
+          "sW": [
+            1,
+            -0.75
+          ],
+          "cW": [
+            4,
+            -0.75
+          ],
+          "a62": [
+            1,
+            7.75
+          ],
+          "b62": [
+            4,
+            7.75
+          ],
+          "l62a": [
+            -0.4,
+            7.75
+          ],
+          "l62b": [
+            8.4,
+            7.75
+          ],
+          "l65a": [
+            -0.4,
+            8.125
+          ],
+          "l65b": [
+            8.4,
+            8.125
+          ],
+          "a65": [
+            1,
+            8.125
+          ],
+          "b65": [
+            4,
+            8.125
+          ],
+          "c65": [
+            7,
+            8.125
+          ],
+          "gap1": [
+            8.4,
+            7.75
+          ],
+          "gap2": [
+            8.4,
+            8.125
+          ]
+        },
+        "parts": [
+          {
+            "id": "ground",
+            "seg": [
+              "g0",
+              "g1"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "s2",
+            "poly": [
+              "ea",
+              "eb",
+              "ec",
+              "ed"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true
+          },
+          {
+            "id": "sFull",
+            "poly": [
+              "sa",
+              "sb",
+              "sc",
+              "sd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true
+          },
+          {
+            "id": "sBase",
+            "poly": [
+              "sa",
+              "sb",
+              "m2",
+              "m1"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true
+          },
+          {
+            "id": "q1p",
+            "poly": [
+              "m1",
+              "m2",
+              "k2",
+              "k1"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true
+          },
+          {
+            "id": "q2p",
+            "poly": [
+              "q1",
+              "q2",
+              "q3",
+              "q4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "group": "gq"
+          },
+          {
+            "id": "lq",
+            "label": "9",
+            "at": "qc",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "flies": true,
+            "group": "gq"
+          },
+          {
+            "id": "c1",
+            "poly": [
+              "ca",
+              "cb",
+              "cc",
+              "cd"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true
+          },
+          {
+            "id": "s2Base",
+            "poly": [
+              "fa",
+              "fb",
+              "fc",
+              "fd"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true
+          },
+          {
+            "id": "r1",
+            "poly": [
+              "r1a",
+              "r1b",
+              "r1c",
+              "r1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true
+          },
+          {
+            "id": "r2",
+            "poly": [
+              "r2a",
+              "r2b",
+              "r2c",
+              "r2d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true
+          },
+          {
+            "id": "r3",
+            "poly": [
+              "r3a",
+              "r3b",
+              "r3c",
+              "r3d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true
+          },
+          {
+            "id": "eighteen",
+            "dim": [
+              "m1",
+              "sd"
+            ],
+            "side": "w",
+            "tex": "18",
+            "ink": "gold"
+          },
+          {
+            "id": "nine",
+            "dim": [
+              "f9a",
+              "f9b"
+            ],
+            "side": "e",
+            "tex": "9",
+            "ink": "gold"
+          },
+          {
+            "id": "l71",
+            "label": "71",
+            "at": "sTop",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "l53",
+            "label": "53",
+            "at": "cTop",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "l71b",
+            "label": "71",
+            "at": "eTop",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "nS",
+            "label": "\\text{Safety}",
+            "at": "sFoot",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "nC",
+            "label": "\\text{Comfort}",
+            "at": "cFoot",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "nS2",
+            "label": "\\text{Safety}",
+            "at": "eFoot",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "wS",
+            "label": "\\times2",
+            "at": "sW",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "wC",
+            "label": "\\times1",
+            "at": "cW",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "wS1",
+            "label": "\\times1",
+            "at": "sW",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "l62x",
+            "label": "62",
+            "at": "a62",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "l62y",
+            "label": "62",
+            "at": "b62",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "line62",
+            "seg": [
+              "l62a",
+              "l62b"
+            ],
+            "ink": "muted",
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "lab62",
+            "label": "62",
+            "at": "l62a",
+            "dir": "w",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "line65",
+            "seg": [
+              "l65a",
+              "l65b"
+            ],
+            "ink": "gold",
+            "dash": true,
+            "w": 2
+          },
+          {
+            "id": "l65x",
+            "label": "65",
+            "at": "a65",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "l65y",
+            "label": "65",
+            "at": "b65",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "l65z",
+            "label": "65",
+            "at": "c65",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "gap",
+            "dim": [
+              "gap1",
+              "gap2"
+            ],
+            "side": "e",
+            "tex": "+3",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Another bicycle earns seventy-one points for safety and fifty-three for comfort. A review gives safety weight two and comfort weight one. What is the change: the weighted rating minus the equally weighted average?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A bicycle earns 71 points for safety and 53 for comfort. A review gives safety weight 2 and comfort weight 1. What is the change in points: weighted rating minus equally weighted average?"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sFull",
+                "nS"
+              ],
+              "at": "safety"
+            },
+            {
+              "do": "show",
+              "target": "l71",
+              "at": "safety"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "c1",
+                "nC"
+              ],
+              "at": "comfort"
+            },
+            {
+              "do": "show",
+              "target": "l53",
+              "at": "comfort"
+            },
+            {
+              "do": "show",
+              "target": "wS",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "wC",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sFull",
+                "c1"
+              ],
+              "at": "equally"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Equal weights first, one bar each. Safety stands eighteen above comfort. Share it between two bars, nine each: both level at sixty-two.",
+          "pause": 1.64,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Safety 71, weight 2; comfort 53, weight 1",
+              "label": "Change from equal weights?"
+            },
+            {
+              "do": "text",
+              "text": "Equal weights: one bar each."
+            },
+            {
+              "do": "hide",
+              "target": "wS",
+              "at": "Equal"
+            },
+            {
+              "do": "show",
+              "target": "wS1",
+              "at": "Equal"
+            },
+            {
+              "do": "show",
+              "target": "eighteen",
+              "at": "eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "71-53=18",
+              "at": "eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "18\\div2=9",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sBase",
+                "q1p",
+                "gq"
+              ],
+              "at": "Share",
+              "dur": 0.4
+            },
+            {
+              "do": "hide",
+              "target": "sFull",
+              "at": "Share",
+              "dur": 0.3
+            },
+            {
+              "do": "hide",
+              "target": [
+                "eighteen",
+                "l71",
+                "l53"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "slide",
+              "target": "gq",
+              "by": [
+                3,
+                -1.125
+              ],
+              "at": "nine",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "(71+53)\\div2=62",
+              "at": "sixty-two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l62x",
+                "l62y"
+              ],
+              "at": "sixty-two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now safety counts twice. Its second copy slides out, seventy-one, standing nine above the level.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lq",
+                "l62x",
+                "l62y"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": "wS1",
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": "wS",
+              "at": "Now"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "line62",
+                "lab62"
+              ],
+              "at": "twice"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBase",
+                "q1p",
+                "wS"
+              ],
+              "at": "safety",
+              "until": "copy"
+            },
+            {
+              "do": "show",
+              "target": "s2",
+              "at": "copy"
+            },
+            {
+              "do": "slide",
+              "target": "s2",
+              "by": [
+                6,
+                0
+              ],
+              "at": "slides",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wS",
+                "wC"
+              ],
+              "at": "seventy-one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l71b",
+                "nS2"
+              ],
+              "at": "seventy-one"
+            },
+            {
+              "do": "write",
+              "tex": "71,\\ \\ 53,\\ \\ 71",
+              "at": "twice"
+            },
+            {
+              "do": "show",
+              "target": "nine",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "71-62=9",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Share those nine among all three bars, three each. The level rises to sixty-five.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "s2Base",
+                "r1",
+                "r2",
+                "r3"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "hide",
+              "target": [
+                "s2",
+                "l71b"
+              ],
+              "dur": 0.3
+            },
+            {
+              "do": "write",
+              "tex": "9\\div3=\\cv{3}",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "nine",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "slide",
+              "target": "r3",
+              "by": [
+                -6,
+                -0.75
+              ],
+              "at": "three",
+              "nth": 2,
+              "dur": 1.4
+            },
+            {
+              "do": "slide",
+              "target": "r2",
+              "by": [
+                -3,
+                -0.375
+              ],
+              "at": "each",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "line65",
+              "at": "rises"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l65x",
+                "l65y",
+                "l65z"
+              ],
+              "at": "sixty-five"
+            },
+            {
+              "do": "write",
+              "tex": "62+\\cv{3}=65",
+              "at": "sixty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: add the three copies, divide by three: sixty-five, the same level. The change is sixty-five minus sixty-two: plus three points.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(71+71+53)\\div3=65",
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "65-62=3",
+              "fresh": true,
+              "at": "change"
+            },
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "change"
+            },
+            {
+              "do": "answer",
+              "tex": "+3\\text{ points}",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same bicycle: sixty-two with equal weights, sixty-five with safety twice, fifty-nine with comfort twice. The review decides.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "This bicycle: safety 71, comfort 53",
+              "label": "Three reviews"
+            },
+            {
+              "do": "text",
+              "text": "Equal weights: $62$",
+              "at": "sixty-two"
+            },
+            {
+              "do": "text",
+              "text": "Safety twice: $65$",
+              "at": "sixty-five"
+            },
+            {
+              "do": "text",
+              "text": "Comfort twice: $(71+53+53)\\div3=59$",
+              "at": "fifty-nine"
+            },
+            {
+              "do": "highlight",
+              "target": "gap",
+              "at": "decides"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "With whole-number weights, a weight is a number of copies. A weighted average adds them all and divides by how many.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{average}=\\dfrac{\\text{sum of all the copies}}{\\text{number of copies}}"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{58+46+46}{3}=50",
+              "fresh": true,
+              "at": "weighted"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fifty-eight once plus forty-six twice, over one plus two. Fifty either way.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\dfrac{1\\cdot58+2\\cdot46}{1+2}=\\dfrac{150}{3}=50",
+              "fresh": true,
+              "at": "twice"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One plus two is the total weight, the number of copies. Divide by it, not the number of scores.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Divide by the total weight: $1+2=3$ copies, not $2$ scores.",
+              "at": "total"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

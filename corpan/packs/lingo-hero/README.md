@@ -1,35 +1,15 @@
 # Lingo Hero
 
-A rhythm-based language learning game for Corpan.
+A rhythm game for Corpán. A phrase you know sits at the top; its translation falls word by word, and you catch the words in order.
 
-## How to Run (Recommended Method)
+```bash
+npm install
+npm run dev              # in a browser
+npm run typecheck
+npm run test:journey     # the Journey activity contract
+npm run build
+```
 
-This method uses the main Corpan App's dev server to host the pack, which avoids network/IP issues.
+To run it inside the app on the same computer, start `npm run dev:integrated` here and `npm run tauri dev` in `corpan-app`, then install `/packs/lingo-hero/manifest.json` in [developer mode](../README.md#developer-mode).
 
-1.  **Start the Build Watcher:**
-    ```bash
-    cd packs/lingo-hero
-    npm run dev:integrated
-    ```
-    *This keeps your code built in the `dist/` folder.*
-
-2.  **Configure Corpan App:**
-    -   Ensure `npm run tauri dev` is running in `corpan-app`.
-    -   Go to **Settings** -> **Corpan** (tap 7 times).
-    -   Set Manifest URL to:
-        ```
-        /packs/lingo-hero/manifest.json
-        ```
-    -   *Note: Use the exact relative path shown above.*
-
-## Legacy Method (Python Server)
-
-If the integrated method fails or you are testing a release build:
-
-1.  Run `npm run dev:corpan`.
-2.  Set Manifest URL to `http://<YOUR_IP>:8990/lingo-hero/manifest.json`.
-
-## Development
-
--   `npm run dev`: Run in standalone browser mode.
--   `npm run build`: Build for production.
+For a phone or tablet, run `npm run dev:corpan` and install the URL it prints.

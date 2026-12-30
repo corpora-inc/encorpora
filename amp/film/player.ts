@@ -3,6 +3,7 @@ import "./film.css";
 import "./live.css";
 import { Film, TALL, WIDE, type Layout } from "./stage";
 import { mountExample } from "./example";
+import { captionCues, type Cue } from "./captions";
 import type { Script, Timing } from "./schema";
 import { WAVE_PATH } from "../src/web/ui/Loading";
 
@@ -112,6 +113,11 @@ export function mountFilmPlayer(
   const message = el("p", "", status);
   const retry = el("button", "live-retry", status, "Retry");
   retry.hidden = true;
+  // Captions: the narration's words under the picture, where they cover
+  // none of it. The band is there only while captions are on.
+  const captions = el("div", "live-captions", shell);
+  captions.hidden = true;
+  const captionWords = captions.appendChild(document.createTextNode(""));
   const bar = el("div", "live-bar", shell);
   const toggle = el("button", "live-toggle", bar);
   toggle.setAttribute("aria-label", "Play");
@@ -136,6 +142,12 @@ export function mountFilmPlayer(
   const speedMenu = el("div", "live-speed-menu", speedWrap);
   speedMenu.setAttribute("role", "menu");
   speedMenu.hidden = true;
+  // A switch, as a video player's own: pressed while captions show.
+  const cc = el("button", "live-cc", controls, "CC");
+  cc.type = "button";
+  cc.title = "Captions";
+  cc.setAttribute("aria-label", "Captions");
+  cc.setAttribute("aria-pressed", "false");
   // An icon, as the flag and ✕ are: the corners point out to enter full
   // screen and in to leave it. Its name says which.
   const fullscreen = el("button", "live-fullscreen", controls);
@@ -425,6 +437,38 @@ export function mountFilmPlayer(
     };
     ahead = idle(run);
   };
+  let cues: Cue[] = [];
+  let cueAt = 0;
+  /** The caption for the film's moment. Its text changes only when the cue
+   * does, as the clock's (see below). The search starts from the last cue
+   * shown: a film plays forward. */
+  const caption = () => {
+    let words = "";
+    if (!captions.hidden && cues.length) {
+      if (cueAt >= cues.length || cues[cueAt]!.start > t) cueAt = 0;
+      while (cueAt + 1 < cues.length && cues[cueAt + 1]!.start <= t) cueAt++;
+      const cue = cues[cueAt]!;
+      if (cue.start <= t && t < cue.end) words = cue.text;
+    }
+    if (captionWords.data !== words) captionWords.data = words;
+  };
+  const setCaptions = (on: boolean, keep = true) => {
+    captions.hidden = !on;
+    cc.setAttribute("aria-pressed", String(on));
+    caption();
+    if (!keep) return;
+    try {
+      localStorage.setItem("live-captions", on ? "on" : "off");
+    } catch (error) {
+      console.warn("Lesson film: the captions choice could not be kept.", error);
+    }
+  };
+  cc.onclick = () => setCaptions(captions.hidden);
+  try {
+    setCaptions(localStorage.getItem("live-captions") === "on", false);
+  } catch (error) {
+    console.warn("Lesson film: the kept captions choice could not be read.", error);
+  }
   const draw = (value: number) => {
     t = Math.max(0, Math.min(duration, value));
     try {
@@ -445,6 +489,7 @@ export function mountFilmPlayer(
     // film) on every frame.
     const reading = `${filmClock(t)} / ${filmClock(duration)}`;
     if (clock.data !== reading) clock.data = reading;
+    caption();
     shell.classList.toggle("moved", t > 0.05);
   };
   let wasPlaying = false;
@@ -638,6 +683,8 @@ export function mountFilmPlayer(
       lesson = data;
       film = undefined;
       posterAt = posterTime(data.timing);
+      cues = captionCues(data.timing, data.script);
+      cueAt = 0;
       title.textContent = data.title;
       meta.textContent = filmClock(data.timing.duration);
       shell.setAttribute("aria-label", data.title);

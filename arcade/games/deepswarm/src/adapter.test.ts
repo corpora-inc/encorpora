@@ -1,7 +1,11 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { type Deep, freshDeep } from "../../../../dynawalla/games/horde/src/game/deep.ts"
 import { freshProgress, mergeProgress, type Progress, recordRun } from "../../../../dynawalla/games/horde/src/game/progress.ts"
+import { answer, CUES, SOUNDS } from "../../../../dynawalla/games/horde/src/core/band.ts"
+import { type Facts, type ScoreState, stateOf } from "../../../../dynawalla/games/horde/src/core/score.ts"
+import { SCORE } from "../../../parts/music/scores/deepswarm.ts"
 import type { Arcade, Json, LoadResult, ProblemResult, Save, StoreResult } from "../../../kit/src/index.ts"
 import { hostFor, offered, playFor, ProgressStore, playSettings, score } from "./adapter.ts"
 
@@ -270,4 +274,60 @@ test("a run that ends before the save loads keeps both: the late load is merged,
   assert.deepEqual(late.progress.best, { slain: 300, seconds: 500, level: 12 })
   assert.ok(late.progress.runs >= 1)
   assert.equal(cloud.kept()?.best.seconds, 500)
+})
+
+test("a child who wore SHELLY can go back to LUMI, and from CORAL to BUBBLES, on this device and the next", async () => {
+  const cloud = server()
+  const store = new ProgressStore(cloud.saves())
+  await store.load()
+  let mine: Progress = { ...freshProgress(), deep: { ...freshDeep(), cleared: [3, 0, 0, 0, 0, 0], wishes: 5 } }
+  // As the game does it: choose, store, and take back what the store kept.
+  const choose = async (pick: Partial<Deep>) => {
+    const deep = mine.deep as Deep
+    mine = { ...mine, deep: { ...deep, ...pick, picks: deep.picks + 1 } }
+    mine = mergeProgress(mine, await store.store(mine))
+  }
+  await choose({ diver: "shelly", trail: "coral" })
+  assert.equal(mine.deep?.diver, "shelly")
+  await choose({ diver: "lumi" })
+  await choose({ trail: "bubbles" })
+  assert.deepEqual([mine.deep?.diver, mine.deep?.trail], ["lumi", "bubbles"])
+  const next = new ProgressStore(cloud.saves())
+  const there = mergeProgress(freshProgress(), await next.load())
+  assert.deepEqual([there.deep?.diver, there.deep?.trail], ["lumi", "bubbles"])
+})
+
+test("every state, flourish and sound the game says is one the score has", () => {
+  const base: Facts = { mode: "play", shelf: false, problem: false, guardian: false, shining: false, life: 1, crowd: 0, surfaced: false }
+  const states = new Set<ScoreState>()
+  for (const f of [{}, { crowd: 1 }, { life: 0.1 }, { guardian: true }, { shining: true }, { cleared: true }, { problem: true }, { shelf: true }] as Partial<Facts>[]) states.add(stateOf({ ...base, ...f }, "calm"))
+  for (const f of [{ mode: "title" }, { mode: "levelup" }, { mode: "over" }, { mode: "over", risen: true }, { mode: "over", surfaced: true }] as Partial<Facts>[]) states.add(stateOf({ ...base, ...f }, "calm"))
+  assert.equal(states.size, 13)
+  for (const s of states) assert.ok(s in SCORE.states, s)
+  for (const c of Object.values(CUES)) assert.ok(c in SCORE.cues, c)
+  for (const [name] of Object.values(SOUNDS)) assert.ok(name in SCORE.sounds, name)
+})
+
+test("the band answers play: pitch where it means something, and never the same step twice running where it does not", () => {
+  const said: string[] = []
+  const hear = answer({ to: (s) => said.push(`to ${s}`), set() {}, cue: (c) => said.push(`cue ${c}`), sound: (n, how) => said.push(`${n} ${how?.degree}`), stop() {} })
+  hear({ kind: "state", state: "danger", water: 0, depth: 1 })
+  hear({ kind: "act", act: "guardian-comes", weight: 1, pitch: 0 })
+  hear({ kind: "act", act: "gem", weight: 0.2, pitch: 1 })
+  hear({ kind: "act", act: "gem", weight: 0.2, pitch: 0 })
+  for (let i = 0; i < 3; i++) hear({ kind: "act", act: "hit", weight: 0.2, pitch: 0.5 })
+  assert.deepEqual(said, ["to danger", "cue guardian", "gem 11", "gem 0", "hit 0", "hit 1", "hit 2"])
+})
+
+test("a dive stored before a new child's empty save answers is not handed back to be counted again", async () => {
+  const cloud = server()
+  let release = () => {}
+  const gate = new Promise<void>((resolve) => (release = resolve))
+  const slow = cloud.saves()
+  const store = new ProgressStore({ ...slow, load: async () => { await gate; return { ok: true, save: null } } } as Arcade["saves"])
+  const loading = store.load()
+  await store.store(recordRun(freshProgress(), { slain: 40, seconds: 60, level: 3 }).progress)
+  release()
+  assert.deepEqual(await loading, freshProgress())
+  assert.equal(cloud.kept()?.slain, 40)
 })

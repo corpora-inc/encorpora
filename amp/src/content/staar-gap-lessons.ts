@@ -106,7 +106,7 @@ export const staarGapMethods: Record<string, ProblemMethod> = {
       "Keep the order of the units. 63 miles in 7 hours is 9 miles per hour, not 9 hours per mile.",
   },
   "staar-story-model-choice": {
-    goal: "Choose the equation or expression that fits a story, or the one that does not.",
+    goal: "Choose the equation that fits a story, or the one that does not.",
     intuition:
       "An equation is a number sentence that says two amounts are equal, using the sign $=$. A letter such as $n$ stands for a number the story does not tell. To write a story as an equation, say what each group or part is. Equal groups multiply, and joining parts add. Times and divide facts come in families: if $4\\times n=36$, then $36\\div4=n$ and $36\\div n=4$.",
     senses: {
@@ -218,7 +218,7 @@ export const staarGapMethods: Record<string, ProblemMethod> = {
       "A raise is the extra amount, not the new salary. Add the raise to the old salary only when the question asks for the new pay.",
   },
   "staar-measure-chains": {
-    goal: "Chain perimeter and area: find a missing side first, or work with decimal sides and a square.",
+    goal: "Chain perimeter and area: find a missing side first, add decimal sides, or start from a square.",
     intuition:
       "Perimeter is the distance all the way around a shape: add all its side lengths. Area is the space a shape covers, counted in unit squares, squares with sides 1 unit long. A rectangle's area is its length times its width. When one is given and the other is asked, find a missing side first. A square has 4 equal sides, so its perimeter divided by 4 is one side.",
     senses: {
@@ -240,9 +240,9 @@ export const staarGapMethods: Record<string, ProblemMethod> = {
       "Area is not the perimeter. After you find a side from the perimeter, multiply length times width for the area.",
   },
   "staar-multistep-stories": {
-    goal: "Solve a two-step story with whole numbers or units: add then subtract, share then regroup, multiply then divide or convert.",
+    goal: "Solve a two-step story with whole numbers or units: add then subtract, share then regroup, multiply then divide, or change units.",
     intuition:
-      "A two-step story needs a first answer before you can answer the question. Find the amount the story does not say straight out. Write it down. Then use it in the second step. Some stories use decimals: 0.25 liter means 25 hundredths of a liter, which is a quarter of a liter.",
+      "A two-step story needs a first answer before you can answer the question. Find the amount the story does not say straight out. Write it down. Then use it in the second step. When a story uses two units, such as liters and milliliters, write everything in one unit first. 1 liter is 1,000 milliliters.",
     senses: { unit: "unit", units: "unit", part: "part" },
     noLink: ["change", "changes"],
     terms: [
@@ -400,7 +400,7 @@ export const staarGapPrinciples: Record<string, string> = {
   "staar-ratio-statements":
     "For positive amounts $a$ and $b$, the ratios $a:b$ and $ka:kb$ are equivalent for any number $k>0$ ($k$ greater than 0). If two parts are in the ratio $a:b$ and the total is $T$, the first part is $\\frac{a}{a+b}\\times T$. A unit rate is $a\\div b$, the amount of the first quantity for 1 unit of the second.",
   "staar-story-model-choice":
-    "If 5 equal groups of $n$ make 60, then $5\\times n=60$, $60\\div5=n$ and $60\\div n=5$. If parts 6.50, 3.25 and $p$ make 12, then $6.50+3.25+p=12$. With letters, $g$ equal groups of $n$ that make $T$ give $g\\times n=T$. An equation fits a story when it does what the story does and is true for the story's numbers.",
+    "If 5 equal groups of $n$ make 60, then $5\\times n=60$, $60\\div5=n$ and $60\\div n=5$. If parts 6, 3 and $p$ make 12, then $6+3+p=12$. With letters, $g$ equal groups of $n$ that make $T$ give $g\\times n=T$. An equation fits a story when it does what the story does and is true for the story's numbers.",
   "staar-rate-equation-choice":
     "At 1.5 pounds per day, 120 days use $1.5\\times120=180$ pounds. With letters, at a steady rate $k$ for each unit, $x$ units give $y=k\\times x$. If $D$ units give a total $T$, the rate is $k=T\\div D$, where $D$ is not 0.",
   "staar-order-decimals":
@@ -668,7 +668,7 @@ export const staarGapLessons: Lesson[] = [
     templateIds: ["staar-story-model-choice", "staar-rate-equation-choice"],
     objectives: [
       "Choose an equation for a story with one unknown number.",
-      "Tell which equation or expression does not fit.",
+      "Tell which equation does not fit.",
       "Choose the equation for an amount that grows at a steady rate.",
     ],
     intuition: [
@@ -681,13 +681,13 @@ export const staarGapLessons: Lesson[] = [
     ],
     workedExample: {
       prompt:
-        "Eli buys a book for 6.50 dollars and a map for 3.25 dollars. He also buys a pen. He spends 12 dollars in all. Let $p$ be the price of the pen. Write an equation.",
+        "Eli buys a book for 6 dollars and a map for 3 dollars. He also buys a pen. He spends 12 dollars in all. Let $p$ be the price of the pen. Write an equation.",
       steps: [
-        "6.50 dollars is 6 dollars and 50 cents, and 3.25 dollars is 3 dollars and 25 cents. Eli buys three things, so the three prices add up to the total he spends.",
-        "The book is 6.50 and the map is 3.25. The pen's price is unknown, so call it $p$.",
-        "He spends 12 in all, so the three prices add to 12: $6.50+3.25+p=12$.",
+        "Eli buys three things, so the three prices add up to the total he spends.",
+        "The book is 6 and the map is 3. The pen's price is unknown, so call it $p$.",
+        "He spends 12 in all, so the three prices add to 12: $6+3+p=12$.",
       ],
-      answer: "$6.50+3.25+p=12$",
+      answer: "$6+3+p=12$",
     },
     closingSections: [
       method("Test with the story's number", [

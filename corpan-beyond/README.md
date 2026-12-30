@@ -8,9 +8,8 @@ teaches, personalized by each learner's native language and every language
 they already know.
 
 It is a standalone product directory. It changes nothing in `corpan/` or
-`amp/`, imports no code from them, and nothing imports it. Corpán (the live
-app) continues untouched; Corpán Beyond is where the next-generation learning
-system is built until it is ready to be consumed.
+`amp/`, imports no code from them, and nothing imports it. The live Corpán
+app does not depend on it.
 
 ## What it is
 
@@ -46,10 +45,10 @@ the same parameter packs.
 
 ## Status
 
-Development preview. This directory contains the architecture, the build
-plan, and the core schema package. Inventory and scaffolding here do not
-establish instruction, assessment, or learning outcomes; claims about
-efficacy are governed by the evidence rules in [AGENTS.md](AGENTS.md).
+In development, and used by no product. The engines and the first parameter packs, for
+English, are here; no app hosts them. Inventory and scaffolding do not establish
+instruction, assessment, or learning outcomes; claims about efficacy are governed by the
+evidence rules in [AGENTS.md](AGENTS.md).
 
 ## Develop
 
@@ -72,5 +71,8 @@ corpan-beyond/
     plan.md           the phased build plan
   packages/
     schema/           core types: profiles, cells, packs, telemetry, evidence
+    engine-*/         one teaching engine each
+    personalization/  profile and packs merged into one plan
+    telemetry/        the append-only event log
   data/               parameter packs and transfer-matrix cells (text form)
 ```

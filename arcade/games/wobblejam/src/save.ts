@@ -6,13 +6,18 @@ import { ARENA_ORDER, type ArenaId } from "./sim/arenas.ts"
 import { RIVAL_ORDER } from "./sim/cast.ts"
 import { PERKS, type Perk } from "./sim/sim.ts"
 
-export type ModeId = "scramble" | "buddies" | "boss" | "splash" | "daily"
-export const MODE_ORDER: readonly ModeId[] = ["scramble", "buddies", "boss", "splash", "daily"]
+/** `duel`: one rival alone, who becomes a friend when beaten. `cup`: the Jam Cup, rung after rung, no end. */
+export type ModeId = "scramble" | "buddies" | "boss" | "splash" | "daily" | "duel" | "cup"
+export const MODE_ORDER: readonly ModeId[] = ["scramble", "buddies", "boss", "splash", "daily", "duel", "cup"]
+/** Who can become a friend, by bit in `friends`: the rivals in order, then Big Wob. */
+export const FRIEND_ORDER = ["gobbo", "fizz", "bonko", "clank", "zigzag", "gloop", "snoot", "wob"] as const
+export type FriendId = (typeof FRIEND_ORDER)[number]
 
 export type RivalRecord = { beats: number; lost: number; met: number }
 
+/** 2 added friends, duels, the cup and a round left part-way; a save of version 1 has none of them yet. */
 export type SaveData = {
-  v: 1
+  v: 2
   /** Rounds finished (the first round counts). */
   rounds: number
   wins: number
@@ -49,10 +54,19 @@ export type SaveData = {
   nemesis: string
   /** Things shown once (bits). */
   seen: number
+  /** Rivals beaten in their duel: friends for good (bits, FRIEND_ORDER). */
+  friends: number
+  /** Per rival: duels lost so far, and the round count at the last one. */
+  duels: Record<string, { t: number; at: number }>
+  /** The Jam Cup: rungs won, and tries lost on the next. */
+  cup: number
+  cupTry: number
+  /** A round left part-way, to come back to (see game/held.ts), or null. */
+  held: unknown
 }
 
 export const emptySave = (): SaveData => ({
-  v: 1,
+  v: 2,
   rounds: 0,
   wins: 0,
   stars: 0,
@@ -78,6 +92,11 @@ export const emptySave = (): SaveData => ({
   sinceCrate: 0,
   nemesis: "",
   seen: 0,
+  friends: 0,
+  duels: {},
+  cup: 0,
+  cupTry: 0,
+  held: null,
 })
 
 const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
@@ -132,6 +151,14 @@ export function readSave(data: unknown): SaveData {
   save.sinceCrate = int(d["sinceCrate"], 99)
   save.nemesis = RIVAL_ORDER.includes(d["nemesis"] as never) ? (d["nemesis"] as string) : ""
   save.seen = int(d["seen"], 2 ** 30)
+  save.friends = int(d["friends"], 2 ** FRIEND_ORDER.length - 1)
+  for (const id of FRIEND_ORDER) {
+    const r = rec(rec(d["duels"])[id])
+    if (Object.keys(r).length > 0) save.duels[id] = { t: int(r["t"], 999), at: int(r["at"]) }
+  }
+  save.cup = int(d["cup"], 1e6)
+  save.cupTry = int(d["cupTry"], 999)
+  save.held = Object.keys(rec(d["held"])).length > 0 ? d["held"] : null
   return save
 }
 
@@ -173,5 +200,15 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
   out.crates = max(mine.crates, theirs.crates)
   out.seen = mine.seen | theirs.seen
+  out.friends = mine.friends | theirs.friends
+  out.duels = { ...theirs.duels }
+  for (const [id, r] of Object.entries(mine.duels)) {
+    const o = theirs.duels[id]
+    out.duels[id] = o ? { t: max(r.t, o.t), at: max(r.at, o.at) } : { ...r }
+  }
+  out.cup = max(mine.cup, theirs.cup)
+  out.cupTry = mine.cup === theirs.cup ? max(mine.cupTry, theirs.cupTry) : mine.cup > theirs.cup ? mine.cupTry : theirs.cupTry
+  // A round left part-way belongs to the save it was part of: never one already finished elsewhere.
+  out.held = mine.held ?? (theirs.rounds >= mine.rounds ? theirs.held : null)
   return out
 }

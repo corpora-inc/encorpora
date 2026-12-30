@@ -1,3 +1,9 @@
+import {
+  directions,
+  groupShares,
+  jointComparison,
+} from "./scene/chance-walkthroughs";
+import { conic } from "./trig-walkthroughs";
 import { withClauseVariants } from "./clause-variants";
 import { nounFor, article } from "./agreement";
 import type {
@@ -118,6 +124,7 @@ export const geometryRequirementGapTemplates: readonly TemplateMetadata[] = [
 
 type Wrong = { label: string; feedback: string };
 type Built = {
+  walkthrough?: Scene;
   variant: string;
   prompt: string;
   figure?: SemanticFigure;
@@ -902,6 +909,26 @@ function conditionalEveryday(r: Random): Built {
   if (variant === "words-to-notation" || variant === "notation-to-words") {
     const p = r(2, 18) * 5;
     const kind = pick(r, ["a-given-b", "b-given-a", "both", "a"] as const);
+    const bars = () =>
+      groupShares(
+        kind === "a-given-b"
+          ? "A"
+          : kind === "b-given-a"
+            ? "B"
+            : kind === "both"
+              ? "Both"
+              : "A",
+        [
+          [
+            kind === "a-given-b"
+              ? "Group B"
+              : kind === "b-given-a"
+                ? "Group A"
+                : "Everyone",
+            p,
+          ],
+        ],
+      );
     const notation = {
       "a-given-b": `P(A\\mid B)`,
       "b-given-a": `P(B\\mid A)`,
@@ -936,6 +963,7 @@ function conditionalEveryday(r: Random): Built {
         M(`${notation[k]}=${dec(p)}`);
       return {
         variant,
+        walkthrough: bars(),
         prompt: `${events} Which expression states: "${sentence[kind]}"`,
         hint: `Decide which group the ${pct(p)} is taken of: everyone, only those ${s.rel} ${s.aWho}, or only those ${s.rel} ${s.bWho}. The event that defines the group goes after the vertical bar in $P(\\cdot\\mid\\cdot)$.`,
         explanation: [
@@ -956,6 +984,7 @@ function conditionalEveryday(r: Random): Built {
     const wordsOf = (k: (typeof kinds)[number]) => sentence[k];
     return {
       variant,
+      walkthrough: bars(),
       prompt: `${events} If $${notation[kind]}=${dec(p)}$, which statement is true?`,
       hint: `In $P(X\\mid Y)$ the event after the bar, $Y$, names the group you restrict to. Read the given probability ${dec(p)} as "among ... , the share that ...".`,
       explanation: [
@@ -984,6 +1013,7 @@ function conditionalEveryday(r: Random): Built {
       M(`P(A\\mid B)=${x},\\ P(B\\mid A)=${y}`);
     return {
       variant,
+      walkthrough: directions(nA, nB, both),
       prompt: `${events} Of ${total} ${s.group}, ${nA} ${s.aWho}, ${nB} ${s.bWho}, and ${both} do both. Which pair of probabilities is correct?`,
       hint: `$P(A\\mid B)$ looks only at the ${nB} ${s.group} ${s.rel} ${s.bWho}; $P(B\\mid A)$ looks only at the ${nA} ${s.rel} ${s.aWho}. Use ${both} as the count in both, over the right group size.`,
       explanation: [
@@ -1035,6 +1065,7 @@ function conditionalEveryday(r: Random): Built {
     const prodText = `${d(pa)}\\times${d(pb)}=${d(product)}`;
     return {
       variant,
+      walkthrough: jointComparison(pa, pb, joint),
       prompt: `${events} Suppose ${stated}. Are $A$ and $B$ independent?`,
       hint: `Independent events satisfy $P(A\\cap B)=P(A)\\,P(B)$. Multiply $P(A)=${d(pa)}$ by $P(B)=${d(pb)}$ and compare with the given $P(A\\cap B)$.`,
       explanation: [
@@ -1108,6 +1139,10 @@ function conditionalEveryday(r: Random): Built {
   ];
   return {
     variant,
+    walkthrough: groupShares("A", [
+      ["Everyone", p],
+      ["Group B", q],
+    ]),
     prompt: `Overall, ${pct(p)} of ${s.group} ${s.aWho}. Among ${s.group} ${s.rel} ${s.bWho}, ${pct(q)} ${s.aWho}. Let $A$ be the event "${s.a}" and $B$ the event "${s.b}". Are $A$ and $B$ independent, and if not, how does $B$ change the chance of $A$?`,
     hint: `Compare the overall rate ${pct(p)} with the rate ${pct(q)} among those ${s.rel} ${s.bWho}. Independence means these are equal; if they differ, the direction of the difference tells how the condition shifts the chance.`,
     explanation: [
@@ -2003,6 +2038,7 @@ function conicFoci(r: Random): Built {
     const eq = conicEq(a * a, b * b, "+", vertical);
     // Larger denominator under the variable of the major axis.
     return {
+      walkthrough: conic(0, 0, a, b, "ellipse", vertical, true),
       variant,
       prompt: `Find the foci of the ellipse $${eq}$.`,
       hint: `The larger denominator, ${a * a}, is $a^2$ and the smaller, ${b * b}, is $b^2$. For an ellipse the focal distance $c$ from the center satisfies a relation with $a^2$ and $b^2$; the foci lie on the longer axis.`,
@@ -2055,6 +2091,7 @@ function conicFoci(r: Random): Built {
     const c = sqrtTex(c2);
     const eq = conicEq(a * a, b * b, "-", vertical);
     return {
+      walkthrough: conic(0, 0, a, b, "hyperbola", vertical, true),
       variant,
       prompt: `Find the foci of the hyperbola $${eq}$.`,
       hint: `The denominator of the positive term, ${a * a}, is $a^2$, and the other denominator, ${b * b}, is $b^2$. Find the focal distance $c$ from a relation among $a^2$, $b^2$ and $c^2$; the foci lie on the axis of the positive term.`,
@@ -2110,6 +2147,7 @@ function conicFoci(r: Random): Built {
     const eq = (first: number, second: number) =>
       M(conicEq(first, second, "+", vertical));
     return {
+      walkthrough: conic(0, 0, a, Math.sqrt(b2), "ellipse", vertical, true),
       variant,
       prompt: `An ellipse centered at the origin has foci ${fociText}. For every point on it, the sum of the distances to the two foci is ${2 * a}. Which equation describes the ellipse?`,
       hint: `The constant sum of the distances, ${2 * a}, equals $2a$, the length of the major axis, so you can find $a$; the foci give $c=${c}$. Then use the relation among $a$, $b$ and $c$ for an ellipse to find $b^2$. The major axis lies along the line through the foci.`,
@@ -2161,6 +2199,7 @@ function conicFoci(r: Random): Built {
     const eq = (first: number, second: number, sign: "+" | "-" = "-") =>
       M(conicEq(first, second, sign, vertical));
     return {
+      walkthrough: conic(0, 0, a, Math.sqrt(b2), "hyperbola", vertical, true),
       variant,
       prompt: `A hyperbola centered at the origin has foci ${fociText}. For every point on it, the difference of the distances to the two foci is ${2 * a} in absolute value. Which equation describes the hyperbola?`,
       hint: `The constant difference of the distances, ${2 * a}, equals $2a$, so you can find $a$; the foci give $c=${c}$. Then use the relation among $a$, $b$ and $c$ for a hyperbola to find $b^2$. The positive term goes with the axis that contains the foci.`,
@@ -2210,6 +2249,7 @@ function conicFoci(r: Random): Built {
   const through = vertical ? `$(${b},0)$` : `$(0,${b})$`;
   const num = (n: number) => M(`${n}`);
   return {
+    walkthrough: conic(0, 0, a, b, "ellipse", vertical, true),
     variant,
     prompt: `An ellipse centered at the origin has foci ${foci} and passes through ${through}. What is the constant sum of the distances from a point on the ellipse to the two foci?`,
     hint: `The sum is the same for every point of the ellipse, so use the given point. Find its distance to each focus: they form two congruent right triangles with legs ${c} and ${b}.`,
@@ -2701,6 +2741,7 @@ export function geometryRequirementGapCase(
     correctLabel: built.correct,
     problem: assemble(template, seed, r, {
       prompt: built.prompt,
+      walkthrough: built.walkthrough,
       ...(built.figure ? { figure: built.figure } : {}),
       answer: "",
       hint: built.hint,

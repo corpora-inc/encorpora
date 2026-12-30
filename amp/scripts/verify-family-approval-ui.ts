@@ -61,7 +61,7 @@ const argument = (name: string) => {
 const webPort = Number(argument("--port") ?? 4432);
 const apiPort = webPort + 1;
 const origin = `http://127.0.0.1:${webPort}`;
-const committed = "docs/reviews/family-approval";
+const committed = process.env.AMP_UI_REVIEW ?? "docs/reviews/family-approval";
 const scratch = "artifacts/family-approval";
 await mkdir(committed, { recursive: true });
 await mkdir(scratch, { recursive: true });
@@ -253,7 +253,10 @@ async function groupStudents(page: Page) {
     .getByRole("heading", { name: "From other families", level: 2 })
     .waitFor();
 }
-const anaRow = (page: Page) => page.locator("[data-approval]").first();
+/** Ana's row: whoever needs something is listed first, and JR, whose parent
+ * isn't invited, is the other one. */
+const anaRow = (page: Page) =>
+  page.locator('[data-approval]:not([data-approval="unnamed"])');
 
 async function journey(
   browser: Browser,

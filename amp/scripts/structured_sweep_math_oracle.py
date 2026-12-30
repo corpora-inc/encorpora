@@ -322,6 +322,17 @@ def _derive_similar(public):
     pre = {s: v for s, v in sides.items() if s <= set(a)}
     img = {s: v for s, v in sides.items() if s <= set(b)}
     require(len(pre) == 3 and len(img) == 1, "Three sides and one image side")
+    # From version 2 the triangle can be drawn: the law of cosines turns its
+    # sides into the stated angles, to the nearest degree. Version 1 drew the
+    # angles apart from the sides, and its saved problems still replay.
+    if public.get("templateVersion", 1) >= 2:
+        require("to the nearest degree" in p, "Rounded angles say so")
+        for corner in a:
+            across = float(pre[frozenset(set(a) - {corner})])
+            u, v = (float(x) for s, x in pre.items() if corner in s)
+            require(across < u + v and u < across + v and v < across + u, "Triangle inequality")
+            degrees = math.degrees(math.acos((u * u + v * v - across * across) / (2 * u * v)))
+            require(abs(degrees - float(angs[corner])) <= 0.5, "Stated angles match the stated sides")
     to_pre = dict(zip(b, a))
     (is_, iv), = img.items()
     k = iv / pre[frozenset(to_pre[c] for c in is_)]

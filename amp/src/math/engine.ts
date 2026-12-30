@@ -30,8 +30,14 @@ import {
   versionGatedAxes,
   withClientFigures,
   withTemplateVersion,
+  wordingSince,
 } from "./variation/axes";
-import { gradePointPlot, normalizePointPlot } from "./point-plot";
+import { quadraticExtreme } from "./quadratic-extreme";
+import {
+  gradePointPlot,
+  needsPointPlotV2,
+  normalizePointPlot,
+} from "./point-plot";
 import { gradeLinePlotBuild, normalizeLinePlotBuild } from "./line-plot-build";
 import {
   gradeUnitSquareMarking,
@@ -441,6 +447,7 @@ import { familyRegistry } from "../families/registry";
 import { clauseVariantProblem } from "./clause-gap";
 import { createHash } from "node:crypto";
 import { makeTenHops } from "./scene/explanations";
+import { plainEntry } from "./answer-format";
 import { mathLabel, polish } from "./polish";
 import { normalizeTrailingMath } from "../content/prompt-structure";
 import type {
@@ -467,7 +474,7 @@ export type {
 export const baseTemplates: readonly TemplateMetadata[] = [
   {
     id: "count-objects",
-    version: 2,
+    version: 4,
     reprintsFrom: 1,
     title: "Count objects",
     skillId: "count-to-20",
@@ -546,11 +553,13 @@ export const baseTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "quadratic-vertex",
-    version: 1,
-    title: "Quadratic minimum",
+    version: 2,
+    reprintsFrom: 1,
+    title: "Quadratic minimum or maximum",
     skillId: "quadratic-minimum",
     gradeBand: "9–12",
-    description: "Find the minimum value of a quadratic in vertex form.",
+    description:
+      "Find the minimum or maximum value of a quadratic in vertex form or standard form, or the input where it occurs.",
   },
   {
     id: "geometric-sequence",
@@ -730,6 +739,7 @@ export function normalizeAnswer(input: string): string | null {
 export function isValidResponse(
   problem: PublicProblem,
   response: string,
+  entryPolicy?: GeneratedProblem["entryPolicy"],
 ): boolean {
   if (problem.response.kind === "peg-board")
     return normalizePegBoard(problem.response, response) !== null;
@@ -758,7 +768,9 @@ export function isValidResponse(
     return normalizeStructuredWork(problem.response, response) !== null;
   return problem.response.kind === "choice"
     ? problem.response.options.some((option) => option.id === response)
-    : normalizeAnswer(ungroupThousands(response)) !== null;
+    : normalizeAnswer(
+        ungroupThousands(plainEntry(response, problem, entryPolicy)),
+      ) !== null;
 }
 export function gradeAnswer(
   problem: GeneratedProblem,
@@ -820,12 +832,13 @@ export function gradeAnswer(
     return (
       isValidResponse(problem.public, response) && response === problem.answer
     );
-  const answer = normalizeAnswer(ungroupThousands(response));
+  const entry = plainEntry(response, problem.public, problem.entryPolicy);
+  const answer = normalizeAnswer(ungroupThousands(entry));
   if (answer !== null && answer === normalizeAnswer(problem.answer))
     return true;
   return (
     problem.entryPolicy === "sat-spr" &&
-    satSprDecimalAccepted(normalizeAnswer(problem.answer) ?? "", response)
+    satSprDecimalAccepted(normalizeAnswer(problem.answer) ?? "", entry)
   );
 }
 
@@ -1008,6 +1021,16 @@ export function generateProblemFor(
       work.kind === "structured-work" &&
       work.diagram?.kind === "columns" &&
       !responseCapabilities.includes("work-columns-v1")
+    )
+      return generateProblem(
+        templateId,
+        seed,
+        problem.public.templateVersion - 1,
+      );
+    if (
+      work.kind === "point-plot" &&
+      needsPointPlotV2(work) &&
+      !responseCapabilities.includes("point-plot-v2")
     )
       return generateProblem(
         templateId,
@@ -1641,6 +1664,13 @@ function generateRawProblem(
       break;
     }
     case "quadratic-vertex": {
+      if (wordingSince(2)) {
+        ({ prompt, answer, hint, explanation, variant } = quadraticExtreme(
+          seed,
+          r,
+        ));
+        break;
+      }
       const a = r(1, 5),
         h = r(1, 12),
         k = r(1, 20);

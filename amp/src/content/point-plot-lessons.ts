@@ -93,6 +93,7 @@ const entries: Entry[] = [
     method: [
       "Start at the origin. Move along the $x$-axis by the first coordinate: right if positive, left if negative.",
       "From there, move up for a positive second coordinate or down for a negative one, and place the point.",
+      "Check how far apart the gridlines are. When they are half a unit apart, 1 unit is two spaces and $\\frac{1}{2}$ is one space.",
       "A coordinate of 0 means no move: $(0, 4)$ is on the $y$-axis and $(-5, 0)$ is on the $x$-axis. Check each placed point against the pair.",
     ],
     watch:

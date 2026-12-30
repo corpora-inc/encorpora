@@ -8,7 +8,7 @@ import { test } from "node:test"
 import { COMMONS, POOL_GUESTS, SPECIES, sparkleAt, sparkleProgress, sparkling, speciesById } from "./dragons.ts"
 import { emptySave, readSave, writeSave } from "./save.ts"
 import { buy, catchFirework, collection, greet, makeWish, move, moveChoices, newState, priceOf, purchases, rates, type State, sparklingSpecies, startSession, tick } from "./state.ts"
-import { earnedForScales, moveNeed } from "./economy.ts"
+import { moveEarned } from "./economy.ts"
 import { found, foundWings, nextWing, WINGS } from "./wings.ts"
 
 /** A place that has moved `n` times, with three stations going. */
@@ -43,14 +43,15 @@ test("a place can be bought only once found; opening it and levels cost pearls; 
   const open = priceOf(s, { kind: "wing", wing: tea })
   assert.ok(open !== null && open > 0)
   assert.ok(purchases(s).some((p) => p.id.kind === "wing"), "the garden is among what can be bought")
-  s.run.pearls = 1e12
+  s.run.pearls = open
   const before = rates(s).average
   assert.ok(buy(s, { kind: "wing", wing: tea }))
   assert.equal(s.run.wl[tea], 1)
   assert.ok(rates(s).average > before, "tea for the line: dragons tip")
+  s.run.pearls = priceOf(s, { kind: "wing", wing: tea }) ?? 0
   assert.ok(buy(s, { kind: "wing", wing: tea }))
   assert.equal(s.run.wl[tea], 2)
-  s.run.earned = earnedForScales(moveNeed(s.mountain, s.scales))
+  s.run.earned = moveEarned(s.mountain, s.run.toll) * 1.01
   assert.ok(move(s, moveChoices(s)[0]?.id ?? ""))
   assert.equal(s.run.wl[tea], 0, "opened again on each mountain")
   assert.ok(found(WINGS[tea] as (typeof WINGS)[number], s.mountain), "and still found")
@@ -59,7 +60,7 @@ test("a place can be bought only once found; opening it and levels cost pearls; 
 test("a pool brings its own guests into the book and pays beside the baths", () => {
   const s = onMountain(3)
   const mud = WINGS.findIndex((w) => w.id === "mud")
-  s.run.pearls = 1e15
+  s.run.pearls = 1e60
   const before = rates(s)
   for (let i = 0; i < 20; i++) buy(s, { kind: "wing", wing: mud })
   const after = rates(s)
@@ -73,7 +74,7 @@ test("a pool brings its own guests into the book and pays beside the baths", () 
 test("a festival night comes round, rushes the springs, and its fireworks can be caught, each once", () => {
   const s = onMountain(7)
   const fest = WINGS.findIndex((w) => w.kind === "festival")
-  s.run.pearls = 1e15
+  s.run.pearls = 1e60
   assert.ok(buy(s, { kind: "wing", wing: fest }))
   assert.equal(catchFirework(s), 0, "no fireworks before the night")
   let started = false

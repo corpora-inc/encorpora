@@ -1,0 +1,24 @@
+/* A button (Button.tsx). What it must do weighs as a rule does; its look weighs nothing (:where), so a theme's variables set it and a product's own
+   class changes it. */
+[data-ui~="button"] { position: relative; box-sizing: border-box; min-width: var(--ui-target); min-height: var(--ui-target); touch-action: manipulation; -webkit-tap-highlight-color: transparent; overflow-wrap: anywhere; }
+[data-ui~="button"][data-kind="main"] { min-height: var(--ui-target-main); }
+[data-ui~="button"][aria-disabled="true"] { cursor: default; }
+[data-ui~="button"][aria-busy="true"] { cursor: progress; }
+/* Busy: its words stay, so it keeps its width; a ring turns over them. With motion reduced the ring stands still. */
+[data-ui~="button"][aria-busy="true"] { color: transparent; }
+[data-ui~="button"][aria-busy="true"] > * { visibility: hidden; }
+[data-ui~="button"][aria-busy="true"]::after { content: ""; position: absolute; top: 50%; left: 50%; width: 1.1em; height: 1.1em; margin: -0.55em 0 0 -0.55em; box-sizing: border-box; border: 2px solid var(--ui-button-ring, var(--ui-ink-2)); border-right-color: transparent; border-radius: 50%; animation: ui-turn 0.8s linear infinite; }
+[data-ui~="button"][data-kind="main"][aria-busy="true"]::after { border-color: var(--ui-on-accent); border-right-color: transparent; }
+@keyframes ui-turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { [data-ui~="button"][aria-busy="true"]::after { animation: none; } }
+
+:where([data-ui~="button"]) { display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-space-2); margin: 0; padding: var(--ui-space-2) var(--ui-space-4); border: 1.5px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-raised); color: var(--ui-ink); font: inherit; font-size: var(--ui-text-body); font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+:where([data-ui~="button"][data-kind="main"]) { border-color: var(--ui-accent); background: var(--ui-accent); color: var(--ui-on-accent); }
+:where([data-ui~="button"][data-kind="quiet"]) { border-color: transparent; background: none; color: var(--ui-accent); }
+:where([data-ui~="button"][aria-disabled="true"]:not([aria-busy="true"])) { border-color: var(--ui-line); background: var(--ui-surface); color: var(--ui-ink-2); }
+:where([data-ui~="button"][data-kind="quiet"][aria-disabled="true"]:not([aria-busy="true"])) { border-color: transparent; background: none; }
+/* Pressed: it answers the finger at once, and moves nothing beside it. */
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-ui~="button"]) { transition: transform var(--ui-motion-fast) var(--ui-ease); }
+  :where([data-ui~="button"]:active:not([aria-disabled="true"])) { transform: scale(0.97); }
+}

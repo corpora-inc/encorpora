@@ -127,8 +127,7 @@ export function PitchPage() {
                 column); where it can't, the one place it may break is after
                 "=": the words before it are held together. */}
             <h1 id="pitch-title" className={styles.title}>
-              <span className={styles.titleHold}>AMP + effort =</span>{" "}
-              mastery.
+              <span className={styles.titleHold}>AMP + effort =</span> mastery.
             </h1>
             <p className={styles.lede}>
               The learner puts in the time. AMP chooses every next math problem,
@@ -189,6 +188,16 @@ export function PitchPage() {
         )}
         <section className={styles.details} aria-labelledby="pitch-year">
           <h2 id="pitch-year">Everything you need for math education</h2>
+          <p className={styles.schoolsLede}>
+            In every plan. Free in the{" "}
+            <PitchLink
+              place={{ to: "/research/pilot" }}
+              className={styles.inlineLink}
+            >
+              AMP study
+            </PitchLink>
+            .
+          </p>
           <ul className={styles.checklist}>
             <li>Unlimited adaptive practice, counting through precalculus</li>
             <li>Every K–12 Common Core skill, and more</li>
@@ -197,7 +206,7 @@ export function PitchPage() {
             </li>
             <li>A growing library of lesson videos</li>
             <li>Unlimited printable workbooks, made for each learner</li>
-            <li>Progress you can see on phone, tablet and computer</li>
+            <li>Progress you can see on any device</li>
           </ul>
         </section>
         <div
@@ -288,9 +297,7 @@ export function PitchPage() {
               <li>Who needs you today, and which students share a gap</li>
               <li>Suggested grades, with the evidence behind each one</li>
               <li>Active time and progress by student, day and skill</li>
-              <li>
-                School and district overviews, from one class to every school
-              </li>
+              <li>School and district overviews</li>
               {/* A non-breaking hyphen and space (billing/guarantee.ts):
                   "30‑day" never splits, and "pilot" never sits alone. */}
               <li>{"Get started today with a free 30‑day pilot"}</li>
@@ -321,7 +328,7 @@ export function PitchPage() {
             />
             <img
               src={schoolLearnerLight}
-              alt="A student's progress page: a likely grade range and best estimate in every area of math, from numbers and fractions to algebra, geometry and data, against their grade."
+              alt="A student's progress page: a likely grade range in every area of math."
               width={980}
               height={1250}
               loading="lazy"

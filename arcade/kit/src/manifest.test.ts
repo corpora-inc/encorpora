@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { DEFAULT_BUDGET, ORIENTATIONS, STAGES, budgetOf, burnRateOf, featuresOf, onShelf, parseManifest } from "./manifest.ts"
+import { DEFAULT_BUDGET, ORIENTATIONS, STAGES, budgetOf, burnRateOf, featuresOf, onPublicShelf, onShelf, parseManifest } from "./manifest.ts"
 
 /** The smallest manifest that is valid. Each test breaks one thing. */
 const valid = () => ({
@@ -175,10 +175,45 @@ test("a shelf carries internal, panel and released games: never the sample or a 
   assert.deepEqual(shelved, ["internal", "panel", "released"])
 })
 
+test("pilot may be left out, and is true or false when written", () => {
+  assert.deepEqual(problemsOf(valid()), [])
+  assert.deepEqual(problemsOf({ ...valid(), pilot: true }), [])
+  assert.deepEqual(problemsOf({ ...valid(), pilot: 1 }), ["pilot must be true or false"])
+})
+
+test("bar and music may be left out, and are true or false when written", () => {
+  assert.deepEqual(problemsOf({ ...valid(), music: true }), [])
+  assert.deepEqual(problemsOf({ ...valid(), music: 1 }), ["music must be true or false"])
+  assert.deepEqual(problemsOf({ ...valid(), bar: true }), [])
+  assert.deepEqual(problemsOf({ ...valid(), bar: "yes" }), ["bar must be true or false"])
+})
+
+test("a small control is excused by its words, with a reason", () => {
+  assert.deepEqual(problemsOf({ ...valid(), smallTargets: [{ label: "Card", reason: "Fanned cards overlap; the top one is whole." }] }), [])
+  assert.deepEqual(problemsOf({ ...valid(), smallTargets: [{ label: "Card" }] }), ["smallTargets[0].reason must say why the control is smaller than 44 px"])
+  assert.deepEqual(problemsOf({ ...valid(), smallTargets: [{ label: "", reason: "r", px: 3 }] }), [
+    "smallTargets[0] has an unknown field px",
+    "smallTargets[0].label must be the control's words or aria-label",
+  ])
+  assert.match(problemsOf({ ...valid(), smallTargets: [] }).join(), /leave it out for none/)
+})
+
 test("stress is written out, true or false, and a missing one says what to write", () => {
   assert.deepEqual(problemsOf({ ...valid(), stress: true }), [])
   assert.deepEqual(problemsOf({ ...valid(), stress: false }), [])
   assert.match(problemsOf({ ...valid(), stress: "yes" }).join(), /stress must be true or false/)
   const { stress: _gone, ...rest } = valid()
   assert.deepEqual(problemsOf(rest), ['stress is missing: write "stress": false if the game has no heaviest-load mode'])
+})
+
+test("the web gets a game only when it says public and a shelf carries it: never the sample", () => {
+  const open = (stage: (typeof STAGES)[number], given?: boolean) => {
+    const parsed = parseManifest({ ...valid(), stage, ...(given === undefined ? {} : { public: given }) })
+    assert.equal(parsed.ok, true, stage)
+    return parsed.ok && onPublicShelf(parsed.manifest)
+  }
+  assert.deepEqual(STAGES.filter((stage) => open(stage, true)), ["internal", "panel", "released"])
+  assert.deepEqual(STAGES.filter((stage) => open(stage)), [], "left out is not public, whatever the stage")
+  assert.deepEqual(STAGES.filter((stage) => open(stage, false)), [])
+  assert.match(problemsOf({ ...valid(), public: "yes" }).join(), /public must be true or false/)
 })

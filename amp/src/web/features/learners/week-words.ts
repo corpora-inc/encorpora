@@ -27,9 +27,35 @@ export function lastPracticed(day: string, today: string) {
   return DAY.format(new Date(`${day}T12:00:00Z`));
 }
 
+/** The same, inside a sentence: "today", "yesterday", "Nov 3". */
+export const lastPracticedOn = (day: string, today: string) =>
+  lastPracticed(day, today).replace(/^(Today|Yesterday)$/, (word) =>
+    word.toLowerCase(),
+  );
+
 /** A practiced learner's week with nothing in it yet: one quiet line, never
  * "None" (the same words on a family's Today and a child's page). */
 export const QUIET_WEEK = "No practice yet this week";
+
+/** The Monday of a plain calendar day, as the server counts a week
+ * (schools/today.ts `weekStart`). */
+const weekStart = (day: string) =>
+  new Date(at(day) - ((new Date(at(day)).getUTCDay() + 6) % 7) * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+
+/**
+ * A week with nothing in it yet, in a sentence, with the day they last
+ * practiced when that was before this week. A day inside it is left unsaid:
+ * practice that was only opened (no answer, not a tenth of a minute) dates
+ * the day and adds nothing to the week, and the line read "No practice yet
+ * this week. Last practiced today."
+ */
+export function quietWeekWords(last: string, today: string) {
+  return last >= weekStart(today)
+    ? `${QUIET_WEEK}.`
+    : `${QUIET_WEEK}. Last practiced ${lastPracticedOn(last, today)}.`;
+}
 
 /** A week's figure for a learner who has practiced before: minutes over
  * problems, or null for a week with nothing in it yet (QUIET_WEEK). */
@@ -61,15 +87,22 @@ export function practiceTime(entry: Interval): string | null {
 
 /**
  * What a chart column offers about its interval, the one rule for every
- * practice-time chart (a child's page, a week): its detail on hover, tap
- * and keyboard focus (TipZone reads `data-tip`). An interval still ahead (a
- * day after today) has happened to no one yet: it keeps its place in the
- * row but has no detail, no tip and no focus stop.
+ * practice-time chart (a child's page, a week): its detail on hover, on a
+ * finger's press or slide along the chart, and on the arrow keys (TipZone
+ * reads `data-tip`; the chart's row carries `tipRow`, and is the one focus
+ * stop and the one target: a day's column is 13 px wide on a narrow phone).
+ * An interval still ahead (a day after today) has happened to no one yet:
+ * it keeps its place in the row but has no detail and no tip.
  */
 export function intervalDetail(text: string, ahead = false) {
   return ahead
     ? ({ "aria-hidden": true, "data-ahead": "" } as const)
-    : ({ tabIndex: 0, "aria-label": text, "data-tip": text } as const);
+    : ({
+        // An image with a name: a bare box may not carry one (WCAG 4.1.2).
+        role: "img",
+        "aria-label": text,
+        "data-tip": text,
+      } as const);
 }
 
 /** Right answers as a whole percent of the problems answered; null before
@@ -113,9 +146,10 @@ export function weekDays(
   });
 }
 
-/** Whether a day had any practice. */
-export const practiced = (day: { minutes: number; problems: number }) =>
-  day.minutes > 0 || day.problems > 0;
+/** Whether a day or a week had any practice: any time at all, or any answer
+ * (a few quick ones round to 0 minutes). */
+export const practiced = (day: { minutes: number; problems?: number }) =>
+  day.minutes > 0 || (day.problems ?? 0) > 0;
 
 /** "Mon", "Tue"… for a day. */
 export const weekdayName = (day: string) =>

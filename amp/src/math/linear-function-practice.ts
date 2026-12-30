@@ -1,3 +1,4 @@
+import { rateTable } from "./scene/measurement-walkthroughs";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { formula } from "./polish";
 import {
@@ -676,6 +677,7 @@ function averageRateFormula(r: Random): Case {
     return {
       prompt: `A function $f$ has f(${n(p0)}) = ${n(fp)} and f(${n(q0)}) = ${n(fq)}. What is the average rate of change of $f$ from x = ${n(p0)} to x = ${n(q0)}?`,
       answer: ans,
+      walkthrough: rateTable(p0, q0, fp, fq),
       explanation: [
         `$f(${n(p0)}) = ${n(fp)}$, read "$f$ of ${n(p0)}", means the output of $f$ is ${n(fp)} when the input $x$ is ${n(p0)}.`,
         `The average rate of change tells how much the output changes, on average, for each 1 that $x$ increases. It is the change in output divided by the change in input.`,
@@ -734,6 +736,7 @@ function averageRateFormula(r: Random): Case {
   return {
     prompt: context,
     answer: ans,
+    walkthrough: rateTable(p0, q0, fp, fq),
     explanation: [
       `The average rate of change is the change in output divided by the change in input. It tells how much $${name}$ changes, on average, for each 1 that $${v}$ increases.`,
       `First find the output at each end. Substitute each input for $${v}$ in the rule: $${name}(${n(q0)}) = ${sub(q0)} = ${n(fq)}$.`,

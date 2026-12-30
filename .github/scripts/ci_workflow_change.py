@@ -44,6 +44,9 @@ REF = re.compile(r'needs\.changes\.outputs\.(\w+)')
 SET_OUTPUT = re.compile(r"^\s*set_output (\w+) '[^']*'\s*$")
 OUTPUT = re.compile(r'^      (\w+): \$\{\{ steps\.filter\.outputs\.(\w+) \}\}\s*$')
 UNGATED = {'ci-gate'}
+# Outputs that narrow an area rather than being one: a job that reads the
+# narrower one is that area's.
+NARROWS = {'arcade_games': 'arcade'}
 STEP = re.compile(r'^      -(\s|$)')
 JOB_KEY = re.compile(r'^ {0,4}\S')
 NEEDS = re.compile(r'^    needs:(.*)$')
@@ -162,7 +165,7 @@ def affected(base_text, head_text):
             seen.add(dependency)
             reads |= set(REF.findall('\n'.join(lines(dependency))))
             pending |= needs(lines(dependency))
-        for read in reads:
+        for read in {NARROWS.get(read, read) for read in reads}:
             if read in filters:
                 areas.add(read)
             elif read in declared:

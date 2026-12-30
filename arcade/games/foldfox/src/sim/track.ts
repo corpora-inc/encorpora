@@ -8,6 +8,13 @@ import { Rng } from "./rng.ts"
 export type PowerKind = "plane" | "fan" | "crane" | "gold"
 export const POWERS: readonly PowerKind[] = ["plane", "fan", "crane", "gold"]
 
+/** What a sheet of paper folds into: each a way to go. */
+export type Form = "plane" | "boat" | "hopper"
+export const FORMS: readonly Form[] = ["plane", "boat", "hopper"]
+
+/** A sheet of paper hung across the road: whoever reaches it folds it. */
+export type Sheet = { readonly z: number; readonly form: Form; taken: boolean }
+
 /** A star, or (`pal`) a piece of a paper pal: one a land, on a risky line. */
 export type Star = { readonly z: number; readonly lane: number; readonly y: number; taken: boolean; readonly pal?: true }
 export type Item = { readonly z: number; readonly lane: number; readonly y: number; readonly kind: PowerKind; taken: boolean }
@@ -15,19 +22,23 @@ export type Item = { readonly z: number; readonly lane: number; readonly y: numb
 /** Metres of open running at the start of every run. */
 export const RUNWAY = 50
 /** The track's biomes change this often. */
-export const BIOME_LEN = 650
+export const BIOME_LEN = 400
 export const BIOMES = 5
 export const biomeAt = (z: number): number => Math.floor(Math.max(0, z) / BIOME_LEN)
 /** A land's pal piece is laid on the first risky line this far into it, or later. */
-export const PAL_INTO = 160
+export const PAL_INTO = 130
+
+/** The first sheet of a run hangs about here, past the first lessons; then one every so often, metres. */
+export const FIRST_SHEET = 150
+export const SHEET_EVERY = 420
 
 /** How much the rows of a piece spread out at a speed: a little less than the speed grows. */
 export const stretch = (speed: number): number => (speed / 12) ** 0.7
 
 /** Seconds of open track between pieces: long at the start, shorter later. */
-export function gapTime(distance: number): number {
+export function gapTime(distance: number, ease = 0): number {
   const t = Math.min(1, distance / 2600)
-  return 1.45 - 0.6 * t
+  return (1.45 - 0.6 * t) * (1 + 0.35 * ease)
 }
 
 const PARSED = new WeakMap<Piece, Row[]>()
@@ -53,12 +64,18 @@ export type TrackOptions = {
   readonly mirror?: boolean
   /** No pal pieces (the stress load). */
   readonly noPals?: boolean
+  /** Quiet help for a child whose runs have been short, 0 to 1. */
+  readonly ease?: number
+  /** What the sheets may fold into; none, no sheets. */
+  readonly forms?: readonly Form[]
 }
 
 export class Track {
   readonly obstacles: Obstacle[] = []
   readonly stars: Star[] = []
   readonly items: Item[] = []
+  readonly sheets: Sheet[] = []
+  readonly ease: number
   /** Where the track is laid to. */
   end: number
   private readonly rng: Rng
@@ -68,6 +85,9 @@ export class Track {
   private readonly noItems: boolean
   private readonly mirror: boolean | null
   private nextItem: number
+  private readonly forms: readonly Form[]
+  private nextSheet: number
+  private lastForm: Form | null = null
   /** Where the next pal piece may go: one a land. */
   private nextPal: number
   private nextId = 1
@@ -82,7 +102,10 @@ export class Track {
     this.only = options.only ?? null
     this.noItems = options.noItems ?? false
     this.mirror = options.mirror ?? null
+    this.ease = options.ease ?? 0
+    this.forms = options.forms ?? []
     const from = options.from ?? 0
+    this.nextSheet = from + FIRST_SHEET
     this.end = from + RUNWAY
     this.nextItem = from + 260
     this.nextPal = options.noPals ? Number.POSITIVE_INFINITY : Math.max(from + RUNWAY + 40, biomeAt(from) * BIOME_LEN + PAL_INTO)
@@ -137,6 +160,7 @@ export class Track {
     }
     cut(this.stars)
     cut(this.items)
+    while (this.sheets.length > 0 && (this.sheets[0] as Sheet).z < behind) this.sheets.shift()
   }
 
   private choose(distance: number): Piece {
@@ -146,7 +170,7 @@ export class Track {
       if (p) return p
     }
     if (this.only) return this.rng.pick(this.only)
-    const tier = tierAt(distance)
+    const tier = tierAt(distance, this.ease)
     const options = PIECES.filter((p) => p.tiers[0] <= tier && tier <= p.tiers[1] && !this.recent.includes(p.id))
     // Newer, harder pieces a little more often than older ones.
     const weight = (p: Piece) => p.weight * (p.tiers[0] === tier ? 1.4 : 1)
@@ -161,14 +185,15 @@ export class Track {
   }
 
   private layNext(): void {
-    const speed = speedAt(this.end)
-    const start = this.end + gapTime(this.end) * speed
+    const speed = speedAt(this.end, this.ease)
+    if (this.forms.length > 0 && this.end >= this.nextSheet) this.placeSheet(speed)
+    const start = this.end + gapTime(this.end, this.ease) * speed
     const piece = this.choose(start)
     this.recent.push(piece.id)
     if (this.recent.length > 3) this.recent.shift()
     const flip = this.rng.chance(0.5)
     const mirror = this.mirror ?? flip
-    const k = stretch(speedAt(start))
+    const k = stretch(speedAt(start, this.ease))
     const rows = rowsOf(piece)
     const minDz = Math.min(...rows.map((r) => r.dz))
     const base = start - minDz * k
@@ -217,10 +242,21 @@ export class Track {
     // A power-up in the open, when one is due and the piece offered none.
     if (!this.noItems && end >= this.nextItem) {
       const lane = this.rng.int(0, 2)
-      const gapEnd = end + gapTime(end) * speedAt(end)
+      const gapEnd = end + gapTime(end, this.ease) * speedAt(end, this.ease)
       this.placeItem((end + gapEnd) / 2, lane, 0.9)
     }
     this.end = end
+  }
+
+  /** A sheet in the open, with room before it and after. */
+  private placeSheet(speed: number): void {
+    const others = this.forms.length > 1 ? this.forms.filter((f) => f !== this.lastForm) : this.forms
+    const form = this.rng.pick(others)
+    this.lastForm = form
+    const z = this.end + speed * 0.8
+    this.sheets.push({ z, form, taken: false })
+    this.end = z
+    this.nextSheet = z + this.rng.range(SHEET_EVERY, SHEET_EVERY + 130)
   }
 
   private placeItem(z: number, lane: number, y: number): void {
@@ -245,7 +281,7 @@ export class Track {
         this.nextPal = (biomeAt(sz) + 1) * BIOME_LEN + PAL_INTO
       } else this.stars.push({ z: sz, lane, y, taken: false })
     }
-    const speed = speedAt(z)
+    const speed = speedAt(z, this.ease)
     if (stars.kind === "line") {
       const gap = 2.4 * k
       for (let i = 0; i < stars.count; i++) {
@@ -284,6 +320,8 @@ function teachOf(piece: Piece, kind: Obstacle["kind"]): Move | null {
   if (piece.teach === "slide" && kind === "arch") return "slide"
   if (piece.teach === "lane" && kind === "wall") return "lane"
   if (piece.teach === "ramp" && kind === "block") return "ramp"
+  // Beside the first ramp stand walls: a child in their lanes is shown the way to it.
+  if (piece.teach === "ramp" && kind === "wall") return "lane"
   return null
 }
 

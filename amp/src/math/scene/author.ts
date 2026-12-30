@@ -56,16 +56,19 @@ type SceneOptions = {
 export function around(
   ...distances: number[]
 ): [number, number, -1 | 0 | 1, -1 | 0 | 1][] {
-  return distances.flatMap((d) => [
-    [d, -d, -1, 1],
-    [-d, -d, 1, 1],
-    [d, d, -1, -1],
-    [-d, d, 1, -1],
-    [0, -d - 2, 0, 1],
-    [0, d + 2, 0, -1],
-    [d + 2, 0, -1, 0],
-    [-d - 2, 0, 1, 0],
-  ] as [number, number, -1 | 0 | 1, -1 | 0 | 1][]);
+  return distances.flatMap(
+    (d) =>
+      [
+        [d, -d, -1, 1],
+        [-d, -d, 1, 1],
+        [d, d, -1, -1],
+        [-d, d, 1, -1],
+        [0, -d - 2, 0, 1],
+        [0, d + 2, 0, -1],
+        [d + 2, 0, -1, 0],
+        [-d - 2, 0, 1, 0],
+      ] as [number, number, -1 | 0 | 1, -1 | 0 | 1][],
+  );
 }
 
 export function scene(...parts: (Element | Built)[]) {
@@ -314,7 +317,12 @@ class GraphBuilder extends Builder<Graph> {
   circle(
     center: Point,
     r: number,
-    options: { showCenter?: boolean; radius?: boolean } = {},
+    options: {
+      showCenter?: boolean;
+      radius?: boolean;
+      clip?: boolean;
+      color?: "accent" | "warm" | "gold" | "ink";
+    } = {},
   ) {
     return this.push("circles", { center, r, ...options });
   }

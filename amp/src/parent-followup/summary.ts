@@ -7,6 +7,7 @@ import {
   type DashboardLevel,
 } from "../learning/area-levels.js";
 import { levelName } from "../learning/practice-profiles.js";
+import { practiceSurfaceSql } from "../learning/practice-time.js";
 
 /** The first session's facts for its note: answers, how many right, active
  * minutes, and the starting level in each strand it answered, read from the
@@ -65,7 +66,7 @@ export async function firstSession(
       [learnerId],
     ),
     db.query<{ ms: string | null }>(
-      "SELECT sum(active_ms) AS ms FROM amp_active_days WHERE learner_id=$1",
+      `SELECT sum(active_ms) AS ms FROM amp_active_days WHERE learner_id=$1 AND ${practiceSurfaceSql("surface")}`,
       [learnerId],
     ),
     db.query<{ frontier: LevelFrontier }>(
@@ -157,7 +158,7 @@ export async function learnerProgress(
   );
   const time = await db.query<{ ms: string | null; days: number }>(
     `SELECT sum(active_ms) AS ms,count(DISTINCT day) FILTER (WHERE active_ms>0)::int AS days
-       FROM amp_active_days WHERE learner_id=$1`,
+       FROM amp_active_days WHERE learner_id=$1 AND ${practiceSurfaceSql("surface")}`,
     [learnerId],
   );
   const level = await db.query<{

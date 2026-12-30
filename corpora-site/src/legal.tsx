@@ -1,6 +1,7 @@
 import React from "./react.js";
 import { TRIAL_DAYS } from "../../amp/src/server/trials.js";
 import { RETENTION } from "../../amp/src/privacy/retention-periods.js";
+import { dataUse, effectiveLabel } from "../../amp/src/policy/data-use.js";
 import type { SiteConfig } from "./config.js";
 export const legalTitles = {
   terms: "Terms of use",
@@ -33,6 +34,7 @@ export function Legal({
       )}
       {page === "terms" && (
         <>
+          <p>Effective {effectiveLabel}.</p>
           <p>
             AMP Mathematics is a learning service from{" "}
             {config.operator?.legalName ?? "Corpora Inc"}. These terms cover the
@@ -84,6 +86,8 @@ export function Legal({
             score. Internet access and a supported modern browser are required
             for the web service.
           </p>
+          <h2>{dataUse.terms.heading}</h2>
+          <p>{dataUse.terms.paragraph}</p>
           <h2>Responsible use</h2>
           <p>
             Do not attempt unauthorized access, interfere with the service,
@@ -171,16 +175,24 @@ export function Legal({
             permissions described below.
           </p>
           <p>
-            For a new, verified parent account originating from a Google, Meta
+            For a new, verified account originating from a Google, Meta
             or OpenAI ad, AMP may send that provider the original ad identifier,
             signup time and a random event reference. Meta also receives the
             signup-page address and the browser’s user agent, which AMP retains
             for up to seven days. For the same accounts, AMP may also tell
             Google when the account holder adds a learner or creates an
-            education-funds invoice, when the account’s learners answer their
-            first problem, and when they reach 20 answers within 30 days of
-            signup, with the same ad identifier, the time and a random
-            reference. When someone who followed a Google ad to AMP joins the
+            education-funds invoice, when someone on the account, or a student
+            a tutor or co-op teaches through it, answers a first problem, and
+            when they reach 20 answers within 30 days of signup, with the same
+            ad identifier, the time and a random reference. In those 30 days
+            AMP may also tell Google, in the same way, that someone on the
+            account, or a student a tutor or co-op teaches through it,
+            practiced on a second day, that five learners on the account,
+            counting students a tutor or co-op teaches through it, have
+            practiced, and that a teacher’s account made a class. Nothing
+            about a student in a school’s class is ever part of these events.
+            When an account holder tells AMP they are under 18, AMP reports
+            none of these steps for that account. When someone who followed a Google ad to AMP joins the
             AMP study, AMP may tell Google that a study join happened, with
             that ad identifier, the time and a random reference. Each of these
             events says only that the step happened and when. All these events
@@ -302,12 +314,16 @@ export function Legal({
             birth year, without a name. AMP stores their random learner
             identifier, generated problems, answers, skips, skill estimates and
             workbooks to provide practice and let their parent or teacher follow
-            their progress. These records are used to operate the learning
-            service, not to contact the child or target advertising. For a
-            parent account that came from a Google ad, AMP may tell Google only
-            when the account’s learners first answered and when they reached 20
-            answers (see Ad clicks, signups and purchases); no answers, skills
-            or other practice records leave AMP. Student sessions do not load
+            their progress. These records are used to run AMP and to measure and
+            improve how well it teaches, not to contact the child or target
+            advertising. For an
+            account that came from a Google ad, AMP may tell Google only
+            when its learners first answered, when they reached 20 answers,
+            that they practiced on a second day and that five of them have
+            practiced (see Ad clicks, signups and purchases), never answers,
+            skills or other practice records. Its learners here include
+            students a tutor or co-op teaches through the account, and never a
+            student in a school’s class. Student sessions do not load
             analytics or advertising scripts. Unnamed
             learners can report a problem using fixed choices, without free
             text.
@@ -359,10 +375,18 @@ export function Legal({
             </p>
           )}
           <h2>Rewards and games in an account</h2>
+          {/* The online notice says the practice as it is (16 CFR 312.4(d)).
+              Where rewards start is `REWARDS_START` in amp/src/rewards/
+              settings.ts; the parent's direct notice says the same. */}
           <p>
-            A parent or teacher can turn rewards on or off. They are off by
-            default, except in an account made from the free games, where the
-            sign-up offers earned play. When rewards are on, AMP records the
+            A parent can turn rewards on or off for their family in Settings at
+            any time. In a class another adult runs, that adult turns them on or
+            off and sees the report. An adult learning for themselves can change
+            their own setting. Rewards may start on in a family’s account and
+            for an adult learning for themselves. In a school’s class, and for a
+            child from another family in a family’s or a tutor’s class, they are
+            off until the adult who runs the class turns them on. When rewards
+            are on, AMP records the
             time a learner earns and spends, the avatar pieces they own and
             wear, what they buy inside a game with earned time, how long each
             visit to the market lasts and how much of it goes to games, and each
@@ -378,28 +402,51 @@ export function Legal({
             AMP’s free games and avatar maker are made for children and need no
             account. They do not ask for a name, an age or an email, and nothing
             in them lets a child post or share anything publicly. Their pages
-            set no cookies and load no advertising and nothing from another
-            company’s site. Game progress, the avatar and the day’s play time
-            are stored in the browser, not on our servers. When someone chooses
-            to make an account from a game, a learner using that browser that
-            day can start from its progress and avatar; what is then saved in
-            the account is part of that learner’s records. Clearing the
-            browser’s site data removes the browser’s copy.
+            carry no other company’s advertising and load nothing from another
+            company’s site. They set one cookie, named GCLB, described below.
+            Game progress, the avatar and the day’s play time are stored in the
+            browser, not on our servers. When someone chooses to make an account
+            from a game, a learner using that browser that day can start from
+            its progress and avatar; what is then saved in the account is part
+            of that learner’s records. Clearing the browser’s site data removes
+            the browser’s copy.
           </p>
           <p>
-            Our servers receive the visitor’s IP address, the address requested
-            and browser information. On these pages we use them only to deliver
-            the pages, fix faults, limit excessive requests and leave automated
-            traffic out of our counts. Google Cloud, which hosts AMP, keeps them
-            in a request log for 30 days. Cookies from our other pages can
-            arrive with a request; apart from an AMP sign-in, which the server
-            uses to limit requests, they are not used here, and none are written
-            to the log. To keep this information from being used to contact a
-            child, build a profile or advertise, we keep the log apart from
+            Google Cloud, which hosts AMP, sets the GCLB cookie on AMP’s web
+            pages. It helps send a browser’s requests to the same web server, so
+            that a page and the files it needs come from the same version of
+            AMP. If that server is replaced, requests go to another. The cookie
+            holds a routing code, which can differ from browser to browser, and
+            no name or account. It expires one hour after it is set. We use it
+            only for that routing. We do not write it to our logs, connect it to
+            an account, or use it to contact anyone, build a profile or
+            advertise.
+          </p>
+          <p>
+            Our servers receive the visitor’s IP address, the address requested,
+            the address of the page that led there, if the browser sends it, and
+            browser information. On these pages we use them only to deliver the
+            pages, fix faults, limit excessive requests and leave automated
+            traffic out of our counts. Google Cloud keeps them in request logs
+            for 30 days. Cookies from our other pages can arrive with a request.
+            On these pages GCLB is used only for routing and an AMP sign-in only
+            to limit requests; no other cookie is used. No cookie is written to
+            the logs. To keep this information from being used to contact a
+            child, build a profile or advertise, we keep the logs apart from
             account records, put no visitor identifier in our counts and let
             these pages connect only to our own site. The counts are daily
             totals of how often each page is opened and played, and how often
-            the account prompt is shown and chosen.
+            each prompt for a grown-up is shown and chosen.
+          </p>
+          <p>
+            A link can tell this website, corpora.inc, that it was followed from
+            a game: its address ends in #from-games. A corpora.inc page opened
+            that way does not load Google Analytics, does not read or create our
+            visitor identifier, and sends us no record of the page view, a
+            campaign or an ad click. The same is true of the corpora.inc pages
+            opened after it in the same browser tab. The browser keeps that note
+            for the tab only and does not send it to us. GitHub, which hosts
+            corpora.inc, logs visitors’ IP addresses for security.
           </p>
           <h2>Trial milestones</h2>
           <p>
@@ -529,7 +576,8 @@ export function Legal({
             and sessions. Optional linked sign-in providers receive the
             information needed for their sign-in process. AMP stores learner
             nicknames, problems, answers, and derived skill estimates to provide
-            practice, feedback, and family progress. Consent records establish
+            practice, feedback, and family progress, and to measure and improve
+            AMP; see Improving AMP and research. Consent records establish
             the permission that applies to collection.
           </p>
           <h2>Parent feedback</h2>
@@ -551,16 +599,30 @@ export function Legal({
             address the request. Do not send passwords, full card details, or
             unnecessary information about a child.
           </p>
+          <h2>{dataUse.notice.heading}</h2>
+          {dataUse.notice.paragraphs.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+          <p>{dataUse.notice.who.heading}</p>
+          <ul>
+            {dataUse.notice.who.items.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+          <p>{dataUse.notice.stop}</p>
           <h2>Research study</h2>
           <p>
-            If an adult on an account chooses to join the AMP study, AMP shares
+            The AMP pilot study is separate and has its own permission. It adds
+            free access and may add tests. If an adult on an account chooses to
+            join it, AMP shares
             the practice records of the learners on that account (such as
             answers, time spent, help used and workbooks) with university
             researchers studying how AMP works. Shared records carry a study ID, never a name, email
             or other contact details. For a child under 13, records are shared
             only with verifiable parental consent. Joining is voluntary. Sharing
-            can be stopped at any time in Account, Privacy; stopping also ends
-            free study access. Records shared before then stay with the
+            with the study can be stopped at any time in Account, Privacy;
+            stopping also ends free study access and does not change the
+            research use described above. Records shared before then stay with the
             researchers. Advertisers receive no study records; see Ad clicks,
             signups and purchases for what a join from a Google ad shares.
           </p>
@@ -587,9 +649,10 @@ export function Legal({
           </p>
           <h2>Providers, retention, and safeguards</h2>
           <p>
-            Data is used to provide the service, secure accounts, process
-            purchases, respond to requests, and share study records when an
-            adult chooses to join the AMP study. Advertising-related
+            Data is used to provide the service, measure and improve it, secure
+            accounts, process purchases, respond to requests, and for research
+            as described in Improving AMP and research and in Research study.
+            Advertising-related
             collection and sharing are described above. Hosting,
             database, email, authentication, and payment providers may process
             data to perform their roles.
@@ -615,8 +678,11 @@ export function Legal({
           )}
           <h2>Changes and questions</h2>
           <p>
-            Material changes to children’s data practices require renewed notice
-            and consent where applicable. Questions or privacy requests:{" "}
+            This notice is effective {effectiveLabel}. We announce a material
+            change in AMP to account holders. Material changes to children’s
+            data practices require renewed notice and consent where applicable.
+            Every change to how we use practice records is{" "}
+            <a href={dataUse.history}>public on GitHub</a>. Questions or privacy requests:{" "}
             <Contact config={config} />
           </p>
           <p className="fine">

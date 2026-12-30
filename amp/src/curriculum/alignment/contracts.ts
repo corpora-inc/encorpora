@@ -59,6 +59,9 @@ export type CourseSummary = {
   id: string;
   label: string;
   gradeBands: readonly string[];
+  /** A name for this course and its neighbours in an edition with many
+   * courses, shown once over them in the picker. */
+  group?: string;
   /** Optional reference book for confirming a specific edition. */
   editionCheck?: string;
   /** Each lesson has a unique number in its module, even across topics. */

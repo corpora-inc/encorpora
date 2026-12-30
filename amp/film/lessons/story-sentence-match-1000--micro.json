@@ -1,0 +1,2535 @@
+{
+  "id": "story-sentence-match-1000--micro",
+  "title": "Comparing stories: smaller + how many more = bigger",
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -13,
+          -17,
+          68,
+          47
+        ],
+        "points": {
+          "MA": [
+            0,
+            35
+          ],
+          "MB": [
+            38,
+            35
+          ],
+          "MC": [
+            38,
+            21
+          ],
+          "MD": [
+            0,
+            21
+          ],
+          "LA": [
+            0,
+            17
+          ],
+          "LB": [
+            65,
+            17
+          ],
+          "LC": [
+            65,
+            3
+          ],
+          "LD": [
+            0,
+            3
+          ],
+          "SB": [
+            38,
+            17
+          ],
+          "SC": [
+            38,
+            3
+          ],
+          "CT": [
+            38,
+            37
+          ],
+          "CB": [
+            38,
+            1
+          ],
+          "B1": [
+            0,
+            -2.5
+          ],
+          "B2": [
+            65,
+            -2.5
+          ],
+          "B1a": [
+            0,
+            -1
+          ],
+          "B1b": [
+            0,
+            -4
+          ],
+          "B2a": [
+            65,
+            -1
+          ],
+          "B2b": [
+            65,
+            -4
+          ],
+          "NM": [
+            0,
+            28
+          ],
+          "NL": [
+            0,
+            10
+          ],
+          "MN": [
+            19,
+            28
+          ],
+          "SN": [
+            19,
+            10
+          ],
+          "GN": [
+            51.5,
+            10
+          ],
+          "TN": [
+            32.5,
+            -2.5
+          ],
+          "G1": [
+            47,
+            14.5
+          ],
+          "G2": [
+            56,
+            14.5
+          ],
+          "G3": [
+            56,
+            5.5
+          ],
+          "G4": [
+            47,
+            5.5
+          ],
+          "CP": [
+            26,
+            39
+          ],
+          "HM": [
+            53,
+            28
+          ]
+        },
+        "parts": [
+          {
+            "id": "nameM",
+            "label": "\\text{Mia}",
+            "at": "NM",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nameL",
+            "label": "\\text{Leo}",
+            "at": "NL",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "mia",
+            "poly": [
+              "MA",
+              "MB",
+              "MC",
+              "MD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "leo",
+            "poly": [
+              "LA",
+              "LB",
+              "LC",
+              "LD"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "same",
+            "poly": [
+              "LA",
+              "SB",
+              "SC",
+              "LD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "more",
+            "poly": [
+              "SB",
+              "LB",
+              "LC",
+              "SC"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "br",
+            "group": "brk",
+            "seg": [
+              "B1",
+              "B2"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "brl",
+            "group": "brk",
+            "seg": [
+              "B1a",
+              "B1b"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "brr",
+            "group": "brk",
+            "seg": [
+              "B2a",
+              "B2b"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "cut",
+            "seg": [
+              "CT",
+              "CB"
+            ],
+            "dash": true,
+            "ink": "ink"
+          },
+          {
+            "id": "box",
+            "poly": [
+              "G1",
+              "G2",
+              "G3",
+              "G4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "mia38",
+            "label": "38",
+            "at": "MN",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "same38",
+            "label": "38",
+            "at": "SN",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "leo65",
+            "label": "65",
+            "at": "TN",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "ans",
+            "label": "27",
+            "at": "GN",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "cap",
+            "label": "\\text{a comparing story}",
+            "at": "CP",
+            "dir": "n",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "hm",
+            "label": "\\begin{array}{c}\\text{how many}\\\\ \\text{more?}\\end{array}",
+            "at": "HM",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Mia has thirty-eight stickers. Leo has sixty-five. How many more does Leo have than Mia?",
+          "do": [
+            {
+              "do": "problem",
+              "text": "Mia has 38 stickers. Leo has 65. How many more does Leo have than Mia?",
+              "at": "Mia"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "mia",
+                "mia38"
+              ],
+              "at": "Mia"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "leo",
+                "brk",
+                "leo65"
+              ],
+              "at": "Leo"
+            },
+            {
+              "do": "highlight",
+              "target": "leo",
+              "at": "How",
+              "until": "than"
+            },
+            {
+              "do": "highlight",
+              "target": "mia",
+              "at": "than"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A story that compares two amounts, how many more one has than the other, is called a comparing story. We will match it to a number sentence: numbers and signs that tell the same story.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "mia",
+                "leo"
+              ],
+              "ink": "own",
+              "at": "compares",
+              "until": "called"
+            },
+            {
+              "do": "show",
+              "target": "cap",
+              "at": "comparing"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mia38",
+                "leo65"
+              ],
+              "at": "numbers",
+              "until": "tell"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mia",
+                "leo"
+              ],
+              "ink": "own",
+              "at": "tell"
+            }
+          ],
+          "pause": 0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Line the two bars up on the left. Mia's bar stops here. Leo's bar keeps going.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "cut",
+              "at": "stops"
+            },
+            {
+              "do": "highlight",
+              "target": "leo",
+              "ink": "own",
+              "at": "keeps"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "So this much of Leo's bar is the same as Mia's bar. Thirty-eight.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "same",
+                "same38"
+              ],
+              "at": "this"
+            },
+            {
+              "do": "highlight",
+              "target": "mia",
+              "ink": "own",
+              "at": "same"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yes. And the part past the line is how many more Leo has. We do not know that number yet, so a box holds its place.",
+          "do": [
+            {
+              "do": "show",
+              "target": "more",
+              "at": "past"
+            },
+            {
+              "do": "show",
+              "target": "hm",
+              "at": "how"
+            },
+            {
+              "do": "show",
+              "target": "box",
+              "at": "box"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now read along Leo's bar. Thirty-eight, plus the box, equals sixty-five.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "38+\\square=65",
+              "id": "s1",
+              "at": "Thirty-eight"
+            },
+            {
+              "do": "highlight",
+              "target": "same",
+              "ink": "own",
+              "at": "Thirty-eight",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "box",
+              "until": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": "brk",
+              "ink": "ink",
+              "at": "sixty-five"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "I can count up. From thirty-eight, two more makes forty. Twenty-five more makes sixty-five. Two and twenty-five is twenty-seven!",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "same38",
+              "at": "thirty-eight",
+              "until": "two"
+            },
+            {
+              "do": "text",
+              "text": "$38+2=40$, $40+25=65$",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "more",
+              "ink": "own",
+              "at": "Twenty-five",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "and"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-seven goes in the box. Leo has twenty-seven more stickers than Mia.",
+          "do": [
+            {
+              "do": "show",
+              "target": "ans",
+              "at": "goes"
+            },
+            {
+              "do": "answer",
+              "tex": "\\square=27",
+              "at": "goes"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "You will also see this same story written with a minus sign. Sixty-five minus thirty-eight equals the box.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "You"
+            },
+            {
+              "do": "hide",
+              "target": "ans",
+              "at": "You"
+            },
+            {
+              "do": "problem",
+              "text": "Mia has 38 stickers. Leo has 65. How many more does Leo have than Mia?",
+              "at": "You"
+            },
+            {
+              "do": "write",
+              "tex": "65-38=\\square",
+              "id": "s1m",
+              "at": "Sixty-five"
+            },
+            {
+              "do": "highlight",
+              "target": "brk",
+              "ink": "ink",
+              "at": "Sixty-five",
+              "until": "thirty-eight"
+            },
+            {
+              "do": "highlight",
+              "target": "same",
+              "ink": "own",
+              "at": "thirty-eight",
+              "until": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "box"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the thirty-eight that matches Mia away from Leo's sixty-five. Sixty-five take away thirty-eight leaves twenty-seven, the same as counting up.",
+          "do": [
+            {
+              "do": "dim",
+              "target": [
+                "same",
+                "same38"
+              ],
+              "at": "away"
+            },
+            {
+              "do": "highlight",
+              "target": "more",
+              "ink": "own",
+              "at": "leaves"
+            },
+            {
+              "do": "show",
+              "target": "ans",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "answer",
+              "tex": "\\square=27",
+              "at": "twenty-seven"
+            }
+          ],
+          "pause": 0.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -13,
+          -17,
+          68,
+          47
+        ],
+        "points": {
+          "MA": [
+            0,
+            35
+          ],
+          "MB": [
+            38,
+            35
+          ],
+          "MC": [
+            38,
+            21
+          ],
+          "MD": [
+            0,
+            21
+          ],
+          "LA": [
+            0,
+            17
+          ],
+          "LB": [
+            65,
+            17
+          ],
+          "LC": [
+            65,
+            3
+          ],
+          "LD": [
+            0,
+            3
+          ],
+          "SB": [
+            38,
+            17
+          ],
+          "SC": [
+            38,
+            3
+          ],
+          "CT": [
+            38,
+            37
+          ],
+          "CB": [
+            38,
+            1
+          ],
+          "B1": [
+            0,
+            -2.5
+          ],
+          "B2": [
+            65,
+            -2.5
+          ],
+          "B1a": [
+            0,
+            -1
+          ],
+          "B1b": [
+            0,
+            -4
+          ],
+          "B2a": [
+            65,
+            -1
+          ],
+          "B2b": [
+            65,
+            -4
+          ],
+          "NM": [
+            0,
+            28
+          ],
+          "NL": [
+            0,
+            10
+          ],
+          "MN": [
+            19,
+            28
+          ],
+          "SN": [
+            19,
+            10
+          ],
+          "GN": [
+            51.5,
+            10
+          ],
+          "TC": [
+            32.5,
+            -9.5
+          ],
+          "T1": [
+            28,
+            -5
+          ],
+          "T2": [
+            37,
+            -5
+          ],
+          "T3": [
+            37,
+            -14
+          ],
+          "T4": [
+            28,
+            -14
+          ]
+        },
+        "parts": [
+          {
+            "id": "nameM",
+            "label": "\\text{Mia}",
+            "at": "NM",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nameL",
+            "label": "\\text{Leo}",
+            "at": "NL",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "mia",
+            "poly": [
+              "MA",
+              "MB",
+              "MC",
+              "MD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "same",
+            "poly": [
+              "LA",
+              "SB",
+              "SC",
+              "LD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "more",
+            "poly": [
+              "SB",
+              "LB",
+              "LC",
+              "SC"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "br",
+            "group": "brk",
+            "seg": [
+              "B1",
+              "B2"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "brl",
+            "group": "brk",
+            "seg": [
+              "B1a",
+              "B1b"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "brr",
+            "group": "brk",
+            "seg": [
+              "B2a",
+              "B2b"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "cut",
+            "seg": [
+              "CT",
+              "CB"
+            ],
+            "dash": true,
+            "ink": "ink"
+          },
+          {
+            "id": "box",
+            "poly": [
+              "T1",
+              "T2",
+              "T3",
+              "T4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "mia38",
+            "label": "38",
+            "at": "MN",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "same38",
+            "label": "38",
+            "at": "SN",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "more27",
+            "label": "27",
+            "at": "GN",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "ans",
+            "label": "65",
+            "at": "TC",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a new story about the same stickers. Mia has thirty-eight stickers. Leo has twenty-seven more than Mia. How many does Leo have?",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Now"
+            },
+            {
+              "do": "problem",
+              "text": "Mia has 38 stickers. Leo has 27 more than Mia. How many does Leo have?",
+              "at": "Now"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "mia",
+                "mia38"
+              ],
+              "at": "Mia"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "same",
+                "same38",
+                "cut"
+              ],
+              "at": "Leo"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "more",
+                "more27"
+              ],
+              "at": "more"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "brk",
+                "box"
+              ],
+              "at": "How"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "It is the same picture! But now the box is Leo's whole bar.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "same",
+                "more"
+              ],
+              "ink": "own",
+              "at": "same",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "box",
+                "brk"
+              ],
+              "ink": "ink",
+              "at": "whole"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yes. Mia's thirty-eight, plus twenty-seven more, equals the box.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "38+27=\\square",
+              "id": "s2",
+              "at": "thirty-eight"
+            },
+            {
+              "do": "highlight",
+              "target": "same",
+              "ink": "own",
+              "at": "thirty-eight",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "more",
+              "ink": "own",
+              "at": "plus",
+              "until": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "box"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "Thirty-eight plus twenty is fifty-eight. Seven more is sixty-five.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$38+20=58$, $58+7=65$",
+              "at": "plus"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sixty-five goes in the box. Leo has sixty-five stickers.",
+          "do": [
+            {
+              "do": "show",
+              "target": "ans",
+              "at": "goes"
+            },
+            {
+              "do": "answer",
+              "tex": "\\square=65",
+              "at": "goes"
+            }
+          ],
+          "pause": 0.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -13,
+          -17,
+          68,
+          47
+        ],
+        "points": {
+          "MA": [
+            0,
+            35
+          ],
+          "MB": [
+            38,
+            35
+          ],
+          "MC": [
+            38,
+            21
+          ],
+          "MD": [
+            0,
+            21
+          ],
+          "LA": [
+            0,
+            17
+          ],
+          "LB": [
+            65,
+            17
+          ],
+          "LC": [
+            65,
+            3
+          ],
+          "LD": [
+            0,
+            3
+          ],
+          "SB": [
+            38,
+            17
+          ],
+          "SC": [
+            38,
+            3
+          ],
+          "CT": [
+            38,
+            37
+          ],
+          "CB": [
+            38,
+            1
+          ],
+          "B1": [
+            0,
+            -2.5
+          ],
+          "B2": [
+            65,
+            -2.5
+          ],
+          "B1a": [
+            0,
+            -1
+          ],
+          "B1b": [
+            0,
+            -4
+          ],
+          "B2a": [
+            65,
+            -1
+          ],
+          "B2b": [
+            65,
+            -4
+          ],
+          "NM": [
+            0,
+            28
+          ],
+          "NL": [
+            0,
+            10
+          ],
+          "MN": [
+            19,
+            28
+          ],
+          "GN": [
+            51.5,
+            10
+          ],
+          "TN": [
+            32.5,
+            -2.5
+          ],
+          "X1": [
+            14.5,
+            32.5
+          ],
+          "X2": [
+            23.5,
+            32.5
+          ],
+          "X3": [
+            23.5,
+            23.5
+          ],
+          "X4": [
+            14.5,
+            23.5
+          ],
+          "W2": [
+            38,
+            35
+          ],
+          "W3": [
+            38,
+            21
+          ],
+          "WN": [
+            51.5,
+            28
+          ]
+        },
+        "parts": [
+          {
+            "id": "nameM",
+            "label": "\\text{Mia}",
+            "at": "NM",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nameL",
+            "label": "\\text{Leo}",
+            "at": "NL",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "mia",
+            "poly": [
+              "MA",
+              "MB",
+              "MC",
+              "MD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "leo",
+            "poly": [
+              "LA",
+              "LB",
+              "LC",
+              "LD"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "same",
+            "poly": [
+              "LA",
+              "SB",
+              "SC",
+              "LD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "more",
+            "poly": [
+              "SB",
+              "LB",
+              "LC",
+              "SC"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "br",
+            "group": "brk",
+            "seg": [
+              "B1",
+              "B2"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "brl",
+            "group": "brk",
+            "seg": [
+              "B1a",
+              "B1b"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "brr",
+            "group": "brk",
+            "seg": [
+              "B2a",
+              "B2b"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "cut",
+            "seg": [
+              "CT",
+              "CB"
+            ],
+            "dash": true,
+            "ink": "ink"
+          },
+          {
+            "id": "wrong",
+            "poly": [
+              "MA",
+              "W2",
+              "W3",
+              "MD"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "sheer": true
+          },
+          {
+            "id": "box",
+            "poly": [
+              "X1",
+              "X2",
+              "X3",
+              "X4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "w92",
+            "label": "92",
+            "at": "WN",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "more27",
+            "label": "27",
+            "at": "GN",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "leo65",
+            "label": "65",
+            "at": "TN",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "ans",
+            "label": "38",
+            "at": "MN",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the tricky one. Leo has sixty-five stickers. That is twenty-seven more than Mia has. How many does Mia have?",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Here"
+            },
+            {
+              "do": "problem",
+              "text": "Leo has 65 stickers. That is 27 more than Mia has. How many does Mia have?",
+              "at": "Here"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "leo",
+                "brk",
+                "leo65"
+              ],
+              "at": "Leo"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "more",
+                "more27"
+              ],
+              "at": "more"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cut",
+                "mia",
+                "box"
+              ],
+              "at": "How"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "It says more, so I add. Sixty-five plus twenty-seven?",
+          "do": [
+            {
+              "do": "show",
+              "target": "wrong",
+              "at": "add"
+            },
+            {
+              "do": "view",
+              "to": [
+                -13,
+                -17,
+                100,
+                47
+              ],
+              "at": "Sixty-five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W2": [
+                  92,
+                  35
+                ],
+                "W3": [
+                  92,
+                  21
+                ],
+                "WN": [
+                  78.5,
+                  28
+                ]
+              },
+              "at": "plus",
+              "dur": 1.6
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then Mia's bar would be ninety-two, longer than Leo's bar. But the story says Leo has more, so Mia's bar is the shorter one.",
+          "do": [
+            {
+              "do": "show",
+              "target": "w92",
+              "at": "ninety-two"
+            },
+            {
+              "do": "highlight",
+              "target": "wrong",
+              "ink": "own",
+              "at": "ninety-two",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": "leo",
+              "ink": "own",
+              "at": "longer",
+              "until": "so"
+            },
+            {
+              "do": "hide",
+              "target": "w92",
+              "at": "so"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W2": [
+                  38,
+                  35
+                ],
+                "W3": [
+                  38,
+                  21
+                ],
+                "WN": [
+                  51.5,
+                  28
+                ]
+              },
+              "at": "so",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "wrong",
+              "at": "shorter"
+            },
+            {
+              "do": "highlight",
+              "target": "mia",
+              "ink": "own",
+              "at": "shorter"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read along Leo's bar again. Mia's number, plus twenty-seven more, equals Leo's sixty-five. This time the box comes first.",
+          "do": [
+            {
+              "do": "view",
+              "to": [
+                -13,
+                -17,
+                68,
+                47
+              ],
+              "at": "Read"
+            },
+            {
+              "do": "write",
+              "tex": "\\square+27=65",
+              "id": "s3",
+              "at": "number"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "number",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "more",
+              "ink": "own",
+              "at": "plus",
+              "until": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": "brk",
+              "ink": "ink",
+              "at": "equals",
+              "until": "This"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "To find the box, take the twenty-seven away from Leo's sixty-five. What is left is as long as Mia's bar.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "65-27=\\square",
+              "id": "s3m",
+              "at": "take"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "more",
+                "more27"
+              ],
+              "at": "away"
+            },
+            {
+              "do": "show",
+              "target": "same",
+              "at": "left"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "Sixty-five take away twenty is forty-five. Take away seven more, and it is thirty-eight.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$65-20=45$, $45-7=38$",
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "leo65",
+              "at": "Sixty-five",
+              "until": "Take"
+            },
+            {
+              "do": "highlight",
+              "target": "same",
+              "ink": "own",
+              "at": "Take",
+              "nth": 2,
+              "until": "thirty-eight"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "thirty-eight"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-eight goes in the box. Mia has thirty-eight stickers.",
+          "do": [
+            {
+              "do": "show",
+              "target": "ans",
+              "at": "goes"
+            },
+            {
+              "do": "answer",
+              "tex": "\\square=38",
+              "at": "goes"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The story said more, but we subtracted. More is about Leo: his sixty-five is the bigger amount. Mia has what is left when the twenty-seven more is taken away.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "more",
+                "more27"
+              ],
+              "at": "more"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "leo",
+                "brk"
+              ],
+              "ink": "own",
+              "at": "Leo",
+              "until": "Mia"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "same",
+                "mia"
+              ],
+              "ink": "own",
+              "at": "Mia",
+              "until": "twenty-seven"
+            },
+            {
+              "do": "highlight",
+              "target": "more",
+              "ink": "own",
+              "at": "twenty-seven"
+            }
+          ],
+          "pause": 0.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -13,
+          -17,
+          68,
+          47
+        ],
+        "points": {
+          "MA": [
+            0,
+            35
+          ],
+          "MB": [
+            38,
+            35
+          ],
+          "MC": [
+            38,
+            21
+          ],
+          "MD": [
+            0,
+            21
+          ],
+          "F2": [
+            38.02,
+            35
+          ],
+          "F3": [
+            38.02,
+            21
+          ],
+          "LA": [
+            0,
+            17
+          ],
+          "LB": [
+            65,
+            17
+          ],
+          "LC": [
+            65,
+            3
+          ],
+          "LD": [
+            0,
+            3
+          ],
+          "SB": [
+            52,
+            17
+          ],
+          "SC": [
+            52,
+            3
+          ],
+          "CT": [
+            52,
+            20
+          ],
+          "CB": [
+            52,
+            1
+          ],
+          "B1": [
+            0,
+            -2.5
+          ],
+          "B2": [
+            65,
+            -2.5
+          ],
+          "B1a": [
+            0,
+            -1
+          ],
+          "B1b": [
+            0,
+            -4
+          ],
+          "B2a": [
+            65,
+            -1
+          ],
+          "B2b": [
+            65,
+            -4
+          ],
+          "NM": [
+            0,
+            28
+          ],
+          "NL": [
+            0,
+            10
+          ],
+          "MN": [
+            19,
+            28
+          ],
+          "FN": [
+            45,
+            28
+          ],
+          "ME": [
+            26,
+            41.8
+          ],
+          "U1": [
+            0,
+            37.5
+          ],
+          "U2": [
+            52,
+            37.5
+          ],
+          "U1a": [
+            0,
+            36
+          ],
+          "U1b": [
+            0,
+            39
+          ],
+          "U2a": [
+            52,
+            36
+          ],
+          "U2b": [
+            52,
+            39
+          ],
+          "SN": [
+            26,
+            10
+          ],
+          "GN": [
+            58.5,
+            10
+          ],
+          "TN": [
+            32.5,
+            -2.5
+          ],
+          "G1": [
+            54,
+            14.5
+          ],
+          "G2": [
+            63,
+            14.5
+          ],
+          "G3": [
+            63,
+            5.5
+          ],
+          "G4": [
+            54,
+            5.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "nameM",
+            "label": "\\text{Mia}",
+            "at": "NM",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nameL",
+            "label": "\\text{Leo}",
+            "at": "NL",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "mia",
+            "poly": [
+              "MA",
+              "MB",
+              "MC",
+              "MD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "found",
+            "poly": [
+              "MB",
+              "F2",
+              "F3",
+              "MC"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "leo",
+            "poly": [
+              "LA",
+              "LB",
+              "LC",
+              "LD"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "same",
+            "poly": [
+              "LA",
+              "SB",
+              "SC",
+              "LD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "more",
+            "poly": [
+              "SB",
+              "LB",
+              "LC",
+              "SC"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "br",
+            "group": "brk",
+            "seg": [
+              "B1",
+              "B2"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "brl",
+            "group": "brk",
+            "seg": [
+              "B1a",
+              "B1b"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "brr",
+            "group": "brk",
+            "seg": [
+              "B2a",
+              "B2b"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "cut",
+            "seg": [
+              "CT",
+              "CB"
+            ],
+            "dash": true,
+            "ink": "ink"
+          },
+          {
+            "id": "box",
+            "poly": [
+              "G1",
+              "G2",
+              "G3",
+              "G4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "mia38",
+            "label": "38",
+            "at": "MN",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "f14",
+            "label": "14",
+            "at": "FN",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "ub",
+            "group": "mbrk",
+            "seg": [
+              "U1",
+              "U2"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "ubl",
+            "group": "mbrk",
+            "seg": [
+              "U1a",
+              "U1b"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "ubr",
+            "group": "mbrk",
+            "seg": [
+              "U2a",
+              "U2b"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "mia52",
+            "label": "52",
+            "at": "ME",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "same52",
+            "label": "\\text{same as Mia}",
+            "at": "SN",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "leo65",
+            "label": "65",
+            "at": "TN",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "ans",
+            "label": "13",
+            "at": "GN",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, a story with two steps. Mia has thirty-eight stickers. Leo has sixty-five. Then Mia finds fourteen more stickers. Now how many more does Leo have than Mia?",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Last"
+            },
+            {
+              "do": "problem",
+              "text": "Mia has 38 stickers. Leo has 65. Then Mia finds 14 more stickers. Now how many more does Leo have than Mia?",
+              "at": "Last"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mia",
+                "mia38"
+              ],
+              "ink": "own",
+              "at": "Mia",
+              "until": "Leo"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "leo",
+                "brk",
+                "leo65"
+              ],
+              "ink": "own",
+              "at": "Leo",
+              "until": "Then"
+            },
+            {
+              "do": "move",
+              "points": {
+                "F2": [
+                  52,
+                  35
+                ],
+                "F3": [
+                  52,
+                  21
+                ]
+              },
+              "at": "finds",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "f14",
+              "at": "fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": "leo",
+              "ink": "own",
+              "at": "Now"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step one. Mia's bar grew. Thirty-eight plus fourteen is fifty-two.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "found",
+              "ink": "own",
+              "at": "grew"
+            },
+            {
+              "do": "write",
+              "tex": "38+14=52",
+              "id": "s4a",
+              "at": "plus"
+            },
+            {
+              "do": "draw",
+              "target": "mbrk",
+              "at": "fifty-two"
+            },
+            {
+              "do": "show",
+              "target": "mia52",
+              "at": "fifty-two"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step two. Compare again. Leo's bar still goes past Mia's bar, and that part is the box. Fifty-two, plus the box, equals sixty-five.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "cut",
+              "at": "Compare"
+            },
+            {
+              "do": "show",
+              "target": [
+                "same",
+                "same52"
+              ],
+              "at": "still"
+            },
+            {
+              "do": "show",
+              "target": "more",
+              "at": "past"
+            },
+            {
+              "do": "show",
+              "target": "box",
+              "at": "box"
+            },
+            {
+              "do": "write",
+              "tex": "52+\\square=65",
+              "fresh": true,
+              "id": "s4b",
+              "at": "Fifty-two"
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "learner",
+          "say": "Fifty-two and eight is sixty. Five more is sixty-five. Eight and five is thirteen!",
+          "do": [
+            {
+              "do": "text",
+              "text": "$52+8=60$, $60+5=65$",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "same52",
+              "at": "Fifty-two",
+              "until": "Five"
+            },
+            {
+              "do": "highlight",
+              "target": "more",
+              "ink": "own",
+              "at": "Five",
+              "until": "and",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "and",
+              "nth": 2
+            }
+          ],
+          "pause": 0.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirteen goes in the box. Now Leo has thirteen more stickers than Mia.",
+          "do": [
+            {
+              "do": "show",
+              "target": "ans",
+              "at": "goes"
+            },
+            {
+              "do": "answer",
+              "tex": "\\square=13",
+              "at": "goes"
+            }
+          ],
+          "pause": 0.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -13,
+          -17,
+          68,
+          47
+        ],
+        "points": {
+          "MA": [
+            0,
+            35
+          ],
+          "MB": [
+            38,
+            35
+          ],
+          "MC": [
+            38,
+            21
+          ],
+          "MD": [
+            0,
+            21
+          ],
+          "LA": [
+            0,
+            17
+          ],
+          "LB": [
+            65,
+            17
+          ],
+          "LC": [
+            65,
+            3
+          ],
+          "LD": [
+            0,
+            3
+          ],
+          "SB": [
+            38,
+            17
+          ],
+          "SC": [
+            38,
+            3
+          ],
+          "CT": [
+            38,
+            37
+          ],
+          "CB": [
+            38,
+            1
+          ],
+          "B1": [
+            0,
+            -2.5
+          ],
+          "B2": [
+            65,
+            -2.5
+          ],
+          "B1a": [
+            0,
+            -1
+          ],
+          "B1b": [
+            0,
+            -4
+          ],
+          "B2a": [
+            65,
+            -1
+          ],
+          "B2b": [
+            65,
+            -4
+          ],
+          "NM": [
+            0,
+            28
+          ],
+          "NL": [
+            0,
+            10
+          ],
+          "MN": [
+            19,
+            28
+          ],
+          "SN": [
+            19,
+            10
+          ],
+          "GN": [
+            51.5,
+            10
+          ],
+          "TN": [
+            32.5,
+            -2.5
+          ],
+          "WS": [
+            19,
+            36
+          ],
+          "WH": [
+            53,
+            28
+          ],
+          "WB": [
+            32.5,
+            -10.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "nameM",
+            "label": "\\text{Mia}",
+            "at": "NM",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nameL",
+            "label": "\\text{Leo}",
+            "at": "NL",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "mia",
+            "poly": [
+              "MA",
+              "MB",
+              "MC",
+              "MD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "same",
+            "poly": [
+              "LA",
+              "SB",
+              "SC",
+              "LD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "more",
+            "poly": [
+              "SB",
+              "LB",
+              "LC",
+              "SC"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "br",
+            "group": "brk",
+            "seg": [
+              "B1",
+              "B2"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "brl",
+            "group": "brk",
+            "seg": [
+              "B1a",
+              "B1b"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "brr",
+            "group": "brk",
+            "seg": [
+              "B2a",
+              "B2b"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "cut",
+            "seg": [
+              "CT",
+              "CB"
+            ],
+            "dash": true,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "mia38",
+            "label": "38",
+            "at": "MN",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "same38",
+            "label": "38",
+            "at": "SN",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "more27",
+            "label": "27",
+            "at": "GN",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "leo65",
+            "label": "65",
+            "at": "TN",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "wsm",
+            "label": "\\text{smaller}",
+            "at": "WS",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "whm",
+            "label": "\\begin{array}{c}\\text{how many}\\\\ \\text{more}\\end{array}",
+            "at": "WH",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "wbg",
+            "label": "\\text{bigger}",
+            "at": "WB",
+            "dir": "s",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Every comparing story has the same three numbers: the smaller amount, how many more, and the bigger amount.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Every"
+            },
+            {
+              "do": "header",
+              "text": "smaller + how many more = bigger",
+              "label": "Every comparing story",
+              "at": "Every"
+            },
+            {
+              "do": "write",
+              "tex": "38+\\square=65",
+              "fresh": true,
+              "at": "Every"
+            },
+            {
+              "do": "show",
+              "target": "wsm",
+              "at": "smaller"
+            },
+            {
+              "do": "highlight",
+              "target": "mia",
+              "ink": "own",
+              "at": "smaller",
+              "until": "how"
+            },
+            {
+              "do": "show",
+              "target": "whm",
+              "at": "how"
+            },
+            {
+              "do": "highlight",
+              "target": "more",
+              "ink": "own",
+              "at": "how",
+              "until": "bigger"
+            },
+            {
+              "do": "show",
+              "target": "wbg",
+              "at": "bigger"
+            },
+            {
+              "do": "highlight",
+              "target": "brk",
+              "ink": "ink",
+              "at": "bigger"
+            }
+          ],
+          "pause": 0
+        },
+        {
+          "speaker": "teacher",
+          "say": "The story hides one of them. Draw the two bars, put the box on the hidden number, and read the number sentence right off the picture.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "38+27=\\square",
+              "fresh": true,
+              "at": "hides"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mia",
+                "same",
+                "more"
+              ],
+              "ink": "own",
+              "at": "Draw",
+              "until": "put"
+            },
+            {
+              "do": "highlight",
+              "target": "more",
+              "ink": "own",
+              "at": "hidden",
+              "until": "read"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mia",
+                "same",
+                "more",
+                "brk"
+              ],
+              "ink": "own",
+              "at": "picture"
+            },
+            {
+              "do": "write",
+              "tex": "\\square+27=65",
+              "fresh": true,
+              "at": "box"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Or take away from the bigger amount. Sixty-five minus thirty-eight is how many more. Sixty-five minus twenty-seven is the smaller amount.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "brk",
+              "ink": "ink",
+              "at": "bigger",
+              "until": "Sixty-five"
+            },
+            {
+              "do": "clear",
+              "at": "Sixty-five"
+            },
+            {
+              "do": "write",
+              "tex": "65-38=\\square",
+              "fresh": true,
+              "at": "Sixty-five"
+            },
+            {
+              "do": "highlight",
+              "target": "more",
+              "ink": "own",
+              "at": "how",
+              "until": "Sixty-five",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "65-27=\\square",
+              "fresh": true,
+              "at": "Sixty-five",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "mia",
+              "ink": "own",
+              "at": "smaller"
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    }
+  ]
+}

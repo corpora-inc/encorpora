@@ -65,6 +65,8 @@ const vite = await createServer({
     ? { cacheDir: process.env.AMP_VITE_CACHE_DIR }
     : {}),
   server: {
+    // Edits elsewhere in the tree never reload a page mid-check.
+    hmr: false,
     host: "127.0.0.1",
     port,
     strictPort: true,
@@ -202,9 +204,46 @@ try {
   // Day 0: one step, nothing else to do.
   await page.getByRole("heading", { name: "Add your students" }).waitFor();
   assert.equal(await page.getByLabel("Class code").count(), 0);
+  // The browser's Back from the new class lands on the setup's last step,
+  // still behind it in the tab's history. It shows the class, saved, and
+  // opens it: never an empty setup that asks for the class again.
+  await page.goBack();
+  await page.waitForURL(/\/school\/start\/students$/);
+  await page.getByRole("heading", { name: "Grade 3 Math is set up" }).waitFor();
+  await page
+    .getByText("No students yet at Alder pilot school", { exact: true })
+    .waitFor();
+  assert.equal(await page.getByLabel("Student names").count(), 0);
+  assert.equal(
+    await page.getByRole("link", { name: "Name your class" }).count(),
+    0,
+  );
+  assert.equal(
+    await page.getByRole("button", { name: /^Create class/ }).count(),
+    0,
+  );
+  await capture("setup-made");
+  // One more Back, the step before it: the same class, saved.
+  await page.goBack();
+  await page.waitForURL(/\/school\/start$/);
+  await page.getByRole("heading", { name: "Grade 3 Math is set up" }).waitFor();
+  assert.equal(await page.getByLabel("Class name").count(), 0);
+  await page
+    .getByRole("link", { name: "Open your class", exact: true })
+    .click();
+  await page.waitForURL(/\/classes\/[\w-]+\/roster/);
+  await page.getByRole("heading", { name: "Add your students" }).waitFor();
+  assert.equal(
+    (
+      await learning.pool.query(
+        "SELECT count(*)::int AS n FROM amp_school_starts",
+      )
+    ).rows[0].n,
+    1,
+  );
   await page.getByRole("link", { name: "Add students", exact: true }).click();
   await page
-    .getByLabel("Or paste names")
+    .getByLabel("Names, one on each line")
     .fill(
       "Student ID,Name,Class\n0001,Ana Ruiz,Untrusted class name\n0002,Noor Haddad,Another class\n",
     );
@@ -246,9 +285,19 @@ try {
   const first = (
     await learning.pool.query("SELECT id,ends_at FROM amp_teacher_pilots")
   ).rows[0];
-  // A second class goes to the same school, never a new one.
+  // Setup opened again in this tab shows the class it made; another class
+  // is one press away, and goes to the same school, never a new one.
   await page.goto(`${origin}/school/start`);
+  await page.getByRole("heading", { name: "Grade 3 Math is set up" }).waitFor();
+  await page
+    .getByRole("button", { name: "Set up another class", exact: true })
+    .click();
   await page.getByLabel("Class name").fill("Math support");
+  // A name that says no grade: the course is asked for, never assumed.
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  assert.equal(await next.isDisabled(), true, "a class needs its course");
+  await page.getByLabel("Course", { exact: true }).click();
+  await page.getByRole("option", { name: "Grade 3", exact: true }).click();
   assert.equal(await page.getByLabel("School name").count(), 0);
   await page.getByRole("button", { name: "Next", exact: true }).click();
   // The school's agreement already covers a second class: one line, no tick.
@@ -265,7 +314,7 @@ try {
     1,
   );
   await page.getByRole("link", { name: "Add students", exact: true }).click();
-  await page.getByLabel("Or paste names").fill("Lena Fischer");
+  await page.getByLabel("Names, one on each line").fill("Lena Fischer");
   await page
     .getByRole("button", { name: /^(Add these names|Use these rows)$/ })
     .click();
@@ -346,7 +395,7 @@ try {
   await page.getByRole("button", { name: "Edit request" }).click();
   await page.getByRole("spinbutton", { name: "Seats" }).press("ArrowUp");
   await page
-    .getByLabel("Note for the buyer (optional)")
+    .getByLabel("Your note (optional)")
     .fill("Please include the whole class.");
   await page.getByRole("button", { name: "Save request" }).click();
   await page.getByRole("button", { name: "Copy link" }).waitFor();
@@ -373,7 +422,7 @@ try {
     }),
   );
   await page.reload();
-  await page.getByText("The buyer request couldn’t load. Try again.").waitFor();
+  await page.getByText("The request couldn’t load. Try again.").waitFor();
   assert.equal(
     await page.getByRole("button", { name: "Get link", exact: true }).count(),
     0,
@@ -427,14 +476,18 @@ try {
     .click();
   await page.getByRole("button", { name: "Get link" }).click();
   await page
-    .getByText(/Rowan Ellis already has a buyer link for this class/)
+    .getByText(/Rowan Ellis already has a link for this class/)
     .waitFor();
   assert.equal(await page.getByRole("button", { name: "Get link" }).count(), 0);
   await capture("buyer-link-held");
   await page.unroute("**/api/v1/school/purchase-requests");
   // Import remains the first action for an empty class after this teacher's pilot.
   await page.goto(`${origin}/school/start`);
-  await page.getByLabel("Class name").fill("Empty after pilot");
+  await page.getByRole("heading", { name: "Math support is set up" }).waitFor();
+  await page
+    .getByRole("button", { name: "Set up another class", exact: true })
+    .click();
+  await page.getByLabel("Class name").fill("Grade 3 empty after pilot");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   assert.equal(await page.getByLabel("Your name", { exact: true }).count(), 0);
   // Covered by the agreement this school already accepted.
@@ -448,7 +501,7 @@ try {
   );
   await page.getByRole("link", { name: "Add students", exact: true }).click();
   await page
-    .getByLabel("Or paste names")
+    .getByLabel("Names, one on each line")
     .fill("Name,School key\nMira Shah,007");
   await page
     .getByRole("button", { name: /^(Add these names|Use these rows)$/ })

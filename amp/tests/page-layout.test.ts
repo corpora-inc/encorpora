@@ -35,6 +35,10 @@ const COMPONENTS: Allowed = {
   "explain-sheet.css": { widths: ["560px"], why: "the explanation's dialog" },
   "line-plot-build.css": { widths: ["36rem"], why: "a practice input" },
   "peg-board.css": { widths: ["40rem"], why: "a practice input" },
+  "practice-sideways.css": {
+    widths: ["560px"],
+    why: "the calculator on a phone held sideways, its display beside its keys",
+  },
   "lesson-reading.css": {
     widths: ["42rem"],
     why: "a lesson's action, on the reading measure under its sheet",
@@ -308,10 +312,6 @@ const ROUTES_PHASE_2: Record<string, string> = {
     "the gallery's framed canvas (/design/canvas): every section at the chosen width",
   "features/design/DesignScreen.tsx#DesignSpecimen":
     "a gallery frame (/design/specimen/<id>): one viewport-owning component alone",
-  "features/family-approval/ApprovalScreen.tsx#ApprovalScreen":
-    "joining, approvals and links from outside the app",
-  "features/family-approval/ApproveLinkScreen.tsx#ApproveLinkScreen":
-    "joining, approvals and links from outside the app",
   "features/films/FilmScreen.tsx#FilmScreen": "the immersive film (full)",
   "features/funding/InvoiceForm.tsx#InvoiceForm":
     "the signed-out ClassWallet invoice form, with its own brand header",
@@ -653,11 +653,23 @@ const BACK_PATTERNS: [string, RegExp][] = [
 /** Where the one overlay close and its link helper live. */
 // The overlay close mechanics, not Back controls: closeTo's return, and a
 // sheet popping its own same-URL history entry when it closes (nav/sheet.ts).
+// The public arcade's player does the same, on a page with no app.
 const BACK_OWNERS = new Set([
+  "arcade-player.tsx",
   "lib/return-to.ts",
   "nav/links.tsx",
   "nav/sheet-state.ts",
 ]);
+
+/** A step in history that the session itself takes, which no one sees or
+ * presses. Only this very line is allowed, once; the rest of its file is
+ * held to the rule. */
+const SESSION_STEP = {
+  file: "auth.ts",
+  line: "if (opening && !studentSession()) window.history.back();",
+  reason:
+    "a sign-out takes back the practice a hand-over had begun to open, so one that fails leaves the adult on their screen",
+};
 
 const withoutComments = (source: string) =>
   source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
@@ -677,7 +689,12 @@ test("no screen draws an in-page Back", () => {
   for (const path of sourceFiles(WEB)) {
     const file = relative(WEB, path).split("\\").join("/");
     if (BACK_OWNERS.has(file)) continue;
-    const source = withoutComments(readFileSync(path, "utf8"));
+    let source = withoutComments(readFileSync(path, "utf8"));
+    if (file === SESSION_STEP.file) {
+      if (!source.includes(SESSION_STEP.line))
+        problems.push(`${file} takes no such step now: delete SESSION_STEP`);
+      source = source.replace(SESSION_STEP.line, "");
+    }
     const found = BACK_PATTERNS.filter(([, pattern]) => pattern.test(source));
     if (!found.length) continue;
     seen.add(file);

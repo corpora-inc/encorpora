@@ -1,0 +1,2636 @@
+{
+  "id": "dilation-scale-factor--micro",
+  "title": "Find the scale factor",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -5,
+          -11,
+          11,
+          11
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            6,
+            -6
+          ],
+          "B": [
+            4,
+            4
+          ],
+          "C": [
+            -2,
+            6
+          ],
+          "Ap": [
+            9,
+            -9
+          ],
+          "Bp": [
+            6,
+            6
+          ],
+          "Cp": [
+            -3,
+            9
+          ],
+          "TA": [
+            10.2,
+            -10.2
+          ],
+          "TB": [
+            6.9,
+            6.9
+          ],
+          "TC": [
+            -3.4,
+            10.2
+          ],
+          "P1": [
+            6,
+            -6
+          ],
+          "P2": [
+            4,
+            4
+          ],
+          "P3": [
+            -2,
+            6
+          ],
+          "K": [
+            1,
+            0
+          ],
+          "Kpos": [
+            8.4,
+            9.4
+          ],
+          "a0": [
+            0,
+            -6
+          ],
+          "ai0": [
+            0,
+            -9
+          ],
+          "rA0": [
+            0,
+            -6
+          ],
+          "rA1": [
+            6,
+            -6
+          ],
+          "hA0": [
+            6,
+            -8.45
+          ],
+          "hA1": [
+            9,
+            -8.45
+          ],
+          "b0": [
+            0,
+            4
+          ],
+          "bi0": [
+            0,
+            6
+          ],
+          "tBp": [
+            1.6,
+            6.6
+          ],
+          "rB0": [
+            0,
+            4
+          ],
+          "rB1": [
+            4,
+            4
+          ],
+          "hB0": [
+            4,
+            5.5
+          ],
+          "hB1": [
+            6,
+            5.5
+          ],
+          "tagImage": [
+            9.5,
+            -2.6
+          ],
+          "tagOrig": [
+            -2.9,
+            1.6
+          ],
+          "tagCenter": [
+            -3.0,
+            -2.0
+          ],
+          "vm4a": [
+            -4,
+            -11
+          ],
+          "vm4b": [
+            -4,
+            11
+          ],
+          "vm3a": [
+            -3,
+            -11
+          ],
+          "vm3b": [
+            -3,
+            11
+          ],
+          "vm2a": [
+            -2,
+            -11
+          ],
+          "vm2b": [
+            -2,
+            11
+          ],
+          "vm1a": [
+            -1,
+            -11
+          ],
+          "vm1b": [
+            -1,
+            11
+          ],
+          "v1a": [
+            1,
+            -11
+          ],
+          "v1b": [
+            1,
+            11
+          ],
+          "v2a": [
+            2,
+            -11
+          ],
+          "v2b": [
+            2,
+            11
+          ],
+          "v3a": [
+            3,
+            -11
+          ],
+          "v3b": [
+            3,
+            11
+          ],
+          "v4a": [
+            4,
+            -11
+          ],
+          "v4b": [
+            4,
+            11
+          ],
+          "v5a": [
+            5,
+            -11
+          ],
+          "v5b": [
+            5,
+            11
+          ],
+          "v6a": [
+            6,
+            -11
+          ],
+          "v6b": [
+            6,
+            11
+          ],
+          "v7a": [
+            7,
+            -11
+          ],
+          "v7b": [
+            7,
+            11
+          ],
+          "v8a": [
+            8,
+            -11
+          ],
+          "v8b": [
+            8,
+            11
+          ],
+          "v9a": [
+            9,
+            -11
+          ],
+          "v9b": [
+            9,
+            11
+          ],
+          "v10a": [
+            10,
+            -11
+          ],
+          "v10b": [
+            10,
+            11
+          ],
+          "hm10a": [
+            -5,
+            -10
+          ],
+          "hm10b": [
+            11,
+            -10
+          ],
+          "hm9a": [
+            -5,
+            -9
+          ],
+          "hm9b": [
+            11,
+            -9
+          ],
+          "hm8a": [
+            -5,
+            -8
+          ],
+          "hm8b": [
+            11,
+            -8
+          ],
+          "hm7a": [
+            -5,
+            -7
+          ],
+          "hm7b": [
+            11,
+            -7
+          ],
+          "hm6a": [
+            -5,
+            -6
+          ],
+          "hm6b": [
+            11,
+            -6
+          ],
+          "hm5a": [
+            -5,
+            -5
+          ],
+          "hm5b": [
+            11,
+            -5
+          ],
+          "hm4a": [
+            -5,
+            -4
+          ],
+          "hm4b": [
+            11,
+            -4
+          ],
+          "hm3a": [
+            -5,
+            -3
+          ],
+          "hm3b": [
+            11,
+            -3
+          ],
+          "hm2a": [
+            -5,
+            -2
+          ],
+          "hm2b": [
+            11,
+            -2
+          ],
+          "hm1a": [
+            -5,
+            -1
+          ],
+          "hm1b": [
+            11,
+            -1
+          ],
+          "h1a": [
+            -5,
+            1
+          ],
+          "h1b": [
+            11,
+            1
+          ],
+          "h2a": [
+            -5,
+            2
+          ],
+          "h2b": [
+            11,
+            2
+          ],
+          "h3a": [
+            -5,
+            3
+          ],
+          "h3b": [
+            11,
+            3
+          ],
+          "h4a": [
+            -5,
+            4
+          ],
+          "h4b": [
+            11,
+            4
+          ],
+          "h5a": [
+            -5,
+            5
+          ],
+          "h5b": [
+            11,
+            5
+          ],
+          "h6a": [
+            -5,
+            6
+          ],
+          "h6b": [
+            11,
+            6
+          ],
+          "h7a": [
+            -5,
+            7
+          ],
+          "h7b": [
+            11,
+            7
+          ],
+          "h8a": [
+            -5,
+            8
+          ],
+          "h8b": [
+            11,
+            8
+          ],
+          "h9a": [
+            -5,
+            9
+          ],
+          "h9b": [
+            11,
+            9
+          ],
+          "h10a": [
+            -5,
+            10
+          ],
+          "h10b": [
+            11,
+            10
+          ]
+        },
+        "parts": [
+          {
+            "id": "gvm4",
+            "seg": [
+              "vm4a",
+              "vm4b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gvm3",
+            "seg": [
+              "vm3a",
+              "vm3b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gvm2",
+            "seg": [
+              "vm2a",
+              "vm2b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gvm1",
+            "seg": [
+              "vm1a",
+              "vm1b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv1",
+            "seg": [
+              "v1a",
+              "v1b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv2",
+            "seg": [
+              "v2a",
+              "v2b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv3",
+            "seg": [
+              "v3a",
+              "v3b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv4",
+            "seg": [
+              "v4a",
+              "v4b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv5",
+            "seg": [
+              "v5a",
+              "v5b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv6",
+            "seg": [
+              "v6a",
+              "v6b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv7",
+            "seg": [
+              "v7a",
+              "v7b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv8",
+            "seg": [
+              "v8a",
+              "v8b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv9",
+            "seg": [
+              "v9a",
+              "v9b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv10",
+            "seg": [
+              "v10a",
+              "v10b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "ghm10",
+            "seg": [
+              "hm10a",
+              "hm10b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "ghm9",
+            "seg": [
+              "hm9a",
+              "hm9b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "ghm8",
+            "seg": [
+              "hm8a",
+              "hm8b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "ghm7",
+            "seg": [
+              "hm7a",
+              "hm7b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "ghm6",
+            "seg": [
+              "hm6a",
+              "hm6b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "ghm5",
+            "seg": [
+              "hm5a",
+              "hm5b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "ghm4",
+            "seg": [
+              "hm4a",
+              "hm4b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "ghm3",
+            "seg": [
+              "hm3a",
+              "hm3b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "ghm2",
+            "seg": [
+              "hm2a",
+              "hm2b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "ghm1",
+            "seg": [
+              "hm1a",
+              "hm1b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh1",
+            "seg": [
+              "h1a",
+              "h1b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh2",
+            "seg": [
+              "h2a",
+              "h2b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh3",
+            "seg": [
+              "h3a",
+              "h3b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh4",
+            "seg": [
+              "h4a",
+              "h4b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh5",
+            "seg": [
+              "h5a",
+              "h5b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh6",
+            "seg": [
+              "h6a",
+              "h6b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh7",
+            "seg": [
+              "h7a",
+              "h7b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh8",
+            "seg": [
+              "h8a",
+              "h8b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh9",
+            "seg": [
+              "h9a",
+              "h9b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh10",
+            "seg": [
+              "h10a",
+              "h10b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 3,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "rayA",
+            "vector": [
+              "O",
+              "TA"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "rayB",
+            "vector": [
+              "O",
+              "TB"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "rayC",
+            "vector": [
+              "O",
+              "TC"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "image",
+            "poly": [
+              "Ap",
+              "Bp",
+              "Cp"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "orig",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "centerDot",
+            "dot": "O",
+            "ink": "gold",
+            "r": 6,
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A(6,-6)",
+            "at": "A",
+            "dir": "ne",
+            "size": "s",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B(4,4)",
+            "at": "B",
+            "dir": "se",
+            "size": "s",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C(-2,6)",
+            "at": "C",
+            "dir": "w",
+            "size": "s",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nAp",
+            "label": "A'(9,-9)",
+            "at": "Ap",
+            "dir": "sw",
+            "size": "s",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nBp",
+            "label": "B'(6,6)",
+            "at": "Bp",
+            "dir": "e",
+            "size": "s",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nCp",
+            "label": "C'(-3,9)",
+            "at": "Cp",
+            "dir": "n",
+            "size": "s",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "wCenter",
+            "label": "\\text{center}",
+            "at": "tagCenter",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "wImage",
+            "label": "\\text{image}",
+            "at": "tagImage",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "wOrig",
+            "label": "\\text{original}",
+            "at": "tagOrig",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "barA",
+            "seg": [
+              "a0",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "barAp",
+            "seg": [
+              "ai0",
+              "Ap"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "lA",
+            "label": "6",
+            "at": "barA",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "lAp",
+            "label": "9",
+            "at": "barAp",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "barB",
+            "seg": [
+              "b0",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "barBp",
+            "seg": [
+              "bi0",
+              "Bp"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "lB",
+            "label": "4",
+            "at": "barB",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "lBp",
+            "label": "6",
+            "at": "tBp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "rulerB",
+            "seg": [
+              "rB0",
+              "rB1"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "lRB",
+            "label": "1",
+            "at": "rulerB",
+            "dir": "s",
+            "size": "s",
+            "ink": "blue",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "halfB",
+            "seg": [
+              "hB0",
+              "hB1"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "lHB",
+            "label": "\\tfrac12",
+            "at": "halfB",
+            "dir": "s",
+            "size": "s",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "rulerA",
+            "seg": [
+              "rA0",
+              "rA1"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "lRA",
+            "label": "1",
+            "at": "rulerA",
+            "dir": "n",
+            "size": "s",
+            "ink": "blue",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "halfA",
+            "seg": [
+              "hA0",
+              "hA1"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "lHA",
+            "label": "\\tfrac12",
+            "at": "halfA",
+            "dir": "n",
+            "size": "s",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "copy",
+            "poly": [
+              "P1",
+              "P2",
+              "P3"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "readout",
+            "label": "k = @x",
+            "at": "Kpos",
+            "of": "K",
+            "pin": true,
+            "size": "l",
+            "ink": "gold",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here, a dilation centered at the origin takes triangle *A* *B* *C* to triangle *A* prime *B* prime *C* prime. What is the scale factor?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "header",
+              "label": "Dilation centered at O(0, 0)",
+              "tex": "\\triangle ABC \\to \\triangle A'B'C'"
+            },
+            {
+              "do": "problem",
+              "text": "A dilation centered at the origin maps triangle $ABC$ onto triangle $A'B'C'$. What is the scale factor?",
+              "id": "prob1"
+            },
+            {
+              "do": "highlight",
+              "target": "orig",
+              "at": "triangle",
+              "until": "prime"
+            },
+            {
+              "do": "highlight",
+              "target": "image",
+              "at": "prime",
+              "until": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In plain words: the whole triangle was resized from one fixed point, the center. Here the center is the origin. Each corner slid along its own ray from the center, and the new triangle is called the image.",
+          "do": [
+            {
+              "do": "show",
+              "target": "wCenter",
+              "at": "center"
+            },
+            {
+              "do": "highlight",
+              "target": "centerDot",
+              "at": "center",
+              "until": "Each"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "rayA",
+                "rayB",
+                "rayC"
+              ],
+              "at": "ray"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wOrig",
+                "wImage"
+              ],
+              "at": "image"
+            },
+            {
+              "do": "term",
+              "word": "Dilation",
+              "meaning": "resizes a figure from a fixed point, its center",
+              "at": "resized"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The scale factor is the one number that multiplies every distance from the center. Which number is it?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "scale"
+            },
+            {
+              "do": "term",
+              "word": "Scale factor",
+              "meaning": "the number that multiplies every distance from the center",
+              "at": "scale"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rayA",
+                "rayB",
+                "rayC"
+              ],
+              "at": "distance",
+              "until": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "orig",
+                "image"
+              ],
+              "at": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The tempting idea is to subtract. *A* is six across from the center, and *A* prime is nine across. That is three more.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "wOrig",
+                "wImage",
+                "wCenter"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "barA",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "lA",
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": "barAp",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "lAp",
+              "at": "nine"
+            },
+            {
+              "do": "clear",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "9-6=3",
+              "id": "sub1",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*B* is four across, and *B* prime is six. Only two more. The changes disagree, so the image was not made by adding.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "barB",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "lB",
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "barBp",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "lBp",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "6-4=2",
+              "id": "sub2",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "strike",
+              "target": "sub1",
+              "at": "disagree"
+            },
+            {
+              "do": "strike",
+              "target": "sub2",
+              "at": "disagree"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Instead, use the original as a ruler. Lay the four for *B* along the six for *B* prime. It fits once, and half of it fits again. One and a half.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "rulerB",
+                "lRB"
+              ],
+              "at": "ruler"
+            },
+            {
+              "do": "move",
+              "points": {
+                "rB0": [
+                  0,
+                  5.5
+                ],
+                "rB1": [
+                  4,
+                  5.5
+                ]
+              },
+              "at": "Lay",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": "rulerB",
+              "at": "once",
+              "until": "half"
+            },
+            {
+              "do": "draw",
+              "target": "halfB",
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "lHB",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "6=1\\tfrac12\\times 4",
+              "fresh": true,
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now *A*. Lay the six along the nine. Once, and half again. The same one and a half.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "rulerA",
+                "lRA"
+              ],
+              "at": "Lay"
+            },
+            {
+              "do": "move",
+              "points": {
+                "rA0": [
+                  0,
+                  -8.45
+                ],
+                "rA1": [
+                  6,
+                  -8.45
+                ]
+              },
+              "at": "Lay",
+              "dur": 1.4
+            },
+            {
+              "do": "draw",
+              "target": "halfA",
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "lHA",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "9=1\\tfrac12\\times 6",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So predict: one and a half should work for every corner. Watch a copy grow out from the center, its multiplier counting up from one.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "barA",
+                "barAp",
+                "lA",
+                "lAp",
+                "barB",
+                "barBp",
+                "lB",
+                "lBp",
+                "rulerA",
+                "rulerB",
+                "lRA",
+                "lRB",
+                "halfA",
+                "halfB",
+                "lHA",
+                "lHB"
+              ],
+              "at": "Watch"
+            },
+            {
+              "do": "show",
+              "target": [
+                "copy",
+                "readout"
+              ],
+              "at": "copy"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P1": "Ap",
+                "P2": "Bp",
+                "P3": "Cp",
+                "K": [
+                  1.5,
+                  0
+                ]
+              },
+              "at": "counting",
+              "dur": 4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At one and a half, all three corners land on the image at the same instant.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "copy",
+                "readout"
+              ],
+              "at": "land"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On paper, that is one division: image over original. Six over four is three halves. Nine over six, and negative three over negative two, give the same three halves.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "image"
+            },
+            {
+              "do": "write",
+              "tex": "k=\\dfrac{\\text{image}}{\\text{original}}",
+              "at": "image"
+            },
+            {
+              "do": "write",
+              "tex": "k=\\dfrac64=\\dfrac32",
+              "fresh": true,
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac96=\\dfrac{-3}{-2}=\\dfrac32",
+              "fresh": true,
+              "at": "Nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nB",
+                "nBp"
+              ],
+              "at": "Six",
+              "until": "Nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nA",
+                "nAp"
+              ],
+              "at": "Nine",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nC",
+                "nCp"
+              ],
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The scale factor is three halves. It is more than one, because the image is bigger.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "k=\\tfrac32",
+              "at": "three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1,
+          -1,
+          11,
+          9
+        ],
+        "points": {
+          "Z": [
+            1,
+            1
+          ],
+          "A": [
+            3,
+            3
+          ],
+          "B": [
+            9,
+            3
+          ],
+          "C": [
+            9,
+            7
+          ],
+          "D": [
+            3,
+            7
+          ],
+          "Ap": [
+            2,
+            2
+          ],
+          "Bp": [
+            5,
+            2
+          ],
+          "Cp": [
+            5,
+            4
+          ],
+          "Dp": [
+            2,
+            4
+          ],
+          "TA": [
+            3.6,
+            3.6
+          ],
+          "TB": [
+            9.8,
+            3.2
+          ],
+          "TC": [
+            9.8,
+            7.6
+          ],
+          "TD": [
+            3.3,
+            7.9
+          ],
+          "Q1": [
+            3,
+            3
+          ],
+          "Q2": [
+            9,
+            3
+          ],
+          "Q3": [
+            9,
+            7
+          ],
+          "Q4": [
+            3,
+            7
+          ],
+          "K": [
+            1,
+            0
+          ],
+          "Kpos": [
+            7.6,
+            0.3
+          ],
+          "z0": [
+            1,
+            -0.6
+          ],
+          "z1": [
+            1,
+            8.6
+          ],
+          "za": [
+            1,
+            3
+          ],
+          "zb": [
+            1,
+            2
+          ],
+          "t2": [
+            1.55,
+            3.45
+          ],
+          "t1": [
+            1.5,
+            1.55
+          ],
+          "t8": [
+            7,
+            3.45
+          ],
+          "t4": [
+            3.5,
+            1.55
+          ],
+          "v1a": [
+            1,
+            -1
+          ],
+          "v1b": [
+            1,
+            9
+          ],
+          "v2a": [
+            2,
+            -1
+          ],
+          "v2b": [
+            2,
+            9
+          ],
+          "v3a": [
+            3,
+            -1
+          ],
+          "v3b": [
+            3,
+            9
+          ],
+          "v4a": [
+            4,
+            -1
+          ],
+          "v4b": [
+            4,
+            9
+          ],
+          "v5a": [
+            5,
+            -1
+          ],
+          "v5b": [
+            5,
+            9
+          ],
+          "v6a": [
+            6,
+            -1
+          ],
+          "v6b": [
+            6,
+            9
+          ],
+          "v7a": [
+            7,
+            -1
+          ],
+          "v7b": [
+            7,
+            9
+          ],
+          "v8a": [
+            8,
+            -1
+          ],
+          "v8b": [
+            8,
+            9
+          ],
+          "v9a": [
+            9,
+            -1
+          ],
+          "v9b": [
+            9,
+            9
+          ],
+          "v10a": [
+            10,
+            -1
+          ],
+          "v10b": [
+            10,
+            9
+          ],
+          "h1a": [
+            -1,
+            1
+          ],
+          "h1b": [
+            11,
+            1
+          ],
+          "h2a": [
+            -1,
+            2
+          ],
+          "h2b": [
+            11,
+            2
+          ],
+          "h3a": [
+            -1,
+            3
+          ],
+          "h3b": [
+            11,
+            3
+          ],
+          "h4a": [
+            -1,
+            4
+          ],
+          "h4b": [
+            11,
+            4
+          ],
+          "h5a": [
+            -1,
+            5
+          ],
+          "h5b": [
+            11,
+            5
+          ],
+          "h6a": [
+            -1,
+            6
+          ],
+          "h6b": [
+            11,
+            6
+          ],
+          "h7a": [
+            -1,
+            7
+          ],
+          "h7b": [
+            11,
+            7
+          ],
+          "h8a": [
+            -1,
+            8
+          ],
+          "h8b": [
+            11,
+            8
+          ]
+        },
+        "parts": [
+          {
+            "id": "gv1",
+            "seg": [
+              "v1a",
+              "v1b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv2",
+            "seg": [
+              "v2a",
+              "v2b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv3",
+            "seg": [
+              "v3a",
+              "v3b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv4",
+            "seg": [
+              "v4a",
+              "v4b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv5",
+            "seg": [
+              "v5a",
+              "v5b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv6",
+            "seg": [
+              "v6a",
+              "v6b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv7",
+            "seg": [
+              "v7a",
+              "v7b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv8",
+            "seg": [
+              "v8a",
+              "v8b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv9",
+            "seg": [
+              "v9a",
+              "v9b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gv10",
+            "seg": [
+              "v10a",
+              "v10b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh1",
+            "seg": [
+              "h1a",
+              "h1b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh2",
+            "seg": [
+              "h2a",
+              "h2b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh3",
+            "seg": [
+              "h3a",
+              "h3b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh4",
+            "seg": [
+              "h4a",
+              "h4b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh5",
+            "seg": [
+              "h5a",
+              "h5b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh6",
+            "seg": [
+              "h6a",
+              "h6b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh7",
+            "seg": [
+              "h7a",
+              "h7b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "gh8",
+            "seg": [
+              "h8a",
+              "h8b"
+            ],
+            "ink": "muted",
+            "w": 0.35,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "rayA",
+            "vector": [
+              "Z",
+              "TA"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "rayB",
+            "vector": [
+              "Z",
+              "TB"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "rayC",
+            "vector": [
+              "Z",
+              "TC"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "rayD",
+            "vector": [
+              "Z",
+              "TD"
+            ],
+            "ink": "muted",
+            "w": 1.5
+          },
+          {
+            "id": "image",
+            "poly": [
+              "Ap",
+              "Bp",
+              "Cp",
+              "Dp"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "orig",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "blue",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "blue",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "blue",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "ink": "blue",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "dAp",
+            "dot": "Ap",
+            "ink": "warm",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "dBp",
+            "dot": "Bp",
+            "ink": "warm",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "dCp",
+            "dot": "Cp",
+            "ink": "warm",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "dDp",
+            "dot": "Dp",
+            "ink": "warm",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "zDot",
+            "dot": "Z",
+            "ink": "gold",
+            "r": 6,
+            "start": true
+          },
+          {
+            "id": "nZ",
+            "label": "Z(1,1)",
+            "at": "Z",
+            "dir": "sw",
+            "size": "s",
+            "ink": "gold",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "se",
+            "size": "s",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "size": "s",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "ne",
+            "size": "s",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nD",
+            "label": "D",
+            "at": "D",
+            "dir": "nw",
+            "size": "s",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nAp",
+            "label": "A'",
+            "at": "Ap",
+            "dir": "se",
+            "size": "s",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nBp",
+            "label": "B'",
+            "at": "Bp",
+            "dir": "se",
+            "size": "s",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nCp",
+            "label": "C'",
+            "at": "Cp",
+            "dir": "ne",
+            "size": "s",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nDp",
+            "label": "D'",
+            "at": "Dp",
+            "dir": "w",
+            "size": "s",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "zline",
+            "seg": [
+              "z0",
+              "z1"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "barA",
+            "seg": [
+              "za",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "barAp",
+            "seg": [
+              "zb",
+              "Ap"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "t2",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "l1",
+            "label": "1",
+            "at": "t1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "barB",
+            "seg": [
+              "za",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "barBp",
+            "seg": [
+              "zb",
+              "Bp"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "l8",
+            "label": "8",
+            "at": "t8",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "t4",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "hD1",
+            "seg": [
+              "Z",
+              "Dp"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "ticks": 1
+          },
+          {
+            "id": "hD2",
+            "seg": [
+              "Dp",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "ticks": 1
+          },
+          {
+            "id": "hB1",
+            "seg": [
+              "Z",
+              "Bp"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "ticks": 2
+          },
+          {
+            "id": "hB2",
+            "seg": [
+              "Bp",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "ticks": 2
+          },
+          {
+            "id": "hC1",
+            "seg": [
+              "Z",
+              "Cp"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "ticks": 3
+          },
+          {
+            "id": "hC2",
+            "seg": [
+              "Cp",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "ticks": 3
+          },
+          {
+            "id": "copy",
+            "poly": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "readout",
+            "label": "k = @x",
+            "at": "Kpos",
+            "of": "K",
+            "pin": true,
+            "size": "l",
+            "ink": "gold",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a second case. This time the image is smaller, and the center is the point *Z*, at one, one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Dilation centered at Z(1, 1)",
+              "tex": "ABCD \\to A'B'C'D'"
+            },
+            {
+              "do": "problem",
+              "text": "Rectangle $A'B'C'D'$ is the image of rectangle $ABCD$ under a dilation centered at $Z(1,1)$. What is the scale factor?",
+              "id": "prob2"
+            },
+            {
+              "do": "highlight",
+              "target": "image",
+              "at": "smaller",
+              "until": "center"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "zDot",
+                "nZ"
+              ],
+              "at": "center"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Dividing the coordinates as they stand fails. *A* prime's two over *A*'s three is two thirds, but *B* prime's five over *B*'s nine is five ninths. One dilation cannot have two scale factors.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "orig",
+                "image"
+              ],
+              "at": "Dividing",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nA",
+                "nAp"
+              ],
+              "at": "two",
+              "until": "but"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nB",
+                "nBp"
+              ],
+              "at": "five",
+              "until": "One"
+            },
+            {
+              "do": "clear",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac23,\\ \\dfrac59",
+              "id": "wrong",
+              "at": "five"
+            },
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "cannot"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The ruler has to start at the center. Measured from *Z*, *A* is two across, and *A* prime is one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "draw",
+              "target": "zline",
+              "at": "start"
+            },
+            {
+              "do": "text",
+              "text": "Measure across from $Z$:",
+              "at": "start"
+            },
+            {
+              "do": "draw",
+              "target": "barA",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "l2",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "barAp",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "A:\\ \\dfrac12",
+              "fresh": true,
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*B* is eight across, and *B* prime is four. Every image corner sits exactly halfway from *Z* to its original.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "barA",
+                "barAp",
+                "l2",
+                "l1"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "barB",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "l8",
+              "at": "eight"
+            },
+            {
+              "do": "draw",
+              "target": "barBp",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "l4",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "B:\\ \\dfrac48=\\dfrac12",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "barB",
+                "barBp",
+                "l8",
+                "l4"
+              ],
+              "at": "Every"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "rayA",
+                "rayB",
+                "rayC",
+                "rayD"
+              ],
+              "at": "Every"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hB1",
+                "hB2",
+                "hC1",
+                "hC2",
+                "hD1",
+                "hD2"
+              ],
+              "at": "halfway"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the rectangle shrink toward *Z*. At one half, every corner lands.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "hB1",
+                "hB2",
+                "hC1",
+                "hC2",
+                "hD1",
+                "hD2"
+              ],
+              "at": "Watch"
+            },
+            {
+              "do": "show",
+              "target": [
+                "copy",
+                "readout"
+              ],
+              "at": "Watch"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q1": "Ap",
+                "Q2": "Bp",
+                "Q3": "Cp",
+                "Q4": "Dp",
+                "K": [
+                  0.5,
+                  0
+                ]
+              },
+              "at": "shrink",
+              "dur": 3.5
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "copy",
+                "readout"
+              ],
+              "at": "lands"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The scale factor is one half. It is less than one, because the image is smaller.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "k=\\tfrac12",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: measure from the center, then divide image by original. Think new over old. A bigger image means more than one; a smaller image, less than one.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the scale factor"
+            },
+            {
+              "do": "text",
+              "text": "Measure from the center.",
+              "at": "measure"
+            },
+            {
+              "do": "write",
+              "tex": "k=\\dfrac{\\text{image}}{\\text{original}}=\\dfrac{\\text{new}}{\\text{old}}",
+              "fresh": true,
+              "at": "divide"
+            },
+            {
+              "do": "text",
+              "text": "Bigger image: $k>1$",
+              "at": "bigger"
+            },
+            {
+              "do": "text",
+              "text": "Smaller image: $k<1$",
+              "at": "smaller"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import {
   carryFamilyPractice,
+  leaveHandOver,
   restoreFamilyPractice,
 } from "../lib/family-practice-history";
 import { invoiceOffersOptions } from "../features/funding/invoice-offers";
@@ -20,6 +21,7 @@ import { lazyRouteComponent } from "../lib/lazy-route-component";
 import { mathFontsBeforePaint } from "./preload-math-fonts";
 import { z } from "zod";
 import { useSessionOrNull } from "../lib/session";
+import { askUntilRead, isSessionUnread } from "../lib/session-read";
 import { signedInHint } from "../lib/session-hint";
 import { mayShowPitch } from "../features/pitch/home-decision";
 import { lazy, Suspense, useEffect, useRef } from "react";
@@ -109,7 +111,6 @@ import { payAddresses, payOverlays, practicePayOverlays } from "./pay-routes";
 import { appReturn } from "../features/spaces/returns";
 import { loadSpaceFrame } from "../features/spaces/useSpace";
 import { applyRouteHead, routeHead, type OwnDocumentTitle } from "./route-head";
-import { loadScope, loadSchoolsHome } from "../features/schools/api";
 import { designAllowed } from "../features/design/search";
 import { stampPrevious, VIEW_KEYS } from "../lib/return-to";
 import { externalSignInFrom } from "./external-sign-in";
@@ -137,14 +138,26 @@ const documentRoutes = import("./document-routes");
 documentRoutes.catch((error: unknown) =>
   logAhead("The served-address list didn’t load ahead", error),
 );
+/** The session check, asked once more outside a screen's own load. */
+const readSessionAgain = () =>
+  queryClient.fetchQuery({ ...sessionOptions, staleTime: 0, retry: false });
 function RouterError({ error }: { error: unknown }) {
   const router = useRouter();
   const home = useHomeHref();
   // A family's child's map fails at its own address: "Back to map" is it.
   const child = childAddress(window.location.pathname);
+  // Who is signed in couldn't be read: the screen stays as it is while AMP
+  // asks again by itself, then opens where it was going.
+  const unread = isSessionUnread(error);
+  const busy = useRouterState({ select: (state) => state.isLoading });
+  useEffect(() => {
+    if (unread)
+      void askUntilRead(readSessionAgain).then(() => router.invalidate());
+  }, [unread, router]);
   return (
     <RouteError
       error={error}
+      busy={busy}
       reset={() => void router.invalidate()}
       home={home}
       map={
@@ -199,7 +212,9 @@ const root = createRootRoute({
   // A tab already found to run an older release turns its next navigation
   // into a full page load of the same URL. The current screen stays painted
   // until the new page paints, so no loading screen shows in between.
-  beforeLoad: async ({ location, preload }) => {
+  beforeLoad: async ({ location, preload, abortController }) => {
+    // Whose device this is, first: everything below reads it.
+    if (!preload && !nativeRuntime) leaveHandOver(location);
     // An old address: one hop to its new one, before any screen's guard.
     // An ad's or a funding page's program and campaign, kept for the tab
     // (before an old address's hop, which carries no query).
@@ -209,7 +224,11 @@ const root = createRootRoute({
     if (nativeRuntime) return;
     // A Stripe return kept across a sign-in: its confirmation, once.
     if (!preload) await resumeStripeReturn();
-    if (!preload) await restoreFamilyPractice(location);
+    if (!preload)
+      await restoreFamilyPractice(location, {
+        onView: !!router.state.resolvedLocation,
+        signal: abortController.signal,
+      });
     if (
       knownStale() &&
       !preload &&
@@ -263,8 +282,10 @@ const root = createRootRoute({
     // screen renders, so the frame's first paint is the destination's
     // (features/spaces/useSpace.ts `loadSpaceFrame`). Cached, it costs
     // nothing: a warm move paints at once.
+    // During a hand-over that is the child it is for, whose identity
+    // arrives with the screen (join/deferred-identity.ts).
     await loadSpaceFrame(
-      session ?? null,
+      deferredIdentity() ?? session ?? null,
       location.pathname,
       location.search as Record<string, unknown>,
     );
@@ -522,6 +543,13 @@ const home = createRoute({
           ),
         ]);
     } else {
+      // Opened without an answer: whoever this is, AMP keeps asking, and an
+      // account found then opens its own place (AppScreen's invalidate).
+      if (
+        !preload &&
+        queryClient.getQueryData(sessionOptions.queryKey) === undefined
+      )
+        void askUntilRead(readSessionAgain);
       // Preload the route component alongside its data before showing the pitch.
       const [{ loadPitch }] = await Promise.all([
         import("../features/pitch/PitchScreen"),
@@ -1005,8 +1033,8 @@ const arcade = createRoute({
   path: "/learners/$learnerId/arcade/{-$gameId}",
   staticData: { space: "learner" },
   beforeLoad: ({ location }) => requireSignedIn(location, { web: true }),
-  loader: async ({ params }) =>
-    (await gamesLoaders()).arcadeRouteLoader({ params }),
+  loader: async ({ params, location }) =>
+    (await gamesLoaders()).arcadeRouteLoader({ params, location }),
   component: lazyRouteComponent(
     () => gamesLoaders().then((games) => games.arcadeScreens()),
     "ArcadeRoute",
@@ -1062,6 +1090,8 @@ const accountHub = createRoute({
         : {}),
     });
   },
+  // Your own rewards, so the page paints with their section in its place.
+  loader: async () => (await import("./family-live-loaders")).accountLoader(),
   component: lazyRouteComponent(
     () => import("../features/account/AccountHub"),
     "AccountHost",
@@ -1697,6 +1727,9 @@ async function loadOwnPractice(session: AuthSession, learnerId: string) {
     import("../lib/learning-view"),
   ]);
   await Promise.all([
+    import("./own-rewards-ahead").then(({ ownGamesAhead }) =>
+      ownGamesAhead(session),
+    ),
     queryClient.ensureQueryData(ownPracticeOptions(session)),
     queryClient
       .ensureQueryData(learnerFrontierOptions(session, learnerId))
@@ -1710,12 +1743,15 @@ async function loadOwnPractice(session: AuthSession, learnerId: string) {
 /** The public school pages, one chunk between them. */
 const schoolsPublic = () => import("../features/schools");
 const notInTheApp = () => admit({ web: true });
+/** The public school pages' reads and their schemas: with those pages, never
+ * in the entry. */
+const schoolsApi = () => import("../features/schools/api");
 const schoolsHome = createRoute({
   getParentRoute: () => root,
   path: "/schools",
   staticData: { space: "public" },
   beforeLoad: notInTheApp,
-  loader: loadSchoolsHome,
+  loader: () => schoolsApi().then((api) => api.loadSchoolsHome()),
   component: lazyRouteComponent(schoolsPublic, "SchoolsScreen"),
 });
 const schoolsScope = createRoute({
@@ -1723,7 +1759,7 @@ const schoolsScope = createRoute({
   path: "/schools/scope-and-sequence",
   staticData: { space: "public" },
   beforeLoad: notInTheApp,
-  loader: loadScope,
+  loader: () => schoolsApi().then((api) => api.loadScope()),
   component: lazyRouteComponent(schoolsPublic, "ScopeScreen"),
 });
 const lessonGuide = () => import("../features/schools/LessonGuide");

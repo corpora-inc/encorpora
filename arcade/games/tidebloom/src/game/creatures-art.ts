@@ -113,6 +113,8 @@ function sparkles(g: Ctx, cx: number, cy: number, r: number, t: number): void {
 function drawBody(g: Ctx, sp: Species, cx: number, cy: number, r: number, mood: Mood, t: number): void {
   const [a, b, c] = sp.colors
   const wob = Math.sin(t * 6) * 0.08
+  // However faint the whole friend is drawn, its parts are fainter by the same share.
+  const alpha = g.globalAlpha
   g.save()
   g.lineJoin = "round"
   g.lineCap = "round"
@@ -233,9 +235,9 @@ function drawBody(g: Ctx, sp: Species, cx: number, cy: number, r: number, mood: 
       g.fill()
       if (sp.key === "goby" || sp.key === "sculpin" || sp.key === "blenny") {
         g.fillStyle = c
-        g.globalAlpha = 0.5
+        g.globalAlpha = alpha * 0.5
         for (const dx of [-0.25, 0.1]) blob(g, cx + r * dx, cy, r * 0.08, r * 0.4, c)
-        g.globalAlpha = 1
+        g.globalAlpha = alpha
       }
       if (sp.key === "lantern") {
         for (let k = 0; k < 4; k++) blob(g, cx - r * 0.4 + k * r * 0.25, cy + r * 0.3, r * 0.06, r * 0.06, c)
@@ -490,7 +492,7 @@ function drawBody(g: Ctx, sp: Species, cx: number, cy: number, r: number, mood: 
     case "jelly": {
       g.strokeStyle = c
       g.lineWidth = r * 0.06
-      g.globalAlpha = 0.8
+      g.globalAlpha = alpha * 0.8
       for (let k = 0; k < 5; k++) {
         const x0 = cx - r * 0.45 + k * r * 0.22
         g.beginPath()
@@ -498,13 +500,13 @@ function drawBody(g: Ctx, sp: Species, cx: number, cy: number, r: number, mood: 
         g.bezierCurveTo(x0 + Math.sin(t * 3 + k) * r * 0.2, cy + r * 0.35, x0 - r * 0.1, cy + r * 0.6, x0 + Math.sin(t * 3 + k + 1) * r * 0.15, cy + r * 0.95)
         g.stroke()
       }
-      g.globalAlpha = 0.9
+      g.globalAlpha = alpha * 0.9
       g.fillStyle = a
       g.beginPath()
       g.ellipse(cx, cy, r * 0.7, r * 0.65, 0, Math.PI, Math.PI * 2)
       g.quadraticCurveTo(cx, cy + r * 0.2, cx - r * 0.7, cy)
       g.fill()
-      g.globalAlpha = 1
+      g.globalAlpha = alpha
       g.strokeStyle = b
       g.lineWidth = r * 0.05
       for (let k = 0; k < 4; k++) {
@@ -563,8 +565,17 @@ function drawBody(g: Ctx, sp: Species, cx: number, cy: number, r: number, mood: 
   g.restore()
 }
 
-/** A friend asleep in the sand: a mound with its sleepy top showing, and a "z". */
-export function drawSleeper(g: Ctx, sp: Species, x: number, y: number, c: number, sand: string, covered: boolean): void {
+/** How a friend in the sand is just now. */
+export type Doze = {
+  /** Seconds, for its breath and its "z"; still if left at 0. */
+  readonly t: number
+  /** Fast asleep, stirring (its line is nearly full), or peeking (this drop would wake it). */
+  readonly state: "asleep" | "stirring" | "peeking"
+}
+const STILL: Doze = { t: 0, state: "asleep" }
+
+/** A friend asleep in the sand: a mound with its sleepy top showing, breathing, and a "z" that drifts up. */
+export function drawSleeper(g: Ctx, sp: Species, x: number, y: number, c: number, sand: string, covered: boolean, doze: Doze = STILL): void {
   if (covered) {
     // Under a tile: a little peek at the corner, so a child remembers who is waiting.
     g.save()
@@ -592,7 +603,15 @@ export function drawSleeper(g: Ctx, sp: Species, x: number, y: number, c: number
   g.beginPath()
   g.rect(x - c * 0.1, y - c * 0.1, c * 1.2, c * 0.9)
   g.clip()
-  drawCreature(g, sp, x + c / 2, y + c * 0.56, c * 0.44, "sleep")
+  // Each breathes in its own time, from the sand up.
+  const { t, state } = doze
+  const own = x * 0.013 + y * 0.021
+  const breath = t === 0 ? 0 : Math.sin(t * (state === "asleep" ? 1.9 : 3.4) + own)
+  const lean = t === 0 ? 0 : state === "stirring" ? Math.sin(t * 7 + own) * 0.05 * Math.max(0, Math.sin(t * 1.3 + own)) : 0
+  g.translate(x + c / 2, y + c * 0.84)
+  g.rotate(lean)
+  g.scale(1 - breath * 0.018, 1 + breath * 0.035 + (state === "peeking" ? 0.08 : 0))
+  drawCreature(g, sp, 0, -c * 0.28, c * 0.44, state === "peeking" ? "awake" : "sleep")
   g.restore()
   g.fillStyle = sand
   g.beginPath()
@@ -602,6 +621,7 @@ export function drawSleeper(g: Ctx, sp: Species, x: number, y: number, c: number
   g.beginPath()
   g.ellipse(x + c * 0.4, y + c * 0.8, c * 0.2, c * 0.04, 0, 0, Math.PI * 2)
   g.fill()
+  if (state === "peeking") return
   // "z z": white with a dark edge, so it reads on any floor.
   g.textAlign = "center"
   g.lineJoin = "round"
@@ -609,11 +629,17 @@ export function drawSleeper(g: Ctx, sp: Species, x: number, y: number, c: number
     [0.82, 0.2, 0.26],
     [0.97, 0.04, 0.18],
   ] as const) {
+    // Each "z" rises, swings and fades, and starts again.
+    const p = t === 0 ? 0 : (t * 0.35 + own + dx) % 1
+    const rise = p * c * 0.12
+    const sway = t === 0 ? 0 : Math.sin(t * 1.6 + own + dx * 4) * c * 0.03
+    g.globalAlpha = p > 0.75 ? (1 - p) * 4 : p < 0.15 && t > 0 ? p / 0.15 : 1
     g.font = `900 ${Math.round(c * size)}px ui-rounded, system-ui, sans-serif`
     g.lineWidth = Math.max(1.5, c * 0.05)
     g.strokeStyle = "rgba(30, 40, 80, 0.75)"
-    g.strokeText("z", x + c * dx, y + c * dy)
+    g.strokeText("z", x + c * dx + sway, y + c * dy - rise)
     g.fillStyle = "#ffffff"
-    g.fillText("z", x + c * dx, y + c * dy)
+    g.fillText("z", x + c * dx + sway, y + c * dy - rise)
+    g.globalAlpha = 1
   }
 }

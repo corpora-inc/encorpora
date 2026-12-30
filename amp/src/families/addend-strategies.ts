@@ -24,6 +24,12 @@ export const family = {
   principles: addendStrategiesPrinciples,
   facetMappings: addendStrategiesFacetMappings,
   archetypeLinks: {
+    "turn-around-fact": ["early.turn-around"],
+    "turn-around-sum": ["early.turn-around"],
+    "equal-addends-match": ["early.equal-addends"],
+    "equal-addends-array": ["early.equal-addends"],
+    "equal-addends-select": ["early.equal-addends"],
+
     "make-ten-grouping": ["early.three-addends"],
     "make-ten-step": ["early.three-addends"],
     "array-add-rows-total": ["early.array-total"],

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url"
 import { type Browser, chromium, type Page } from "playwright"
 
 import { type Devhost, startDevhost } from "../../devhost/src/server.ts"
-import { build } from "./check.ts"
+import { build } from "./stand.ts"
 
 const hello = join(fileURLToPath(new URL(".", import.meta.url)), "..", "..", "games", "hello")
 const BAR = 44

@@ -52,4 +52,11 @@ export const family = {
       extent: "partial",
     },
   ],
+  archetypeLinks: {
+    "tile-then-multiply": ["measure.area"],
+    "split-tiled-count": ["measure.area-distributive"],
+    "choose-the-split": ["measure.area-distributive"],
+    "your-own-cut": ["measure.area", "measure.area-distributive"],
+    "which-cut": ["measure.area-distributive"],
+  },
 } satisfies ContentFamily;

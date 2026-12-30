@@ -1,0 +1,1895 @@
+{
+  "id": "fa-chart-scale--micro",
+  "title": "The chart with a hidden bottom",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "T": [
+            0,
+            6.8
+          ],
+          "R": [
+            16,
+            0
+          ],
+          "y1": [
+            0,
+            2
+          ],
+          "y2": [
+            0,
+            4
+          ],
+          "y3": [
+            0,
+            6
+          ],
+          "a1": [
+            2,
+            0
+          ],
+          "a2": [
+            5,
+            0
+          ],
+          "a3": [
+            5,
+            2
+          ],
+          "a4": [
+            2,
+            2
+          ],
+          "b1": [
+            11,
+            0
+          ],
+          "b2": [
+            14,
+            0
+          ],
+          "b3": [
+            14,
+            6
+          ],
+          "b4": [
+            11,
+            6
+          ],
+          "am": [
+            3.5,
+            0
+          ],
+          "bm": [
+            12.5,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "bar1",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "bar2",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "floor",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "t0",
+            "label": "\\$475",
+            "at": "O",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "bl",
+            "label": "\\text{baseline}",
+            "at": "R",
+            "dir": "e",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "t1",
+            "label": "\\$500",
+            "at": "y1",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "t2",
+            "label": "\\$525",
+            "at": "y2",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "t3",
+            "label": "\\$550",
+            "at": "y3",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "m1",
+            "label": "\\text{Month 1}",
+            "at": "am",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m2",
+            "label": "\\text{Month 2}",
+            "at": "bm",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "g1",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "a4",
+            "size": [
+              3,
+              2
+            ],
+            "fill": "blue-fill"
+          },
+          {
+            "id": "g2",
+            "grid": [
+              1,
+              3
+            ],
+            "at": "b4",
+            "size": [
+              3,
+              2
+            ],
+            "fill": "blue-fill"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a chart of two monthly bills: five hundred dollars, then five hundred fifty dollars. Now look at the bottom. These bars do not start at zero. They start at four hundred seventy-five dollars.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "header",
+              "tex": "\\$500\\to\\$550",
+              "label": "Bars start at 475",
+              "keep": true
+            },
+            {
+              "do": "problem",
+              "text": "A chart compares monthly bills of 500 dollars and 550 dollars, in that order. Its bars start at 475 dollars.",
+              "at": "chart"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "bar1",
+                "t1"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "bar2",
+                "t3",
+                "t2"
+              ],
+              "at": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": "floor",
+              "at": "bottom",
+              "ink": "warm",
+              "until": "four"
+            },
+            {
+              "do": "show",
+              "target": "t0",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "floor",
+                "t0"
+              ],
+              "at": "four",
+              "ink": "warm"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That starting line is the chart's floor. Its name is the baseline: the value where every bar starts.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "floor",
+              "ink": "warm",
+              "at": "starting"
+            },
+            {
+              "do": "show",
+              "target": "bl",
+              "at": "baseline"
+            },
+            {
+              "do": "clear",
+              "at": "baseline"
+            },
+            {
+              "do": "term",
+              "word": "Baseline",
+              "meaning": "the value where every bar starts",
+              "at": "baseline"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We ask two questions. First: how many times as long as the first bar is the second bar? Second: what is the actual percent increase in the bill? The first question is about the drawing. The second is about the money.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "1. How many times as long is bar 2?",
+              "at": "First"
+            },
+            {
+              "do": "highlight",
+              "target": "bar1",
+              "at": "first",
+              "nth": 2,
+              "until": "second"
+            },
+            {
+              "do": "highlight",
+              "target": "bar2",
+              "at": "second",
+              "until": "Second"
+            },
+            {
+              "do": "text",
+              "text": "2. By what percent did the bill grow?",
+              "at": "Second"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t3"
+              ],
+              "at": "bill",
+              "until": "drawing"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bar1",
+                "bar2"
+              ],
+              "at": "drawing",
+              "until": "money"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t3"
+              ],
+              "at": "money"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Measure each bar from the baseline. Five hundred minus four seventy-five is twenty-five. Five fifty minus four seventy-five is seventy-five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "500-475=25",
+              "at": "Five"
+            },
+            {
+              "do": "highlight",
+              "target": "bar1",
+              "at": "Five",
+              "until": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "550-475=75",
+              "fresh": true,
+              "at": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": "bar2",
+              "at": "fifty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut the bars into blocks of twenty-five dollars. The first bar is one block. The second bar is three blocks.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "g1",
+                "g2"
+              ],
+              "at": "Cut"
+            },
+            {
+              "do": "highlight",
+              "target": "g1",
+              "at": "first",
+              "until": "second"
+            },
+            {
+              "do": "highlight",
+              "target": "g2",
+              "at": "second"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seventy-five divided by twenty-five is three. The second bar is three times as long, so it looks as if the bill tripled.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "75\\div25=3",
+              "fresh": true,
+              "at": "divided"
+            },
+            {
+              "do": "answer",
+              "tex": "3\\ \\text{times as long}",
+              "at": "times"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "T": [
+            0,
+            22.6
+          ],
+          "R": [
+            16,
+            0
+          ],
+          "F": [
+            0,
+            19
+          ],
+          "FR": [
+            16,
+            19
+          ],
+          "a0L": [
+            2,
+            0
+          ],
+          "a0": [
+            5,
+            0
+          ],
+          "a19": [
+            2,
+            19
+          ],
+          "a19R": [
+            5,
+            19
+          ],
+          "a20": [
+            2,
+            20
+          ],
+          "a20R": [
+            5,
+            20
+          ],
+          "aTop": [
+            3.5,
+            20
+          ],
+          "am": [
+            3.5,
+            0
+          ],
+          "b0L": [
+            11,
+            0
+          ],
+          "b0": [
+            14,
+            0
+          ],
+          "b19": [
+            11,
+            19
+          ],
+          "b19R": [
+            14,
+            19
+          ],
+          "b20L": [
+            11,
+            20
+          ],
+          "b20R": [
+            14,
+            20
+          ],
+          "b21L": [
+            11,
+            21
+          ],
+          "b21R": [
+            14,
+            21
+          ],
+          "b22L": [
+            11,
+            22
+          ],
+          "b22": [
+            14,
+            22
+          ],
+          "bTop": [
+            12.5,
+            22
+          ],
+          "bm": [
+            12.5,
+            0
+          ],
+          "a1L": [
+            2,
+            1
+          ],
+          "a1R": [
+            5,
+            1
+          ],
+          "a2L": [
+            2,
+            2
+          ],
+          "a2R": [
+            5,
+            2
+          ],
+          "a3L": [
+            2,
+            3
+          ],
+          "a3R": [
+            5,
+            3
+          ],
+          "a4L": [
+            2,
+            4
+          ],
+          "a4R": [
+            5,
+            4
+          ],
+          "a5L": [
+            2,
+            5
+          ],
+          "a5R": [
+            5,
+            5
+          ],
+          "a6L": [
+            2,
+            6
+          ],
+          "a6R": [
+            5,
+            6
+          ],
+          "a7L": [
+            2,
+            7
+          ],
+          "a7R": [
+            5,
+            7
+          ],
+          "a8L": [
+            2,
+            8
+          ],
+          "a8R": [
+            5,
+            8
+          ],
+          "a9L": [
+            2,
+            9
+          ],
+          "a9R": [
+            5,
+            9
+          ],
+          "a10L": [
+            2,
+            10
+          ],
+          "a10R": [
+            5,
+            10
+          ],
+          "a11L": [
+            2,
+            11
+          ],
+          "a11R": [
+            5,
+            11
+          ],
+          "a12L": [
+            2,
+            12
+          ],
+          "a12R": [
+            5,
+            12
+          ],
+          "a13L": [
+            2,
+            13
+          ],
+          "a13R": [
+            5,
+            13
+          ],
+          "a14L": [
+            2,
+            14
+          ],
+          "a14R": [
+            5,
+            14
+          ],
+          "a15L": [
+            2,
+            15
+          ],
+          "a15R": [
+            5,
+            15
+          ],
+          "a16L": [
+            2,
+            16
+          ],
+          "a16R": [
+            5,
+            16
+          ],
+          "a17L": [
+            2,
+            17
+          ],
+          "a17R": [
+            5,
+            17
+          ],
+          "a18L": [
+            2,
+            18
+          ],
+          "a18R": [
+            5,
+            18
+          ],
+          "b1L": [
+            11,
+            1
+          ],
+          "b1R": [
+            14,
+            1
+          ],
+          "b2L": [
+            11,
+            2
+          ],
+          "b2R": [
+            14,
+            2
+          ],
+          "b3L": [
+            11,
+            3
+          ],
+          "b3R": [
+            14,
+            3
+          ],
+          "b4L": [
+            11,
+            4
+          ],
+          "b4R": [
+            14,
+            4
+          ],
+          "b5L": [
+            11,
+            5
+          ],
+          "b5R": [
+            14,
+            5
+          ],
+          "b6L": [
+            11,
+            6
+          ],
+          "b6R": [
+            14,
+            6
+          ],
+          "b7L": [
+            11,
+            7
+          ],
+          "b7R": [
+            14,
+            7
+          ],
+          "b8L": [
+            11,
+            8
+          ],
+          "b8R": [
+            14,
+            8
+          ],
+          "b9L": [
+            11,
+            9
+          ],
+          "b9R": [
+            14,
+            9
+          ],
+          "b10L": [
+            11,
+            10
+          ],
+          "b10R": [
+            14,
+            10
+          ],
+          "b11L": [
+            11,
+            11
+          ],
+          "b11R": [
+            14,
+            11
+          ],
+          "b12L": [
+            11,
+            12
+          ],
+          "b12R": [
+            14,
+            12
+          ],
+          "b13L": [
+            11,
+            13
+          ],
+          "b13R": [
+            14,
+            13
+          ],
+          "b14L": [
+            11,
+            14
+          ],
+          "b14R": [
+            14,
+            14
+          ],
+          "b15L": [
+            11,
+            15
+          ],
+          "b15R": [
+            14,
+            15
+          ],
+          "b16L": [
+            11,
+            16
+          ],
+          "b16R": [
+            14,
+            16
+          ],
+          "b17L": [
+            11,
+            17
+          ],
+          "b17R": [
+            14,
+            17
+          ],
+          "b18L": [
+            11,
+            18
+          ],
+          "b18R": [
+            14,
+            18
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "zero",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "t0",
+            "label": "\\$0",
+            "at": "O",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "lo1",
+            "poly": [
+              "a0L",
+              "a0",
+              "a19R",
+              "a19"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "lo2",
+            "poly": [
+              "b0L",
+              "b0",
+              "b19R",
+              "b19"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "cut1",
+            "poly": [
+              "a1L",
+              "a1R",
+              "a2R",
+              "a2L",
+              "a3L",
+              "a3R",
+              "a4R",
+              "a4L",
+              "a5L",
+              "a5R",
+              "a6R",
+              "a6L",
+              "a7L",
+              "a7R",
+              "a8R",
+              "a8L",
+              "a9L",
+              "a9R",
+              "a10R",
+              "a10L",
+              "a11L",
+              "a11R",
+              "a12R",
+              "a12L",
+              "a13L",
+              "a13R",
+              "a14R",
+              "a14L",
+              "a15L",
+              "a15R",
+              "a16R",
+              "a16L",
+              "a17L",
+              "a17R",
+              "a18R",
+              "a18L"
+            ],
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "cut2",
+            "poly": [
+              "b1L",
+              "b1R",
+              "b2R",
+              "b2L",
+              "b3L",
+              "b3R",
+              "b4R",
+              "b4L",
+              "b5L",
+              "b5R",
+              "b6R",
+              "b6L",
+              "b7L",
+              "b7R",
+              "b8R",
+              "b8L",
+              "b9L",
+              "b9R",
+              "b10R",
+              "b10L",
+              "b11L",
+              "b11R",
+              "b12R",
+              "b12L",
+              "b13L",
+              "b13R",
+              "b14R",
+              "b14L",
+              "b15L",
+              "b15R",
+              "b16R",
+              "b16L",
+              "b17L",
+              "b17R",
+              "b18R",
+              "b18L"
+            ],
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "hi1",
+            "poly": [
+              "a19",
+              "a19R",
+              "a20R",
+              "a20"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "hi2",
+            "poly": [
+              "b19",
+              "b19R",
+              "b20R",
+              "b20L"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ex2",
+            "poly": [
+              "b20L",
+              "b20R",
+              "b22",
+              "b22L"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "cutx",
+            "seg": [
+              "b21L",
+              "b21R"
+            ],
+            "ink": "ink",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "floor",
+            "seg": [
+              "F",
+              "FR"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "tF",
+            "label": "\\$475",
+            "at": "F",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v1",
+            "label": "\\$500",
+            "at": "aTop",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v2",
+            "label": "\\$550",
+            "at": "bTop",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m1",
+            "label": "\\text{Month 1}",
+            "at": "am",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "m2",
+            "label": "\\text{Month 2}",
+            "at": "bm",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "d1",
+            "dim": [
+              "a0",
+              "a20R"
+            ],
+            "side": "e",
+            "tex": "20"
+          },
+          {
+            "id": "d2",
+            "dim": [
+              "b0",
+              "b22"
+            ],
+            "side": "e",
+            "tex": "22"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "But did it? Look below the baseline. Each bar keeps going, nineteen more blocks, all the way down to zero.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Hidden below the baseline: 0 to 475 dollars",
+              "at": "Look"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lo1",
+                "lo2",
+                "cut1",
+                "cut2"
+              ],
+              "at": "keeps"
+            },
+            {
+              "do": "write",
+              "tex": "475\\div25=19",
+              "at": "nineteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "zero",
+                "t0",
+                "m1",
+                "m2"
+              ],
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the real bars are twenty blocks and twenty-two blocks. They are almost the same height.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "d1",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "500\\div25=20",
+              "fresh": true,
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "blocks",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "550\\div25=22",
+              "fresh": true,
+              "at": "blocks",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lo1",
+                "hi1",
+                "lo2",
+                "hi2",
+                "ex2"
+              ],
+              "ink": "own",
+              "at": "almost"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bill grew by two blocks: fifty dollars. Next to one block, those two looked huge. Next to the whole first bill, twenty blocks, they are only one tenth.",
+          "pause": 1.56,
+          "do": [
+            {
+              "do": "tint",
+              "target": "ex2",
+              "fill": "warm-fill",
+              "at": "grew"
+            },
+            {
+              "do": "clear",
+              "at": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "550-500=50",
+              "at": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": "hi1",
+              "at": "one",
+              "until": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lo1",
+                "hi1"
+              ],
+              "ink": "own",
+              "at": "whole"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{2}{20}=\\tfrac{1}{10}",
+              "fresh": true,
+              "at": "tenth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Percent change is new minus old, over old. Five fifty minus five hundred, over five hundred, is fifty over five hundred: one tenth, or ten percent.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{percent change}=\\dfrac{\\text{new}-\\text{old}}{\\text{old}}",
+              "at": "Percent"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{550-500}{500}=\\dfrac{50}{500}",
+              "fresh": true,
+              "at": "Five"
+            },
+            {
+              "do": "answer",
+              "tex": "0.10=10\\%",
+              "at": "tenth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bars said the bill tripled. It really rose ten percent.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "hi2",
+                "ex2"
+              ],
+              "at": "tripled",
+              "until": "really"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lo2",
+                "hi2",
+                "ex2"
+              ],
+              "ink": "own",
+              "at": "really"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "T": [
+            0,
+            5
+          ],
+          "R": [
+            16,
+            0
+          ],
+          "y1": [
+            0,
+            2
+          ],
+          "y2": [
+            0,
+            4
+          ],
+          "a1": [
+            2,
+            0
+          ],
+          "a2": [
+            5,
+            0
+          ],
+          "a3": [
+            5,
+            2
+          ],
+          "a4": [
+            2,
+            2
+          ],
+          "b1": [
+            11,
+            0
+          ],
+          "b2": [
+            14,
+            0
+          ],
+          "b3": [
+            14,
+            4
+          ],
+          "b4": [
+            11,
+            4
+          ],
+          "am": [
+            3.5,
+            0
+          ],
+          "bm": [
+            12.5,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "bar1",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "bar2",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "floor",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "t0",
+            "label": "\\$1{,}116",
+            "at": "O",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t1",
+            "label": "\\$1{,}200",
+            "at": "y1",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t2",
+            "label": "\\$1{,}284",
+            "at": "y2",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m1",
+            "label": "\\text{Month 1}",
+            "at": "am",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m2",
+            "label": "\\text{Month 2}",
+            "at": "bm",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dim": [
+              "a2",
+              "a3"
+            ],
+            "side": "e",
+            "tex": "84"
+          },
+          {
+            "id": "d2",
+            "dim": [
+              "b2",
+              "b3"
+            ],
+            "side": "e",
+            "tex": "168"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more chart. Bills of twelve hundred dollars, then twelve hundred eighty-four. The bars start at eleven hundred sixteen.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\$1{,}200\\to\\$1{,}284",
+              "label": "Bars start at 1,116",
+              "keep": true
+            },
+            {
+              "do": "problem",
+              "text": "A chart compares monthly bills of 1,200 dollars and 1,284 dollars, in that order. Its bars start at 1,116 dollars.",
+              "at": "chart"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bar1",
+                "t1"
+              ],
+              "at": "Bills",
+              "until": "then"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bar2",
+                "t2"
+              ],
+              "at": "then",
+              "until": "start"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "floor",
+                "t0"
+              ],
+              "ink": "warm",
+              "at": "start"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From the baseline, the first bar stands for eighty-four dollars and the second for one hundred sixty-eight. That is twice as much, so the second bar looks twice as long.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "From"
+            },
+            {
+              "do": "write",
+              "tex": "1200-1116=84",
+              "at": "first"
+            },
+            {
+              "do": "show",
+              "target": "d1",
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "1284-1116=168",
+              "fresh": true,
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "second"
+            },
+            {
+              "do": "write",
+              "tex": "168\\div84=2",
+              "fresh": true,
+              "at": "twice"
+            },
+            {
+              "do": "highlight",
+              "target": "bar2",
+              "at": "looks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "T": [
+            0,
+            14
+          ],
+          "R": [
+            16,
+            0
+          ],
+          "F": [
+            0,
+            11.16
+          ],
+          "FR": [
+            16,
+            11.16
+          ],
+          "a1": [
+            2,
+            0
+          ],
+          "a2": [
+            5,
+            0
+          ],
+          "a3": [
+            5,
+            11.16
+          ],
+          "a4": [
+            2,
+            11.16
+          ],
+          "a5": [
+            5,
+            12
+          ],
+          "a6": [
+            2,
+            12
+          ],
+          "b1": [
+            11,
+            0
+          ],
+          "b2": [
+            14,
+            0
+          ],
+          "b3": [
+            14,
+            11.16
+          ],
+          "b4": [
+            11,
+            11.16
+          ],
+          "b5": [
+            14,
+            12
+          ],
+          "b6": [
+            11,
+            12
+          ],
+          "b7": [
+            14,
+            12.84
+          ],
+          "b8": [
+            11,
+            12.84
+          ],
+          "aTop": [
+            3.5,
+            12
+          ],
+          "bTop": [
+            12.5,
+            12.84
+          ],
+          "am": [
+            3.5,
+            0
+          ],
+          "bm": [
+            12.5,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "zero",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "t0",
+            "label": "\\$0",
+            "at": "O",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "lo1",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "lo2",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "hi1",
+            "poly": [
+              "a4",
+              "a3",
+              "a5",
+              "a6"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "hi2",
+            "poly": [
+              "b4",
+              "b3",
+              "b5",
+              "b6"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ex2",
+            "poly": [
+              "b6",
+              "b5",
+              "b7",
+              "b8"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "floor",
+            "seg": [
+              "F",
+              "FR"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "tF",
+            "label": "\\$1{,}116",
+            "at": "F",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v1",
+            "label": "\\$1{,}200",
+            "at": "aTop",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "v2",
+            "label": "\\$1{,}284",
+            "at": "bTop",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m1",
+            "label": "\\text{Month 1}",
+            "at": "am",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "m2",
+            "label": "\\text{Month 2}",
+            "at": "bm",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "d1",
+            "dim": [
+              "a2",
+              "a5"
+            ],
+            "side": "e",
+            "tex": "1200"
+          },
+          {
+            "id": "dx",
+            "dim": [
+              "b5",
+              "b7"
+            ],
+            "side": "e",
+            "tex": "84"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now measure the bill from zero. It went up by eighty-four dollars. Compare that with the whole first bill: all twelve hundred dollars of it.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Measure the bill from zero.",
+              "at": "Now"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lo1",
+                "lo2"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "zero",
+                "t0",
+                "m1",
+                "m2"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "tint",
+              "target": "ex2",
+              "fill": "warm-fill",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "dx",
+              "at": "up"
+            },
+            {
+              "do": "write",
+              "tex": "1284-1200=84",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "d1",
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lo1",
+                "hi1"
+              ],
+              "ink": "own",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "New minus old, over old: eighty-four over twelve hundred is seven hundredths. That is seven percent.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tfrac{84}{1200}=0.07",
+              "fresh": true,
+              "at": "eighty-four"
+            },
+            {
+              "do": "answer",
+              "tex": "7\\%",
+              "at": "That"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bar looked twice as long. The bill rose seven percent.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "hi2",
+                "ex2"
+              ],
+              "at": "twice",
+              "until": "bill"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lo2",
+                "hi2",
+                "ex2"
+              ],
+              "ink": "own",
+              "at": "bill"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So remember. For the bars, measure from the chart's floor. For the bill, measure from zero.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Bars: measure from the baseline.",
+              "at": "bars"
+            },
+            {
+              "do": "highlight",
+              "target": "floor",
+              "ink": "warm",
+              "at": "bars",
+              "until": "bill"
+            },
+            {
+              "do": "text",
+              "text": "Bill: measure from zero.",
+              "at": "bill"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "ink": "warm",
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

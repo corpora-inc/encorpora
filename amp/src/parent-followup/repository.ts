@@ -8,6 +8,7 @@ import type { Pool, PoolClient } from "pg";
 import {
   accountNotice,
   explicitNewsletterNotice,
+  quietSignupNotice,
   signupIntentSchema,
   type SignupIntent,
 } from "./contracts.js";
@@ -29,7 +30,10 @@ export async function createSignupIntent(
   cookie?: string,
 ) {
   const token = randomBytes(32).toString("hex");
-  const clickToken = acquisitionToken({ cookie });
+  // From the children's games, the browser's ad click is not read.
+  const clickToken = intent.fromGames
+    ? undefined
+    : acquisitionToken({ cookie });
   await pool.query(
     `INSERT INTO amp_parent_signup_intents(token_hash,context,expires_at,acquisition_journey_id)
     VALUES ($1,$2,now()+interval '30 minutes',(SELECT id FROM amp_ad_click_journeys WHERE token_digest=$3 AND expires_at>now() AND account_id IS NULL))`,
@@ -105,7 +109,10 @@ export async function completeSignup(
       -- who later signs in through a campaign): the first intent fills in its
       -- attribution, once. An intent that finds the account already made
       -- (fresh false) is a sign-in, never a signup conversion.
+      -- One from a screen that said nothing about email fills in only a
+      -- just-made account's row: a returning account keeps its own.
       WHERE amp_parent_followups.notice_version=$11
+        AND (excluded.new_account OR excluded.notice_version<>$12)
       RETURNING user_id,(SELECT "createdAt">=$8::timestamptz-$10::interval FROM amp_auth_users WHERE id=$1) AS fresh`,
       [
         userId,
@@ -121,6 +128,7 @@ export async function completeSignup(
         // an account made in the last half hour as new.
         intent.late ? "30 minutes" : "0",
         accountNotice,
+        quietSignupNotice,
       ],
     );
     if (inserted.rowCount) {
@@ -192,12 +200,29 @@ export async function completeSignup(
     db.release();
   }
 }
+/** Whether this account's sign-up came from the children's games: joining the
+ * study right after it binds no ad click either (research/join-routes.ts).
+ * Known for as long as the sign-up's own record is kept. */
+export async function signedUpFromGames(
+  pool: Pick<Pool, "query">,
+  accountId: string,
+) {
+  if (!accountId.startsWith("amp|")) return false;
+  const { rowCount } = await pool.query(
+    "SELECT 1 FROM amp_parent_signup_intents WHERE used_by=$1 AND context->>'fromGames'='true' LIMIT 1",
+    [accountId.slice(4)],
+  );
+  return !!rowCount;
+}
 export async function unsubscribe(pool: Pool, token: string) {
   if (!/^[a-f0-9]{64}$/.test(token)) return;
   await pool.query(
     `WITH stopped AS (UPDATE amp_parent_followups SET unsubscribed_at=COALESCE(unsubscribed_at,now()),newsletter=false WHERE unsubscribe_token=$1 RETURNING user_id)
     UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason='unsubscribed',lease_until=NULL
-    WHERE user_id IN (SELECT user_id FROM stopped) AND accepted_at IS NULL AND stopped_at IS NULL`,
+    WHERE user_id IN (SELECT user_id FROM stopped) AND accepted_at IS NULL AND stopped_at IS NULL
+      -- Not the two notices about a study place's standing: they are about
+      -- the account's access, not optional mail (study-place/mail.ts).
+      AND stage NOT LIKE 'study-place-notice-%' AND stage NOT LIKE 'study-place-lapsed-%'`,
     [token],
   );
 }

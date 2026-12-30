@@ -3,6 +3,10 @@
 .section {
   max-width: var(--page-standard);
 }
+/* Opened from "Set limits": its title clears the bar over the page. */
+.section [id="own-rewards"] {
+  scroll-margin-top: calc(var(--shell-bar, 56px) + var(--space-5));
+}
 .controls {
   display: grid;
   min-width: 0;
@@ -23,6 +27,15 @@
 .sub {
   padding-top: var(--space-3);
 }
+/* On a phone the label stands over its control, for either way of earning:
+   the longer label would go over its control where the shorter stayed
+   beside it, and the control would move when the way was changed. */
+@media (max-width: 480px) {
+  [data-setting="earn"] .sub > [role="group"] {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 /* A value this reader can see but not change: the stepper's height, so a
    second parent's page has the same rhythm. */
 .fixed {
@@ -34,13 +47,139 @@
   font-weight: 600;
   font-variant-numeric: var(--numeric);
 }
-.leaveOff {
-  grid-template-columns: minmax(0, 1fr);
+
+/* The arcade's games: each a picture and a name (one target, what the game
+   is) with its switch at the row's end. */
+.shelf {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
 }
-.none {
+.games {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
   margin: 0;
-  color: var(--color-subtle-text);
-  font-size: var(--text-table);
+  padding: 0;
+  list-style: none;
+}
+@container (min-width: 600px) {
+  .games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+}
+/* The pictures take the whole width, their words over them. */
+section.gamesRow {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.gamesRow p {
+  min-height: 0;
+}
+.game {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+button.about {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 60px;
+  margin: 0;
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-on-surface);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+button.about:hover {
+  filter: none;
+}
+@media (hover: hover) {
+  button.about:hover {
+    background: var(--color-surface-hover);
+  }
+}
+button.about:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.thumb {
+  flex: none;
+  width: 92px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--radius-control) - var(--space-1) / 2);
+  background: var(--color-surface-sunken);
+  object-fit: cover;
+}
+.gameName {
+  display: grid;
+  min-width: 0;
+}
+.gameNote {
+  color: var(--color-muted-text);
+  font-size: var(--text-table-small);
+  font-weight: 400;
+}
+/* What one game is, in its sheet. */
+.sheet {
+  display: grid;
+  gap: var(--space-4);
+}
+.sheet p {
+  margin: 0;
+}
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+  object-fit: cover;
+}
+.sheet .everyone {
+  margin-inline: calc(-1 * var(--space-2));
+}
+.gameLeftOff {
+  display: grid;
+  gap: var(--space-2);
+}
+.gameLeftOff h3 {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+/* A game being tried fills the screen, as a child's does (Game.module.css):
+   the browser's own box for a dialog goes. */
+.try {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tryTitle {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: 650;
 }
 
 .screen {
@@ -54,6 +193,7 @@
   min-width: 0;
 }
 .periods {
+  margin-top: var(--space-3);
   max-width: 360px;
 }
 .reportBody {
@@ -114,6 +254,35 @@
   font-variant-numeric: var(--numeric);
   line-height: 1.4;
 }
+/* A family's children on their Games page: who, what they have to play, and
+   under it what they did in the period chosen. */
+.kids {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.kid:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+.kid > strong {
+  font-size: var(--text-heading-3);
+}
+.kidTime {
+  font-weight: 600;
+  font-variant-numeric: var(--numeric);
+}
+.kid > .cardLine {
+  grid-column: 1 / -1;
+}
 .skeleton {
   display: grid;
   gap: var(--space-3);
@@ -130,4 +299,14 @@
   .skeletonRow {
     height: 84px;
   }
+}
+/* The report's row starts at the line that ends the controls. */
+.report {
+  margin-top: calc(-1 * var(--space-4) - 1px);
+}
+/* Under a class's switch: the school's word on it, one line's height whatever
+   it says. */
+.fromSchool {
+  grid-column: 1 / -1;
+  margin-top: calc(-1 * var(--space-5));
 }

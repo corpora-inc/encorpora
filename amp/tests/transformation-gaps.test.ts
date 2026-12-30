@@ -80,9 +80,14 @@ for (const [id, extension] of Object.entries(transformationGapExtensions)) {
   for (const task of extension.variants)
     test(`${id}/${task}: 240 independently solved seeds, grading and fallback`, () => {
       const meta = templates.find((t) => t.id === id)!;
-      const cases = Array.from({ length: 240 }, (_, i) =>
-        clauseProblem(meta, `gap:${i}`, task)!,
-      );
+      // The checker reads the version a learner's problem carries.
+      const cases = Array.from({ length: 240 }, (_, i) => {
+        const p = clauseProblem(meta, `gap:${i}`, task)!;
+        return {
+          ...p,
+          public: { ...p.public, templateVersion: meta.version },
+        };
+      });
       for (const p of cases) {
         const parsed = generatedProblemSchema.safeParse(p);
         assert.ok(

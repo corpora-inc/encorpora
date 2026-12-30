@@ -33,6 +33,8 @@ export function ContinueScreen() {
     }
   }, [finish]);
   if (over)
-    return <JoinProblem message="This sign-in already finished. Sign in again." />;
+    return (
+      <JoinProblem message="This sign-in already finished. Sign in again." />
+    );
   return <LoadingScreen />;
 }

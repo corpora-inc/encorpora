@@ -266,7 +266,7 @@ export const mcasGrade6 = defineLedger(
       demand:
         "Choose the statement that correctly gives two summaries of ten game scores",
       status: "partial",
-      templateIds: ["mean-data", "median-data", "range-data"],
+      templateIds: ["mean-data", "dot-plot-mean", "median-data", "range-data"],
       limitations:
         "The families find a mean, median or range by entry; the mode and checking two stated summaries together are not practiced.",
     },

@@ -1,3 +1,8 @@
+// "Current" here is the research planner and estimator
+// (src/server/experimental-mixed-practice.ts, through frontier/simulation.ts),
+// not what a learner is served: a change to src/server/mixed-practice.ts
+// does not show in this comparison. To measure production, run the planner
+// through tests/placement-pace.fixture.ts (`simulatePace`).
 import { execFileSync } from "node:child_process";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";

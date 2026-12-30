@@ -6,7 +6,12 @@ import type {
   TemplateMetadata,
 } from "./contracts";
 import { random, shuffle } from "./distribution-practice";
-import { chooseAxes, defineAxis, type Random } from "./variation/axes";
+import {
+  chooseAxes,
+  defineAxis,
+  type AxisRevision,
+  type Random,
+} from "./variation/axes";
 import type { Surface } from "./variation/compose";
 import type { Element, Fn, Point, Scene } from "./scene/spec";
 import { graph } from "./scene/author";
@@ -29,6 +34,9 @@ export interface ClauseExtension {
   /** Catalog revisions after `since` that only change learner text. Each
    * adds one to the template version. Absent means none. */
   wording?: number;
+  /** Draw weights for the legacy surface, then each variant, from a later
+   * catalog revision on. */
+  revised?: AxisRevision;
 }
 export const math = (s: string | number) => `$${s}$`;
 export const pick = <T>(r: Random, xs: readonly T[]): T =>
@@ -205,6 +213,7 @@ export function extendProblem(
     since: extension.since ?? meta.version,
     silentLegacy: true,
     weights: [extension.variants.length, ...extension.variants.map(() => 1)],
+    ...(extension.revised ? { revised: extension.revised } : {}),
     needs: Object.fromEntries(
       extension.variants.map((v) => [v, "scenes-v1" as const]),
     ),

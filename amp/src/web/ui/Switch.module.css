@@ -21,6 +21,12 @@
   text-align: start;
   cursor: pointer;
 }
+/* At a row's end, its track on the row's edge. */
+.bare {
+  flex: none;
+  width: auto;
+  padding-inline-end: 0;
+}
 /* Only where a pointer hovers: a tap on a phone leaves `:hover` behind,
    and the row would stay shaded as if still pressed. The app's hover
    darkening (theme.css) is the same. */
@@ -28,7 +34,7 @@
   filter: none;
 }
 @media (hover: hover) {
-  .row:hover:not(:disabled) {
+  .row:hover:not(:disabled, .bare) {
     background: var(--color-surface-hover);
   }
 }

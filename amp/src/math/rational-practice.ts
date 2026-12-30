@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
+import { wordingSince } from "./variation/axes";
 
 type Q = { n: number; d: number };
 type Random = (low: number, high: number) => number;
@@ -115,7 +116,8 @@ export const rationalTemplates: readonly TemplateMetadata[] = descriptions.map(
     description,
     skillId,
     gradeBand,
-    version: 1,
+    version: id === "signed-fraction-sum" ? 3 : 1,
+    ...(id === "signed-fraction-sum" ? { reprintsFrom: 1 } : {}),
   }),
 );
 const suffix = " Give an exact fraction or integer.";
@@ -147,7 +149,13 @@ function sumCase(r: Random): Case {
     b = signed(r, positiveFraction(r));
     subtract = r(0, 1) === 1;
     value = add(a, subtract ? negate(b) : b);
-  } while (a.d === b.d || unsafeDenominator(value));
+  } while (
+    a.d === b.d ||
+    unsafeDenominator(value) ||
+    // From version 3 a sign is always in play: a negative term, or a
+    // difference that crosses zero.
+    (wordingSince(3) && a.n > 0 && b.n > 0 && value.n > 0)
+  );
   const prompt = `${tex(a)} ${subtract ? "-" : "+"} ${operand(b)}`;
   const addend = subtract ? negate(b) : b;
   const l = lcm(a.d, b.d),

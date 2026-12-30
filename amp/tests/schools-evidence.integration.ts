@@ -353,7 +353,8 @@ test(
           const gained = (await credited()) - afterFirst;
           assert.ok(gained > 0 && gained <= 6_000, String(gained));
 
-          // Never more than 90 s, however long the gap.
+          // A delta's own 90 s in full after a long gap (a heartbeat's bound,
+          // a stretch of thought, is in practice-time.integration.ts).
           await age(3_600);
           const before = await credited();
           await post(url, student.token, {

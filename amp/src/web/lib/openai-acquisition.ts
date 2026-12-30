@@ -4,6 +4,7 @@ import {
   openaiClickIdentifiersSchema,
   type ClickEvidence,
 } from "../../advertising/click-identifiers";
+import { cleanArrival } from "./clean-arrival";
 import { fundedAttribution } from "./funded-entry";
 import { nativeRuntime } from "../native-runtime";
 import { keepaliveFetch } from "./keepalive";
@@ -41,6 +42,8 @@ export function captureOpenAIEntry(): void {
         url.pathname + url.search + url.hash,
       );
     }
+    // From the children's games: nothing is read or sent, not even a no.
+    if (cleanArrival()) return;
     const optedOut = (
       navigator as Navigator & { globalPrivacyControl?: boolean }
     ).globalPrivacyControl;

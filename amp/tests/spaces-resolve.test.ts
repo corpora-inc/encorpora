@@ -205,6 +205,10 @@ const at = (pathname: string, extra: Partial<SpaceMatch> = {}): SpaceMatch => ({
 const classPath = (orgId: string, classId: string, leaf = "today") =>
   `/school/${orgId}/classes/${classId}/${leaf}`;
 const ids = (space: SpaceDescriptor) => space.tabs.map((tab) => tab.id);
+/** Every screen the tabs reach, a tab's views counted one by one: what a
+ * person may open, however it is grouped. */
+const screens = (space: SpaceDescriptor) =>
+  space.tabs.flatMap((tab) => (tab.views ?? [tab]).map((view) => view.id));
 const destinations = (space: SpaceDescriptor) =>
   space.destinations.map((entry) => entry.label);
 function expectSpace<S extends SpaceDescriptor["space"]>(
@@ -294,13 +298,14 @@ test("a family's class at its class address is its tutoring group: the whole gro
   // Never the class's name as a phone's shorter name, never a school above.
   assert.equal(space.shortLabel, null);
   assert.equal(space.place, `group:${FAMILY}`);
-  assert.deepEqual(ids(space), [
+  assert.deepEqual(ids(space), ["today", "students", "settings"]);
+  assert.deepEqual(screens(space), [
     "today",
     "map",
     "gradebook",
-    "roster",
     "time",
     "workbooks",
+    "roster",
     "settings",
   ]);
   assert.deepEqual(destinations(space), ["Tutoring group"]);
@@ -333,7 +338,7 @@ test("family co-teacher: a tutoring group, none of its children as theirs", () =
   expectSpace(space, "classroom");
   assert.equal(space.label, "Tutoring group");
   assert.equal(space.place, `group:${TUTOR_FAMILY}`);
-  assert.ok(ids(space).includes("gradebook"));
+  assert.ok(screens(space).includes("gradebook"));
 });
 
 test("a family's tabs never look like a classroom's", () => {
@@ -385,18 +390,19 @@ test("classroom roles: teacher, aide, viewer and admin each reach the class as t
     expectSpace(space, "classroom");
     assert.equal(space.role, role, role);
     assert.equal(space.label, "Grade 4 Math · Alder Grove");
-    assert.deepEqual(ids(space), [
+    assert.deepEqual(ids(space), ["today", "students", "settings"]);
+    assert.deepEqual(screens(space), [
       "today",
       "map",
       "gradebook",
-      "roster",
       "time",
       "workbooks",
+      "roster",
       "settings",
     ]);
     assert.deepEqual(
       space.tabs.filter((tab) => tab.phone).map((tab) => tab.label),
-      ["Today", "Map", "Grades", "Students"],
+      ["Today", "Students", "Settings"],
     );
     // Its capabilities are the org's, named as the org's.
     assert.deepEqual(space.capabilities[0]?.target, {
@@ -421,7 +427,7 @@ test("Start class only for a real class with practice running, never in a past y
   assert.deepEqual(space({ ...base, year: YEAR, covered: 0 }).actions, []);
   const past = space({ ...base, year: { ...YEAR, past: true }, covered: 3 });
   assert.deepEqual(past.actions, []);
-  assert.deepEqual(ids(past), ["gradebook", "time"]);
+  assert.deepEqual(screens(past), ["gradebook", "time"]);
   const demo = space({
     ...base,
     org: school({ demo: true, teaches: [ROOM] }),
@@ -430,26 +436,34 @@ test("Start class only for a real class with practice running, never in a past y
   assert.deepEqual(demo.actions, ["demo-setup"]);
 });
 
+/** Every screen this admin may read: not Students or Import students, which
+ * ask for permissions `ADMIN_CAN` doesn't hold. */
+const SCHOOL_SCREENS = [
+  "overview",
+  "practice",
+  "standing",
+  "classes",
+  "staff",
+  "sign-in-help",
+  "activity",
+  "settings",
+  "license",
+  "calendar",
+  "privacy",
+  "integrations",
+];
+
 test("school and district tabs follow the server's capabilities exactly", () => {
   const admin = resolveSpace(at(`/school/${SCHOOL}`), adult(staffOnly), {
     org: school({ roles: ["admin"] }),
     classes: [klass(ROOM, SCHOOL, "A"), klass(ROOM_TWO, SCHOOL, "B")],
   });
   expectSpace(admin, "school");
-  assert.deepEqual(ids(admin), [
-    "overview",
-    "classes",
-    "staff",
-    "license",
-    "calendar",
-    "privacy",
-    "activity",
-    "settings",
-    "integrations",
-  ]);
+  assert.deepEqual(ids(admin), ["overview", "classes", "staff", "settings"]);
+  assert.deepEqual(screens(admin), SCHOOL_SCREENS);
   assert.deepEqual(
     admin.tabs.filter((tab) => tab.phone).map((tab) => tab.label),
-    ["Overview", "Classes", "Staff", "License"],
+    ["Overview", "Classes", "Staff", "Settings"],
   );
   const viewer = resolveSpace(at(`/school/${SCHOOL}`), adult(staffOnly), {
     org: school({
@@ -470,8 +484,10 @@ test("school and district tabs follow the server's capabilities exactly", () => 
       }),
     },
   );
-  assert.ok(ids(district).includes("schools"));
-  assert.equal(district.active, "schools");
+  // A district's schools are a list on its Overview, with Add school: no
+  // tab of their own, and the old address is the Overview's.
+  assert.ok(!ids(district).includes("schools"));
+  assert.equal(district.active, "overview");
   // A one-class school is its class: no overview or activity, and its year
   // is the class's Settings (its Calendar address opens there). Its staff
   // stay, for whoever may read them.
@@ -479,22 +495,26 @@ test("school and district tabs follow the server's capabilities exactly", () => 
     org: school({ solo: true }),
     classes: [klass(ROOM, SCHOOL, "A")],
   });
-  assert.deepEqual(ids(lone), [
-    "classes",
-    "staff",
-    "license",
-    "privacy",
-    "settings",
-    "integrations",
-  ]);
+  assert.deepEqual(ids(lone), ["classes", "staff", "settings"]);
+  assert.deepEqual(
+    screens(lone),
+    SCHOOL_SCREENS.filter(
+      (id) =>
+        !["overview", "practice", "standing", "activity", "calendar"].includes(
+          id,
+        ),
+    ),
+  );
   for (const [leaf, active] of [
     ["license", "license"],
     ["calendar", "calendar"],
     ["privacy", "privacy"],
     ["integrations", "integrations"],
-    ["year", "settings"],
+    // Starting a new year is the Calendar's, a view of Settings.
+    ["year", "calendar"],
     ["sign-in-help", "staff"],
-    ["students", "classes"],
+    // A view of the Classes tab, marked in its row of views.
+    ["students", "students"],
   ])
     assert.equal(
       resolveSpace(at(`/school/${SCHOOL}/${leaf}`), adult(staffOnly), {
@@ -1133,11 +1153,11 @@ test("CP-2 r2 H4: a class's tabs are what its own capabilities allow", () => {
       year: { past: false, orgId: SCHOOL, path: [SCHOOL], can },
     });
   assert.deepEqual(ids(only(["classes.read"])), []);
-  assert.deepEqual(ids(only(["classes.read", "students.read"])), [
+  assert.deepEqual(screens(only(["classes.read", "students.read"])), [
     "today",
     "map",
-    "roster",
     "time",
+    "roster",
   ]);
   const family = resolveSpace(
     at(classPath(FAMILY, FAMILY_CLASS)),
@@ -1154,12 +1174,12 @@ test("CP-2 r2 H4: a class's tabs are what its own capabilities allow", () => {
   );
   // A family class at its class address is its tutoring group: the
   // classroom's tabs, filtered by the class's own capabilities.
-  assert.deepEqual(ids(family), [
+  assert.deepEqual(screens(family), [
     "today",
     "map",
-    "roster",
     "time",
     "workbooks",
+    "roster",
   ]);
 });
 

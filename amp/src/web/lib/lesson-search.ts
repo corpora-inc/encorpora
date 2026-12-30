@@ -17,7 +17,7 @@ import {
 } from "../../search/corpus";
 import { loadLexicalIndex, type LexicalIndex } from "../../search/lexical";
 import { request } from "./api";
-import { gradeOrder } from "../BirthYearPrompt";
+import { gradeOrder } from "./curriculum-names";
 
 const resultSchema = z.object({
   id: z.string(),

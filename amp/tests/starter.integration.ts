@@ -1,12 +1,14 @@
 import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import { registerFamilyRoutes } from "../src/family/routes.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { buildApp } from "../src/server/app.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
+import { AGREEMENT_VERSION } from "../src/schools/agreement.js";
 import {
   createApproval,
   mailedApprovalUrl,
@@ -825,5 +827,248 @@ test(
     await post(earlier, "/api/v1/start/choice", { answer: "myself" });
     assert.deepEqual(await setup(earlier), { persona: "myself", done: true });
     assert.ok(made.home);
+  },
+);
+
+/* A teacher's class and a school leader's school are their places. Making
+   one ends the first run, in the same transaction: someone whose class is
+   saved is never asked "What brings you to AMP?" as if they had just
+   arrived. Every name here is made up. */
+test(
+  "me.setup: making a class or a school ends a teacher's or a leader's first run",
+  database,
+  async (t) => {
+    const f = await fixture(t);
+    const as = (account: string) => ({ authorization: `Bearer ${account}` });
+    const post = (account: string, url: string, payload: object) =>
+      f.app.inject({ method: "POST", url, payload, headers: as(account) });
+    const setup = async (account: string) => (await f.me(account)).setup;
+    const klass = (name: string) => ({
+      requestId: randomUUID(),
+      schoolName: "Birchwood Elementary",
+      className: "Grade 4 Math",
+      timezone: "America/Chicago",
+      signerName: name,
+      agreementVersion: AGREEMENT_VERSION,
+      authorized: true,
+      names: ["Ana Ruiz", "Bo Lind"],
+    });
+
+    // "I'm a teacher", then the class with its students.
+    const teacher = await f.user("Rosa Fixture");
+    await post(teacher, "/api/v1/start/choice", { answer: "teacher" });
+    assert.deepEqual(await setup(teacher), {
+      persona: "teacher",
+      done: false,
+    });
+    const request = klass("Rosa Fixture");
+    const made = await post(teacher, "/api/v1/school/start", request);
+    assert.ok(made.statusCode < 300, made.body);
+    assert.deepEqual(await setup(teacher), { persona: "teacher", done: true });
+    assert.equal((await f.me(teacher)).next, "practice");
+    // A retry of the same request makes nothing and reopens nothing.
+    const again = await post(teacher, "/api/v1/school/start", request);
+    assert.deepEqual(again.json(), made.json());
+    assert.deepEqual(await setup(teacher), { persona: "teacher", done: true });
+    // Later answers ("Add a place") never reopen a finished first run.
+    await post(teacher, "/api/v1/start/choice", { answer: "parent" });
+    assert.deepEqual(await setup(teacher), { persona: "teacher", done: true });
+
+    // Straight to class setup by a link, with no answer given: a teacher's.
+    const linked = await f.user("Dana Fixture");
+    const direct = await post(
+      linked,
+      "/api/v1/school/start",
+      klass("Dana Fixture"),
+    );
+    assert.ok(direct.statusCode < 300, direct.body);
+    assert.deepEqual(await setup(linked), { persona: "teacher", done: true });
+
+    // "I run a school": the school is the place.
+    const leader = await f.user("Lee Fixture");
+    await post(leader, "/api/v1/start/choice", { answer: "school" });
+    assert.deepEqual(await setup(leader), { persona: "school", done: false });
+    const school = await post(leader, "/api/v1/school/start-school", {
+      requestId: randomUUID(),
+      schoolName: "Alder School",
+      timezone: "America/Chicago",
+      signerName: "Lee Fixture",
+      agreementVersion: AGREEMENT_VERSION,
+      authorized: true,
+    });
+    assert.ok(school.statusCode < 300, school.body);
+    assert.deepEqual(await setup(leader), { persona: "school", done: true });
+
+    // A class that fails to save ends nothing: the answer can still change.
+    const refused = await f.user("Sam Fixture");
+    await post(refused, "/api/v1/start/choice", { answer: "teacher" });
+    const failed = await post(refused, "/api/v1/school/start", {
+      ...klass("Sam Fixture"),
+      authorized: undefined,
+    });
+    assert.ok(failed.statusCode >= 400, failed.body);
+    assert.deepEqual(await setup(refused), {
+      persona: "teacher",
+      done: false,
+    });
+  },
+);
+
+/* Before a class start ended the first run, a teacher's stayed open with
+   the class and its students saved. Migration 0201 closes those, at the
+   time the class or school was made, and touches nobody else. The record
+   below is left exactly as production's were. Every name is made up. */
+test(
+  "migration 0201 closes the first run of an account whose class or school is saved, and no other",
+  database,
+  async (t) => {
+    const f = await fixture(t);
+    const as = (account: string) => ({ authorization: `Bearer ${account}` });
+    const post = (account: string, url: string, payload: object) =>
+      f.app.inject({ method: "POST", url, payload, headers: as(account) });
+    const row = async (account: string) =>
+      (
+        await f.db.query(
+          "SELECT persona,done_at,updated_at FROM amp_first_runs WHERE account_id=$1",
+          [account],
+        )
+      ).rows[0] as
+        { persona: string; done_at: Date | null; updated_at: Date } | undefined;
+    const madeAt = async (account: string) =>
+      (
+        await f.db.query(
+          "SELECT min(created_at) AS at FROM amp_school_starts WHERE account_id=$1",
+          [account],
+        )
+      ).rows[0].at as Date;
+    /** As it was before the class start ended the first run: open. */
+    const reopen = (account: string) =>
+      f.db.query("UPDATE amp_first_runs SET done_at=NULL WHERE account_id=$1", [
+        account,
+      ]);
+    const klass = (name: string) => ({
+      requestId: randomUUID(),
+      schoolName: "Birchwood Elementary",
+      className: "Grade 7 Math",
+      timezone: "America/Chicago",
+      signerName: name,
+      agreementVersion: AGREEMENT_VERSION,
+      authorized: true,
+      names: ["Ana Ruiz", "Bo Lind"],
+    });
+
+    // A teacher who answered, made a class with its students, and was left
+    // with an open first run.
+    const teacher = await f.user("Rosa Fixture");
+    await post(teacher, "/api/v1/start/choice", { answer: "teacher" });
+    const made = await post(
+      teacher,
+      "/api/v1/school/start",
+      klass("Rosa Fixture"),
+    );
+    assert.ok(made.statusCode < 300, made.body);
+    const { orgId, classId } = made.json() as {
+      orgId: string;
+      classId: string;
+    };
+    await reopen(teacher);
+    // The class was made a while ago, not in this instant.
+    await f.db.query(
+      "UPDATE amp_school_starts SET created_at=now()-interval '9 days' WHERE account_id=$1",
+      [teacher],
+    );
+    // What `/me` says of such an account: it has a place (its class), and a
+    // first run still open. The first decides where sign-in opens; the
+    // second, what the starter and a study join read.
+    const before = await f.me(teacher);
+    assert.equal(before.next, "practice");
+    assert.deepEqual(before.setup, { persona: "teacher", done: false });
+    assert.deepEqual(
+      before.staffOf.map((org: { orgId: string }) => org.orgId),
+      [orgId],
+    );
+    assert.equal(before.adultPractice.eligible, true);
+    assert.equal(before.adultPractice.learner, null);
+    const places = (
+      await f.app.inject({
+        url: "/api/v1/school/places",
+        headers: as(teacher),
+      })
+    ).json();
+    assert.equal(places.orgs[0].opens, "class");
+    assert.deepEqual(places.orgs[0].only, {
+      id: classId,
+      name: "Grade 7 Math",
+    });
+
+    // A school leader, the same way.
+    const leader = await f.user("Lee Fixture");
+    await post(leader, "/api/v1/start/choice", { answer: "school" });
+    const school = await post(leader, "/api/v1/school/start-school", {
+      requestId: randomUUID(),
+      schoolName: "Alder School",
+      timezone: "America/Chicago",
+      signerName: "Lee Fixture",
+      agreementVersion: AGREEMENT_VERSION,
+      authorized: true,
+    });
+    assert.ok(school.statusCode < 300, school.body);
+    await reopen(leader);
+
+    // Nobody else: a teacher who answered and made nothing; a parent part
+    // way through setup; a teacher whose first run is already done, at its
+    // own time; an account with a class and no first-run record.
+    const answered = await f.user("Sam Fixture");
+    await post(answered, "/api/v1/start/choice", { answer: "teacher" });
+    const parent = await f.user("Pat Fixture");
+    await post(parent, "/api/v1/start/choice", { answer: "parent" });
+    const done = await f.user("Dana Fixture");
+    await post(done, "/api/v1/school/start", klass("Dana Fixture"));
+    const recordless = await f.user("Kit Fixture");
+    await post(recordless, "/api/v1/school/start", klass("Kit Fixture"));
+    await f.db.query("DELETE FROM amp_first_runs WHERE account_id=$1", [
+      recordless,
+    ]);
+    const untouched = [answered, parent, done];
+    const was = await Promise.all(untouched.map(row));
+
+    const sql = await readFile(
+      new URL(
+        "../migrations/0201-first-run-closed-by-class.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    assert.equal((await f.db.query(sql)).rowCount, 2);
+
+    // Closed, at the time the class or the school was made: in the past.
+    for (const account of [teacher, leader]) {
+      const closed = (await row(account))!;
+      assert.deepEqual(closed.done_at, await madeAt(account));
+    }
+    assert.ok(
+      (await row(teacher))!.done_at!.getTime() < Date.now() - 8 * 86_400_000,
+    );
+    assert.deepEqual((await f.me(teacher)).setup, {
+      persona: "teacher",
+      done: true,
+    });
+    assert.deepEqual((await f.me(leader)).setup, {
+      persona: "school",
+      done: true,
+    });
+    // The others are as they were, to the timestamp.
+    assert.deepEqual(await Promise.all(untouched.map(row)), was);
+    assert.deepEqual((await f.me(answered)).setup, {
+      persona: "teacher",
+      done: false,
+    });
+    assert.deepEqual((await f.me(parent)).setup, {
+      persona: "parent",
+      done: false,
+    });
+    assert.equal(await row(recordless), undefined);
+    // A second run finds nothing to do.
+    assert.equal((await f.db.query(sql)).rowCount, 0);
   },
 );

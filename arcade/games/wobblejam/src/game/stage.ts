@@ -5,7 +5,7 @@
 
 import { arenaFor } from "../sim/arenas.ts"
 import type { InputSource } from "../sim/match.ts"
-import { CHARGE_FULL, type Critter, IDLE, type Input, inPlay, type State } from "../sim/sim.ts"
+import { CHARGE_FULL, type Critter, IDLE, type Input, inPlay, STAR, type State } from "../sim/sim.ts"
 import type { Round } from "./play.ts"
 
 /** A few ticks of set input, then the seat's own source again. */
@@ -26,7 +26,7 @@ class Script implements InputSource {
   }
 }
 
-export type Moment = "bonk" | "pin" | "splash"
+export type Moment = "bonk" | "pin" | "splash" | "gold"
 
 export function stage(r: Round, kind: Moment): void {
   const s = r.state
@@ -62,6 +62,14 @@ export function stage(r: Round, kind: Moment): void {
     c.cool = 0
     c.charge = 0
     c.stack = Array.from({ length: tower }, (_, i) => (i * 5 + c.id) % 6)
+  }
+  if (kind === "gold") {
+    // The big gold jelly, about to land on the child's tray.
+    place(me, 0, 6, -1)
+    place(rival, 4, 3, -1)
+    rival.dizzy = 200
+    s.ps.push({ id: s.nextId++, k: STAR, x: 0, y: 0, z: 2, vx: 0, vy: 0, vz: 0, from: -1, lock: 0, wash: 0 })
+    return
   }
   if (kind === "splash") {
     // The child near the water's edge; a rival winds up behind and bonks it off.

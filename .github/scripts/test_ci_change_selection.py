@@ -20,8 +20,9 @@ SCRIPT = next(step['run'] for step in CHANGES['steps'] if step.get('id') == 'fil
 # Every area but `universe`: it reads every source file for the paths it imports, so nearly every
 # change turns it on. It has a test of its own.
 AREAS = set(re.findall(r'^\s*set_output (\w+) ', SCRIPT, re.M)) - {'universe'}
-# Areas that are not AMP and must stay off for an AMP-only change.
-OTHER = AREAS - {'amp_native', 'amp_film', 'corpora_site'}
+# Areas that are not AMP and must stay off for an AMP-only change. (`amp_house` is AMP's: the house
+# interface rules over its screens, which show what the content is.)
+OTHER = AREAS - {'amp_native', 'amp_film', 'amp_house', 'corpora_site'}
 
 # The shape of a typical AMP content PR (#1618 and its neighbours), using
 # files that exist so the planner can follow their consumers.
@@ -159,7 +160,80 @@ def test_an_arcade_change_runs_only_the_arcade_job(tmp_path, repo, event):
     base = repo.git('rev-parse', 'HEAD')
     head = repo.commit(['arcade/games/hello/game.json', 'arcade/devhost/src/main.ts', 'arcade/README.md'])
     values = repo.select(tmp_path, event, base, head)
-    assert on(values) == {'arcade'}
+    assert on(values) == {'arcade', 'arcade_check'}
+
+
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
+def test_a_shared_interface_change_runs_only_its_own_job(tmp_path, repo, event):
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit(['ui/parts/src/Sheet.tsx', 'ui/parts/demo/screens.json', 'ui/README.md'])
+    values = repo.select(tmp_path, event, base, head)
+    assert on(values) == {'ui'}
+
+
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
+def test_a_change_to_the_interface_check_also_judges_the_products_screens(tmp_path, repo, event):
+    # A rule that changes can newly fail a product's screens: AMP's and the site's are judged with it.
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit(['ui/check/src/rules.ts', 'ui/check/fixtures/fine.html'])
+    values = repo.select(tmp_path, event, base, head)
+    assert on(values) == {'ui', 'amp_house', 'corpora_site'}
+
+
+def test_amps_copy_of_the_parts_is_held_to_the_parts(tmp_path, repo):
+    # AMP builds from amp/ alone, so it keeps a copy of ui/parts/src. The parts' own
+    # test holds the copy to them: a hand's change to the copy runs it.
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit(['amp/src/house-ui/Dialog.tsx'])
+    values = repo.select(tmp_path, 'pull_request', base, head)
+    assert values['ui'] == 'true'
+    assert values['amp_house'] == 'true'
+
+
+@pytest.mark.parametrize('path, judged', [
+    ('amp/src/web/features/family/Today.tsx', True),
+    ('amp/src/web/ui/Dialog.module.css', True),
+    ('amp/src/public-arcade/schedule.ts', True),
+    # The arcade's pages are the server's, and so is every answer the app draws.
+    ('amp/src/library/shell.tsx', True),
+    ('amp/src/library/library.css', True),
+    ('amp/src/server/app.ts', True),
+    ('amp/public/favicon.svg', True),
+    ('amp/scripts/house-screens.ts', True),
+    ('amp/scripts/ci-fonts.conf', True),
+    ('arcade/kit/src/host.ts', True),
+    ('arcade/parts/src/index.ts', True),
+    ('arcade/games/flip-canyon/src/main.ts', True),
+    # What no screen the check opens is made from.
+    ('amp/docs/rewards.md', False),
+    ('amp/tests/money.test.ts', False),
+    ('amp/scripts/verify-ui.ts', False),
+    ('arcade/games/tidebloom/src/main.ts', False),
+    ('ui/parts/src/Sheet.tsx', False),
+    # A film, which no judged screen plays, and the pack SDK under the arcade's kit: the jobs
+    # that own them run on them.
+    ('amp/film/cast.ts', False),
+    ('dynawalla/packs/sdk/src/index.ts', False),
+])
+def test_what_a_screen_draws_runs_the_house_interface_rules(tmp_path, repo, path, judged):
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit([path])
+    values = repo.select(tmp_path, 'pull_request', base, head)
+    assert values['amp_house'] == ('true' if judged else 'false')
+
+
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
+def test_a_change_to_one_game_accepts_that_game_and_a_shared_one_accepts_all(tmp_path, repo, event):
+    base = repo.git('rev-parse', 'HEAD')
+    game = repo.commit(['arcade/games/plumrow/src/main.ts'])
+    values = repo.select(tmp_path, event, base, game)
+    assert on(values) == {'arcade'}  # a game alone: the check's own suite stays out of the gate
+    assert values['arcade_games'] == '["plumrow"]'
+    words = repo.commit(['arcade/README.md', 'arcade/games/hello/src/game.ts'])
+    assert repo.select(tmp_path, event, game, words)['arcade_games'] == '[]'
+    shared = repo.commit(['arcade/check/src/check.ts'])
+    every = repo.select(tmp_path, event, words, shared)['arcade_games']
+    assert '"plumrow"' in every and '"deepswarm"' in every and 'hello' not in every
 
 
 @pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
@@ -184,7 +258,7 @@ def test_a_pack_sdk_change_runs_the_arcade_kit_that_compiles_it(tmp_path, repo, 
     base = repo.git('rev-parse', 'HEAD')
     head = repo.commit([path])
     values = repo.select(tmp_path, 'pull_request', base, head)
-    assert on(values) == {'arcade', 'dynawalla_packs'}
+    assert on(values) == {'arcade', 'arcade_check', 'dynawalla_packs'}
 
 
 @pytest.mark.parametrize('path', [

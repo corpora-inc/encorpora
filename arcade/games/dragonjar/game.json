@@ -28,6 +28,10 @@
   "saves": true,
   "multiplayer": "none",
   "stage": "internal",
+  "public": true,
+  "pilot": true,
+  "music": true,
+  "bar": true,
   "orientation": "any",
   "problems": [
     "chest",
@@ -84,6 +88,8 @@
           "teacup",
           "moon",
           "storm",
+          "honey",
+          "globe",
           "daily"
         ]
       },

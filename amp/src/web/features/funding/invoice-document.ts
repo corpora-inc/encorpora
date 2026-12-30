@@ -16,16 +16,3 @@ export const invoiceDocumentSchema = z.object({
   instructions: z.string(),
   expiresAt: z.string(),
 });
-
-export function invoiceBlobUrl(pdfBase64: string) {
-  return URL.createObjectURL(
-    new Blob(
-      [
-        Uint8Array.from(atob(pdfBase64), (character) =>
-          character.charCodeAt(0),
-        ),
-      ],
-      { type: "application/pdf" },
-    ),
-  );
-}

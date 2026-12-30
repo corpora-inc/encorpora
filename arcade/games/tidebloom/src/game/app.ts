@@ -6,34 +6,42 @@
 // the screens around them.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
-import { Board } from "../core/board.ts"
+import { Settle } from "../../../../parts/input/index.ts"
+import { markOffer } from "../../../../parts/offer/index.ts"
+import { Board, SLEEPER } from "../core/board.ts"
 import { friendOf, GLOW, SPECIES, type Species } from "../core/creatures.ts"
-import { type Daily, dailyMaker, dailyShells } from "../core/daily.ts"
+import { dailyMaker } from "../core/daily.ts"
 import { Game, type MoveResult, type Over } from "../core/game.ts"
-import { GOAL_PEARLS, goalProgress, goalText } from "../core/goals.ts"
-import { LEVELS, LEVELS_PER_WORLD, type LevelRef, levelSetup, type Look, shellsFor, WORLDS } from "../core/levels.ts"
+import { goalText } from "../core/goals.ts"
+import { LEVELS, LEVELS_PER_WORLD, type LevelRef, type Look, WORLDS } from "../core/levels.ts"
 import { parsePool } from "../core/pool.ts"
-import { carefulMove, carelessMove } from "../core/players.ts"
+import { carefulMove, carelessMove, middleMove } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
-import { POOLS } from "../core/shapes.ts"
-import { endlessOpen, friendsFound, glowsFound, levelOpen, nextLevelIndex, OPEN_AFTER, type Resume, today, totalShells } from "../save.ts"
+import { POOLS, shapeByName } from "../core/shapes.ts"
+import { type Treasure, TREASURES } from "../core/treasures.ts"
+import { endlessOpen, friendsFound, glowsFound, levelOpen, levelWaiting, nextPool, OPEN_AFTER, today, totalShells, treasuresOf } from "../save.ts"
 import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
 import { drawCreature } from "./creatures-art.ts"
+import { coveScene } from "./cove.ts"
+import { type Current, Desk, type News } from "./desk.ts"
 import { h, icon } from "./dom.ts"
 import type { SplashKind } from "./fx.ts"
-import { Hud, RUN_GOAL_ICON } from "./hud.ts"
+import { Hud, RUN_GOAL_ICON, short } from "./hud.ts"
 import { ic, paintIcon } from "./icons.ts"
 import type { Insets } from "./layout.ts"
 import { PlayView } from "./play.ts"
 import { drawBud, drawKelp, drawPearl } from "./scenery.ts"
 import { type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
+import { moves } from "../core/solver.ts"
 import { PIECE_SKINS, POOL_SKINS, pieceSkin, poolSkin, SPLASH_SKINS } from "./skins.ts"
+import type { ScoreState } from "./score.ts"
+import { attachMusic } from "../music.ts"
 import { Sound } from "./sound.ts"
 import { drawTile, roundRect } from "./sprites.ts"
+import { drawTreasure } from "./treasures-art.ts"
+import { Words } from "./words.ts"
 
 type Screen = "home" | "map" | "wardrobe" | "cove" | "play" | "result" | "moment" | "end"
-
-type Current = { kind: "level"; level: LevelRef } | { kind: "endless"; seed: number } | { kind: "daily"; daily: Daily }
 
 const SHELVES: readonly (readonly [Shelf, string])[] = [
   ["pieces", "Pieces"],
@@ -58,22 +66,42 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   const context = canvas.getContext("2d", { alpha: false })
   if (!context) throw new Error("tidebloom needs a 2D canvas")
 
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
+  const sound = new Sound()
   const seam = new Seam(arcade)
+  const desk = new Desk(seam)
+  const words = new Words()
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
   const stress = arcade.settings.stress
 
   let screen: Screen = "home"
-  let current: Current | null = null
-  let game: Game | null = null
   let mapWorld = 0
   let shelf: Shelf = "pieces"
-  let daily: Daily | null = null
   let quality = 1
   let menuOpen = false
+  /** A look being looked at in the wardrobe, not worn: large, with its price. */
+  let trying: Item | null = null
+
+  // One press, one act: the second tap of a double tap, or a key still going, does nothing on the screen it brought up.
+  const settle = new Settle()
+  const falls = (event: Event) => {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+  window.addEventListener("pointerdown", (event) => {
+    if (settle.press(event.clientX, event.clientY, performance.now(), event.pointerId)) falls(event)
+  }, true)
+  for (const up of ["pointerup", "pointercancel"] as const) window.addEventListener(up, (event) => settle.release(event.pointerId), true)
+  window.addEventListener("click", (event) => {
+    // Keys and scripts click with no count.
+    const { pointerId } = event as PointerEvent
+    if (event.detail > 0 && settle.click(pointerId >= 0 ? pointerId : undefined)) falls(event)
+  }, true)
+  window.addEventListener("keydown", (event) => {
+    if ((event.key === " " || event.key === "Enter") && settle.key(event.repeat, performance.now())) falls(event)
+  }, true)
+  window.addEventListener("keyup", (event) => {
+    if (event.key === " " || event.key === "Enter") settle.keyUp(performance.now())
+  }, true)
 
   const looks = () => ({
     pieces: pieceSkin(seam.wearing("pieces")),
@@ -85,6 +113,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     menu: () => openMenu(),
     hint: () => useHint(),
     undo: () => useUndo(),
+    goal: (text) => say(text),
   })
   root.replaceChildren(canvas, hud.root, screenEl, menuEl, toast)
 
@@ -102,10 +131,19 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
         const r = el.getBoundingClientRect()
         return { x: r.left + r.width / 2 - c.left, y: r.top + r.height / 2 - c.top }
       },
-      onLanded: () => hud.bump("free"),
-      onTouch: () => {},
+      onLanded: () => {
+        refreshHud(0)
+        hud.bump("free")
+      },
+      visitor: () => {
+        const known = SPECIES.filter((sp) => (seam.save.cove[sp.id] ?? 0) > 0)
+        const sp = known[Math.floor(Math.random() * known.length)]
+        if (!sp) return null
+        return (seam.save.glow[sp.id] ?? 0) > 0 && Math.random() < 0.5 ? (friendOf(sp.id + GLOW) ?? sp) : sp
+      },
     },
     looks,
+    words,
   )
 
   const insets = (): Insets => {
@@ -191,89 +229,56 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   const lookOf = (c: Current): Look => (c.kind === "level" ? (WORLDS[c.level.world]?.look ?? "shallows") : c.kind === "daily" ? "garden" : "shallows")
 
-  const resumeOf = (): Resume | null => {
-    if (!current || !game || game.over) return null
-    const data = game.toData()
-    if (current.kind === "level") return { mode: "level", level: current.level.number, game: data }
-    if (current.kind === "endless") return { mode: "endless", seed: current.seed, game: data }
-    return { mode: "daily", date: current.daily.date, game: data }
-  }
-
-  const begin = (c: Current, g: Game) => {
-    if (arcade.over) return
+  /** The desk has a pool on it: show it. */
+  const table = () => {
+    const { current: c, game: g } = desk
+    if (!c || !g) return
     closeMenu()
-    seam.dropOffer()
-    current = c
-    game = g
+    lastWin = null
     view.interactive = true
-    view.setGame(g, lookOf(c), { teach: c.kind === "level" && c.level.data.teach === true })
+    view.setGame(g, lookOf(c), { teach: desk.hintFree })
     resize()
     screen = "play"
+    card = ""
+    settle.beganSettled(performance.now())
     screenEl.replaceChildren()
     screenEl.hidden = true
     if (c.kind === "endless") hud.setRunGoals(seam.save.goals.list, seam.save.goals.met)
     hud.show(g)
     refreshHud(0)
-    seam.beginRound()
-    seam.keepResume(resumeOf())
     if (g.over) onOver(g.over)
   }
-
-  const startLevel = (level: LevelRef) => begin({ kind: "level", level }, new Game(levelSetup(level)))
-
-  const startEndless = () => {
-    const seed = (Date.now() % 1_000_000) + 1
-    const board = new Board(8, 8)
-    begin({ kind: "endless", seed }, new Game({ mode: "endless", board, goals: [], budget: null, pool: POOLS.easy, seed }))
-  }
-
-  const startDaily = () => {
-    if (!daily || daily.date !== today()) return
-    begin({ kind: "daily", daily }, new Game(daily.setup()))
-  }
-
-  /** Put a saved puzzle back. False if it no longer fits (a changed level, another day). */
-  const resume = (r: Resume): boolean => {
-    if (r.mode === "level") {
-      const level = LEVELS[r.level - 1]
-      if (!level) return false
-      const g = new Game(levelSetup(level))
-      if (!g.restore(r.game)) return false
-      begin({ kind: "level", level }, g)
-      return true
+  /** A start asked for before the save has come: it waits for it, so it carries on what was kept and never writes over it. */
+  let early: (() => unknown) | null = null
+  let waited = false
+  const LOAD_WAIT_MS = 1500
+  const starting = (start: () => unknown) => {
+    if (arcade.over) return
+    if (!seam.isLoaded && !waited) {
+      if (!early) setTimeout(startEarly, LOAD_WAIT_MS)
+      early = start
+      return
     }
-    if (r.mode === "endless") {
-      const g = new Game({ mode: "endless", board: new Board(8, 8), goals: [], budget: null, pool: POOLS.easy, seed: r.seed })
-      if (!g.restore(r.game)) return false
-      begin({ kind: "endless", seed: r.seed }, g)
-      return true
-    }
-    if (!daily || daily.date !== r.date) return false
-    const g = new Game(daily.setup())
-    if (!g.restore(r.game)) return false
-    begin({ kind: "daily", daily }, g)
-    return true
+    if (start() !== false) table()
   }
-
-  const playNext = () => {
-    const r = seam.save.resume
-    if (r && resume(r)) return
-    if (r) seam.keepResume(null)
-    startLevel(LEVELS[nextLevelIndex(seam.save)] as LevelRef)
+  /** The save is here, or has taken too long. */
+  function startEarly(): void {
+    waited = true
+    const start = early
+    early = null
+    if (start && screen !== "play") starting(start)
   }
+  const startLevel = (level: LevelRef) => starting(() => desk.startLevel(level))
+  const startEndless = () => starting(() => desk.startEndless())
+  const startDaily = () => starting(() => desk.startDaily())
+  const playNext = () => starting(() => desk.playNext())
 
-  /** Leave a puzzle for a menu: friends freed are kept, its round ends with nothing. */
+  /** Leave a puzzle for a menu: it waits where it is. */
   const leave = (to: "map" | "home") => {
-    seam.dropOffer()
     closeMenu()
-    if (game && current && !game.over) {
-      if (current.kind === "endless" && game.score > 0) {
-        seam.finishRun(game.score)
-      } else seam.loseLevel()
-    } else seam.endRound(0)
+    const { current } = desk
     if (current?.kind === "level") mapWorld = current.level.world
-    game = null
-    current = null
+    desk.leave()
     hud.hide()
     view.release()
     if (to === "map") showMap()
@@ -282,72 +287,44 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   // ─── In play ───────────────────────────────────────────────────────────────
 
-  const hintFree = () => current?.kind === "level" && current.level.data.teach === true
-
   const refreshHud = (dt: number) => {
-    if (game) hud.update(game, dt, seam.save.pearls, hintFree(), hintFree())
+    if (desk.game) hud.update(desk.game, dt, { pearls: seam.save.pearls, teach: desk.hintFree, canUndo: desk.canUndo, undoFree: desk.undoFree, flying: view.inFlight })
     // The host shows the time in its bar; a host that does not, gets it here.
     const remaining = arcade.clock.remaining
     hud.clock(arcade.settings.hostClock || remaining === null ? null : clockText(remaining))
   }
 
   function onMove(r: MoveResult): void {
-    if (!game) return
-    const all = [r.outcome, ...r.tide]
-    seam.bank(
-      all.flatMap((o) => o.freed.map((f) => f.who)),
-      all.reduce((n, o) => n + o.pearls.length, 0),
-    )
-    if (current?.kind === "endless") checkRunGoals()
-    if (!game.over) seam.keepResume(resumeOf())
-    refreshHud(0)
-  }
-
-  /** Endless: a goal met pays its pearls at once, with a word in the pool. */
-  function checkRunGoals(): void {
-    if (!game) return
-    const goals = seam.save.goals
-    for (const [i, goal] of goals.list.entries()) {
-      if (goals.met[i] || goalProgress(game, goal.key) < goal.need) continue
-      if (!seam.meetGoal(i)) continue
-      hud.setRunGoals(goals.list, goals.met)
+    // Everything the move brought is kept here, a win too: the show comes after.
+    for (const goal of desk.settle(r)) {
+      hud.setRunGoals(seam.save.goals.list, seam.save.goals.met)
       view.goalMet(goalText(goal))
-      sound.good()
+      sound.good("goal")
     }
+    const find = desk.find()
+    if (find && r.over === null) showFind(find)
+    refreshHud(0)
   }
 
   function useHint(): void {
-    if (!game || game.over || screen !== "play") return
-    if (!hintFree() && !seam.spendPearl()) return
-    if (!view.showHint()) return
-    refreshHud(0)
+    if (screen !== "play" || view.holding) return
+    if (desk.hint(view.hinting, () => view.showHint())) refreshHud(0)
   }
 
   function useUndo(): void {
-    if (!game || screen !== "play" || !game.canUndo()) return
-    if (!seam.spendPearl()) return
-    game.undo()
+    if (screen !== "play" || view.holding || !desk.undo()) return
     view.refresh()
-    sound.back()
-    seam.keepResume(resumeOf())
+    sound.undo()
     refreshHud(0)
   }
 
   function onOver(over: Over): void {
-    if (!game || !current || arcade.over) return
+    if (!desk.game || arcade.over) return
+    closeMenu()
     if (over === "won") {
       sound.win()
-      if (current.kind === "level") {
-        const shells = shellsFor(current.level, game.moves, game.tides)
-        const r = seam.winLevel(current.level, shells, game.moves)
-        seam.offerAfterWin()
-        showWon({ shells, pearls: r.pearls, newShells: r.newShells })
-      } else if (current.kind === "daily") {
-        const shells = dailyShells(current.daily.par, game.moves, game.tides)
-        const r = seam.winDaily(current.daily.date, shells, game.moves)
-        seam.offerAfterWin()
-        showWon({ shells, pearls: r.pearls, newShells: 0 })
-      }
+      seam.offerAfterWin()
+      showWon()
       return
     }
     // Only endless ends with no room: a level or today's pool calls the tide.
@@ -357,10 +334,18 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Offers: a problem at a pause, never with a piece in hand ──────────────
 
-  let lastWin: { shells: number; pearls: number; newShells: number; answer: OfferAnswer | null } | null = null
+  let lastWin: { answer: OfferAnswer | null; cheer: string } | null = null
+  /** The stuck card's words: one line for as long as the card stays. */
+  let fullWord = ""
+  /** The host's problem is open, or its answer showing. */
+  let asking = false
 
   async function takeChest(): Promise<void> {
+    asking = true
+    // The host pauses the loop while its problem is open: the music goes down first.
+    reportScore()
     const answer = await seam.ask("chest")
+    asking = false
     if (!answer || arcade.over) return
     if (answer.outcome === "declined" || answer.outcome === "unavailable") {
       // Nothing happened: back to the card, the clam still there while problems can be asked.
@@ -368,36 +353,48 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       return
     }
     if (lastWin) lastWin.answer = answer
-    if (answer.gift) view.repaint()
     showMoment(answer, () => showWonAgain())
   }
 
   async function takeWave(): Promise<void> {
+    asking = true
+    // The host pauses the loop while its problem is open: the music goes down first.
+    reportScore()
     const answer = await seam.ask("revive")
-    if (arcade.over || !game) return
+    asking = false
+    if (arcade.over || !desk.game) return
     if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
-      showStuck()
+      showStuck(true)
       return
     }
     showMoment(answer, () => {
+      const { game } = desk
       if (!game || arcade.over) return
       if (answer.outcome === "correct") {
-        const washed = game.wave()
-        screen = "play"
-        screenEl.replaceChildren()
-        screenEl.hidden = true
-        hud.show(game)
-        view.interactive = true
-        view.showWave(washed)
-        refreshHud(0)
-        seam.keepResume(resumeOf())
+        const washed = desk.wave()
+        backToPool()
+        if (washed) view.showWave(washed)
         if (game.over) onOver(game.over)
       } else {
         // The wave did not come: the puzzle ends here, kindly.
-        game.revived = true
-        finishStuck()
+        desk.noWave()
+        showSummary()
       }
     })
+  }
+
+  /** From a card back to the same pool. */
+  const backToPool = () => {
+    const { game } = desk
+    if (!game) return
+    screen = "play"
+    card = ""
+    settle.beganSettled(performance.now())
+    screenEl.replaceChildren()
+    screenEl.hidden = true
+    hud.show(game)
+    view.interactive = true
+    refreshHud(0)
   }
 
   /** What a problem's answer meant, in the pool's own way: a second, then on. A tap skips it. */
@@ -406,7 +403,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     const good = outcome === "correct"
     if (good) sound.good()
     else sound.soft()
-    const word = kind === "revive" ? (good ? "Here comes a wave!" : "Next time!") : good ? (answer.gift ? "A gift!" : `+${answer.pearls} pearls`) : "Next time!"
+    const word = !good ? words.say(kind === "revive" ? "rest" : "later") : kind === "revive" ? words.say("wave") : answer.gift ? words.say("gift") : `+${answer.pearls} pearls`
     const giftName = good && answer.gift ? itemName(answer.gift) : null
     const art = h("canvas", { class: "moment-art" })
     paintMoment(art, kind, good, answer.gift)
@@ -477,7 +474,12 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Screens ───────────────────────────────────────────────────────────────
 
+  /** Which card is up, where one screen has several: another card is another screen to a finger. */
+  let card = ""
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
+    const name = `${next} ${children[0]?.classList.item(1) ?? ""}`
+    if (name !== card) settle.turned(performance.now(), screen === "play")
+    card = name
     screen = next
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
@@ -485,6 +487,14 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     screenEl.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true })
     view.invalidate()
   }
+
+  /** Bubbles rising behind a menu: nothing in the game is a photograph. */
+  const bubbles = () =>
+    h(
+      "div",
+      { class: "bubbles", attrs: { "aria-hidden": "true" } },
+      ...Array.from({ length: 14 }, (_, k) => h("span", { attrs: { style: `--x:${Math.round((k * 61.8) % 100)}%;--w:${6 + ((k * 5) % 13)}px;--t:${7 + ((k * 3) % 8)}s;--d:${-((k * 2.7) % 13).toFixed(1)}s` } })),
+    )
 
   const wallet = () => {
     const balance = arcade.wallet.balance
@@ -496,12 +506,14 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   function showHome(): void {
     hud.hide()
-    const next = LEVELS[nextLevelIndex(seam.save)] as LevelRef
+    const next = LEVELS[nextPool(seam.save)] as LevelRef
+    const up = desk.next
     showDemo(WORLDS[next.world]?.look ?? "shallows")
     resize()
     const open = endlessOpen(seam.save)
-    const r = seam.save.resume
-    const resumeText = r ? (r.mode === "level" ? `Level ${r.level}` : r.mode === "endless" ? "Endless" : "Today") : null
+    const r = desk.kept
+    const kept = seam.save.pools
+    const resumeText = r ? (r.mode === "level" ? `${r.level} · ${LEVELS[r.level - 1]?.data.name ?? ""}` : r.mode === "endless" ? "Endless" : "The day's pool") : up.kind === "endless" ? "Endless" : up.kind === "daily" ? "Today's pool" : null
     const dailyDone = seam.save.daily.date === today()
     const play = h(
       "button",
@@ -533,10 +545,13 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "home-row" },
           tile("levels", "Levels", "map", "Levels", () => showMap(next.world)),
-          tile("endless", open ? "Endless" : `Endless: win level ${OPEN_AFTER}`, "endless", open && seam.save.best > 0 ? format(seam.save.best) : "Endless", () => startEndless(), open ? null : OPEN_AFTER),
-          tile("today", open ? "Today's pool" : `Today's pool: win level ${OPEN_AFTER}`, "today", open && dailyDone ? "Done" : "Today", () => startDaily(), open ? null : OPEN_AFTER, daily !== null && daily.date === today()),
+          tile("endless", open ? (kept.endless ? "Endless: carry on" : "Endless") : `Endless: win level ${OPEN_AFTER}`, "endless", open && kept.endless ? "Go on" : open && seam.save.best > 0 ? (seam.save.best < 10_000 ? format(seam.save.best) : short(seam.save.best)) : "Endless", () => startEndless(), open ? null : OPEN_AFTER),
+          tile("today", open ? (kept.daily ? "The day's pool: carry on" : "Today's pool") : `Today's pool: win level ${OPEN_AFTER}`, "today", open && kept.daily ? "Go on" : open && dailyDone ? "Done" : "Today", () => startDaily(), open ? null : OPEN_AFTER, kept.daily !== null || (desk.daily !== null && desk.daily.date === today())),
           tile("cove", "Cove", "cove", `${friendsFound(seam.save)}/${SPECIES.length}`, () => showCove()),
-          tile("style", "Wardrobe", "style", "Style", () => showWardrobe()),
+          tile("style", "Wardrobe", "style", "Style", () => {
+            trying = null
+            showWardrobe()
+          }),
         ),
       ),
     )
@@ -601,29 +616,26 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     mapWorld = world
     hud.hide()
     const save = seam.save
-    const tabs = h(
-      "div",
-      { class: "tabs", attrs: { role: "tablist" } },
-      ...WORLDS.map((w, i) => {
-        const open = levelOpen(save, i * LEVELS_PER_WORLD)
-        return h(
-          "button",
-          {
-            class: `tab ${w.look}${i === world ? " on" : ""}`,
-            on: () => {
-              if (i === mapWorld) return
-              sound.click()
-              showMap(i)
-              screenEl.querySelector<HTMLButtonElement>(".tab.on")?.focus({ preventScroll: true })
-            },
-            label: open ? w.name : `${w.name}: locked`,
-            attrs: { role: "tab", "aria-selected": String(i === world) },
+    const turn = (to: number, name: "prev" | "next") => {
+      const w = WORLDS[to]
+      return h(
+        "button",
+        {
+          class: `turn ${name}`,
+          label: w ? `${levelOpen(save, to * LEVELS_PER_WORLD) ? "" : "Locked: "}${w.name}` : name === "prev" ? "The first place" : "The last place",
+          disabled: !w,
+          on: () => {
+            sound.click()
+            showMap(to)
+            const again = screenEl.querySelector<HTMLButtonElement>(`.turn.${name}`)
+            ;(again?.disabled ? screenEl.querySelector<HTMLButtonElement>(".turn:not(:disabled)") : again)?.focus({ preventScroll: true })
           },
-          open ? null : ic("lock", 16, "icon tab-lock"),
-          h("span", { class: "tab-name", text: String(i + 1) }),
-        )
-      }),
-    )
+        },
+        ic(name, 24),
+      )
+    }
+    const won = LEVELS.filter((l) => l.world === world).reduce((n, l) => n + (save.lv[String(l.index)]?.s ?? 0), 0)
+    const place = h("div", { class: "place" }, h("div", { class: "world-name", text: WORLDS[world]?.name ?? "" }), h("div", { class: "place-shells", label: `${won} of ${LEVELS_PER_WORLD * 3} shells here` }, ic("shell", 16), h("span", { text: `${won}/${LEVELS_PER_WORLD * 3}` })))
     const grid = h("div", { class: "grid" })
     for (const level of LEVELS.filter((l) => l.world === world)) {
       const open = levelOpen(save, level.index)
@@ -631,7 +643,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       grid.append(
         h(
           "button",
-          { class: `level${open ? "" : " locked"}${rec?.s ? " done" : ""}`, disabled: !open, on: () => startLevel(level), label: `Level ${level.number}: ${level.data.name}` },
+          { class: `level${open ? "" : " locked"}${rec?.s ? " done" : ""}`, disabled: !open, on: () => startLevel(level), label: `Level ${level.number}: ${level.data.name}${levelWaiting(save, level.number) ? ", carry on" : ""}` },
+          levelWaiting(save, level.number) ? h("span", { class: "level-waiting", attrs: { "aria-hidden": "true" } }, ic("play", 14)) : null,
           h("span", { class: "level-num", text: String(level.number) }),
           thumbnail(level),
           open ? shellRow(rec?.s ?? 0, 16) : ic("lock", 20, "icon level-lock"),
@@ -639,7 +652,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       )
     }
     showDemo(WORLDS[world]?.look ?? "shallows")
-    setScreen("map", h("div", { class: "bar" }, tabs, closeX(() => showHome())), h("div", { class: "map-head" }, h("div", { class: "world-name", text: WORLDS[world]?.name ?? "" }), shellBadge()), h("div", { class: "fill" }, grid))
+    setScreen("map", h("div", { class: "bar" }, turn(world - 1, "prev"), place, turn(world + 1, "next"), closeX(() => showHome())), h("div", { class: "fill" }, grid), bubbles())
     grid.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus({ preventScroll: true })
   }
 
@@ -647,43 +660,32 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   function showCove(): void {
     hud.hide()
-    const save = seam.save
+    const { save } = seam
     const glows = glowsFound(save)
-    const caption = h("div", { class: "bar-title", text: glows > 0 ? `${friendsFound(save)} of ${SPECIES.length} friends · ${glows} shimmering` : `${friendsFound(save)} of ${SPECIES.length} friends` })
-    const portrait = (sp: Species) => {
-      const n = save.cove[sp.id] ?? 0
-      const shimmer = (save.glow[sp.id] ?? 0) > 0
-      const c = icon(52, (g, s) => {
-        if (n > 0) drawCreature(g, sp, s / 2, s / 2 + s * 0.04, s * 0.4, "happy")
-        else {
-          // Not found yet: a pale shape of it, asleep somewhere in its world.
-          g.globalAlpha = 0.22
-          g.filter = "brightness(0) invert(1)"
-          drawCreature(g, sp, s / 2, s / 2 + s * 0.04, s * 0.4, "sleep")
-          g.filter = "none"
-          g.globalAlpha = 1
-        }
-      }, "portrait")
-      return h(
-        "button",
-        {
-          class: `friend${n > 0 ? " found" : ""}${shimmer ? " shimmer" : ""}`,
-          label: n > 0 ? `${sp.name}, freed ${n}${shimmer ? ", shimmering found" : ""}` : `A friend not found yet, in ${WORLDS[sp.world]?.name ?? ""}`,
-          on: () => {
-            if (n > 0) sound.freed()
-            else sound.click()
-            openFriend(sp)
-          },
-          attrs: { "data-friend": String(sp.id) },
-        },
-        c,
-        n > 1 ? h("span", { class: "friend-count", text: n > 99 ? "99+" : String(n) }) : null,
-        shimmer ? icon(18, (g, s) => drawCreature(g, friendOf(sp.id + GLOW) as Species, s / 2, s / 2, s * 0.22, "happy"), "friend-glow") : null,
-      )
-    }
-    const rows = WORLDS.map((w, i) => h("div", { class: `cove-row ${w.look}` }, ...SPECIES.filter((s) => s.world === i).map(portrait)))
+    const found = treasuresOf(save).length
+    const count = (name: "friend" | "glow" | "chest", label: string, text: string) =>
+      h("div", { class: "badge", label }, name === "chest" ? icon(22, (g, s) => drawTreasure(g, "castle", s / 2, s * 0.94, s * 0.42)) : icon(22, (g, s) => drawCreature(g, (name === "glow" ? friendOf(GLOW + 1) : SPECIES[5]) as Species, s / 2, s / 2, s * (name === "glow" ? 0.3 : 0.42), "happy")), h("span", { text }))
     showDemo("shallows")
-    setScreen("cove", h("div", { class: "bar" }, caption, closeX(() => showHome())), h("div", { class: "fill" }, h("div", { class: "cove-grid" }, ...rows)))
+    setScreen(
+      "cove",
+      h(
+        "div",
+        { class: "bar" },
+        h(
+          "div",
+          { class: "cove-counts" },
+          count("friend", `${friendsFound(save)} of ${SPECIES.length} friends`, `${friendsFound(save)}/${SPECIES.length}`),
+          glows > 0 ? count("glow", `${glows} shimmering`, String(glows)) : null,
+          found > 0 ? count("chest", `${found} of ${TREASURES.length} treasures`, `${found}/${TREASURES.length}`) : null,
+        ),
+        closeX(() => showHome()),
+      ),
+      coveScene(save, (sp) => {
+        if ((save.cove[sp.id] ?? 0) > 0) sound.freed(sp.id)
+        else sound.click()
+        openFriend(sp)
+      }),
+    )
     screenEl.querySelector<HTMLButtonElement>(".close-x")?.focus({ preventScroll: true })
   }
 
@@ -715,6 +717,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       }
     }, "friend-glow-big")
     menuOpen = true
+    settle.turned(performance.now())
     menuEl.hidden = false
     menuEl.replaceChildren(
       h(
@@ -787,6 +790,9 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       sparkle: ["#fff6c0", "#ffffff"],
       fish: ["#ff6f7a", "#ffb13b", "#5cc8ff", "#6fe08a"],
       petals: ["#ffb8d8", "#ffe0ee"],
+      snow: ["#ffffff", "#cfeeff"],
+      embers: ["#7affd8", "#ff9ad5"],
+      gold: ["#ffe27a", "#ffc83a"],
       rainbow: ["#ff6f7a", "#ffb13b", "#ffe55c", "#6fe08a", "#5cc8ff", "#9a7bff"],
     }
     const list = colors[item.id] ?? ["#ffffff"]
@@ -818,7 +824,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
         g.lineTo(-r * 0.2, r * 0.07)
         g.fill()
         g.restore()
-      } else if (item.id === "sparkle") {
+      } else if (item.id === "sparkle" || item.id === "embers" || item.id === "gold") {
         const s = r * 0.1
         g.beginPath()
         g.moveTo(x, y - s * 2)
@@ -866,13 +872,20 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
             h("span", { class: "earn-text", text: earnText(earn) }),
           ),
     ]
-    const props = { class: `swatch${on ? " on" : ""}${entry.have ? "" : " shop"}`, label }
-    if (entry.action === null) return h("div", { ...props, attrs: { role: "img" } }, ...parts)
-    return h("button", { ...props, on: entry.action === "wear" ? () => wear(item) : () => void buy(item) }, ...parts)
+    // One the child has goes on at a tap. One not had yet is only looked at: getting it is another button, elsewhere.
+    return h("button", { class: `swatch${on ? " on" : ""}${entry.have ? "" : " shop"}`, label, on: entry.have ? () => wear(item) : () => look(item) }, ...parts)
+  }
+
+  const look = (item: Item) => {
+    trying = item
+    sound.click()
+    showWardrobe()
+    settle.turned(performance.now())
   }
 
   const wear = (item: Item) => {
     if (!seam.wear(item.shelf, item.id)) return
+    trying = null
     sound.click()
     view.repaint()
     showWardrobe()
@@ -880,7 +893,10 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   const buy = async (item: Item) => {
     const answer = await seam.buy(item.shelf, item.id)
-    if (answer === "bought") sound.good()
+    if (answer === "bought") {
+      trying = null
+      sound.good()
+    }
     else if (answer !== null && answer !== "declined") console.warn(`[tidebloom] the host did not sell ${item.id} (${answer})`)
     view.repaint()
     if (screen === "wardrobe") showWardrobe()
@@ -892,10 +908,17 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     hud.hide()
     const items = seam.shop(shelf)
     const wearing = seam.wearing(shelf)
-    const worn = items.find((e) => e.item.id === wearing)?.item
+    // What is large: a look being looked at, else the one worn.
+    const tried = items.find((e) => e.item === trying && !e.have) ?? null
+    const large = tried?.item ?? items.find((e) => e.item.id === wearing)?.item
     const preview = icon(120, (g, s) => {
-      if (worn) paintItem(g, worn, s / 2, s / 2, s * 0.42)
+      if (large) paintItem(g, large, s / 2, s / 2, s * 0.42)
     }, "wardrobe-preview")
+    const price = tried?.price ?? null
+    const get =
+      tried && tried.action === "buy" && price !== null
+        ? h("button", { class: "primary get", label: `Get ${itemName(tried.item)} for ${format(price)} points`, on: () => void buy(tried.item) }, h("span", { class: "coin", attrs: { "aria-hidden": "true" } }), h("span", { text: format(price) }))
+        : null
     const tabs = h(
       "div",
       { class: "tabs", attrs: { role: "tablist" } },
@@ -907,6 +930,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
             on: () => {
               if (id === shelf) return
               shelf = id
+              trying = null
               sound.click()
               showWardrobe()
               screenEl.querySelector<HTMLButtonElement>(".tab.on")?.focus({ preventScroll: true })
@@ -924,9 +948,10 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "wardrobe-body" },
-        h("div", { class: "wardrobe-hero" }, preview, h("div", { class: "worn-name", text: worn ? itemName(worn) : "" }), wallet() ?? shellBadge()),
-        h("div", { class: "shelf" }, ...items.map((e) => swatch(e, e.item.id === wearing))),
+        h("div", { class: "wardrobe-hero" }, preview, h("div", { class: "worn-words" }, h("div", { class: "worn-name", text: large ? itemName(large) : "" }), wallet() ?? shellBadge()), get),
+        h("div", { class: "shelf" }, ...items.map((e) => swatch(e, tried ? e === tried : e.item.id === wearing))),
       ),
+      bubbles(),
     )
     screenEl.querySelector<HTMLButtonElement>(".close-x")?.focus({ preventScroll: true })
   }
@@ -939,8 +964,61 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     return h("div", { class: "friends-row", label: `${list.length} friends freed` }, ...unique.map((id) => ic("friend", 34, "icon friend-face", friendOf(id))))
   }
 
-  function showWon(result: { shells: number; pearls: number; newShells: number }): void {
-    lastWin = { ...result, answer: null }
+  /** Lines a card has for what is new: a short screen has one. What is not drawn waits for the next card. */
+  const newsRoom = () => (window.innerHeight <= 620 ? 1 : 2)
+  /** What is new, one line each: a way to play, a place, a look to put on, a treasure in the cove. */
+  const newsLines = (news: readonly News[], again: () => void) => {
+    const line = (label: string, art: HTMLElement, small: string, name: string) => h("div", { class: "treasure-line", label }, art, h("span", {}, h("span", { class: "treasure-new", text: small }), h("span", { class: "treasure-name", text: name })))
+    return news.map((n) => {
+      if (n.kind === "look") return wearButton(n.item, again)
+      if (n.kind === "treasure") return line(`New in your cove: ${n.treasure.name}`, icon(44, (g, s) => drawTreasure(g, n.treasure.key, s / 2, s * 0.94, s * 0.44, 0.6), "treasure-art"), "New in your cove", n.treasure.name)
+      if (n.kind === "place") return line(`A new place: ${n.world.name}`, ic("map", 40, "treasure-art"), "A new place", n.world.name)
+      return line("New ways to play: Endless, and a pool for each day", h("span", { class: "open-art" }, ic("endless", 32), ic("today", 32)), "New ways to play", "Endless and Today")
+    })
+  }
+
+  /** A look just come by, to put on or leave. */
+  const wearButton = (item: Item, then: () => void) => {
+    const worn = seam.wearing(item.shelf) === item.id
+    return h(
+      "div",
+      { class: "new-look" },
+      h("span", { class: "treasure-new", text: `New look: ${itemName(item)}` }),
+      h(
+        "button",
+        {
+          class: "secondary wear-gift",
+          label: worn ? `Wearing ${itemName(item)}` : `Wear ${itemName(item)}`,
+          disabled: worn,
+          on: () => {
+            if (!seam.wear(item.shelf, item.id)) return
+            sound.click()
+            view.repaint()
+            then()
+          },
+        },
+        icon(36, (g, s) => paintItem(g, item, s / 2, s / 2, s * 0.44)),
+        h("span", { text: worn ? "Wearing it" : "Wear it" }),
+      ),
+    )
+  }
+
+  /** What is so of the pool on the table, for the words. */
+  const facts = () => {
+    const g = desk.game
+    if (!g) return {}
+    let cells = 0
+    let tiles = 0
+    for (let y = 0; y < g.board.h; y++) for (let x = 0; x < g.board.w; x++) if (!g.board.grid.isRock(x, y)) {
+      cells += 1
+      if (g.board.grid.isSolid(x, y)) tiles += 1
+    }
+    return { friends: g.friends.length, asleep: g.board.count(SLEEPER), tiles, open: g.board.grid.openCells(), filled: tiles / Math.max(1, cells), moves: g.moves, lines: g.lines, pieces: g.tray.filter((id) => id !== null).length }
+  }
+
+  function showWon(): void {
+    lastWin = { answer: null, cheer: words.say("won", facts()) }
+    if (desk.news(newsRoom()).some((n) => n.kind === "treasure")) setTimeout(() => sound.good("treasure"), 1200)
     renderWon(false)
   }
 
@@ -949,17 +1027,19 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   }
 
   function renderWon(again: boolean): void {
+    const { game: g, current: c, win } = desk
     const shown = lastWin
-    const g = game
-    const c = current
-    if (!shown || !g || !c) return
+    if (!shown || !win || !g || !c) return
     hud.hide()
     view.interactive = false
-    const title = c.kind === "level" ? `${c.level.number} · ${c.level.data.name}` : c.kind === "daily" ? "Today's pool" : "Endless"
-    const shells = h("div", { class: `big-shells${again || arcade.settings.reducedMotion ? " still" : ""}` }, ...[0, 1, 2].map((i) => h("span", { class: `big-shell${i < shown.shells ? " on" : ""}`, attrs: { style: `--i:${i}` } }, ic(i < shown.shells ? "shell" : "shell-off", 48))))
+    const title = c.kind === "level" ? `${c.level.number} · ${c.level.data.name}` : c.kind === "daily" && c.daily.date !== today() ? "A pool from before" : "Today's pool"
+    const shells = h("div", { class: `big-shells${again || arcade.settings.reducedMotion ? " still" : ""}`, label: `${win.shells} of 3 shells` }, ...[0, 1, 2].map((i) => h("span", { class: `big-shell${i < win.shells ? " on" : ""}`, attrs: { style: `--i:${i}` } }, ic(i < win.shells ? "shell" : "shell-off", 48))))
     const gift = shown.answer?.gift ?? null
     const after = c.kind === "level" && c.level.index + 1 < LEVELS.length ? (LEVELS[c.level.index + 1] as LevelRef) : null
     const offer = seam.pending === "chest" && seam.canAsk
+    const news = desk.news(newsRoom())
+    const up = desk.next
+    const { days } = seam.save.daily
     const card = h(
       "div",
       { class: "result-card won" },
@@ -968,122 +1048,93 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
         { class: "result-main" },
         h("div", { class: "result-title", text: title }),
         shells,
+        h("div", { class: "cheer", text: shown.cheer }),
         h(
           "div",
           { class: "result-stats" },
-          h("span", { class: "chip-stat", label: "Moves" }, h("span", { text: g.moves === 1 ? "1 move" : `${g.moves} moves` })),
+          h("span", { class: "chip-stat" }, h("span", { text: g.moves === 1 ? "1 move" : `${g.moves} moves` })),
           g.tides > 0 ? h("span", { class: "chip-stat", label: g.tides === 1 ? "The tide helped once" : `The tide helped ${g.tides} times` }, ic("wave", 18), h("span", { text: `×${g.tides}` })) : null,
-          shown.pearls > 0 ? h("span", { class: "chip-stat", label: "Pearls" }, ic("pearl", 18), h("span", { text: `+${shown.pearls}` })) : null,
-          c.kind === "daily" ? h("span", { class: "chip-stat", text: `Streak ${seam.save.daily.streak}` }) : null,
+          win.pearls > 0 ? h("span", { class: "chip-stat", label: `${win.pearls} pearls` }, ic("pearl", 18), h("span", { text: `+${win.pearls}` })) : null,
+          c.kind === "daily" ? h("span", { class: "chip-stat", label: `Days' pools won: ${days}` }, ic("today", 18), h("span", { text: String(days) })) : null,
         ),
         friendsRow(g.friends),
       ),
       h(
         "div",
         { class: "result-side" },
-        gift ? h("div", { class: "reward", text: "New in your wardrobe!" }) : shown.answer?.pearls ? h("div", { class: "reward" }, ic("pearl", 18), h("span", { text: `+${shown.answer.pearls}` })) : null,
+        ...(gift ? [wearButton(gift, () => renderWon(true))] : []),
+        ...newsLines(news, () => renderWon(true)).slice(0, gift ? 1 : 2),
+        gift
+          ? null
+          : shown.answer?.pearls
+            ? h("div", { class: "reward" }, ic("pearl", 18), h("span", { text: `+${shown.answer.pearls}` }))
+            : null,
         h(
           "div",
           { class: "result-actions" },
           h("button", { class: "secondary round", on: () => leave(c.kind === "level" ? "map" : "home"), label: c.kind === "level" ? "Levels" : "Home" }, ic(c.kind === "level" ? "map" : "home", 24)),
           c.kind === "level" ? h("button", { class: `secondary round again`, on: () => startLevel(c.level), label: "Again" }, ic("again", 24)) : null,
-          after && levelOpen(seam.save, after.index) ? h("button", { class: "primary next", on: () => startLevel(after) }, h("span", { text: "Next" }), ic("next", 22)) : null,
+          up.kind === "level" && after && levelOpen(seam.save, after.index) ? h("button", { class: "primary next", on: () => startLevel(after) }, h("span", { text: "Next" }), ic("next", 22)) : h("button", { class: "primary next", on: () => playNext() }, h("span", { text: up.kind === "endless" ? "Endless" : up.kind === "daily" ? "Today" : "Play on" }), ic(up.kind === "endless" ? "endless" : up.kind === "daily" ? "today" : "next", 22)),
         ),
-        offer ? h("button", { class: "offer", on: () => void takeChest() }, ic("clam", 30), h("span", { text: "Open the clam" })) : null,
+        offer ? markOffer(h("button", { class: "offer", on: () => void takeChest() }, ic("clam", 30), h("span", { text: "Open the clam" }))) : null,
       ),
     )
     setScreen("result", card)
-    if (!again) for (let i = 0; i < shown.shells; i++) setTimeout(() => sound.shell(i), 300 + i * 220)
-  }
-
-  function goalsLine(g: Game): HTMLElement {
-    return h(
-      "div",
-      { class: "result-stats" },
-      ...g.goals.map((goal) =>
-        h(
-          "span",
-          { class: "chip-stat" },
-          ic(goal.kind === "free" ? "friend" : goal.kind === "bloom" ? "bud" : goal.kind === "crust" ? "crust" : goal.kind === "kelp" ? "kelp" : goal.kind === "score" ? "score" : "lines", 20),
-          h("span", { text: `${Math.min(goal.need, g.progress(goal.kind))}/${goal.need}` }),
-        ),
-      ),
-    )
-  }
-
-  const retry = () => {
-    const c = current
-    if (!c) return
-    if (c.kind === "level") startLevel(c.level)
-    else if (c.kind === "daily") startDaily()
-    else startEndless()
+    if (!again) for (let i = 0; i < win.shells; i++) setTimeout(() => sound.shell(i), 300 + i * 220)
   }
 
   /** No piece fits: undo for a pearl, a wave for a problem, or finish. */
-  function showStuck(): void {
-    const g = game
-    const c = current
-    if (!g || !c) return
+  function showStuck(again = false): void {
+    const { game: g } = desk
+    if (!g) return
     hud.hide()
     view.interactive = false
     const canWave = seam.canRevive(g.revived)
-    const canUndo = g.canUndo() && seam.save.pearls >= 1
-    if (!canWave && !canUndo) {
-      finishStuck()
+    if (!canWave && !desk.canUndo) {
+      showSummary()
       return
     }
+    if (!again || fullWord === "") fullWord = words.say("full", facts())
     const card = h(
       "div",
       { class: "result-card stuck" },
-      h("div", { class: "result-main" }, h("div", { class: "result-title", text: "No room!" }), c.kind === "endless" ? h("div", { class: "big-score", text: format(g.score) }) : goalsLine(g)),
+      h("div", { class: "result-main" }, h("div", { class: "result-title", text: fullWord }), h("div", { class: "big-score", text: format(g.score) })),
       h(
         "div",
         { class: "result-side" },
-        canWave ? h("button", { class: "offer wave", on: () => void takeWave() }, ic("wave", 30), h("span", { text: "Call a wave" })) : null,
         h(
           "div",
           { class: "result-actions" },
-          canUndo
+          desk.canUndo
             ? h(
                 "button",
                 {
                   class: "secondary",
-                  label: "Undo for a pearl",
+                  label: desk.undoFree ? "Undo" : "Undo for a pearl",
                   on: () => {
-                    if (!game || !seam.spendPearl()) return
-                    game.undo()
-                    screen = "play"
-                    screenEl.replaceChildren()
-                    screenEl.hidden = true
-                    hud.show(game)
-                    view.interactive = true
+                    if (!desk.undo()) return
+                    sound.undo()
+                    backToPool()
                     view.refresh()
-                    seam.keepResume(resumeOf())
-                    refreshHud(0)
                   },
                 },
                 ic("undo", 22),
-                h("span", { class: "cost-inline" }, ic("pearl", 16), h("span", { text: "1" })),
+                desk.undoFree ? null : h("span", { class: "cost-inline" }, ic("pearl", 16), h("span", { text: "1" })),
               )
             : null,
-          h("button", { class: "secondary", on: () => finishStuck() }, h("span", { text: "Done" })),
+          h("button", { class: "secondary", on: () => showSummary() }, h("span", { text: "Done" })),
         ),
+        canWave ? markOffer(h("button", { class: "offer wave", on: () => void takeWave() }, ic("wave", 30), h("span", { text: "Call a wave" }))) : null,
       ),
     )
     setScreen("result", card)
   }
 
-  function finishStuck(): void {
-    if (!current || !game) return
-    showSummary()
-  }
-
-  function showSummary(): void {
-    const g = game
-    if (!g) return
-    const met = seam.save.goals.list.filter((_, i) => seam.save.goals.met[i])
-    const r = seam.finishRun(g.score)
-    const pearls = r.pearls + met.length * GOAL_PEARLS
+  function showSummary(again = ""): void {
+    const { game: g } = desk
+    const run = desk.finish()
+    if (!g || !run) return
+    const title = again || words.say("run", facts())
     hud.hide()
     view.interactive = false
     const card = h(
@@ -1092,36 +1143,38 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-main" },
-        h("div", { class: "result-title", text: "Endless" }),
-        h("div", { class: "big-score", text: format(g.score) }),
+        h("div", { class: "result-title", text: title }),
+        h("div", { class: "big-score", text: format(run.score) }),
         h(
           "div",
           { class: "result-stats" },
-          r.best && g.score > 0 ? h("span", { class: "chip-stat best", text: "New best!" }) : h("span", { class: "chip-stat", text: `Best ${format(seam.save.best)}` }),
-          pearls > 0 ? h("span", { class: "chip-stat" }, ic("pearl", 18), h("span", { text: `+${pearls}` })) : null,
+          run.best && run.score > 0 ? h("span", { class: "chip-stat best", text: "New best!" }) : run.earlier !== null ? h("span", { class: "chip-stat best", text: `New best: ${format(run.earlier)}` }) : h("span", { class: "chip-stat", text: `Best ${format(seam.save.best)}` }),
+          run.pearls > 0 ? h("span", { class: "chip-stat", label: `${run.pearls} pearls` }, ic("pearl", 18), h("span", { text: `+${run.pearls}` })) : null,
         ),
-        met.length > 0 ? h("div", { class: "goals-met", label: `Goals met: ${met.map(goalText).join(", ")}` }, ...met.map((goal) => h("span", { class: "chip-stat goal-met" }, ic(RUN_GOAL_ICON[goal.key], 18), h("span", { text: "✓" })))) : null,
+        run.met.length > 0 ? h("div", { class: "goals-met", label: `Goals met: ${run.met.map(goalText).join(", ")}` }, ...run.met.map((goal) => h("span", { class: "chip-stat goal-met" }, ic(RUN_GOAL_ICON[goal.key], 18), h("span", { text: "✓" })))) : null,
         friendsRow(g.friends),
       ),
       h(
         "div",
         { class: "result-side" },
+        ...newsLines(desk.news(newsRoom()), () => showSummary(title)),
         h(
           "div",
           { class: "result-actions" },
           h("button", { class: "secondary round", on: () => leave("home"), label: "Home" }, ic("home", 24)),
-          h("button", { class: "primary", on: () => startEndless() }, ic("again", 22), h("span", { text: "Again" })),
+          h("button", { class: "secondary round again", on: () => startEndless(), label: "Again" }, ic("again", 24)),
+          h("button", { class: "primary next", on: () => playNext() }, h("span", { text: "Next" }), ic("next", 22)),
         ),
       ),
     )
     setScreen("result", card)
-    if (r.best && g.score > 0) sound.win()
+    if (!again && run.best && run.score > 0) sound.win()
   }
 
   function showEnd(): void {
     hud.hide()
     closeMenu()
-    const next = LEVELS[nextLevelIndex(seam.save)] as LevelRef
+    const next = LEVELS[nextPool(seam.save)] as LevelRef
     const v = seam.visit
     const row = (name: Parameters<typeof ic>[0], label: string, value: string) => h("div", { class: "end-row" }, ic(name, 22), h("span", { class: "end-label", text: label }), h("strong", { text: value }))
     const lines: HTMLElement[] = []
@@ -1129,7 +1182,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     if (v.shells > 0) lines.push(row("shell", "Shells", `+${v.shells}`))
     if (v.friends > 0) lines.push(row("cove", "Friends freed", `+${v.friends}`))
     if (v.best > 0) lines.push(row("endless", "Endless", format(v.best)))
-    const saved = seam.save.resume !== null
+    const saved = desk.waits
     setScreen(
       "end",
       h(
@@ -1145,11 +1198,12 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   // ─── The menu inside a pool ────────────────────────────────────────────────
 
   function openMenu(): void {
-    if (screen !== "play" || !game || arcade.over || menuOpen) return
+    if (screen !== "play" || !desk.game || desk.game.over || arcade.over || menuOpen) return
     menuOpen = true
+    settle.turned(performance.now())
     view.release()
     menuEl.hidden = false
-    const c = current
+    const c = desk.current
     menuEl.replaceChildren(
       h(
         "div",
@@ -1166,17 +1220,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   }
 
   const restart = () => {
-    const c = current
-    if (!c || !game) return
     closeMenu()
-    if (c.kind === "endless") {
-      if (game.score > 0) seam.finishRun(game.score)
-      else seam.endRound(0)
-      startEndless()
-    } else {
-      seam.loseLevel()
-      retry()
-    }
+    starting(() => desk.restart())
   }
 
   menuEl.addEventListener("click", (event) => {
@@ -1184,17 +1229,26 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   })
 
   function closeMenu(): void {
+    if (menuOpen) settle.turned(performance.now())
     menuOpen = false
     menuEl.hidden = true
     menuEl.replaceChildren()
   }
 
   let toastTimer = 0
+  let toldGrace = false
   const say = (text: string, ms = 2600) => {
     toast.textContent = text
     toast.classList.add("on")
     clearTimeout(toastTimer)
     toastTimer = window.setTimeout(() => toast.classList.remove("on"), ms)
+  }
+
+  /** The tide left something in the cove, in a visit that had brought nothing new: its picture and its name. */
+  const showFind = (t: Treasure) => {
+    say(`In your cove: ${t.name}`, 4000)
+    toast.prepend(icon(40, (g, s) => drawTreasure(g, t.key, s / 2, s * 0.94, s * 0.44, 0.6), "treasure-art"))
+    sound.good("treasure")
   }
 
   // ─── Input ─────────────────────────────────────────────────────────────────
@@ -1242,11 +1296,19 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   // The checks' pilot (tools/layout.ts, tools/shots.ts): plays for the script, as a careful or careless child.
   type Test = {
-    pilot?: "careful" | "careless" | null
+    pilot?: "careful" | "middle" | "careless" | null
     relayout?: () => void
     aim?: (touch: boolean) => { from: { x: number; y: number }; to: { x: number; y: number } } | null
+    /** A finger's drag to each row of the pool, and where the piece in hand would land. */
+    rows?: () => ReturnType<PlayView["rows"]>
+    held?: () => { x: number; y: number } | null
     level?: (n: number) => void
+    restart?: () => void
     endless?: () => void
+    /** The game itself, for a script to read. */
+    state?: () => { screen: string; over: Over | null; score: number; moves: number; rows: number; card: string }
+    /** Any screen, put up for a script. */
+    open?: (what: string) => void
   }
   const holder = globalThis as { tidebloomTest?: Test }
   const test: Test = holder.tidebloomTest ?? {}
@@ -1257,23 +1319,130 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     const level = LEVELS[n - 1]
     if (level) startLevel(level)
   }
+  test.restart = () => restart()
+  test.open = (what) => {
+    closeMenu()
+    trying = null
+    const run = () => {
+      desk.startEndless(true)
+      const g = desk.game as Game
+      g.score = 987_650
+      g.swell = g.tide = 3
+      g.starRow = 2
+      return g
+    }
+    mapWorld = 0
+    if (what === "home") leave("home")
+    else if (what === "map") leave("map")
+    else if (what === "cove" || what === "wardrobe") {
+      leave("home")
+      if (what === "cove") showCove()
+      else showWardrobe()
+    } else if (what === "won" || what === "news") {
+      if (what === "news") seam.tell(["place:5", "look:pool:frost", "treasure:lighthouse"])
+      desk.startLevel(LEVELS[4] as LevelRef, true)
+      const g = desk.game as Game
+      g.over = "won"
+      desk.settle({ outcome: g.board.sweep(new Uint16Array(g.board.h)), tide: [] })
+      table()
+    } else if (what === "find") {
+      desk.startLevel(LEVELS[4] as LevelRef, true)
+      table()
+      // The longest name there is.
+      showFind(TREASURES.reduce((a, b) => (b.name.length > a.name.length ? b : a)))
+    } else if (what === "star") {
+      // Half a sea star, and the piece in the tray that makes the other half.
+      const g = run()
+      g.starRow = 3
+      for (let y = 0; y < 6; y++) for (const x of [2, 5, 6]) if (x === 5 || y > 1) g.board.setTile(x, y, 1 + (y % 6), 1 + y)
+      g.tray[0] = shapeByName("twin-v").id
+      table()
+      view.place(0, 5, 6)
+    } else if (what === "sprouts") {
+      // Two hands put down on one side: kelp has sprouted on the other.
+      desk.startEndless(true)
+      const g = desk.game as Game
+      for (let i = 0; i < 4; i++) {
+        const [slot, x, y] = moves(g)[0] ?? [0, 0, 0]
+        g.playAhead(slot, x, y)
+      }
+      table()
+    } else {
+      const g = run()
+      // The longest goals there are, for the fullest bar.
+      seam.save.pearls = what === "few pearls" ? 0 : 9999
+      if (what === "few pearls") g.score = 0
+      else if (what === "goals") seam.save.goals = { ...seam.save.goals, list: [{ key: "score", need: 10_000 }, { key: "barnacles", need: 20 }, { key: "swell", need: 8 }], met: [false, false, false] }
+      else g.over = "stuck"
+      table()
+      if (what === "summary") showSummary()
+    }
+  }
   // The careful player's next move, as a drag: from its tray slot to where to let go.
   test.aim = (touch) => {
+    const { game } = desk
     if (!game || game.over) return null
     const m = carefulMove(game)
     return m ? view.aim(m[0], m[1], m[2], touch) : null
   }
+  test.rows = () => view.rows()
+  test.held = () => view.held
+  test.state = () => ({ screen, over: desk.game?.over ?? null, score: desk.game?.score ?? 0, moves: desk.game?.moves ?? 0, rows: desk.game?.board.h ?? 0, card: `${screen === "play" ? "play" : card}${menuOpen ? ", a sheet" : ""}` })
+  if (arcade.settings.pilot) test.pilot = "middle"
   const pilotRng = new Rng(99)
+  /** The check's pilot goes from screen to screen by itself: levels, then endless, then levels. */
+  let cardClock = 0
+  let pilotRounds = 0
+  const pilotTurns = (dt: number) => {
+    if (screen === "play" || screen === "end" || screen === "moment") cardClock = 0
+    cardClock += dt
+    if (cardClock < (screen === "home" ? 1.5 : 2.4) || asking) return
+    cardClock = 0
+    if (screen === "result" && desk.game?.over === "stuck" && screenEl.querySelector(".result-card.stuck")) showSummary()
+    else {
+      pilotRounds += 1
+      if (pilotRounds % 4 === 0) startEndless()
+      else playNext()
+    }
+  }
   let pilotClock = 0
+
+  /** How far through: a pool's goals, or a long run's way to its thousands. */
+  const progressOf = (g: Game) => (g.goals.length > 0 ? g.goals.reduce((n, goal) => n + Math.min(1, g.progress(goal.kind) / goal.need), 0) / g.goals.length : Math.min(1, g.score / 3000))
+  /** The one place play says what it is like, for the music (`score.ts`). */
+  const reportScore = () => {
+    const { game, current } = desk
+    const b = screen === "home" || screen === "map" || screen === "cove" || screen === "wardrobe" ? null : (game?.board ?? null)
+    const state: ScoreState =
+      screen === "end" || arcade.over ? "end"
+      : asking || screen === "moment" ? "problem"
+      : screen === "home" ? "title"
+      : screen === "map" || screen === "cove" || screen === "wardrobe" || menuOpen ? "menu"
+      : game?.over === "won" ? "win"
+      : game?.over === "stuck" ? "stuck"
+      : view.tideIn ? "tide"
+      : (game?.swell ?? 0) >= 2 ? "swell"
+      : "calm"
+    let cells = 0
+    let open = 0
+    if (b) for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (!b.grid.isRock(x, y)) {
+      cells += 1
+      if (b.grid.isOpen(x, y)) open += 1
+    }
+    sound.now({ state, look: b && current ? lookOf(current) : view.look, swell: b ? (game?.swell ?? 0) : 0, full: cells > 0 ? Math.round((1 - open / cells) * 10) / 10 : 0, progress: b && game ? Math.round(progressOf(game) * 10) / 10 : 0 })
+  }
 
   let hudClock = 0
   arcade.loop((dt) => {
     const now = performance.now()
+    const { game } = desk
+    if (arcade.settings.pilot) pilotTurns(dt)
+    reportScore()
     if (test.pilot && screen === "play" && game && !game.over && !menuOpen && !arcade.paused) {
       pilotClock += dt
-      if (pilotClock > 0.3) {
+      if (pilotClock > (arcade.settings.pilot ? 0.85 : 0.3)) {
         pilotClock = 0
-        const m = test.pilot === "careful" ? carefulMove(game) : carelessMove(game, pilotRng)
+        const m = test.pilot === "careful" ? carefulMove(game) : test.pilot === "middle" ? middleMove(game, pilotRng) : carelessMove(game, pilotRng)
         if (m) view.place(m[0], m[1], m[2])
       }
     }
@@ -1321,15 +1490,15 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   })
   arcade.on("problems", () => {
     // An offer shows only while it can be taken.
-    if (screen !== "result" || !game) return
-    if (lastWin && game.over === "won") renderWon(true)
-    else if (game.over === "stuck" && screenEl.querySelector(".result-card.stuck")) showStuck()
-  })
-  arcade.on("warning", (seconds) => {
-    if (seconds === 60 && screen === "play") say("Almost time!")
+    if (screen !== "result" || !desk.game) return
+    if (desk.win) renderWon(true)
+    else if (screenEl.querySelector(".result-card.stuck")) showStuck(true)
   })
   arcade.on("clock", () => {
-    if (arcade.clock.grace && screen === "play") say("Last moves!", 3500)
+    // The visit is nearly over: a true and easy word, once.
+    if (!arcade.clock.grace || screen !== "play" || toldGrace) return
+    toldGrace = true
+    say("This pool will wait for you", 3500)
   })
   arcade.on("pause", () => {
     view.release()
@@ -1339,15 +1508,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     document.documentElement.removeAttribute("data-paused")
   })
   arcade.on("time-up", () => {
-    // A pool in progress is saved and comes back next visit; its round ends here.
-    if (game && current && !game.over) {
-      seam.keepResume(resumeOf())
-      if (current.kind === "endless") {
-        if (game.score > seam.save.best) seam.save.best = game.score
-        seam.endRound(game.score)
-      } else seam.endRound(0)
-    } else seam.endRound(0)
-    seam.timeUp()
+    // A pool in progress waits in the save, a win is there already, and the round ends here.
+    desk.timeUp()
     closeMenu()
     view.release()
     view.interactive = false
@@ -1366,8 +1528,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     // The heaviest representative load: the whole pool bursting at once, again and again.
     const board = new Board(8, 8)
     const g = new Game({ mode: "endless", board, goals: [], budget: null, pool: POOLS.full, seed: 7 })
-    current = { kind: "endless", seed: 7 }
-    game = g
+    desk.current = { kind: "endless", seed: 7 }
+    desk.game = g
     view.interactive = false
     view.setGame(g, "kelp", { stress: true })
     resize()
@@ -1376,6 +1538,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     seam.beginRound()
     return
   }
+  attachMusic(arcade, sound)
   showHome()
 
   // Today's pool is found between frames, while the title shows.
@@ -1385,7 +1548,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     while (performance.now() - started < 4) {
       const d = maker.step()
       if (d) {
-        daily = d
+        desk.daily = d
         if (screen === "home") showHome()
         return
       }
@@ -1399,5 +1562,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       view.repaint()
       showHome()
     }
+    desk.recount()
+    startEarly()
   })().catch((error: unknown) => console.error("[tidebloom] could not load the save", error))
 }

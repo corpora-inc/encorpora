@@ -1,0 +1,946 @@
+{
+  "id": "fd-venn-regions--micro",
+  "title": "Find the overlap",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "scene": {
+          "v": 1,
+          "elements": [
+            {
+              "type": "venn",
+              "id": "v",
+              "sets": [
+                "Art",
+                "Band"
+              ],
+              "universe": "50 students",
+              "regions": {
+                "ab": "?",
+                "none": "13"
+              },
+              "totals": [
+                "27",
+                "21"
+              ]
+            }
+          ]
+        }
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Fifty students. Twenty-seven take art, twenty-one play in the band, and thirteen do neither. How many do both?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "header",
+              "text": "50 students: 27 art, 21 band, 13 neither",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "How many are in both?"
+            },
+            {
+              "do": "scene",
+              "at": "Twenty-seven",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.set.0"
+                }
+              ]
+            },
+            {
+              "do": "scene",
+              "at": "twenty-one",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.set.1"
+                }
+              ]
+            },
+            {
+              "do": "scene",
+              "at": "thirteen",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.count.none"
+                }
+              ]
+            },
+            {
+              "do": "scene",
+              "at": "both",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.count.ab"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In a Venn diagram, the rectangle holds all fifty students, and each circle is one group. The overlap, where the circles cross, is students in both. Outside both circles are those who do neither.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "scene",
+              "at": "rectangle",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.region.none"
+                }
+              ]
+            },
+            {
+              "do": "scene",
+              "at": "circle",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.set.0"
+                },
+                {
+                  "do": "highlight",
+                  "target": "v.set.1"
+                }
+              ]
+            },
+            {
+              "do": "scene",
+              "at": "overlap",
+              "actions": [
+                {
+                  "do": "fill",
+                  "target": "v.region.ab",
+                  "fill": "gold-fill"
+                }
+              ]
+            },
+            {
+              "do": "term",
+              "word": "overlap",
+              "meaning": "inside both circles: art and band",
+              "at": "overlap"
+            },
+            {
+              "do": "scene",
+              "at": "Outside",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.count.none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful: twenty-seven is not the art-only part. It counts everyone in the art circle, and that includes the overlap.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "scene",
+              "at": "everyone",
+              "actions": [
+                {
+                  "do": "fill",
+                  "target": "v.region.a",
+                  "fill": "accent-fill"
+                },
+                {
+                  "do": "highlight",
+                  "target": "v.set.0"
+                }
+              ]
+            },
+            {
+              "do": "watch",
+              "text": "27 counts the whole art circle, overlap included.",
+              "at": "Careful"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -2.4,
+          10.3,
+          5.3
+        ],
+        "points": {
+          "T": [
+            0,
+            5
+          ],
+          "T2": [
+            0,
+            2
+          ],
+          "N1p": [
+            7,
+            2
+          ],
+          "N2p": [
+            0,
+            1
+          ],
+          "TA": [
+            0.1,
+            -0.6
+          ],
+          "TA2": [
+            3.0,
+            -0.6
+          ],
+          "TB": [
+            0.1,
+            -1.6
+          ],
+          "LN": [
+            5,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "s",
+            "grid": [
+              10,
+              3
+            ],
+            "at": "T",
+            "size": 1,
+            "start": true
+          },
+          {
+            "id": "s2",
+            "grid": [
+              7,
+              1
+            ],
+            "at": "T2",
+            "size": 1,
+            "start": true
+          },
+          {
+            "id": "n1",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "N1p",
+            "size": 1,
+            "start": true
+          },
+          {
+            "id": "n2",
+            "grid": [
+              10,
+              1
+            ],
+            "at": "N2p",
+            "size": 1,
+            "start": true
+          },
+          {
+            "id": "plain",
+            "things": "ball",
+            "n": 0,
+            "in": "s",
+            "from": 28,
+            "slots": 3,
+            "start": true
+          },
+          {
+            "id": "rest",
+            "things": "ball",
+            "n": 0,
+            "in": "s2",
+            "from": 1,
+            "slots": 7,
+            "start": true
+          },
+          {
+            "id": "both",
+            "things": "ball",
+            "n": 0,
+            "in": "s",
+            "from": 17,
+            "slots": 11,
+            "start": true
+          },
+          {
+            "id": "ta",
+            "things": "ball",
+            "n": 3,
+            "at": "TA",
+            "size": 0.7
+          },
+          {
+            "id": "tc",
+            "things": "ball",
+            "n": 7,
+            "at": "TA2",
+            "size": 0.7
+          },
+          {
+            "id": "tb",
+            "things": "ball",
+            "n": 11,
+            "at": "TB",
+            "size": 0.7
+          },
+          {
+            "id": "lneither",
+            "label": "\\text{13 neither}",
+            "at": "LN",
+            "dir": "c",
+            "ink": "muted",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is why. One square for each student: fifty squares.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "One square = one student"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s",
+                "s2",
+                "n1",
+                "n2"
+              ],
+              "at": "Fifty",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The thirteen who do neither step aside. Fifty minus thirteen leaves thirty-seven, and every one of them is in art, in band, or in both.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "n1",
+                "n2"
+              ],
+              "at": "thirteen",
+              "until": "aside"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "n1",
+                "n2"
+              ],
+              "at": "aside"
+            },
+            {
+              "do": "show",
+              "target": "lneither",
+              "at": "aside"
+            },
+            {
+              "do": "write",
+              "tex": "50-13=37",
+              "at": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s",
+                "s2"
+              ],
+              "at": "every",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Color twenty-seven of them for art. Ten are still plain.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "tint",
+              "target": "s.1-27",
+              "fill": "accent-fill",
+              "at": "art"
+            },
+            {
+              "do": "write",
+              "tex": "37-27=10",
+              "at": "Ten"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s.28-30",
+                "s2"
+              ],
+              "at": "plain"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But nobody here may stay plain. So those ten must be in band.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s.28-30",
+                "s2"
+              ],
+              "at": "plain"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now give each band member a mark: twenty-one marks. Ten go to the plain students.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "ta",
+                "tc",
+                "tb"
+              ],
+              "at": "mark"
+            },
+            {
+              "do": "send",
+              "target": "ta",
+              "to": "plain",
+              "at": "go"
+            },
+            {
+              "do": "send",
+              "target": "tc",
+              "to": "rest",
+              "at": "plain"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That leaves eleven marks, and no plain student is left to take them. So each one lands on a student who already takes art.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "21-10=11",
+              "at": "eleven"
+            },
+            {
+              "do": "highlight",
+              "target": "tb",
+              "at": "eleven",
+              "until": "So"
+            },
+            {
+              "do": "send",
+              "target": "tb",
+              "to": "both",
+              "at": "lands"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These eleven students now have a color for art and a mark for band. They are the overlap: eleven students do both.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s.17-27",
+              "at": "These",
+              "ink": "gold",
+              "hold": "shot"
+            },
+            {
+              "do": "answer",
+              "tex": "11 \\text{ in both}",
+              "at": "overlap"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "scene": {
+          "v": 1,
+          "elements": [
+            {
+              "type": "venn",
+              "id": "v",
+              "sets": [
+                "Art",
+                "Band"
+              ],
+              "universe": "50 students",
+              "regions": {
+                "a": "16",
+                "ab": "11",
+                "b": "10",
+                "none": "13"
+              },
+              "totals": [
+                "27",
+                "21"
+              ]
+            }
+          ]
+        }
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now fill in the diagram. Eleven in the middle. Art only is twenty-seven minus eleven, which is sixteen. Band only is twenty-one minus eleven, which is ten. Thirteen are outside.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Fill the diagram:"
+            },
+            {
+              "do": "scene",
+              "at": "middle",
+              "actions": [
+                {
+                  "do": "appear",
+                  "target": "v.count.ab"
+                },
+                {
+                  "do": "fill",
+                  "target": "v.region.ab",
+                  "fill": "gold-fill"
+                }
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "27-11=16",
+              "at": "Art",
+              "fresh": true
+            },
+            {
+              "do": "scene",
+              "at": "sixteen",
+              "actions": [
+                {
+                  "do": "appear",
+                  "target": "v.count.a"
+                }
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "21-11=10",
+              "at": "Band",
+              "fresh": true
+            },
+            {
+              "do": "scene",
+              "at": "ten",
+              "actions": [
+                {
+                  "do": "appear",
+                  "target": "v.count.b"
+                }
+              ]
+            },
+            {
+              "do": "scene",
+              "at": "outside",
+              "actions": [
+                {
+                  "do": "appear",
+                  "target": "v.count.none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: sixteen plus eleven plus ten plus thirteen is fifty. Every student, counted once.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "scene",
+              "at": "sixteen",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.count.a"
+                }
+              ]
+            },
+            {
+              "do": "scene",
+              "at": "eleven",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.count.ab"
+                }
+              ]
+            },
+            {
+              "do": "scene",
+              "at": "ten",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.count.b"
+                }
+              ]
+            },
+            {
+              "do": "scene",
+              "at": "thirteen",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.count.none"
+                }
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "16+11+10+13=50",
+              "at": "fifty",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the quick way. Twenty-seven plus twenty-one is forty-eight, but only thirty-seven students are in the circles. Why forty-eight?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The quick way:"
+            },
+            {
+              "do": "write",
+              "tex": "27+21=48",
+              "at": "Twenty-seven"
+            },
+            {
+              "do": "scene",
+              "at": "circles",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.set.0"
+                },
+                {
+                  "do": "highlight",
+                  "target": "v.set.1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The overlap is counted twice, once in each circle. So forty-eight minus thirty-seven is eleven, the number in both.",
+          "pause": 2.69,
+          "do": [
+            {
+              "do": "scene",
+              "at": "twice",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "v.count.ab"
+                },
+                {
+                  "do": "fill",
+                  "target": "v.region.ab",
+                  "fill": "gold-fill"
+                }
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "48-37=11",
+              "at": "minus"
+            },
+            {
+              "do": "text",
+              "text": "Both = art + band − in circles",
+              "at": "both"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "scene": {
+          "v": 1,
+          "elements": [
+            {
+              "type": "venn",
+              "id": "w",
+              "sets": [
+                "Art",
+                "Band"
+              ],
+              "universe": "42 students",
+              "regions": {
+                "a": "11",
+                "ab": "7",
+                "b": "16",
+                "none": "8"
+              },
+              "totals": [
+                "18",
+                "23"
+              ]
+            }
+          ]
+        }
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new class of forty-two. Eighteen take art, twenty-three play in the band, and seven do both. How many are outside both circles?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "42 students: 18 art, 23 band, 7 both",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "How many are outside both circles?"
+            },
+            {
+              "do": "scene",
+              "at": "Eighteen",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "w.set.0"
+                }
+              ]
+            },
+            {
+              "do": "scene",
+              "at": "twenty-three",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "w.set.1"
+                }
+              ]
+            },
+            {
+              "do": "scene",
+              "at": "seven",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "w.region.ab"
+                }
+              ]
+            },
+            {
+              "do": "scene",
+              "at": "outside",
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "w.region.none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This time the overlap is known, so place it first: seven in the middle.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "scene",
+              "at": "seven",
+              "actions": [
+                {
+                  "do": "appear",
+                  "target": "w.count.ab"
+                },
+                {
+                  "do": "fill",
+                  "target": "w.region.ab",
+                  "fill": "gold-fill"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Art has eighteen, and seven are already placed, so eleven are art only. Band has twenty-three, so sixteen are band only.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "18-7=11",
+              "at": "eleven"
+            },
+            {
+              "do": "scene",
+              "at": "eleven",
+              "actions": [
+                {
+                  "do": "appear",
+                  "target": "w.count.a"
+                }
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "23-7=16",
+              "at": "sixteen",
+              "fresh": true
+            },
+            {
+              "do": "scene",
+              "at": "sixteen",
+              "actions": [
+                {
+                  "do": "appear",
+                  "target": "w.count.b"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Inside the circles: eleven plus seven plus sixteen is thirty-four. Outside: forty-two minus thirty-four is eight.",
+          "pause": 2.41,
+          "do": [
+            {
+              "do": "clear",
+              "at": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "11+7+16=34",
+              "at": "eleven",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "42-34=8",
+              "at": "Outside"
+            },
+            {
+              "do": "scene",
+              "at": "eight",
+              "actions": [
+                {
+                  "do": "appear",
+                  "target": "w.count.none"
+                },
+                {
+                  "do": "highlight",
+                  "target": "w.count.none"
+                }
+              ]
+            },
+            {
+              "do": "answer",
+              "tex": "8 \\text{ outside}",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So remember: each circle's number includes the overlap. Art plus band, minus everyone in the circles, is the number in both. Find the overlap first, then subtract it from each circle.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Each circle's number includes the overlap."
+            },
+            {
+              "do": "text",
+              "text": "Both = art + band − in circles",
+              "at": "Art"
+            },
+            {
+              "do": "text",
+              "text": "Find the overlap first, then subtract it.",
+              "at": "Find"
+            },
+            {
+              "do": "scene",
+              "at": "overlap",
+              "nth": 2,
+              "actions": [
+                {
+                  "do": "highlight",
+                  "target": "w.count.ab"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

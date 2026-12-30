@@ -39,6 +39,7 @@ import {
 } from "./contracts.js";
 import type { PackSigner } from "./signing.js";
 import type { RewardsAvailability } from "../rewards/availability.js";
+import type { RewardsStart } from "../rewards/settings.js";
 import { RewardStore } from "../rewards/store.js";
 
 export function supportedOfflineTemplates(
@@ -70,6 +71,7 @@ export class OfflineRepository {
     private practicePolicy: PracticePolicy = DEFAULT_PRACTICE_POLICY,
     /** Where rewards are offered (`AMP_REWARDS`); absent, nowhere. */
     private rewards?: RewardsAvailability,
+    private rewardsStart?: RewardsStart,
   ) {
     assertPracticePolicy(practicePolicy);
   }
@@ -360,7 +362,12 @@ export class OfflineRepository {
       const results: Record<string, unknown>[] = [];
       // One store for the whole sync: the learner's reward controls are read
       // at most once, and not at all where rewards are offered nowhere.
-      const rewards = new RewardStore(c, learner, this.rewards);
+      const rewards = new RewardStore(
+        c,
+        learner,
+        this.rewards,
+        this.rewardsStart,
+      );
       for (const attempt of input.attempts) {
         const digest = createHash("sha256")
           .update(JSON.stringify([attempt.problemId, attempt.response]))

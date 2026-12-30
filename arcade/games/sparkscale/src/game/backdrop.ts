@@ -2,10 +2,14 @@
 // garden's rocks and the nest cliff. Drawn once per size, mountain and roof
 // into bitmaps, then copied each frame.
 
-import { ROOFS, type Palette } from "./theme.ts"
+import { dressRoof } from "./roofs.ts"
+import { ROOFS, type Palette, type RoofCut } from "./theme.ts"
+import type { Stars } from "../model/places.ts"
+import { paintLandmark, paintProp } from "./looks.ts"
+import { hallEave as eaveAt, hallEnds, hallRidge as ridgeAt } from "./spots.ts"
 import { glow, mix, withAlpha } from "./sprites.ts"
 
-export type Rect = { x: number; y: number; w: number; h: number }
+export type { Rect } from "./spots.ts"
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement("canvas")
@@ -63,7 +67,7 @@ function ridge(g: CanvasRenderingContext2D, w: number, base: number, height: num
 }
 
 /** The sky and mountains behind every area, `w`×`h` device pixels. */
-export function drawSky(pal: Palette, w: number, h: number, flags: number): HTMLCanvasElement {
+export function drawSky(pal: Palette, w: number, h: number, flags: number, look = "ember", stars: readonly Stars[] = []): HTMLCanvasElement {
   const [c, g] = canvas(w, h)
   const sky = g.createLinearGradient(0, 0, 0, h)
   sky.addColorStop(0, pal.skyTop)
@@ -79,6 +83,28 @@ export function drawSky(pal: Palette, w: number, h: number, flags: number): HTML
     const s = r() < 0.08 ? 2.2 : 1.2
     g.fillRect(r() * w, y, s, s)
   }
+  // The star pictures the Sleeper hung, in rows across the upper sky; the newest is brightest.
+  const day = look.includes(":")
+  // The sky holds four rows: past that, the oldest make way.
+  stars.slice(-24).forEach((pic, k, up) => {
+    const n = 6
+    const box = Math.min(w / (n + 0.6), h * 0.095)
+    const px = w * 0.03 + ((k % n) * (w * 0.94)) / n
+    const py = h * 0.13 + Math.floor(k / n) * box * 1.05
+    const bright = k === up.length - 1 ? 1 : 0.6
+    const ink = day ? "#5a5a9a" : "#ffffff"
+    g.strokeStyle = withAlpha(ink, 0.35 * bright)
+    g.lineWidth = Math.max(1, box * 0.012)
+    g.beginPath()
+    for (const [a, b] of pic.at) g.lineTo(px + a * box * 0.85, py + b * box * 0.85)
+    g.stroke()
+    for (const [a, b] of pic.at) {
+      g.fillStyle = withAlpha(day ? ink : "#fff6c8", bright)
+      g.beginPath()
+      g.arc(px + a * box * 0.85, py + b * box * 0.85, Math.max(1.2, box * 0.026), 0, Math.PI * 2)
+      g.fill()
+    }
+  })
   // The moon.
   const m = Math.min(w, h)
   const mx = w * 0.8
@@ -113,6 +139,14 @@ export function drawSky(pal: Palette, w: number, h: number, flags: number): HTML
     g.closePath()
     g.fill()
   }
+  // The landmark; on an upright frame a volcano stands taller, or it is all foot.
+  const place = look.split(":")[0] as string
+  const ls = Math.min(h * 0.3, w * 0.4)
+  g.save()
+  g.translate(w * 0.16, h * 0.45)
+  if (h > w && (place === "ember" || place === "lava")) g.scale(0.85, 1.4)
+  paintLandmark(g, place, 0, 0, ls, pal)
+  g.restore()
   ridge(g, w, h * 0.62, h * 0.22, pal.mid, 23, 4, null)
   // A soft haze where the hot springs steam.
   const haze = g.createLinearGradient(0, h * 0.45, 0, h * 0.75)
@@ -128,7 +162,7 @@ export type Eave = { x0: number; x1: number; y: number }
 
 export type House = {
   canvas: HTMLCanvasElement
-  /** The highest ridge (where Pip sits). */
+  /** The highest ridge. */
   ridgeY: number
   /** The main hall's eave (its lantern line). */
   eaveY: number
@@ -138,7 +172,7 @@ export type House = {
   eaves: Eave[]
 }
 
-type RoofColors = { tile: string; edge: string; trim: string }
+type RoofColors = { tile: string; edge: string; trim: string; cut: RoofCut }
 
 /** One building: a wall with posts and warm windows under a sweeping roof with turned-up ends. */
 function block(g: CanvasRenderingContext2D, pal: Palette, colors: RoofColors, x0: number, x1: number, ridgeY: number, eaveY: number, floorY: number, gold: boolean): void {
@@ -200,6 +234,7 @@ function block(g: CanvasRenderingContext2D, pal: Palette, colors: RoofColors, x0
   g.fillRect(x0 + w * 0.11, eaveY - band * 0.6, w * 0.78, band)
   g.fillStyle = gold ? "#fff0a0" : colors.trim
   g.fillRect(x0 + w * 0.19, ridgeY - band * 0.5, w * 0.62, band)
+  dressRoof(g, colors.cut, x0 + w * 0.08, x1 - w * 0.08, ridgeY, eaveY, w * 0.11, colors.edge, colors.trim)
   if (gold) {
     // Gilded ridge ends.
     for (const ex of [x0 + w * 0.19, x1 - w * 0.19]) {
@@ -234,7 +269,7 @@ function sign(g: CanvasRenderingContext2D, colors: RoofColors, cx: number, y: nu
  * upper floor, a west wing, an east wing with a roof garden rail, a kitchen
  * chimney, a pagoda top, festival bunting, gilded roofs, a great gate, a star.
  */
-export function drawBathhouse(pal: Palette, roof: string, fullW: number, h: number, top: number, bottom: number, deckTop: number, grand = 0, x0 = 0, x1 = fullW): House {
+export function drawBathhouse(pal: Palette, roof: string, fullW: number, h: number, top: number, bottom: number, deckTop: number, grand = 0, x0 = 0, x1 = fullW, look = "ember", deckEnd = h): House {
   const [c, g] = canvas(fullW, h)
   // The building stands over the baths' own width (x0..x1); the deck runs the whole canvas.
   const w = x1 - x0
@@ -245,10 +280,11 @@ export function drawBathhouse(pal: Palette, roof: string, fullW: number, h: numb
   const gold = grand >= 8
   const eaves: Eave[] = []
   // The hall: small at first, then wide, then lower to make room for floors above.
-  const hx0 = grand <= 0 ? w * 0.22 : w * 0.07
-  const hx1 = grand <= 0 ? w * 0.78 : w * 0.93
-  const hallRidge = top + B * (grand <= 0 ? 0.34 : grand === 1 ? 0.18 : 0.4)
-  const hallEave = top + B * (grand <= 0 ? 0.58 : grand === 1 ? 0.48 : 0.62)
+  const ends = hallEnds(grand)
+  const hx0 = w * ends[0]
+  const hx1 = w * ends[1]
+  const hallRidge = top + B * ridgeAt(grand)
+  const hallEave = top + B * eaveAt(grand)
   // Wings, behind the hall's ends.
   const wingRidge = top + B * 0.52
   const wingEave = top + B * 0.7
@@ -368,6 +404,15 @@ export function drawBathhouse(pal: Palette, roof: string, fullW: number, h: numb
   }
   g.fillStyle = withAlpha("#ffffff", 0.12)
   g.fillRect(0, deckTop, fullW, Math.max(1, h * 0.006))
+  // The place's own things about the deck: down its edges and in its open corners, clear of the stations.
+  const [place = "ember", light = ""] = look.split(":")
+  const deckH = deckEnd - deckTop
+  const tall = w < deckH * 1.6
+  const spots = tall
+    ? [[0.93, 0.2], [0.06, 0.42], [0.94, 0.5], [0.05, 0.68], [0.93, 0.78], [0.6, 0.94], [0.94, 0.95]]
+    : [[0.22, 0.3], [0.5, 0.95], [0.4, 0.3], [0.68, 0.3], [0.97, 0.6], [0.22, 0.97], [0.76, 0.97]]
+  const ps = Math.min(w * 0.11, deckH * 0.13)
+  for (const [k, [px, py]] of spots.entries()) paintProp(g, place, light, x0 + w * (px as number), deckTop + deckH * (py as number), ps * (0.8 + (k % 3) * 0.15), k, pal)
   g.save()
   g.translate(x0, 0)
   if (grand >= 9) {

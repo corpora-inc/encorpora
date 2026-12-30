@@ -43,7 +43,7 @@ from `device/RUNBOOK.md` (Android CPU-only + iOS Metal), which the owner runs.
 
 ## Setup — project-local venv ONLY
 
-NEVER use system/Homebrew python (`memory/feedback_never_break_system_python`).
+NEVER use system/Homebrew python.
 
 ```bash
 cd corpan/infra/asr-bakeoff

@@ -1,6 +1,6 @@
 import { STARTER_ANSWERS } from "../analytics/events.js";
 import { availableGiftSchema } from "../access-grants/contracts.js";
-import { purchaseMeasurementSchema } from "../advertising/permission-contracts.js";
+import { purchaseMeasurementSchema } from "../advertising/measurement-view.js";
 import { z } from "zod";
 import { freeAllowanceSchema } from "../learning/free-allowance.js";
 import { practiceProfileSchema } from "../learning/practice-profiles.js";
@@ -210,6 +210,9 @@ export const meSchema = z.discriminatedUnion("signedIn", [
             active: z.boolean(),
           })
           .nullable(),
+        /** Rewards are open to their own learner (docs/rewards.md, "Your own
+         * rewards"), so Settings has their controls. Absent: they are not. */
+        rewards: z.literal(true).optional(),
       })
       .optional(),
     /** Practice profiles (docs/families.md): the adult practicing as someone
@@ -239,12 +242,40 @@ export const meSchema = z.discriminatedUnion("signedIn", [
         since: z.string(),
         stoppedAt: z.string().nullable(),
         access: z.boolean(),
+        /** The place rule's word (docs/research-join.md, "Keeping a
+         * place"): held through a day, or lapsed on one. `unseen`: a
+         * notice in the app that no screen has shown yet; the card that
+         * shows it says so, and its days run from then. */
+        place: z
+          .union([
+            z.object({
+              held: z.string(),
+              unseen: z.literal(true).optional(),
+            }),
+            z.object({ lapsed: z.string() }),
+          ])
+          .optional(),
+      })
+      .optional(),
+    /** Research use of the account's practice records (docs/data-use.md):
+     * whether it is on, whether the one-time ask is due, and whether a child
+     * waits on the parent's verified consent. Absent for a school's account
+     * and before there is a learner. */
+    dataUse: z
+      .object({
+        on: z.boolean(),
+        ask: z.boolean(),
+        childrenWait: z.boolean(),
       })
       .optional(),
     /** The education-funds program the account pays with
      * (account/program.ts); null when nothing is known. Absent from older
      * providers. */
     fundedProgram: accountProgramSchema.nullable().optional(),
+    /** Nothing to tell about games starting on (account/told.ts): the
+     * account has seen it, on any device, or no games start on yet. Absent
+     * until then, and from older providers. */
+    gamesTold: z.literal(true).optional(),
   }),
 ]);
 export type Me = z.infer<typeof meSchema>;

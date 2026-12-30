@@ -2,7 +2,7 @@
 // flame, sparks, confetti at the finish. A fixed pool; nothing allocates
 // while driving. Purely for show: never part of the simulation.
 
-export const P = { dust: 0, chunk: 1, flame: 2, spark: 3, confetti: 4, puff: 5 } as const
+export const P = { dust: 0, chunk: 1, flame: 2, spark: 3, confetti: 4, puff: 5, star: 6 } as const
 export type ParticleKind = (typeof P)[keyof typeof P]
 
 type Particle = {
@@ -27,6 +27,7 @@ export class Particles {
   private next = 0
   /** Fewer, gentler particles with reduced motion. */
   calm = false
+  private asked = 0
 
   constructor() {
     for (let i = 0; i < CAP; i++) {
@@ -38,8 +39,14 @@ export class Particles {
     for (const p of this.pool) p.live = false
   }
 
+  /** How many are in the air, of those that `count`. */
+  live(count: (p: { readonly x: number; readonly y: number; readonly kind: ParticleKind }) => boolean): number {
+    return this.pool.filter((p) => p.live && count(p)).length
+  }
+
   spawn(kind: ParticleKind, x: number, y: number, vx: number, vy: number, life: number, size: number, color: string): void {
-    if (this.calm && (kind === P.spark || kind === P.confetti) && Math.random() < 0.6) return
+    // Two of every five, by count and not by chance: a calm finish is never an empty one.
+    if (this.calm && (kind === P.spark || kind === P.confetti) && this.asked++ % 5 > 1) return
     const p = this.pool[this.next] as Particle
     this.next = (this.next + 1) % CAP
     p.live = true
@@ -78,6 +85,7 @@ export class Particles {
           p.vx *= 1 - 5 * dt
           p.vy *= 1 - 5 * dt
           break
+        case P.star:
         case P.confetti:
           p.vy -= gravity * 0.18 * dt
           p.vx *= 1 - 1.5 * dt
@@ -123,6 +131,17 @@ export class Particles {
         case P.spark: {
           ctx.globalAlpha = t
           ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size)
+          break
+        }
+        case P.star: {
+          ctx.globalAlpha = Math.min(1, t * 3)
+          ctx.beginPath()
+          for (let k = 0; k < 10; k++) {
+            const a = p.spin + (k * Math.PI) / 5
+            const r = (k % 2 === 0 ? 0.6 : 0.26) * p.size
+            ctx.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r)
+          }
+          ctx.fill()
           break
         }
         case P.confetti: {

@@ -781,6 +781,9 @@ test(
             // everyone outside the class.
             signal: randomUUID(),
             skill,
+            // An arcade game: rewards are open to no class here, so its
+            // choices answer nobody.
+            game: "sum-garden",
           };
           const known = new Set(Object.keys(fixtures));
           assert.ok(schoolRoutes.length >= 6);

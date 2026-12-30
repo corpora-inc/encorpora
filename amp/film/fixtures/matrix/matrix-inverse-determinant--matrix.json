@@ -1,0 +1,185 @@
+{
+  "id": "matrix-inverse-determinant--matrix",
+  "title": "The inverse of a 2 by 2 matrix",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "A",
+            "matrix": [
+              [
+                "2",
+                "-2"
+              ],
+              [
+                "1",
+                "1"
+              ]
+            ],
+            "name": "A",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "To undo this matrix, start with its determinant.",
+          "do": [
+            {
+              "do": "problem",
+              "text": "Find the inverse of $A=\\begin{bmatrix}2&-2\\\\1&1\\end{bmatrix}$."
+            }
+          ]
+        },
+        {
+          "say": "Multiply down each diagonal. Two times one is two. Negative two times one is negative two.",
+          "do": [
+            {
+              "do": "multiply",
+              "target": [
+                "A.main",
+                "A.off"
+              ],
+              "at": "Multiply",
+              "products": [
+                "is",
+                "is"
+              ],
+              "sum": "negative"
+            }
+          ]
+        },
+        {
+          "say": "Two minus negative two is four, so the determinant is four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\det A=2-(-2)=4",
+              "fresh": true,
+              "at": "Two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "A",
+            "matrix": [
+              [
+                "2",
+                "-2"
+              ],
+              [
+                "1",
+                "1"
+              ]
+            ],
+            "start": true
+          },
+          {
+            "id": "N",
+            "matrix": [
+              [
+                "2",
+                "-2"
+              ],
+              [
+                "1",
+                "1"
+              ]
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Now copy the matrix. Swap the two entries on the main diagonal.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "N",
+              "at": "copy"
+            },
+            {
+              "do": "tint",
+              "target": "N.main",
+              "fill": "gold-fill",
+              "at": "Swap"
+            },
+            {
+              "do": "swap",
+              "target": "N.main",
+              "at": "Swap"
+            },
+            {
+              "do": "text",
+              "text": "Swap the main diagonal.",
+              "at": "Swap"
+            }
+          ]
+        },
+        {
+          "say": "Change the sign of the other two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "tint",
+              "target": "N.off",
+              "fill": "violet-fill",
+              "at": "sign"
+            },
+            {
+              "do": "negate",
+              "target": "N.off",
+              "at": "sign"
+            },
+            {
+              "do": "text",
+              "text": "Negate the other two.",
+              "at": "sign"
+            }
+          ]
+        },
+        {
+          "say": "Then divide every entry by the determinant, four.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "tint",
+              "target": "N",
+              "fill": "none",
+              "at": "divide"
+            },
+            {
+              "do": "divide",
+              "target": "N",
+              "by": "4",
+              "at": "divide"
+            },
+            {
+              "do": "text",
+              "text": "Divide by the determinant.",
+              "at": "divide"
+            },
+            {
+              "do": "answer",
+              "tex": "A^{-1}=\\begin{bmatrix}\\frac{1}{4}&\\frac{1}{2}\\\\-\\frac{1}{4}&\\frac{1}{2}\\end{bmatrix}",
+              "at": "four"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

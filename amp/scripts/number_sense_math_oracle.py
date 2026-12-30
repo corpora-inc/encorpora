@@ -204,6 +204,20 @@ def solve_ratio_statement(public):
             r'is (\\frac\{\d+\}\{\d+\} of|\d+ times) the value',
             label,
         )
+        if found is None and whole:
+            # From version 4 the sentence naming the two longest places is the
+            # shorter one. It must name the prompt's digit and places in order.
+            short = re.fullmatch(
+                r'The (\d) in the ([a-z ]+?) place has (\\frac\{\d+\}\{\d+\} of|\d+ times) '
+                r'the value of the (\d) in the ([a-z ]+?) place\.',
+                label,
+            )
+            require(short is not None, 'Statement factor')
+            require((short[1], short[2], short[4], short[5]) == (digit, left, digit, right),
+                    'Statement names the wrong digit or place')
+            require({left, right} == {'hundred thousands', 'ten thousands'},
+                    'Short statement outside the two longest places')
+            found = (short[0], short[3])
         require(found is not None, 'Statement factor')
         flags.append(_factor(found[1].rsplit(' ', 1)[0]) == Fraction(10) ** gap)
     hits = [o['id'] for o, ok in zip(options, flags) if ok]

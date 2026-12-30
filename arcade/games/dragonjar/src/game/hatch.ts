@@ -34,6 +34,14 @@ const back = (k: number) => {
   return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2
 }
 
+/** Fire, petals, starlight, snow or sparks. */
+export const breathKind = (look: DragonLook) => (look.kind === "ember" || look.kind === "honey" ? Kind.Flame : look.kind === "jade" ? Kind.Confetti : look.kind === "storm" ? Kind.Spark : Kind.Star)
+
+/** The ways a dragon takes to the air, loops and leaves: two sides of each of four flights. */
+export const WAYS = 8
+/** Which flight: round the jar, a figure of eight, a corkscrew out of the top, or two swoops low over the creatures. */
+const flightOf = (way: number): "round" | "eight" | "corkscrew" | "swoop" => (["round", "eight", "corkscrew", "swoop"] as const)[Math.floor(way / 2) % 4] as "round"
+
 export class Hatch {
   t = 0
   done = false
@@ -52,10 +60,13 @@ export class Hatch {
   private dx = 0
   private dy = 0
 
+  /** Which of `WAYS`. */
+  readonly way: number
   private readonly jarW: number
   private readonly jarD: number
 
-  constructor(x: number, y: number, jar: { readonly width: number; readonly depth: number }, look: DragonLook, calm: boolean, first: boolean, from: { x: number; y: number } | null) {
+  constructor(x: number, y: number, jar: { readonly width: number; readonly depth: number }, look: DragonLook, calm: boolean, first: boolean, from: { x: number; y: number } | null, way = 0) {
+    this.way = way
     this.jarW = jar.width
     this.jarD = jar.depth
     this.x = x
@@ -199,7 +210,7 @@ export class Hatch {
       const a = 0.25 + (Math.random() - 0.5) * 0.7
       const s = 6 + Math.random() * 5
       const color = colors[Math.floor(Math.random() * colors.length)] ?? "#ffffff"
-      const kind = this.look.kind === "ember" ? Kind.Flame : this.look.kind === "jade" ? Kind.Confetti : this.look.kind === "moon" ? Kind.Star : Kind.Spark
+      const kind = breathKind(this.look)
       p.add(kind, mx, my, Math.cos(a) * s, Math.sin(a) * s, 0.5 + Math.random() * 0.3, kind === Kind.Flame ? 0.4 : 0.18, color, kind === Kind.Confetti ? 3 : 0)
     }
   }
@@ -210,7 +221,7 @@ export class Hatch {
   }
 
   /** Where the dragon is, how big (times its full size), which way it faces, and how open its mouth is. */
-  private pose(): { x: number; y: number; k: number; face: number; mouth: number; alpha: number; flap: number } {
+  pose(): { x: number; y: number; k: number; face: number; mouth: number; alpha: number; flap: number } {
     const cx = this.jarW / 2
     const cy = this.jarD * 0.42
     const u = this.t - this.burstAt
@@ -227,20 +238,30 @@ export class Hatch {
       const hover = Math.sin(this.t * 7) * 0.15
       return { x: cx, y: cy + hover, k: 1, face: 1, mouth: 1, alpha: 1, flap: this.t * 12 }
     }
+    // To the right, or the same turned round.
+    const side = this.way % 2 === 0 ? 1 : -1
+    const flight = flightOf(this.way)
+    const w = this.jarW
+    const d = this.jarD
     if (u < 1.75) {
-      // One loop round the jar, up and over.
       const k = (u - 0.85) / 0.9
       const phi = ease(k) * TAU
-      const rx = this.jarW * 0.2
-      const ry = this.jarD * 0.16
-      const x = cx + rx * Math.sin(phi)
-      const y = cy - ry * (1 - Math.cos(phi))
-      return { x, y, k: 1 - 0.35 * k, face: Math.cos(phi) >= 0 ? 1 : -1, mouth: Math.max(0, 0.6 - k * 2), alpha: 1, flap: this.t * 18 }
+      const k2 = 1 - 0.35 * k
+      const mouth = Math.max(0, 0.6 - k * 2)
+      const flap = this.t * 18
+      if (flight === "eight") return { x: cx + side * w * 0.22 * Math.sin(phi), y: cy - d * 0.09 * Math.sin(phi * 2), k: k2, face: Math.cos(phi) * side >= 0 ? 1 : -1, mouth, alpha: 1, flap }
+      // Turning on the spot, up and up: its width goes with the turn.
+      if (flight === "corkscrew") return { x: cx + side * w * 0.05 * Math.sin(phi * 2), y: cy - d * 0.12 * ease(k), k: k2, face: Math.cos(phi * 2) * side || 0.05, mouth, alpha: 1, flap: this.t * 26 }
+      if (flight === "swoop") return { x: cx + side * w * 0.22 * Math.sin(phi), y: cy + d * 0.2 * Math.abs(Math.sin(phi)), k: k2, face: Math.cos(phi) * side >= 0 ? 1 : -1, mouth: 0.7 * Math.abs(Math.sin(phi)), alpha: 1, flap }
+      // One loop round the jar, up and over.
+      return { x: cx + side * w * 0.2 * Math.sin(phi), y: cy - d * 0.16 * (1 - Math.cos(phi)), k: k2, face: Math.cos(phi) * side >= 0 ? 1 : -1, mouth, alpha: 1, flap }
     }
     // Up and away, out of the jar's mouth.
     const k = clamp01((u - 1.75) / 0.6)
     const e = k * k
-    return { x: cx + (this.jarW * 0.9) * e, y: cy - (this.jarD * 1.1) * e, k: 0.65 - 0.25 * k, face: 1, mouth: 0, alpha: 1 - clamp01((k - 0.7) / 0.3), flap: this.t * 22 }
+    const alpha = 1 - clamp01((k - 0.7) / 0.3)
+    if (flight === "corkscrew") return { x: cx, y: cy - d * (0.12 + 1.1 * e), k: 0.65 - 0.2 * k, face: Math.cos(k * TAU * 2) * side || 0.05, mouth: 0, alpha, flap: this.t * 28 }
+    return { x: cx + side * w * 0.9 * e, y: cy - d * 1.1 * e, k: 0.65 - 0.25 * k, face: side, mouth: 0, alpha, flap: this.t * 22 }
   }
 
   /** The egg, the dragon, its light: in jar units (the canvas scaled to them), `s` pixels a unit. */
@@ -287,7 +308,7 @@ export class Hatch {
     g.globalAlpha = pose.alpha
     g.translate(pose.x, pose.y)
     g.scale(pose.face / s, 1 / s)
-    drawDragon(g, this.look, size * s, pose.flap, time, pose.mouth)
+    drawDragon(g, this.look, size * s, pose.flap, time, { mouth: pose.mouth })
     g.restore()
   }
 
@@ -443,7 +464,7 @@ export class Hatch {
     g.stroke()
     g.save()
     g.translate(4 * dpr, -12 * dpr)
-    drawDragon(g, this.look, 66 * dpr, 1.2 + this.t * 6, this.t, 0)
+    drawDragon(g, this.look, 66 * dpr, 1.2 + this.t * 6, this.t)
     g.restore()
     g.fillStyle = "#3a2050"
     g.font = `800 ${15 * dpr}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`

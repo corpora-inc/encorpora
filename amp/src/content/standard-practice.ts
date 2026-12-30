@@ -212,7 +212,7 @@ decimal-arithmetic|4.MD.A.2|budget-category-balance,gross-net-pay,price-count-ch
 decimal-money-operations|4.MD.A.2|decimal-sum-difference,money-decimal-story
 elapsed-time|4.MD.A.2|clock-elapsed-minutes,elapsed-time-hm
 financial-literacy-elementary|4.MD.A.2|profit-cost-breakeven
-fraction-addition|4.MD.A.2|fraction-distance-gap,fraction-term-chain,fraction-total-minus-parts
+fraction-addition|4.MD.A.2|fraction-term-chain,fraction-total-minus-parts
 like-fraction-addition|4.MD.A.2|like-fraction-difference,like-fraction-sum-story
 measurement-conversions|4.MD.A.2|meters-to-kilometers-blanks,mixed-length-total,mixed-unit-border
 mixed-numbers|4.MD.A.2|mixed-fraction-difference,mixed-fraction-sum
@@ -299,11 +299,10 @@ decimal-money-operations|5.NBT.B.7|decimal-sum-difference
 fraction-addition|5.NBT.B.7|fraction-total-minus-parts
 measurement-conversions|5.NBT.B.7|approximate-unit-factor
 money-values|5.NBT.B.7|decimal-money-change,wallet-purchase-chain
-multistep-whole-stories|5.NBT.B.7|staar-multistep-stories
 numerical-expressions|5.NBT.B.7|expression-after-first-step,fl-equation-truth-grouped
 powers-of-ten|5.NBT.B.7|fl-decimal-by-tenth-hundredth,multiply-power-of-ten
 fraction-addition|5.NF.A.1|add-fractions,fraction-term-chain,fraction-total-minus-parts,unlike-fraction-difference
-fraction-addition|5.NF.A.2|benchmark-fraction-estimate,fraction-term-chain,fraction-total-minus-parts
+fraction-addition|5.NF.A.2|benchmark-fraction-estimate,fraction-distance-gap,fraction-term-chain,fraction-total-minus-parts
 like-fraction-addition|5.NF.A.2|fraction-benchmark-reasonable
 fraction-as-division|5.NF.B.3|fraction-division-expression,whole-sharing-fraction
 whole-division|5.NF.B.3|quotient-remainder-one-digit

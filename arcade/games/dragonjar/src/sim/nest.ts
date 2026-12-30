@@ -14,7 +14,7 @@ export const NEST_MIN_DROPS = 20
 /** What the save keeps: warmth ever given, and nest eggs ever hatched. Both only grow, so two saves merge by the larger. */
 export type Nest = { warmth: number; hatched: number }
 
-/** Warmth a run gives: two for playing, and one more for each kind past Prickle (a Snork 1 … a dragon 5). */
+/** Warmth a run gives: two for playing, and one more for each kind past Prickle (a Snuffle 1 … a dragon 5). */
 export function warmthOf(stats: { readonly drops: number; readonly highest: number }): number {
   if (stats.drops < NEST_MIN_DROPS) return 0
   return 2 + Math.max(0, Math.min(DRAGON, stats.highest) - 5)

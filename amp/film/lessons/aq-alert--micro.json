@@ -1,0 +1,2699 @@
+{
+  "id": "aq-alert--micro",
+  "title": "How reliable is an alert?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {
+          "b0": [
+            0,
+            0
+          ],
+          "b1": [
+            1,
+            0
+          ],
+          "b2": [
+            2,
+            0
+          ],
+          "b3": [
+            3,
+            0
+          ],
+          "b4": [
+            4,
+            0
+          ],
+          "b5": [
+            5,
+            0
+          ],
+          "b6": [
+            6,
+            0
+          ],
+          "b7": [
+            7,
+            0
+          ],
+          "b8": [
+            8,
+            0
+          ],
+          "b9": [
+            9,
+            0
+          ],
+          "b10": [
+            10,
+            0
+          ],
+          "b11": [
+            11,
+            0
+          ],
+          "b12": [
+            12,
+            0
+          ],
+          "b13": [
+            13,
+            0
+          ],
+          "b14": [
+            14,
+            0
+          ],
+          "b15": [
+            15,
+            0
+          ],
+          "b16": [
+            16,
+            0
+          ],
+          "b17": [
+            17,
+            0
+          ],
+          "b18": [
+            18,
+            0
+          ],
+          "b19": [
+            19,
+            0
+          ],
+          "b20": [
+            20,
+            0
+          ],
+          "t0": [
+            0,
+            20
+          ],
+          "t1": [
+            1,
+            20
+          ],
+          "t2": [
+            2,
+            20
+          ],
+          "t3": [
+            3,
+            20
+          ],
+          "t4": [
+            4,
+            20
+          ],
+          "t5": [
+            5,
+            20
+          ],
+          "t6": [
+            6,
+            20
+          ],
+          "t7": [
+            7,
+            20
+          ],
+          "t8": [
+            8,
+            20
+          ],
+          "t9": [
+            9,
+            20
+          ],
+          "t10": [
+            10,
+            20
+          ],
+          "t11": [
+            11,
+            20
+          ],
+          "t12": [
+            12,
+            20
+          ],
+          "t13": [
+            13,
+            20
+          ],
+          "t14": [
+            14,
+            20
+          ],
+          "t15": [
+            15,
+            20
+          ],
+          "t16": [
+            16,
+            20
+          ],
+          "t17": [
+            17,
+            20
+          ],
+          "t18": [
+            18,
+            20
+          ],
+          "t19": [
+            19,
+            20
+          ],
+          "t20": [
+            20,
+            20
+          ],
+          "l1": [
+            0,
+            1
+          ],
+          "l2": [
+            0,
+            2
+          ],
+          "l3": [
+            0,
+            3
+          ],
+          "l4": [
+            0,
+            4
+          ],
+          "l5": [
+            0,
+            5
+          ],
+          "l6": [
+            0,
+            6
+          ],
+          "l7": [
+            0,
+            7
+          ],
+          "l8": [
+            0,
+            8
+          ],
+          "l9": [
+            0,
+            9
+          ],
+          "l10": [
+            0,
+            10
+          ],
+          "l11": [
+            0,
+            11
+          ],
+          "l12": [
+            0,
+            12
+          ],
+          "l13": [
+            0,
+            13
+          ],
+          "l14": [
+            0,
+            14
+          ],
+          "l15": [
+            0,
+            15
+          ],
+          "l16": [
+            0,
+            16
+          ],
+          "l17": [
+            0,
+            17
+          ],
+          "l18": [
+            0,
+            18
+          ],
+          "l19": [
+            0,
+            19
+          ],
+          "r1": [
+            20,
+            1
+          ],
+          "r2": [
+            20,
+            2
+          ],
+          "r3": [
+            20,
+            3
+          ],
+          "r4": [
+            20,
+            4
+          ],
+          "r5": [
+            20,
+            5
+          ],
+          "r6": [
+            20,
+            6
+          ],
+          "r7": [
+            20,
+            7
+          ],
+          "r8": [
+            20,
+            8
+          ],
+          "r9": [
+            20,
+            9
+          ],
+          "r10": [
+            20,
+            10
+          ],
+          "r11": [
+            20,
+            11
+          ],
+          "r12": [
+            20,
+            12
+          ],
+          "r13": [
+            20,
+            13
+          ],
+          "r14": [
+            20,
+            14
+          ],
+          "r15": [
+            20,
+            15
+          ],
+          "r16": [
+            20,
+            16
+          ],
+          "r17": [
+            20,
+            17
+          ],
+          "r18": [
+            20,
+            18
+          ],
+          "r19": [
+            20,
+            19
+          ],
+          "s3_1": [
+            1,
+            3
+          ],
+          "s3_2": [
+            2,
+            3
+          ],
+          "s3_3": [
+            3,
+            3
+          ],
+          "s3_4": [
+            4,
+            3
+          ],
+          "s3_5": [
+            5,
+            3
+          ],
+          "s3_6": [
+            6,
+            3
+          ],
+          "s3_7": [
+            7,
+            3
+          ],
+          "s3_8": [
+            8,
+            3
+          ],
+          "s3_9": [
+            9,
+            3
+          ],
+          "s3_10": [
+            10,
+            3
+          ],
+          "s3_11": [
+            11,
+            3
+          ],
+          "s3_12": [
+            12,
+            3
+          ],
+          "s3_13": [
+            13,
+            3
+          ],
+          "s3_14": [
+            14,
+            3
+          ],
+          "s3_15": [
+            15,
+            3
+          ],
+          "s3_16": [
+            16,
+            3
+          ],
+          "s3_17": [
+            17,
+            3
+          ],
+          "s3_18": [
+            18,
+            3
+          ],
+          "s3_19": [
+            19,
+            3
+          ],
+          "sl1": [
+            1,
+            1
+          ],
+          "sl2": [
+            1,
+            2
+          ],
+          "d0": [
+            0,
+            0
+          ],
+          "d1": [
+            1,
+            0
+          ],
+          "d2": [
+            1,
+            19
+          ],
+          "d3": [
+            0,
+            19
+          ],
+          "cl1": [
+            0,
+            1
+          ],
+          "cl2": [
+            0,
+            2
+          ],
+          "cl3": [
+            0,
+            3
+          ],
+          "cl4": [
+            0,
+            4
+          ],
+          "cl5": [
+            0,
+            5
+          ],
+          "cl6": [
+            0,
+            6
+          ],
+          "cl7": [
+            0,
+            7
+          ],
+          "cl8": [
+            0,
+            8
+          ],
+          "cl9": [
+            0,
+            9
+          ],
+          "cl10": [
+            0,
+            10
+          ],
+          "cl11": [
+            0,
+            11
+          ],
+          "cl12": [
+            0,
+            12
+          ],
+          "cl13": [
+            0,
+            13
+          ],
+          "cl14": [
+            0,
+            14
+          ],
+          "cl15": [
+            0,
+            15
+          ],
+          "cl16": [
+            0,
+            16
+          ],
+          "cl17": [
+            0,
+            17
+          ],
+          "cl18": [
+            0,
+            18
+          ],
+          "cr1": [
+            1,
+            1
+          ],
+          "cr2": [
+            1,
+            2
+          ],
+          "cr3": [
+            1,
+            3
+          ],
+          "cr4": [
+            1,
+            4
+          ],
+          "cr5": [
+            1,
+            5
+          ],
+          "cr6": [
+            1,
+            6
+          ],
+          "cr7": [
+            1,
+            7
+          ],
+          "cr8": [
+            1,
+            8
+          ],
+          "cr9": [
+            1,
+            9
+          ],
+          "cr10": [
+            1,
+            10
+          ],
+          "cr11": [
+            1,
+            11
+          ],
+          "cr12": [
+            1,
+            12
+          ],
+          "cr13": [
+            1,
+            13
+          ],
+          "cr14": [
+            1,
+            14
+          ],
+          "cr15": [
+            1,
+            15
+          ],
+          "cr16": [
+            1,
+            16
+          ],
+          "cr17": [
+            1,
+            17
+          ],
+          "cr18": [
+            1,
+            18
+          ],
+          "P": [
+            2.5,
+            1.5
+          ],
+          "DTOP": [
+            0.5,
+            20
+          ],
+          "ITOP": [
+            10.5,
+            20
+          ],
+          "DBOT": [
+            0.5,
+            0
+          ],
+          "IBOT": [
+            10.5,
+            0
+          ],
+          "L57": [
+            20,
+            1.5
+          ],
+          "R19": [
+            20,
+            3.5
+          ],
+          "B4": [
+            1,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "dflag",
+            "poly": [
+              "d0",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "col"
+          },
+          {
+            "id": "iflag",
+            "poly": [
+              "b1",
+              "b20",
+              "r3",
+              "s3_1"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "v0",
+            "seg": [
+              "b0",
+              "t0"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v2",
+            "seg": [
+              "b2",
+              "t2"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v3",
+            "seg": [
+              "b3",
+              "t3"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v4",
+            "seg": [
+              "b4",
+              "t4"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v5",
+            "seg": [
+              "b5",
+              "t5"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v6",
+            "seg": [
+              "b6",
+              "t6"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v7",
+            "seg": [
+              "b7",
+              "t7"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v8",
+            "seg": [
+              "b8",
+              "t8"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v9",
+            "seg": [
+              "b9",
+              "t9"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v10",
+            "seg": [
+              "b10",
+              "t10"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v11",
+            "seg": [
+              "b11",
+              "t11"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v12",
+            "seg": [
+              "b12",
+              "t12"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v13",
+            "seg": [
+              "b13",
+              "t13"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v14",
+            "seg": [
+              "b14",
+              "t14"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v15",
+            "seg": [
+              "b15",
+              "t15"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v16",
+            "seg": [
+              "b16",
+              "t16"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v17",
+            "seg": [
+              "b17",
+              "t17"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v18",
+            "seg": [
+              "b18",
+              "t18"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v19",
+            "seg": [
+              "b19",
+              "t19"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "v20",
+            "seg": [
+              "b20",
+              "t20"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h0",
+            "seg": [
+              "b0",
+              "b20"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h1",
+            "seg": [
+              "l1",
+              "r1"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h2",
+            "seg": [
+              "l2",
+              "r2"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h3",
+            "seg": [
+              "l3",
+              "r3"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h4",
+            "seg": [
+              "l4",
+              "r4"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h5",
+            "seg": [
+              "l5",
+              "r5"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h6",
+            "seg": [
+              "l6",
+              "r6"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h7",
+            "seg": [
+              "l7",
+              "r7"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h8",
+            "seg": [
+              "l8",
+              "r8"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h9",
+            "seg": [
+              "l9",
+              "r9"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h10",
+            "seg": [
+              "l10",
+              "r10"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h11",
+            "seg": [
+              "l11",
+              "r11"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h12",
+            "seg": [
+              "l12",
+              "r12"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h13",
+            "seg": [
+              "l13",
+              "r13"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h14",
+            "seg": [
+              "l14",
+              "r14"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h15",
+            "seg": [
+              "l15",
+              "r15"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h16",
+            "seg": [
+              "l16",
+              "r16"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h17",
+            "seg": [
+              "l17",
+              "r17"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h18",
+            "seg": [
+              "l18",
+              "r18"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h19",
+            "seg": [
+              "l19",
+              "r19"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "h20",
+            "seg": [
+              "t0",
+              "t20"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "edge",
+            "seg": [
+              "b1",
+              "t1"
+            ],
+            "ink": "ink",
+            "w": 2.5,
+            "group": "lat",
+            "start": true
+          },
+          {
+            "id": "c1",
+            "seg": [
+              "cl1",
+              "cr1"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c2",
+            "seg": [
+              "cl2",
+              "cr2"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c3",
+            "seg": [
+              "cl3",
+              "cr3"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c4",
+            "seg": [
+              "cl4",
+              "cr4"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c5",
+            "seg": [
+              "cl5",
+              "cr5"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c6",
+            "seg": [
+              "cl6",
+              "cr6"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c7",
+            "seg": [
+              "cl7",
+              "cr7"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c8",
+            "seg": [
+              "cl8",
+              "cr8"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c9",
+            "seg": [
+              "cl9",
+              "cr9"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c10",
+            "seg": [
+              "cl10",
+              "cr10"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c11",
+            "seg": [
+              "cl11",
+              "cr11"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c12",
+            "seg": [
+              "cl12",
+              "cr12"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c13",
+            "seg": [
+              "cl13",
+              "cr13"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c14",
+            "seg": [
+              "cl14",
+              "cr14"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c15",
+            "seg": [
+              "cl15",
+              "cr15"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c16",
+            "seg": [
+              "cl16",
+              "cr16"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c17",
+            "seg": [
+              "cl17",
+              "cr17"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "c18",
+            "seg": [
+              "cl18",
+              "cr18"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "col"
+          },
+          {
+            "id": "sv2",
+            "seg": [
+              "b2",
+              "s3_2"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv3",
+            "seg": [
+              "b3",
+              "s3_3"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv4",
+            "seg": [
+              "b4",
+              "s3_4"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv5",
+            "seg": [
+              "b5",
+              "s3_5"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv6",
+            "seg": [
+              "b6",
+              "s3_6"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv7",
+            "seg": [
+              "b7",
+              "s3_7"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv8",
+            "seg": [
+              "b8",
+              "s3_8"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv9",
+            "seg": [
+              "b9",
+              "s3_9"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv10",
+            "seg": [
+              "b10",
+              "s3_10"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv11",
+            "seg": [
+              "b11",
+              "s3_11"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv12",
+            "seg": [
+              "b12",
+              "s3_12"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv13",
+            "seg": [
+              "b13",
+              "s3_13"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv14",
+            "seg": [
+              "b14",
+              "s3_14"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv15",
+            "seg": [
+              "b15",
+              "s3_15"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv16",
+            "seg": [
+              "b16",
+              "s3_16"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv17",
+            "seg": [
+              "b17",
+              "s3_17"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv18",
+            "seg": [
+              "b18",
+              "s3_18"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sv19",
+            "seg": [
+              "b19",
+              "s3_19"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sh1",
+            "seg": [
+              "sl1",
+              "r1"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "sh2",
+            "seg": [
+              "sl2",
+              "r2"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "group": "strip"
+          },
+          {
+            "id": "n20",
+            "label": "20",
+            "at": "DTOP",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n380",
+            "label": "380",
+            "at": "ITOP",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "wdmg",
+            "label": "\\text{damaged}",
+            "at": "DBOT",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "wint",
+            "label": "\\text{intact}",
+            "at": "IBOT",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "dh",
+            "dim": [
+              "d0",
+              "d3"
+            ],
+            "side": "w",
+            "tex": "19",
+            "ink": "warm"
+          },
+          {
+            "id": "dw",
+            "dim": [
+              "b1",
+              "b20"
+            ],
+            "side": "s",
+            "tex": "19",
+            "ink": "blue"
+          },
+          {
+            "id": "l57",
+            "label": "57",
+            "at": "L57",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "r19",
+            "label": "19",
+            "at": "R19",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A scanner checks four hundred parcels for damage, one square for each. Twenty are damaged. The other three hundred eighty are intact, meaning not damaged.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "header",
+              "text": "Of all flagged parcels, what percent are damaged?"
+            },
+            {
+              "do": "text",
+              "text": "400 parcels: 20 damaged, 380 intact."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n20",
+                "wdmg",
+                "edge"
+              ],
+              "at": "Twenty",
+              "until": "other"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n380",
+                "wint"
+              ],
+              "at": "intact"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "When the scanner flags a parcel, it raises an alert. It flags nineteen of the twenty damaged parcels, and fifty-seven of the intact ones.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "term",
+              "word": "Flagged",
+              "meaning": "The scanner raised an alert.",
+              "at": "flags"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "col",
+                "dh"
+              ],
+              "at": "nineteen"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "iflag",
+                "strip",
+                "l57"
+              ],
+              "at": "fifty-seven"
+            },
+            {
+              "do": "text",
+              "text": "Flagged: 19 of the 20 damaged, 57 of the 380 intact.",
+              "at": "nineteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Of all flagged parcels means: only the flagged parcels count, and together they are the whole.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dflag",
+                "iflag"
+              ],
+              "ink": "own",
+              "at": "only"
+            },
+            {
+              "do": "text",
+              "text": "Only flagged parcels count. Together they are the whole.",
+              "at": "only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the trap. Nineteen of twenty is ninety-five percent: ninety-five percent of damaged parcels get flagged. So an alert sounds almost certain. But that divides by the damaged parcels.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Nineteen"
+            },
+            {
+              "do": "write",
+              "id": "trap",
+              "tex": "\\frac{19}{20}=95\\%",
+              "at": "Nineteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dflag",
+                "dh"
+              ],
+              "ink": "own",
+              "at": "Nineteen",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "95% of damaged parcels get flagged.",
+              "at": "damaged"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wdmg",
+                "n20"
+              ],
+              "at": "divides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "True, but not what is asked. We divide by the flagged parcels, so let every parcel the scanner did not flag fade away.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "True, but not what is asked.",
+              "tone": "muted",
+              "at": "not"
+            },
+            {
+              "do": "text",
+              "text": "Divide by the flagged parcels.",
+              "at": "divide"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lat",
+                "n20",
+                "n380",
+                "wdmg",
+                "wint"
+              ],
+              "at": "fade"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is left is a tall column of nineteen, and a low strip: three rows of nineteen, fifty-seven parcels.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dflag",
+                "dh"
+              ],
+              "ink": "own",
+              "at": "column",
+              "until": "strip"
+            },
+            {
+              "do": "highlight",
+              "target": "iflag",
+              "ink": "own",
+              "at": "strip"
+            },
+            {
+              "do": "show",
+              "target": "dw",
+              "at": "three"
+            },
+            {
+              "do": "clear",
+              "at": "column"
+            },
+            {
+              "do": "write",
+              "tex": "19 \\text{ damaged flags}",
+              "at": "column"
+            },
+            {
+              "do": "write",
+              "tex": "3\\times19=57 \\text{ intact flags}",
+              "fresh": true,
+              "at": "fifty-seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The column is exactly as tall as the strip is wide. So tip it over. It fits, as one more row.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dh",
+              "ink": "own",
+              "at": "tall",
+              "until": "wide"
+            },
+            {
+              "do": "highlight",
+              "target": "dw",
+              "ink": "own",
+              "at": "wide",
+              "until": "tip"
+            },
+            {
+              "do": "hide",
+              "target": "dh",
+              "at": "tip"
+            },
+            {
+              "do": "turn",
+              "target": "col",
+              "about": "P",
+              "deg": -90,
+              "at": "tip",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "r19",
+              "at": "fits"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "q0": [
+            0,
+            0
+          ],
+          "q1": [
+            1,
+            0
+          ],
+          "q2": [
+            2,
+            0
+          ],
+          "q3": [
+            3,
+            0
+          ],
+          "q4": [
+            4,
+            0
+          ],
+          "q5": [
+            5,
+            0
+          ],
+          "q6": [
+            6,
+            0
+          ],
+          "q7": [
+            7,
+            0
+          ],
+          "q8": [
+            8,
+            0
+          ],
+          "q9": [
+            9,
+            0
+          ],
+          "q10": [
+            10,
+            0
+          ],
+          "q11": [
+            11,
+            0
+          ],
+          "q12": [
+            12,
+            0
+          ],
+          "q13": [
+            13,
+            0
+          ],
+          "q14": [
+            14,
+            0
+          ],
+          "q15": [
+            15,
+            0
+          ],
+          "q16": [
+            16,
+            0
+          ],
+          "q17": [
+            17,
+            0
+          ],
+          "q18": [
+            18,
+            0
+          ],
+          "q19": [
+            19,
+            0
+          ],
+          "u0": [
+            0,
+            4
+          ],
+          "u1": [
+            1,
+            4
+          ],
+          "u2": [
+            2,
+            4
+          ],
+          "u3": [
+            3,
+            4
+          ],
+          "u4": [
+            4,
+            4
+          ],
+          "u5": [
+            5,
+            4
+          ],
+          "u6": [
+            6,
+            4
+          ],
+          "u7": [
+            7,
+            4
+          ],
+          "u8": [
+            8,
+            4
+          ],
+          "u9": [
+            9,
+            4
+          ],
+          "u10": [
+            10,
+            4
+          ],
+          "u11": [
+            11,
+            4
+          ],
+          "u12": [
+            12,
+            4
+          ],
+          "u13": [
+            13,
+            4
+          ],
+          "u14": [
+            14,
+            4
+          ],
+          "u15": [
+            15,
+            4
+          ],
+          "u16": [
+            16,
+            4
+          ],
+          "u17": [
+            17,
+            4
+          ],
+          "u18": [
+            18,
+            4
+          ],
+          "u19": [
+            19,
+            4
+          ],
+          "hl1": [
+            0,
+            1
+          ],
+          "hl2": [
+            0,
+            2
+          ],
+          "hl3": [
+            0,
+            3
+          ],
+          "hr1": [
+            19,
+            1
+          ],
+          "hr2": [
+            19,
+            2
+          ],
+          "hr3": [
+            19,
+            3
+          ],
+          "R19": [
+            19,
+            3.5
+          ],
+          "R57": [
+            19,
+            1.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "rrow",
+            "poly": [
+              "hl3",
+              "hr3",
+              "u19",
+              "u0"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "brow",
+            "poly": [
+              "q0",
+              "q19",
+              "hr3",
+              "hl3"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "x1",
+            "seg": [
+              "q1",
+              "u1"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x2",
+            "seg": [
+              "q2",
+              "u2"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x3",
+            "seg": [
+              "q3",
+              "u3"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x4",
+            "seg": [
+              "q4",
+              "u4"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x5",
+            "seg": [
+              "q5",
+              "u5"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x6",
+            "seg": [
+              "q6",
+              "u6"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x7",
+            "seg": [
+              "q7",
+              "u7"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x8",
+            "seg": [
+              "q8",
+              "u8"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x9",
+            "seg": [
+              "q9",
+              "u9"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x10",
+            "seg": [
+              "q10",
+              "u10"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x11",
+            "seg": [
+              "q11",
+              "u11"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x12",
+            "seg": [
+              "q12",
+              "u12"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x13",
+            "seg": [
+              "q13",
+              "u13"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x14",
+            "seg": [
+              "q14",
+              "u14"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x15",
+            "seg": [
+              "q15",
+              "u15"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x16",
+            "seg": [
+              "q16",
+              "u16"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x17",
+            "seg": [
+              "q17",
+              "u17"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "x18",
+            "seg": [
+              "q18",
+              "u18"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "y1",
+            "seg": [
+              "hl1",
+              "hr1"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "y2",
+            "seg": [
+              "hl2",
+              "hr2"
+            ],
+            "ink": "ink",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "y3",
+            "seg": [
+              "hl3",
+              "hr3"
+            ],
+            "ink": "ink",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "k19",
+            "label": "19\\ \\text{damaged}",
+            "at": "R19",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "k57",
+            "label": "57\\ \\text{intact}",
+            "at": "R57",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "h76",
+            "dim": [
+              "q0",
+              "u0"
+            ],
+            "side": "w",
+            "tex": "76"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now every flag is in one pile: seventy-six of them. Four equal rows, and one of them is damaged. Nineteen out of seventy-six is one fourth: twenty-five percent.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Of all flagged parcels, what percent are damaged?"
+            },
+            {
+              "do": "write",
+              "tex": "19+57=76 \\text{ flags}",
+              "at": "pile"
+            },
+            {
+              "do": "show",
+              "target": "h76",
+              "at": "seventy-six"
+            },
+            {
+              "do": "highlight",
+              "target": "rrow",
+              "ink": "own",
+              "at": "one",
+              "nth": 2,
+              "until": "Nineteen"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{19}{76}=\\frac{1}{4}",
+              "fresh": true,
+              "at": "Nineteen"
+            },
+            {
+              "do": "answer",
+              "tex": "25\\%",
+              "at": "twenty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A flag on a damaged parcel is a real alert. A flag on an intact parcel is a false alarm. So only one alert in four is real. Damaged parcels are rare and intact ones are many, so false alarms outnumber real ones. Ninety-five percent counts inside the damaged parcels. Twenty-five percent counts inside the flagged pile.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rrow",
+              "ink": "own",
+              "at": "real",
+              "until": "false"
+            },
+            {
+              "do": "clear",
+              "at": "real"
+            },
+            {
+              "do": "text",
+              "text": "Damaged + flagged: real alert.",
+              "at": "real"
+            },
+            {
+              "do": "text",
+              "text": "Intact + flagged: false alarm.",
+              "at": "false"
+            },
+            {
+              "do": "highlight",
+              "target": "brow",
+              "ink": "own",
+              "at": "false",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "rrow",
+              "ink": "own",
+              "at": "one",
+              "until": "rare"
+            },
+            {
+              "do": "text",
+              "text": "1 alert in 4 is real.",
+              "at": "one"
+            },
+            {
+              "do": "text",
+              "text": "Damage is rare: 20 of 400.",
+              "tone": "muted",
+              "at": "rare"
+            },
+            {
+              "do": "highlight",
+              "target": "brow",
+              "ink": "own",
+              "at": "outnumber",
+              "until": "Ninety-five"
+            },
+            {
+              "do": "clear",
+              "at": "Ninety-five"
+            },
+            {
+              "do": "text",
+              "text": "95% of damaged parcels are flagged.",
+              "at": "Ninety-five"
+            },
+            {
+              "do": "text",
+              "text": "25% of flagged parcels are damaged.",
+              "at": "Twenty-five"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "start": true,
+            "rows": [
+              {
+                "id": "dam",
+                "name": "148 damaged",
+                "pieces": [
+                  {
+                    "id": "dflag",
+                    "n": 138,
+                    "name": "flagged damaged",
+                    "ink": "warm"
+                  },
+                  {
+                    "id": "dmiss",
+                    "n": 10,
+                    "ink": "muted"
+                  }
+                ]
+              },
+              {
+                "id": "int",
+                "name": "1962 intact",
+                "pieces": [
+                  {
+                    "id": "iflag",
+                    "n": 462,
+                    "name": "flagged intact",
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "iok",
+                    "n": 1500,
+                    "name": "not flagged",
+                    "ink": "muted"
+                  }
+                ]
+              },
+              {
+                "id": "pile",
+                "name": "All flags",
+                "pieces": []
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Bigger numbers, same move. A scanner flags one hundred thirty-eight of one hundred forty-eight damaged parcels, and four hundred sixty-two of one thousand nine hundred sixty-two intact ones.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A scanner flags 138 of 148 damaged parcels and 462 of 1962 intact ones. What percent of flagged parcels are damaged?"
+            },
+            {
+              "do": "highlight",
+              "target": "m.dam.dflag",
+              "at": "thirty-eight"
+            },
+            {
+              "do": "highlight",
+              "target": "m.int.iflag",
+              "at": "sixty-two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the two flagged groups in one pile. One hundred thirty-eight plus four hundred sixty-two is six hundred flags.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.pile",
+              "at": "pile",
+              "until": "One",
+              "untilNth": 2
+            },
+            {
+              "do": "send",
+              "target": "m.dam.dflag",
+              "to": "m.pile",
+              "at": "One",
+              "nth": 2
+            },
+            {
+              "do": "send",
+              "target": "m.int.iflag",
+              "to": "m.pile",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "138+462=600",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The damaged part of the pile is one hundred thirty-eight out of six hundred: twenty-three percent. The two totals never enter the pile.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.pile",
+              "at": "pile"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{138}{600}=0.23",
+              "at": "out"
+            },
+            {
+              "do": "answer",
+              "tex": "23\\%",
+              "at": "twenty-three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m.dam",
+                "m.int"
+              ],
+              "at": "never"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "start": true,
+            "rows": [
+              {
+                "id": "dam",
+                "name": "438 damaged",
+                "pieces": [
+                  {
+                    "id": "dflag",
+                    "n": 415,
+                    "name": "flagged damaged",
+                    "ink": "warm"
+                  },
+                  {
+                    "id": "dmiss",
+                    "n": 23,
+                    "ink": "muted"
+                  }
+                ]
+              },
+              {
+                "id": "int",
+                "name": "885 intact",
+                "pieces": [
+                  {
+                    "id": "iflag",
+                    "n": 85,
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "iok",
+                    "n": 800,
+                    "name": "not flagged",
+                    "ink": "muted"
+                  }
+                ]
+              },
+              {
+                "id": "pile",
+                "name": "All flags",
+                "pieces": []
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more. It flags four hundred fifteen of four hundred thirty-eight damaged parcels, and eighty-five of eight hundred eighty-five intact ones. This time: what percent of the flags are intact?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A scanner flags 415 of 438 damaged parcels and 85 of 885 intact ones. What percent of flagged parcels are intact?"
+            },
+            {
+              "do": "highlight",
+              "target": "m.dam",
+              "at": "One",
+              "until": "fifteen"
+            },
+            {
+              "do": "highlight",
+              "target": "m.dam.dflag",
+              "at": "fifteen",
+              "until": "eighty-five"
+            },
+            {
+              "do": "highlight",
+              "target": "m.int.iflag",
+              "at": "eighty-five",
+              "until": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "m.int",
+              "at": "eight",
+              "until": "time"
+            },
+            {
+              "do": "highlight",
+              "target": "m.int.iflag",
+              "at": "intact",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same pile: four hundred fifteen plus eighty-five is five hundred flags. Now we want the intact part: eighty-five out of five hundred, seventeen percent. Here damage is common, so most alerts are real.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.pile",
+              "at": "pile",
+              "until": "four"
+            },
+            {
+              "do": "send",
+              "target": "m.dam.dflag",
+              "to": "m.pile",
+              "at": "four"
+            },
+            {
+              "do": "send",
+              "target": "m.int.iflag",
+              "to": "m.pile",
+              "at": "eighty-five"
+            },
+            {
+              "do": "write",
+              "tex": "415+85=500",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "m.int.iflag",
+              "at": "intact"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{85}{500}=0.17",
+              "at": "out"
+            },
+            {
+              "do": "answer",
+              "tex": "17\\%",
+              "at": "seventeen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So how reliable is an alert? Put every flagged parcel in one pile, and divide by that pile. An alert is as reliable as the damaged share of the pile.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Of all flagged parcels"
+            },
+            {
+              "do": "text",
+              "text": "Put every flagged parcel in one pile.",
+              "at": "put"
+            },
+            {
+              "do": "highlight",
+              "target": "m.pile",
+              "at": "pile"
+            },
+            {
+              "do": "text",
+              "text": "Then divide by that pile:",
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\text{part you want}}{\\text{whole pile}}\\times100",
+              "fresh": true,
+              "at": "divide"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

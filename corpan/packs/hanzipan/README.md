@@ -1,23 +1,11 @@
 # Hanzipan
 
-Mandarin character learning pack for Corpan.
-
-## Contents
-
-- `manifest.json` - pack manifest
-- `dist/app.js` / `dist/app.css` - bundled UI + handwriting surface
-- `data/hanzi.sqlite3` - pack-owned stroke + etymology DB
-
-## Build the pack DB
+A Corpán pack for Chinese characters: stroke order, handwriting practice, etymology and example phrases.
 
 ```bash
-python3 encorpora/corpan/dja/hanzi_pack/build_hanzi_pack.py
+npm install
+npm run dev          # in a browser
+npm run pack:all     # build, then write hanzipan.zip
 ```
 
-## Dev
-
-The dev server serves this pack at:
-
-```
-/packs/hanzipan/manifest.json
-```
+`data/hanzi.sqlite3` holds the strokes and etymologies. To rebuild it, see [dja/hanzi_pack](../../dja/hanzi_pack/README.md). HanziWriter ships inside the bundle, under `HANZIWRITER_LICENSE.txt`.

@@ -1,0 +1,1501 @@
+{
+  "id": "aq-truncated-axis--micro",
+  "title": "When the bars exaggerate",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -3,
+          -1.6,
+          10.6,
+          7.6
+        ],
+        "points": {
+          "O1": [
+            0,
+            0
+          ],
+          "M1": [
+            2,
+            0
+          ],
+          "M2": [
+            2,
+            2
+          ],
+          "M3": [
+            0,
+            2
+          ],
+          "J0": [
+            6,
+            0
+          ],
+          "J1": [
+            8,
+            0
+          ],
+          "J2": [
+            8,
+            6
+          ],
+          "J3": [
+            6,
+            6
+          ],
+          "G0": [
+            6,
+            2
+          ],
+          "G1": [
+            8,
+            2
+          ],
+          "H0": [
+            6,
+            4
+          ],
+          "H1": [
+            8,
+            4
+          ],
+          "FL": [
+            -0.6,
+            0
+          ],
+          "FR": [
+            8.6,
+            0
+          ],
+          "MT": [
+            1,
+            2
+          ],
+          "JT": [
+            7,
+            6
+          ],
+          "MN": [
+            1,
+            0
+          ],
+          "JN": [
+            7,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "may",
+            "poly": [
+              "O1",
+              "M1",
+              "M2",
+              "M3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "june",
+            "poly": [
+              "J0",
+              "J1",
+              "J2",
+              "J3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gain",
+            "poly": [
+              "G0",
+              "G1",
+              "J2",
+              "J3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "level",
+            "seg": [
+              "M2",
+              "G0"
+            ],
+            "ink": "muted",
+            "dash": true
+          },
+          {
+            "id": "half",
+            "seg": [
+              "H0",
+              "H1"
+            ],
+            "ink": "gold",
+            "dash": true
+          },
+          {
+            "id": "floor",
+            "seg": [
+              "FL",
+              "FR"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "floorL",
+            "label": "1{,}023",
+            "at": "FL",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "mayV",
+            "label": "1{,}100",
+            "at": "MT",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "juneV",
+            "label": "1{,}254",
+            "at": "JT",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "mayN",
+            "label": "\\text{May}",
+            "at": "MN",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "juneN",
+            "label": "\\text{June}",
+            "at": "JN",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "dMay",
+            "dim": [
+              "M1",
+              "M2"
+            ],
+            "side": "e",
+            "tex": "77",
+            "ink": "accent"
+          },
+          {
+            "id": "dJune",
+            "dim": [
+              "J0",
+              "J3"
+            ],
+            "side": "w",
+            "tex": "231",
+            "ink": "warm"
+          },
+          {
+            "id": "dGain",
+            "dim": [
+              "G1",
+              "J2"
+            ],
+            "side": "e",
+            "tex": "154",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Attendance went from eleven hundred people in May to twelve hundred fifty-four in June. The chart starts both bars at one thousand twenty-three. By what percent did actual attendance increase? On this chart, June looks three times as tall.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Attendance went from 1,100 people in May to 1,254 in June. The chart starts both bars at 1,023. By what percent did actual attendance increase?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "may",
+                "mayV"
+              ],
+              "ink": "own",
+              "at": "eleven",
+              "until": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "june",
+                "juneV"
+              ],
+              "ink": "own",
+              "at": "twelve",
+              "until": "chart"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "floor",
+                "floorL"
+              ],
+              "ink": "warm",
+              "at": "starts",
+              "until": "By"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mayV",
+                "juneV"
+              ],
+              "at": "percent",
+              "until": "On"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "may",
+                "june"
+              ],
+              "ink": "own",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at the bottom. The line the bars stand on is the baseline, the chart's floor. Here it is not zero: it is one thousand twenty-three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "baseline"
+            },
+            {
+              "do": "header",
+              "text": "1,100 → 1,254, floor 1,023",
+              "label": "May → June: percent increase?",
+              "keep": true,
+              "at": "baseline"
+            },
+            {
+              "do": "highlight",
+              "target": "floor",
+              "ink": "warm",
+              "at": "bottom",
+              "until": "thousand"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "floor",
+                "floorL"
+              ],
+              "ink": "warm",
+              "at": "thousand",
+              "hold": 1
+            },
+            {
+              "do": "term",
+              "word": "baseline (the floor)",
+              "meaning": "the line the bars stand on: here 1,023, not 0",
+              "at": "baseline"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Percent increase means the gain, divided by the starting amount.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "term",
+              "word": "percent increase",
+              "meaning": "the gain ÷ the starting amount, as a percent",
+              "at": "Percent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Where does three times come from? Above the floor, May's bar is eleven hundred minus the floor: seventy-seven.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Bar heights, measured from the floor:",
+              "at": "Where"
+            },
+            {
+              "do": "show",
+              "target": "dMay",
+              "at": "Above"
+            },
+            {
+              "do": "write",
+              "tex": "1{,}100-1{,}023=\\cb{77}",
+              "at": "seventy-seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "June's bar is twelve hundred fifty-four minus the floor: two hundred thirty-one. That is three times seventy-seven.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "dJune",
+              "at": "June's"
+            },
+            {
+              "do": "write",
+              "tex": "1{,}254-1{,}023=\\cw{231}",
+              "fresh": true,
+              "at": "thirty-one"
+            },
+            {
+              "do": "write",
+              "tex": "231\\div77=3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The real gain is twelve hundred fifty-four minus eleven hundred: one hundred fifty-four people. Here it is, on top of June.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The real gain, June minus May:",
+              "at": "real"
+            },
+            {
+              "do": "show",
+              "target": "level",
+              "at": "gain"
+            },
+            {
+              "do": "write",
+              "tex": "1{,}254-1{,}100=\\cg{154}",
+              "at": "fifty-four",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "gain",
+                "dGain"
+              ],
+              "at": "Here"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next to May's bar, the gain looks huge: twice as tall. But this bar is not all of May.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "half",
+              "at": "twice"
+            },
+            {
+              "do": "write",
+              "tex": "154\\div77=2",
+              "at": "twice"
+            },
+            {
+              "do": "highlight",
+              "target": "may",
+              "ink": "own",
+              "at": "not"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3,
+          -1.6,
+          10.6,
+          13.9
+        ],
+        "points": {
+          "a0": [
+            0,
+            10.23
+          ],
+          "a1": [
+            2,
+            10.23
+          ],
+          "a2": [
+            2,
+            11
+          ],
+          "a3": [
+            0,
+            11
+          ],
+          "b0": [
+            6,
+            10.23
+          ],
+          "b1": [
+            8,
+            10.23
+          ],
+          "b2": [
+            8,
+            11
+          ],
+          "b3": [
+            6,
+            11
+          ],
+          "c2": [
+            8,
+            12.54
+          ],
+          "c3": [
+            6,
+            12.54
+          ],
+          "aL0": [
+            0,
+            10.23
+          ],
+          "aL1": [
+            2,
+            10.23
+          ],
+          "bL0": [
+            6,
+            10.23
+          ],
+          "bL1": [
+            8,
+            10.23
+          ],
+          "p0": [
+            6,
+            11
+          ],
+          "p1": [
+            8,
+            11
+          ],
+          "p2": [
+            8,
+            12.54
+          ],
+          "p3": [
+            6,
+            12.54
+          ],
+          "k1": [
+            2.6,
+            1.54
+          ],
+          "k1r": [
+            4.6,
+            1.54
+          ],
+          "k2": [
+            2.6,
+            3.08
+          ],
+          "k2r": [
+            4.6,
+            3.08
+          ],
+          "k3": [
+            2.6,
+            4.62
+          ],
+          "k3r": [
+            4.6,
+            4.62
+          ],
+          "k4": [
+            2.6,
+            6.16
+          ],
+          "k4r": [
+            4.6,
+            6.16
+          ],
+          "k5": [
+            2.6,
+            7.7
+          ],
+          "k5r": [
+            4.6,
+            7.7
+          ],
+          "k6": [
+            2.6,
+            9.24
+          ],
+          "k6r": [
+            4.6,
+            9.24
+          ],
+          "k7": [
+            2.6,
+            10.78
+          ],
+          "k7r": [
+            4.6,
+            10.78
+          ],
+          "FL": [
+            -0.6,
+            10.23
+          ],
+          "FR": [
+            8.6,
+            10.23
+          ],
+          "ZL": [
+            -0.6,
+            0
+          ],
+          "ZR": [
+            8.6,
+            0
+          ],
+          "MT": [
+            1,
+            11
+          ],
+          "JT": [
+            7,
+            12.54
+          ],
+          "MN": [
+            1,
+            0
+          ],
+          "JN": [
+            7,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "mayLow",
+            "poly": [
+              "aL0",
+              "aL1",
+              "a1",
+              "a0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "juneLow",
+            "poly": [
+              "bL0",
+              "bL1",
+              "b1",
+              "b0"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "may",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "june",
+            "poly": [
+              "b0",
+              "b1",
+              "b2",
+              "b3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gain",
+            "poly": [
+              "b3",
+              "b2",
+              "c2",
+              "c3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "lift",
+            "poly": [
+              "p0",
+              "p1",
+              "p2",
+              "p3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true
+          },
+          {
+            "id": "g2",
+            "poly": [
+              "k1",
+              "k1r",
+              "k2r",
+              "k2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "g3",
+            "poly": [
+              "k2",
+              "k2r",
+              "k3r",
+              "k3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "g4",
+            "poly": [
+              "k3",
+              "k3r",
+              "k4r",
+              "k4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "g5",
+            "poly": [
+              "k4",
+              "k4r",
+              "k5r",
+              "k5"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "g6",
+            "poly": [
+              "k5",
+              "k5r",
+              "k6r",
+              "k6"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "g7",
+            "poly": [
+              "k6",
+              "k6r",
+              "k7r",
+              "k7"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "floor",
+            "seg": [
+              "FL",
+              "FR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "floorL",
+            "label": "1{,}023",
+            "at": "FL",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "zero",
+            "seg": [
+              "ZL",
+              "ZR"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "zeroL",
+            "label": "0",
+            "at": "ZL",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "mayV",
+            "label": "1{,}100",
+            "at": "MT",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "juneV",
+            "label": "1{,}254",
+            "at": "JT",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "mayN",
+            "label": "\\text{May}",
+            "at": "MN",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "juneN",
+            "label": "\\text{June}",
+            "at": "JN",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "dGain",
+            "dim": [
+              "b2",
+              "c2"
+            ],
+            "side": "e",
+            "tex": "154",
+            "ink": "gold",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now look under the floor. Both bars keep going, down and down, all the way to zero.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Redraw both bars from 0.",
+              "at": "look"
+            },
+            {
+              "do": "show",
+              "target": [
+                "mayLow",
+                "juneLow"
+              ],
+              "at": "keep",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "aL0": [
+                  0,
+                  0
+                ],
+                "aL1": [
+                  2,
+                  0
+                ],
+                "bL0": [
+                  6,
+                  0
+                ],
+                "bL1": [
+                  8,
+                  0
+                ]
+              },
+              "at": "keep",
+              "dur": 3.2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "zero",
+                "zeroL",
+                "mayN",
+                "juneN"
+              ],
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Under each bar stood one thousand twenty-three people the chart never drew. Now the two towers are almost level.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "mayLow",
+                "juneLow"
+              ],
+              "ink": "own",
+              "at": "Under",
+              "until": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "may",
+                "june",
+                "mayLow",
+                "juneLow"
+              ],
+              "ink": "own",
+              "at": "towers"
+            },
+            {
+              "do": "text",
+              "text": "Hidden: 1,023 people under each bar.",
+              "at": "Under"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The gain is still one hundred fifty-four. Lift it off and stand it beside May. One, two, three, four, five, six, seven.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "gain",
+              "ink": "own",
+              "at": "still"
+            },
+            {
+              "do": "show",
+              "target": "lift",
+              "at": "Lift",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "lift",
+              "by": [
+                -3.4,
+                -11
+              ],
+              "at": "Lift",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "g2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "g3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "g4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "g5",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "g6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "g7",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven gains almost fill May. So the gain is about one seventh of May: one hundred fifty-four divided by eleven hundred is zero point one four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "7\\times154=1{,}078\\approx1{,}100",
+              "at": "Seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "may",
+                "mayLow"
+              ],
+              "ink": "own",
+              "at": "seventh",
+              "until": "divided"
+            },
+            {
+              "do": "write",
+              "tex": "154\\div1{,}100=0.14",
+              "fresh": true,
+              "at": "divided"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Attendance grew fourteen percent.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "14\\%",
+              "at": "fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lift",
+                "g2",
+                "g3",
+                "g4",
+                "g5",
+                "g6",
+                "g7"
+              ],
+              "ink": "own",
+              "at": "grew"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To remember it: new minus old, over old. The gain never changed. The chart only hid the old amount.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\text{new}-\\text{old}}{\\text{old}}=\\frac{1{,}254-1{,}100}{1{,}100}=14\\%",
+              "at": "new"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "may",
+                "mayLow"
+              ],
+              "ink": "own",
+              "at": "hid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3,
+          -1.6,
+          10.6,
+          7.6
+        ],
+        "points": {
+          "O1": [
+            0,
+            0
+          ],
+          "M1": [
+            2,
+            0
+          ],
+          "M2": [
+            2,
+            1.2
+          ],
+          "M3": [
+            0,
+            1.2
+          ],
+          "J0": [
+            6,
+            0
+          ],
+          "J1": [
+            8,
+            0
+          ],
+          "J2": [
+            8,
+            6
+          ],
+          "J3": [
+            6,
+            6
+          ],
+          "L1a": [
+            6,
+            1.2
+          ],
+          "L1b": [
+            8,
+            1.2
+          ],
+          "L2a": [
+            6,
+            2.4
+          ],
+          "L2b": [
+            8,
+            2.4
+          ],
+          "L3a": [
+            6,
+            3.6
+          ],
+          "L3b": [
+            8,
+            3.6
+          ],
+          "L4a": [
+            6,
+            4.8
+          ],
+          "L4b": [
+            8,
+            4.8
+          ],
+          "FL": [
+            -0.6,
+            0
+          ],
+          "FR": [
+            8.6,
+            0
+          ],
+          "MT": [
+            1,
+            1.2
+          ],
+          "JT": [
+            7,
+            6
+          ],
+          "MN": [
+            1,
+            0
+          ],
+          "JN": [
+            7,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "may",
+            "poly": [
+              "O1",
+              "M1",
+              "M2",
+              "M3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "june",
+            "poly": [
+              "J0",
+              "J1",
+              "J2",
+              "J3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "level",
+            "seg": [
+              "M2",
+              "L1a"
+            ],
+            "ink": "muted",
+            "dash": true
+          },
+          {
+            "id": "c1",
+            "seg": [
+              "L1a",
+              "L1b"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "group": "cuts"
+          },
+          {
+            "id": "c2",
+            "seg": [
+              "L2a",
+              "L2b"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "group": "cuts"
+          },
+          {
+            "id": "c3",
+            "seg": [
+              "L3a",
+              "L3b"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "group": "cuts"
+          },
+          {
+            "id": "c4",
+            "seg": [
+              "L4a",
+              "L4b"
+            ],
+            "ink": "accent",
+            "dash": true,
+            "group": "cuts"
+          },
+          {
+            "id": "floor",
+            "seg": [
+              "FL",
+              "FR"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "floorL",
+            "label": "837",
+            "at": "FL",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "mayV",
+            "label": "900",
+            "at": "MT",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "juneV",
+            "label": "1{,}152",
+            "at": "JT",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "mayN",
+            "label": "\\text{May}",
+            "at": "MN",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "juneN",
+            "label": "\\text{June}",
+            "at": "JN",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "dMay",
+            "dim": [
+              "M1",
+              "M2"
+            ],
+            "side": "e",
+            "tex": "63",
+            "ink": "accent"
+          },
+          {
+            "id": "dJune",
+            "dim": [
+              "J1",
+              "J2"
+            ],
+            "side": "e",
+            "tex": "315",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new chart: nine hundred people in May, eleven hundred fifty-two in June, and the chart starts both bars at eight hundred thirty-seven. On the chart, how many times as tall is June's bar as May's?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "problem",
+              "text": "900 people in May, 1,152 in June, and the chart starts both bars at 837. On the chart, how many times as tall is June's bar as May's?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "may",
+                "mayV"
+              ],
+              "ink": "own",
+              "at": "nine",
+              "until": "eleven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "june",
+                "juneV"
+              ],
+              "ink": "own",
+              "at": "eleven",
+              "until": "starts"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "floor",
+                "floorL"
+              ],
+              "ink": "warm",
+              "at": "starts",
+              "until": "how"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "may",
+                "june"
+              ],
+              "ink": "own",
+              "at": "tall"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This asks about the drawing, so measure from the floor. May: nine hundred minus eight hundred thirty-seven, sixty-three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "900 → 1,152, floor 837",
+              "label": "How many times as tall is June's bar?"
+            },
+            {
+              "do": "text",
+              "text": "Bar heights, measured from the floor:",
+              "at": "drawing"
+            },
+            {
+              "do": "show",
+              "target": "dMay",
+              "at": "May"
+            },
+            {
+              "do": "write",
+              "tex": "900-837=\\cb{63}",
+              "at": "sixty-three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "June: eleven hundred fifty-two minus eight hundred thirty-seven, three hundred fifteen. Three hundred fifteen divided by sixty-three is five.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "dJune",
+              "at": "June"
+            },
+            {
+              "do": "write",
+              "tex": "1{,}152-837=\\cw{315}",
+              "fresh": true,
+              "at": "fifteen"
+            },
+            {
+              "do": "show",
+              "target": "level",
+              "at": "divided"
+            },
+            {
+              "do": "draw",
+              "target": "cuts",
+              "at": "divided"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cw{315}\\div\\cb{63}=5\\text{ times}",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "june",
+                "cuts"
+              ],
+              "ink": "own",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But real attendance grew by two hundred fifty-two, out of nine hundred: only twenty-eight percent.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "fifty-two"
+            },
+            {
+              "do": "write",
+              "tex": "1{,}152-900=252",
+              "at": "fifty-two"
+            },
+            {
+              "do": "write",
+              "tex": "252\\div900=0.28",
+              "fresh": true,
+              "at": "out"
+            },
+            {
+              "do": "answer",
+              "tex": "28\\%\\text{ real growth}",
+              "at": "twenty-eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How tall it looks starts at the chart's floor. How much it grew starts at zero.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "text",
+              "text": "How tall it looks: measure from the floor.",
+              "at": "looks"
+            },
+            {
+              "do": "text",
+              "text": "How much it grew: measure from zero.",
+              "at": "grew"
+            },
+            {
+              "do": "highlight",
+              "target": "floor",
+              "ink": "warm",
+              "at": "floor",
+              "until": "How",
+              "untilNth": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

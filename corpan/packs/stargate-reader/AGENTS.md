@@ -7,7 +7,7 @@ Format and rationale: `corpan/CHANGELOGS.md`.
 
 ## What Is It
 
-Audiobook reader Corpan pack for the "Fascinating Curiosities" book series (12 volumes). Babylon.js 3D visualization synced to word-level timestamps from forced alignment. Words flow toward the camera in a Star Wars crawl, passing through an oscilloscope at the "now" plane.
+Audiobook reader Corpan pack. Babylon.js 3D visualization synced to word-level timestamps from forced alignment. Words flow toward the camera in a Star Wars crawl, passing through an oscilloscope at the "now" plane.
 
 ## Architecture
 
@@ -47,14 +47,16 @@ Audiobook reader Corpan pack for the "Fascinating Curiosities" book series (12 v
 
 ## Data Flow
 
-1. Book data lives in `books/fascinating-curiosities/{dirName}/pack/`
+1. Book data lives in `books/history/fascinating-curiosities/{dirName}/pack/`
 2. In dev mode, Vite middleware proxies `/data/books/{bookId}/*` to the books dir
-3. In corpan dev mode, Node HTTP server on port 8990 serves book data
+3. In corpan dev mode, Node HTTP server on port 8989 serves the pack and book data
 4. In production, Tauri host provides preloaded JSON via `initialState`
 
 ## Path Resolution
 
-From `stargate-reader/` to `books/`: **THREE levels up** (`../../../books/fascinating-curiosities`).
+The dev servers look for books in `books/fascinating-curiosities/` (three levels up). The
+series now lives in `books/history/fascinating-curiosities/`, so put a link at the old path to
+serve local books.
 
 ## Constants
 
@@ -70,7 +72,7 @@ autosave, rasterizing) sit beside the code that uses them. Read them there.
   triggers build + deploy automatically. No narration re-publishing needed.
 
 - **Narration audio** (ZIPs with segments, timestamps, M4A files) deploys to **S3/CloudFront**
-  via `ttsctl publish`. See `infra/PUBLISHING.md`. Only re-publish narrations when audio
+  via `ttsctl publish`. See `corpan/infra/PUBLISHING.md`. Only re-publish narrations when audio
   or book data changes — NOT for reader code changes.
 
 To ship a reader-only change (e.g. a UI tweak or gesture tuning):

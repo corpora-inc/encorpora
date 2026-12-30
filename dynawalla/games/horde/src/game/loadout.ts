@@ -8,7 +8,12 @@
  * products, and choosing badly costs you the next thirty seconds.
  */
 
-export type WeaponKey = "splinter" | "halo" | "arc" | "pulse" | "swarm" | "lance" | "spore"
+import { MAX_ARMOR } from "./damage.ts"
+
+export type WeaponKey = "splinter" | "halo" | "arc" | "pulse" | "swarm" | "lance" | "spore" | ArcadeWeapon
+
+/** Found only in the arcade (`deck.ts`): Dynawalla's cards never deal one. */
+export type ArcadeWeapon = "comet" | "wake" | "splash" | "chime"
 
 export type Weapon = {
   key: WeaponKey
@@ -37,6 +42,7 @@ export type Stats = {
   critMul: number
   regenPer10s: number
   xpPct: number
+  /** Per cent of all harm turned away, up to `MAX_ARMOR`. */
   armor: number
 }
 
@@ -48,6 +54,10 @@ const BASE: Record<WeaponKey, Omit<Weapon, "t" | "phase" | "level">> = {
   swarm: { key: "swarm", name: "SWARM", count: 2, dmg: 5, cdMs: 850, radius: 0, pierce: 1 },
   lance: { key: "lance", name: "LANCE", count: 1, dmg: 4, cdMs: 90, radius: 430, pierce: 99 },
   spore: { key: "spore", name: "SPORE", count: 1, dmg: 22, cdMs: 1900, radius: 74, pierce: 99 },
+  comet: { key: "comet", name: "COMET", count: 1, dmg: 12, cdMs: 1700, radius: 26, pierce: 99 },
+  wake: { key: "wake", name: "WAKE", count: 1, dmg: 6, cdMs: 210, radius: 30, pierce: 99 },
+  splash: { key: "splash", name: "SPLASH", count: 5, dmg: 7, cdMs: 780, radius: 0, pierce: 2 },
+  chime: { key: "chime", name: "CHIME", count: 1, dmg: 16, cdMs: 0, radius: 170, pierce: 99 },
 }
 
 export const WEAPON_BLURB: Record<WeaponKey, string> = {
@@ -58,9 +68,16 @@ export const WEAPON_BLURB: Record<WeaponKey, string> = {
   swarm: "motes that hunt",
   lance: "a beam that sweeps the dark",
   spore: "pods that bloom",
+  comet: "goes out and comes back",
+  wake: "light you leave behind",
+  splash: "a spray the way you swim",
+  chime: "gems ring out light",
 }
 
 export const MAX_WEAPONS = 5
+
+/** Always touching: how often it "fires" changes nothing, so no card may offer it faster. */
+export const CONSTANT: ReadonlySet<WeaponKey> = new Set<WeaponKey>(["halo", "lance"])
 
 /**
  * Every headline a card can carry.
@@ -159,7 +176,7 @@ export function makeBuild(): Build {
   }
 }
 
-const WEAPON_HUE: Record<WeaponKey, [number, number, number]> = {
+export const WEAPON_HUE: Record<WeaponKey, [number, number, number]> = {
   splinter: [0.55, 0.92, 1.0],
   halo: [1.0, 0.72, 0.32],
   arc: [0.72, 0.62, 1.0],
@@ -167,9 +184,13 @@ const WEAPON_HUE: Record<WeaponKey, [number, number, number]> = {
   swarm: [1.0, 0.45, 0.78],
   lance: [1.0, 0.36, 0.30],
   spore: [0.72, 1.0, 0.36],
+  comet: [1.0, 0.86, 0.40],
+  wake: [0.40, 0.95, 1.0],
+  splash: [0.50, 0.72, 1.0],
+  chime: [1.0, 0.66, 0.95],
 }
 
-const PASSIVE_HUE: [number, number, number] = [0.85, 0.90, 1.0]
+export const PASSIVE_HUE: [number, number, number] = [0.85, 0.90, 1.0]
 
 type Offer = { weight: number; make: () => Card }
 
@@ -240,7 +261,7 @@ export function rollCards(
       },
     })
 
-    if (w.cdMs > 70) {
+    if (w.cdMs > 70 && !CONSTANT.has(w.key)) {
       offers.push({
         weight: 16,
         make: () => {
@@ -293,10 +314,10 @@ export function rollCards(
   /* ---- a new weapon ------------------------------------------------------ */
   if (build.weapons.length < MAX_WEAPONS) {
     const owned = new Set(build.weapons.map((w) => w.key))
-    const unlockAt: Record<WeaponKey, number> = {
+    const unlockAt: Record<Exclude<WeaponKey, ArcadeWeapon>, number> = {
       splinter: 0, halo: 0, arc: 0.4, pulse: 0.8, swarm: 1.4, spore: 2.4, lance: 3.4,
     }
-    for (const key of Object.keys(BASE) as WeaponKey[]) {
+    for (const key of Object.keys(unlockAt) as (keyof typeof unlockAt)[]) {
       if (owned.has(key)) continue
       if (minutes < unlockAt[key]) continue
       offers.push({
@@ -409,10 +430,10 @@ export function rollCards(
     {
       weight: 11,
       make: () => ({
-        id: "p-armor", kind: "passive", title: "PLATING", tag: "−2 DAMAGE TAKEN",
-        before: `${s.armor}`, after: `${s.armor + 2}`,
-        head: `${s.armor + 2}`, sub: "ARMOUR", rarity: 1, hue: PASSIVE_HUE,
-        apply: () => { s.armor += 2 },
+        id: "p-armor", kind: "passive", title: "PLATING", tag: "−10% DAMAGE",
+        before: `${s.armor}%`, after: `${s.armor + 10}%`,
+        head: `${s.armor + 10}%`, sub: "ARMOUR", rarity: 1, hue: PASSIVE_HUE,
+        apply: () => { s.armor += 10 },
       }),
     },
     {
@@ -425,7 +446,8 @@ export function rollCards(
       }),
     },
   ]
-  offers.push(...passives)
+  // PLATING is not dealt once it can turn away no more.
+  offers.push(...(s.armor < MAX_ARMOR ? passives : passives.filter((o) => o.make().id !== "p-armor")))
 
   if (s.hp < s.maxHp * 0.7) {
     offers.push({
@@ -478,6 +500,7 @@ function countNoun(k: WeaponKey, n: number): string {
   const one: Record<WeaponKey, string> = {
     splinter: "SHARD", halo: "BLADE", arc: "JUMP", pulse: "RING",
     swarm: "MOTE", lance: "BEAM", spore: "POD",
+    comet: "COMET", wake: "GLOW", splash: "DROP", chime: "RING",
   }
   return n === 1 ? one[k] : `${one[k]}S`
 }

@@ -10,6 +10,7 @@ import type { SiteConfig } from "./config.js";
 import { pageCopy, type CopyRoute } from "./page-copy.js";
 import { legalTitles, type LegalPage } from "./legal.js";
 import { fundingForPath, type FundingRoute } from "./funding.js";
+import { commandCopy, commandPath } from "./command.js";
 import { samples } from "./product.js";
 import { stateNames } from "./state-identity.js";
 import { arizonaOutline } from "./arizona-outline.js";
@@ -33,7 +34,6 @@ const fonts = [
     ),
   ),
 );
-const serif = "KaTeX_Main";
 // Vertical layout of the text column. The heading's inked bottom (baseline
 // plus descenders) must stay clear of the rule above the address.
 const headingTop = 262;
@@ -46,6 +46,8 @@ function headingInkBottom(size: number, lines: number) {
   return headingTop + size * 0.82 + (lines - 1) * size * lineGap + size * descent;
 }
 const sans = "KaTeX_SansSerif";
+/** A card's heading is set as the site sets its headlines: the sans, bold. */
+const bold = ' font-weight="bold"';
 const resvgOptions = {
   font: { fontFiles: fonts, loadSystemFonts: false, defaultFontFamily: sans },
 };
@@ -53,7 +55,8 @@ const resvgOptions = {
 type Art =
   | { kind: "problem"; sample: number }
   | { kind: "state"; state: string }
-  | { kind: "states"; states: string[] };
+  | { kind: "states"; states: string[] }
+  | { kind: "words"; lines: readonly string[] };
 export type CardSpec = {
   label: string;
   heading: string;
@@ -92,9 +95,11 @@ function headingFor(funding: FundingRoute) {
 export function cardSpec(route: string, config: SiteConfig): CardSpec {
   if(route===plansMeta.path) return {label:plansMeta.label,heading:plansMeta.title,path:route,art:{kind:"problem",sample:1}};
   const resource = resourceByPath.get(route);
-  if(resource) return {label:({hub:"Explore AMP",grade:"Math by grade",workbook:"Free math workbooks",lesson:"A lesson from AMP",comparison:"Compare math programs",video:"A video lesson from AMP"} as const)[resource.kind],heading:resource.title,path:route,art:{kind:"problem",sample:1}};
+  if(resource) return {label:resource.kind==="hub"?"Explore AMP":"Free math workbooks",heading:resource.title,path:route,art:{kind:"problem",sample:1}};
   const article = articleByPath.get(route);
   if (article) return { label: article.label.length>30?"Explore AMP":article.label, heading: article.title, path: route, art: { kind: "problem", sample: article.sample===2?1:(article.sample ?? 0) } };
+  if (route === commandPath)
+    return { label: commandCopy.label, heading: commandCopy.heading, path: route, art: { kind: "words", lines: commandCopy.cardLines } };
   const funding = fundingForPath(route, config);
   if (funding)
     return {
@@ -118,7 +123,13 @@ export function cardSpec(route: string, config: SiteConfig): CardSpec {
       emphasis: "emphasis" in copy ? copy.emphasis : undefined,
       path: route,
       art:
-        route === "/esa/" && states.length
+        route === "/" || route === "/apps/"
+          ? { kind: "words", lines: ["Mathematics", "Languages", "Manuals"] }
+          : route === "/corpan/"
+            ? { kind: "words", lines: ["Listen", "Read", "Speak", "Play"] }
+            : route === "/research/"
+              ? { kind: "words", lines: ["Registered", "Measured", "Published"] }
+            : route === "/esa/" && states.length
           ? { kind: "states", states }
           : {
               kind: "problem",
@@ -190,13 +201,14 @@ function wrap(
   family: string,
   size: number,
   maxWidth: number,
+  attrs = "",
 ): Word[][] {
   const lines: Word[][] = [];
   let line: Word[] = [];
   for (const word of words) {
     const candidate = [...line, word];
     const text = candidate.map((w) => w.text).join(" ");
-    if (line.length && textWidth(text, family, size, word.italic) > maxWidth) {
+    if (line.length && textWidth(text, family, size, false, attrs) > maxWidth) {
       lines.push(line);
       line = [word];
     } else line = candidate;
@@ -217,12 +229,12 @@ function fitHeading(spec: CardSpec, maxWidth: number) {
   const layout = (size: number) =>
     spec.emphasis
       ? [
-          ...wrap(words.filter((w) => !w.italic), serif, size, maxWidth),
-          ...wrap(words.filter((w) => w.italic), serif, size, maxWidth),
+          ...wrap(words.filter((w) => !w.italic), sans, size, maxWidth, bold),
+          ...wrap(words.filter((w) => w.italic), sans, size, maxWidth, bold),
         ]
-      : wrap(words, serif, size, maxWidth);
+      : wrap(words, sans, size, maxWidth, bold);
   const tooWide = (line: Word[], size: number) =>
-    textWidth(line.map((w) => w.text).join(" "), serif, size, line[0]!.italic) >
+    textWidth(line.map((w) => w.text).join(" "), sans, size, false, bold) >
     maxWidth;
   const minimum = 36;
   for (let size = 72; size >= minimum; size -= 4) {
@@ -248,7 +260,7 @@ function fitHeading(spec: CardSpec, maxWidth: number) {
   return { size, lines };
 }
 
-function headingSvg(spec: CardSpec, ink: string, emphasis: string) {
+function headingSvg(spec: CardSpec, ink: string) {
   const top = headingTop;
   const { size, lines } = fitHeading(spec, 540);
   const lineHeight = size * lineGap;
@@ -257,10 +269,10 @@ function headingSvg(spec: CardSpec, ink: string, emphasis: string) {
       const spans = line
         .map(
           (word, i) =>
-            `<tspan${word.italic ? ` font-style="italic" fill="${emphasis}"` : ""}>${i ? " " : ""}${escape(word.text)}</tspan>`,
+            `<tspan>${i ? " " : ""}${escape(word.text)}</tspan>`,
         )
         .join("");
-      return `<text x="72" y="${(top + size * 0.82 + index * lineHeight).toFixed(1)}" font-family="${serif}" font-size="${size}" fill="${ink}" letter-spacing="${(-size * 0.02).toFixed(2)}">${spans}</text>`;
+      return `<text class="heading" x="72" y="${(top + size * 0.82 + index * lineHeight).toFixed(1)}" font-family="${sans}"${bold} font-size="${size}" fill="${ink}" letter-spacing="${(-size * 0.03).toFixed(2)}">${spans}</text>`;
     })
     .join("");
 }
@@ -328,19 +340,29 @@ function gridPattern(t: (name: string) => string) {
   return `<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><path d="M28 0H0V28" fill="none" stroke="${t("--color-primary")}" stroke-opacity=".09" stroke-width="1.5"/></pattern>`;
 }
 
+/** A short ordered list of words, joined by a rule: a process, not a problem. */
+function wordsArt(lines: readonly string[], t: (name: string) => string, x: number, y: number, w: number, h: number) {
+  assertGlyphs(lines.join(""), sans);
+  const step = (h - 150) / Math.max(lines.length - 1, 1);
+  const top = y + 100;
+  return `
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="url(#grid)"/>
+    <path d="M${x + 64} ${top - 12}V${top - 12 + step * (lines.length - 1)}" stroke="${t("--color-primary")}" stroke-width="3" stroke-linecap="round"/>
+    ${lines.map((line, i) => `<circle cx="${x + 64}" cy="${top - 12 + step * i}" r="9" fill="${t("--color-surface-raised")}" stroke="${t("--color-primary")}" stroke-width="3"/><text x="${x + 100}" y="${top + step * i}" font-family="${sans}" font-weight="bold" font-size="40" letter-spacing="-1" fill="${t("--color-on-surface")}">${escape(line)}</text>`).join("")}`;
+}
 function stateArt(state: string, t: (name: string) => string, x: number, y: number, w: number, h: number) {
   const outline =
     state === "AR" ? arkansasOutline : state === "AZ" ? arizonaOutline : undefined;
   const name = stateNames[state] ?? state;
-  assertGlyphs(name.toUpperCase() + state, sans);
+  assertGlyphs(name + state, sans);
   const shape = outline
     ? `<svg x="${x + 60}" y="${y + 48}" width="${w - 120}" height="${h - 190}" viewBox="${outline.viewBox}" preserveAspectRatio="xMidYMid meet"><path d="${outline.path}" fill="${t("--color-secondary")}" stroke="${t("--color-primary")}" stroke-width="1.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`
     : `<text x="${x + w / 2}" y="${y + h / 2 + 30}" font-family="${sans}" font-weight="bold" font-size="190" letter-spacing="-10" fill="${t("--color-primary")}" text-anchor="middle">${escape(state)}</text>`;
   return `
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="url(#grid)"/>
     ${shape}
-    <text x="${x + 36}" y="${y + h - 44}" font-family="${sans}" font-weight="bold" font-size="20" letter-spacing="2.6" fill="${t("--color-muted-text")}">${escape(name.toUpperCase())}</text>
-    ${outline ? `<text x="${x + w - 36}" y="${y + h - 44}" font-family="${sans}" font-weight="bold" font-size="20" letter-spacing="2.6" fill="${t("--color-primary")}" text-anchor="end">${escape(state)}</text>` : ""}`;
+    <text x="${x + 36}" y="${y + h - 44}" font-family="${sans}" font-weight="bold" font-size="22" fill="${t("--color-muted-text")}">${escape(name)}</text>
+    ${outline ? `<text x="${x + w - 36}" y="${y + h - 44}" font-family="${sans}" font-weight="bold" font-size="22" fill="${t("--color-primary")}" text-anchor="end">${escape(state)}</text>` : ""}`;
 }
 
 function statesArt(states: string[], t: (name: string) => string, x: number, y: number, w: number, h: number) {
@@ -373,8 +395,8 @@ function statesArt(states: string[], t: (name: string) => string, x: number, y: 
 
 /** Eyebrow segments joined by drawn dots; the card fonts have no middle dot. */
 function labelSvg(label: string, t: (name: string) => string): string {
-  const attrs = ' font-weight="bold" letter-spacing="2.4"';
-  const segments = label.toUpperCase().split(/\s+·\s+/);
+  const attrs = ' font-weight="bold"';
+  const segments = label.split(/\s+·\s+/);
   let x = 96;
   const parts: string[] = [
     `<circle cx="78" cy="205" r="5" fill="${t("--color-primary")}"/>`,
@@ -415,7 +437,9 @@ export function cardSvg(spec: CardSpec, tokens: Map<string, string>, siteUrl?: s
       ? problemArt(spec.art.sample, t, panel.x, panel.y, panel.w, panel.h, tokens)
       : spec.art.kind === "state"
         ? stateArt(spec.art.state, t, panel.x, panel.y, panel.w, panel.h)
-        : statesArt(spec.art.states, t, panel.x, panel.y, panel.w, panel.h);
+        : spec.art.kind === "words"
+          ? wordsArt(spec.art.lines, t, panel.x, panel.y, panel.w, panel.h)
+          : statesArt(spec.art.states, t, panel.x, panel.y, panel.w, panel.h);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${cardWidth}" height="${cardHeight}" viewBox="0 0 ${cardWidth} ${cardHeight}">
   <defs>
     <filter id="lift" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="${t("--color-on-surface")}" flood-opacity=".10"/></filter>
@@ -424,7 +448,7 @@ export function cardSvg(spec: CardSpec, tokens: Map<string, string>, siteUrl?: s
   <rect width="${cardWidth}" height="${cardHeight}" fill="${t("--color-surface")}"/>
   <text x="72" y="118" font-family="${sans}" font-weight="bold" font-size="44" letter-spacing="-3" fill="${t("--color-on-surface")}">corpora<tspan fill="${t("--color-primary")}">.</tspan></text>
   ${labelSvg(spec.label, t)}
-  ${headingSvg(spec, t("--color-on-surface"), t("--color-primary"))}
+  ${headingSvg(spec, t("--color-on-surface"))}
   <path d="M72 ${ruleY}H160" stroke="${t("--color-primary")}" stroke-width="3" stroke-linecap="round"/>
   <text x="72" y="576" font-family="${sans}" font-size="22" fill="${t("--color-muted-text")}">${escape(address)}</text>
   <rect x="${panel.x}" y="${panel.y}" width="${panel.w}" height="${panel.h}" rx="28" fill="${t("--color-surface-raised")}" stroke="${t("--color-border")}" stroke-width="1.5" filter="url(#lift)"/>
@@ -439,7 +463,9 @@ export function cardAlt(spec: CardSpec) {
       ? `Sample AMP problem: ${samples[spec.art.sample]!.public.prompt}`
       : spec.art.kind === "state"
         ? `${stateNames[spec.art.state] ?? spec.art.state} state outline`
-        : `States with funding guidance: ${spec.art.states.join(", ")}`;
+        : spec.art.kind === "words"
+          ? spec.art.lines.join(", ")
+          : `States with funding guidance: ${spec.art.states.join(", ")}`;
   return `Corpora. ${spec.label}: ${heading} ${art}`;
 }
 

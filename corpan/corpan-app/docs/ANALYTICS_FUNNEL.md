@@ -6,7 +6,7 @@ instrumented.
 
 ## Privacy contract (non-negotiable)
 
-- **Anonymous + opt-in.** The only identifier is an in-memory **session UUID**
+- **Anonymous, on by default, with an opt-out.** The only identifier is an in-memory **session UUID**
   generated per app session by `@shared/analytics` (gone on reload). No account,
   no device ID, no install ID, no IP storage. (A separate persistent anon
   `subjectId` exists for IAP/entitlement verification only — it is **not** sent
@@ -20,7 +20,7 @@ instrumented.
   Values are string / number / boolean only — no free text, no high-cardinality
   identifiers.
 
-## Architecture (audited)
+## Architecture
 
 Analytics are **anonymous-aggregate telemetry**, not purely on-device. Every
 tracked event flows through the single chokepoint `emit()` in
@@ -32,17 +32,12 @@ safe-by-construction, never throws):
    `https://d1xp3xghrx3jfa.cloudfront.net/v1/events`
    (`aws_cloudfront_distribution.analytics` in terraform). `credentials: "omit"`,
    `keepalive` fetch (CORS-safe from the Tauri `corpan-pack://` origin), flushed
-   on a 30s timer / batch threshold / `pagehide`.
-2. `recordLocalEvent()` → durable IndexedDB ring buffer (quota-safe). A
-   belt-and-suspenders `syncLocalEvents()` reconcile re-uploads anything the live
-   path dropped.
+   on a timer, at a batch threshold and on `pagehide`.
+2. `recordLocalEvent()` → an IndexedDB ring buffer. `syncLocalEvents()` uploads
+   it at the next start, so an event the live path delivered can arrive twice.
 
 Events carry a `reader_id` (`"corpan-app"` for the host; reader packs use their
 own) so host + pack events coexist without collision.
-
-> The repo `CLAUDE.md` line "on-device analytics only" is outdated — the real
-> architecture is anonymous-aggregate with an opt-in consent gate. The privacy
-> *promise* (anonymous, no accounts/IDs, opt-out) holds.
 
 ## Funnel taxonomy
 

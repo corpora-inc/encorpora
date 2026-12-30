@@ -1,0 +1,376 @@
+{
+  "id": "fd-equivalent-logic--micro",
+  "title": "Do these rules agree?",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.6, -3.0, 10.0, 3.0],
+        "points": {
+          "c1BL": [-1.0, -1.4], "c1BR": [1.0, -1.4], "c1TR": [1.0, 1.4], "c1TL": [-1.0, 1.4], "c1C": [0, 0],
+          "c2BL": [1.8, -1.4], "c2BR": [3.8, -1.4], "c2TR": [3.8, 1.4], "c2TL": [1.8, 1.4], "c2C": [2.8, 0],
+          "c3BL": [4.6, -1.4], "c3BR": [6.6, -1.4], "c3TR": [6.6, 1.4], "c3TL": [4.6, 1.4], "c3C": [5.6, 0],
+          "c4BL": [7.4, -1.4], "c4BR": [9.4, -1.4], "c4TR": [9.4, 1.4], "c4TL": [7.4, 1.4], "c4C": [8.4, 0],
+          "u1": [0, 2.15], "u2": [2.8, 2.15], "u3": [5.6, 2.15], "u4": [8.4, 2.15],
+          "d1": [0, -2.2], "d2": [2.8, -2.2], "d3": [5.6, -2.2], "d4": [8.4, -2.2]
+        },
+        "parts": [
+          { "id": "c1", "poly": ["c1BL", "c1BR", "c1TR", "c1TL"], "fill": "warm-fill", "ink": "warm", "solid": true, "start": true, "group": "C1" },
+          { "id": "c1s", "label": "\\bigstar", "at": "c1C", "dir": "c", "size": "xl", "ink": "gold", "start": true, "group": "C1" },
+          { "id": "c2", "poly": ["c2BL", "c2BR", "c2TR", "c2TL"], "fill": "warm-fill", "ink": "warm", "solid": true, "start": true, "group": "C2" },
+          { "id": "c3", "poly": ["c3BL", "c3BR", "c3TR", "c3TL"], "fill": "paper", "ink": "muted", "solid": true, "start": true, "group": "C3" },
+          { "id": "c3s", "label": "\\bigstar", "at": "c3C", "dir": "c", "size": "xl", "ink": "gold", "start": true, "group": "C3" },
+          { "id": "c4", "poly": ["c4BL", "c4BR", "c4TR", "c4TL"], "fill": "paper", "ink": "muted", "solid": true, "start": true, "group": "C4" },
+          { "id": "r1", "label": "[6]", "at": "u1", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "r2", "label": "[1]", "at": "u2", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "r3", "label": "[2]", "at": "u3", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "r4", "label": "[9]", "at": "u4", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "v1", "label": "\\mathrm{TT}", "at": "d1", "dir": "c", "size": "l", "start": true },
+          { "id": "v2", "label": "\\mathrm{TF}", "at": "d2", "dir": "c", "size": "l", "start": true },
+          { "id": "v3", "label": "\\mathrm{FT}", "at": "d3", "dir": "c", "size": "l", "start": true },
+          { "id": "v4", "label": "\\mathrm{FF}", "at": "d4", "dir": "c", "size": "l", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Do these two logic rules say the same thing? Find every row where they disagree: one rule true, the other false.",
+          "pause": 0.8,
+          "do": [
+            { "do": "problem", "text": "[6] TT · [1] TF · [2] FT · [9] FF. Where do $\\neg(P \\lor Q)$ and $\\neg P \\lor \\neg Q$ disagree? Enter the row digits, or 0 for none." },
+            { "do": "highlight", "target": ["r1", "r2", "r3", "r4"], "at": "row" },
+            { "do": "highlight", "target": ["v1", "v2", "v3", "v4"], "at": "row" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Give the letters a meaning. *P*: the card is red. *Q*: the card has a star.",
+          "pause": 0.4,
+          "do": [
+            { "do": "text", "text": "$P$: the card is red. $Q$: it has a star.", "at": "meaning" },
+            { "do": "highlight", "target": ["c1", "c2"], "ink": "own", "at": "red", "until": "Q" },
+            { "do": "highlight", "target": ["c1s", "c3s"], "at": "star" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This hook sign means not. The V sign means or: at least one is true, maybe both.",
+          "pause": 0.4,
+          "do": [
+            { "do": "text", "text": "$\\neg$ means not.", "at": "hook" },
+            { "do": "text", "text": "$\\lor$ means or: at least one, maybe both.", "at": "sign", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bracket numbers are row labels. Each row gives *P*, then *Q*: *T* for true, *F* for false. True, true: a red card with a star. True, false: plain red. False, true: white with a star. False, false: plain white. No other card exists.",
+          "pause": 1.0,
+          "do": [
+            { "do": "highlight", "target": ["r1", "r2", "r3", "r4"], "at": "Bracket", "until": "gives" },
+            { "do": "highlight", "target": ["v1", "v2", "v3", "v4"], "at": "gives", "until": "card" },
+            { "do": "highlight", "target": "c1", "ink": "accent", "at": "card", "until": "plain" },
+            { "do": "highlight", "target": "v1", "at": "card", "until": "plain" },
+            { "do": "highlight", "target": "c2", "ink": "accent", "at": "plain", "until": "white" },
+            { "do": "highlight", "target": "v2", "at": "plain", "until": "white" },
+            { "do": "highlight", "target": "c3", "ink": "accent", "at": "white", "until": "plain", "untilNth": 2 },
+            { "do": "highlight", "target": "v3", "at": "white", "until": "plain", "untilNth": 2 },
+            { "do": "highlight", "target": "c4", "ink": "accent", "at": "plain", "nth": 2, "until": "No" },
+            { "do": "highlight", "target": "v4", "at": "plain", "nth": 2, "until": "No" },
+            { "do": "highlight", "target": ["c1", "c2", "c3", "c4"], "ink": "own", "at": "No" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-5.4, -4.8, 8.6, 9.9],
+        "points": {
+          "bd1": [1.3, -4.55], "bd2": [5.9, -4.55], "bd3": [5.9, 7.62], "bd4": [1.3, 7.62],
+          "a1BL": [-0.8, 5.35], "a1BR": [0.8, 5.35], "a1TR": [0.8, 7.45], "a1TL": [-0.8, 7.45], "a1C": [0, 6.4],
+          "a2BL": [1.6, 5.35], "a2BR": [3.2, 5.35], "a2TR": [3.2, 7.45], "a2TL": [1.6, 7.45], "a2C": [2.4, 6.4],
+          "a3BL": [4.0, 5.35], "a3BR": [5.6, 5.35], "a3TR": [5.6, 7.45], "a3TL": [4.0, 7.45], "a3C": [4.8, 6.4],
+          "a4BL": [6.4, 5.35], "a4BR": [8.0, 5.35], "a4TR": [8.0, 7.45], "a4TL": [6.4, 7.45], "a4C": [7.2, 6.4],
+          "b1BL": [-0.8, -1.45], "b1BR": [0.8, -1.45], "b1TR": [0.8, 0.65], "b1TL": [-0.8, 0.65], "b1C": [0, -0.4],
+          "b2BL": [1.6, -1.45], "b2BR": [3.2, -1.45], "b2TR": [3.2, 0.65], "b2TL": [1.6, 0.65], "b2C": [2.4, -0.4],
+          "b3BL": [4.0, -1.45], "b3BR": [5.6, -1.45], "b3TR": [5.6, 0.65], "b3TL": [4.0, 0.65], "b3C": [4.8, -0.4],
+          "b4BL": [6.4, -1.45], "b4BR": [8.0, -1.45], "b4TR": [8.0, 0.65], "b4TL": [6.4, 0.65], "b4C": [7.2, -0.4],
+          "T1": [0, 8.35], "T2": [2.4, 8.35], "T3": [4.8, 8.35], "T4": [7.2, 8.35],
+          "N1": [0, 9.05], "N2": [2.4, 9.05], "N3": [4.8, 9.05], "N4": [7.2, 9.05],
+          "GA": [-1.35, 5.0], "GB": [-1.35, -1.8],
+          "gA0": [-1.1, 5.0], "gA1": [8.3, 5.0], "gB0": [-1.1, -1.8], "gB1": [8.3, -1.8],
+          "kA1L": [-0.95, 5.0], "kA1R": [0.95, 5.0], "kA2L": [1.45, 5.0], "kA2R": [3.35, 5.0],
+          "kA3L": [3.85, 5.0], "kA3R": [5.75, 5.0], "kA4L": [6.25, 5.0], "kA4R": [8.15, 5.0],
+          "kB1L": [-0.95, -1.8], "kB1R": [0.95, -1.8], "kB2L": [1.45, -1.8], "kB2R": [3.35, -1.8],
+          "kB3L": [3.85, -1.8], "kB3R": [5.75, -1.8], "kB4L": [6.25, -1.8], "kB4R": [8.15, -1.8]
+        },
+        "parts": [
+          { "id": "band", "poly": ["bd1", "bd2", "bd3", "bd4"], "fill": "none", "ink": "gold", "w": 5 },
+          { "id": "barA", "seg": ["gA0", "gA1"], "ink": "muted", "w": 6, "start": true },
+          { "id": "barB", "seg": ["gB0", "gB1"], "ink": "muted", "w": 6, "start": true },
+          { "id": "gateA", "label": "\\neg(P\\lor Q)", "at": "GA", "dir": "w", "size": "l" },
+          { "id": "gateB", "label": "\\neg P\\lor\\neg Q", "at": "GB", "dir": "w", "size": "l" },
+          { "id": "n1", "label": "[6]", "at": "N1", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "n2", "label": "[1]", "at": "N2", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "n3", "label": "[2]", "at": "N3", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "n4", "label": "[9]", "at": "N4", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "t1", "label": "\\mathrm{TT}", "at": "T1", "dir": "c", "size": "m", "start": true },
+          { "id": "t2", "label": "\\mathrm{TF}", "at": "T2", "dir": "c", "size": "m", "start": true },
+          { "id": "t3", "label": "\\mathrm{FT}", "at": "T3", "dir": "c", "size": "m", "start": true },
+          { "id": "t4", "label": "\\mathrm{FF}", "at": "T4", "dir": "c", "size": "m", "start": true },
+          { "id": "a1", "poly": ["a1BL", "a1BR", "a1TR", "a1TL"], "fill": "warm-fill", "ink": "warm", "solid": true, "start": true, "group": "A1" },
+          { "id": "a1s", "label": "\\bigstar", "at": "a1C", "dir": "c", "size": "l", "ink": "gold", "flies": true, "start": true, "group": "A1" },
+          { "id": "a2", "poly": ["a2BL", "a2BR", "a2TR", "a2TL"], "fill": "warm-fill", "ink": "warm", "solid": true, "start": true, "group": "A2" },
+          { "id": "a3", "poly": ["a3BL", "a3BR", "a3TR", "a3TL"], "fill": "paper", "ink": "muted", "solid": true, "start": true, "group": "A3" },
+          { "id": "a3s", "label": "\\bigstar", "at": "a3C", "dir": "c", "size": "l", "ink": "gold", "flies": true, "start": true, "group": "A3" },
+          { "id": "a4", "poly": ["a4BL", "a4BR", "a4TR", "a4TL"], "fill": "paper", "ink": "muted", "solid": true, "start": true, "group": "A4" },
+          { "id": "b1", "poly": ["b1BL", "b1BR", "b1TR", "b1TL"], "fill": "warm-fill", "ink": "warm", "solid": true, "start": true, "group": "B1" },
+          { "id": "b1s", "label": "\\bigstar", "at": "b1C", "dir": "c", "size": "l", "ink": "gold", "flies": true, "start": true, "group": "B1" },
+          { "id": "b2", "poly": ["b2BL", "b2BR", "b2TR", "b2TL"], "fill": "warm-fill", "ink": "warm", "solid": true, "start": true, "group": "B2" },
+          { "id": "b3", "poly": ["b3BL", "b3BR", "b3TR", "b3TL"], "fill": "paper", "ink": "muted", "solid": true, "start": true, "group": "B3" },
+          { "id": "b3s", "label": "\\bigstar", "at": "b3C", "dir": "c", "size": "l", "ink": "gold", "flies": true, "start": true, "group": "B3" },
+          { "id": "b4", "poly": ["b4BL", "b4BR", "b4TR", "b4TL"], "fill": "paper", "ink": "muted", "solid": true, "start": true, "group": "B4" },
+          { "id": "kA1", "seg": ["kA1L", "kA1R"], "ink": "warm", "w": 10 },
+          { "id": "kA2", "seg": ["kA2L", "kA2R"], "ink": "warm", "w": 10 },
+          { "id": "kA3", "seg": ["kA3L", "kA3R"], "ink": "warm", "w": 10 },
+          { "id": "kA4", "seg": ["kA4L", "kA4R"], "ink": "warm", "w": 10 },
+          { "id": "kB1", "seg": ["kB1L", "kB1R"], "ink": "warm", "w": 10 },
+          { "id": "kB2", "seg": ["kB2L", "kB2R"], "ink": "warm", "w": 10 },
+          { "id": "kB3", "seg": ["kB3L", "kB3R"], "ink": "warm", "w": 10 },
+          { "id": "kB4", "seg": ["kB4L", "kB4R"], "ink": "warm", "w": 10 }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Picture each rule as a gate, and send the same four cards up to both. A card goes through when the rule is true for it. It is stopped when the rule is false.",
+          "pause": 0.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "\\neg(P\\lor Q)\\quad\\text{vs.}\\quad\\neg P\\lor\\neg Q", "label": "Where do they disagree?" },
+            { "do": "highlight", "target": ["barA", "barB"], "at": "gate", "until": "send" },
+            { "do": "text", "text": "Through: true.  Stopped: false.", "at": "through" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top gate says: it is not true that the card is red or starred. Either feature stops a card.",
+          "pause": 0.4,
+          "do": [
+            { "do": "show", "target": "gateA", "at": "top" },
+            { "do": "text", "text": "Top: not (red or starred).", "at": "not" },
+            { "do": "highlight", "target": "barA", "at": "Either", "until": "stops" },
+            { "do": "highlight", "target": ["a1", "a2", "a3"], "ink": "own", "at": "stops" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The red star is stopped. Plain red is stopped. The white star is stopped. Only plain white walks through.",
+          "pause": 1.0,
+          "do": [
+            { "do": "draw", "target": "kA1", "at": "stopped" },
+            { "do": "dim", "target": "A1", "at": "stopped" },
+            { "do": "draw", "target": "kA2", "at": "stopped", "nth": 2 },
+            { "do": "dim", "target": "A2", "at": "stopped", "nth": 2 },
+            { "do": "draw", "target": "kA3", "at": "stopped", "nth": 3 },
+            { "do": "dim", "target": "A3", "at": "stopped", "nth": 3 },
+            { "do": "move", "points": { "a4BL": [6.4, 2.55], "a4BR": [8.0, 2.55], "a4TR": [8.0, 4.65], "a4TL": [6.4, 4.65], "a4C": [7.2, 3.6] }, "at": "walks", "dur": 1.2 },
+            { "do": "write", "tex": "\\neg(P\\lor Q)\\colon\\ \\mathrm{F\\;F\\;F\\;T}", "fresh": true, "at": "through" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bottom gate says: not red, or not starred. One missing feature is enough to pass.",
+          "pause": 0.4,
+          "do": [
+            { "do": "show", "target": "gateB", "at": "bottom" },
+            { "do": "text", "text": "Bottom: (not red) or (not starred).", "at": "not" },
+            { "do": "highlight", "target": "barB", "at": "not", "nth": 2, "until": "missing" },
+            { "do": "highlight", "target": ["b2", "b3", "b4"], "ink": "own", "at": "missing" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Plain red has no star, so it goes through. The white star is not red, so it goes through. Plain white goes through. Only the red star is stopped.",
+          "pause": 1.0,
+          "do": [
+            { "do": "move", "points": { "b2BL": [1.6, -4.25], "b2BR": [3.2, -4.25], "b2TR": [3.2, -2.15], "b2TL": [1.6, -2.15], "b2C": [2.4, -3.2] }, "at": "goes", "dur": 1.2 },
+            { "do": "move", "points": { "b3BL": [4.0, -4.25], "b3BR": [5.6, -4.25], "b3TR": [5.6, -2.15], "b3TL": [4.0, -2.15], "b3C": [4.8, -3.2] }, "at": "goes", "nth": 2, "dur": 1.2 },
+            { "do": "move", "points": { "b4BL": [6.4, -4.25], "b4BR": [8.0, -4.25], "b4TR": [8.0, -2.15], "b4TL": [6.4, -2.15], "b4C": [7.2, -3.2] }, "at": "goes", "nth": 3, "dur": 1.2 },
+            { "do": "draw", "target": "kB1", "at": "stopped" },
+            { "do": "dim", "target": "B1", "at": "stopped" },
+            { "do": "write", "tex": "\\neg P\\lor\\neg Q\\colon\\ \\mathrm{F\\;T\\;T\\;T}", "fresh": true, "at": "stopped" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare card above card. The red star is stopped at both gates. Plain white passes both.",
+          "pause": 0.5,
+          "do": [
+            { "do": "highlight", "target": ["kA1", "kB1"], "at": "red", "until": "Plain" },
+            { "do": "highlight", "target": ["t1"], "at": "red", "until": "Plain" },
+            { "do": "highlight", "target": ["a4", "b4"], "at": "Plain" },
+            { "do": "highlight", "target": ["t4"], "at": "Plain" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But plain red and the white star are stopped at the top, and pass at the bottom. Those two cards tell the rules apart.",
+          "pause": 0.8,
+          "do": [
+            { "do": "draw", "target": "band", "at": "plain" },
+            { "do": "highlight", "target": ["kA2", "kA3"], "ink": "own", "at": "top", "until": "bottom" },
+            { "do": "highlight", "target": ["b2", "b3"], "ink": "own", "at": "bottom", "until": "Those" },
+            { "do": "highlight", "target": ["t2", "t3"], "at": "apart" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Their row labels are one and two. Enter one, two: twelve.",
+          "pause": 2.0,
+          "do": [
+            { "do": "highlight", "target": ["n2", "n3"], "at": "labels", "hold": "shot" },
+            { "do": "answer", "tex": "12", "at": "twelve" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the top gate means not red and not starred: both missing. The bottom gate needs only one missing. To remember: push the not inside, and or flips to and.",
+          "pause": 1.5,
+          "do": [
+            { "do": "highlight", "target": "gateA", "at": "top", "until": "bottom" },
+            { "do": "write", "tex": "\\neg(P\\lor Q)\\equiv\\neg P\\land\\neg Q", "fresh": true, "at": "means" },
+            { "do": "highlight", "target": "gateB", "at": "bottom", "until": "remember" },
+            { "do": "text", "text": "Push the $\\neg$ inside: $\\lor$ flips to $\\land$ (and).", "at": "remember" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-5.4, -4.8, 8.6, 9.9],
+        "points": {
+          "bd1": [1.3, -4.55], "bd2": [3.5, -4.55], "bd3": [3.5, 7.62], "bd4": [1.3, 7.62],
+          "a1BL": [-0.8, 5.35], "a1BR": [0.8, 5.35], "a1TR": [0.8, 7.45], "a1TL": [-0.8, 7.45], "a1C": [0, 6.4],
+          "a2BL": [1.6, 5.35], "a2BR": [3.2, 5.35], "a2TR": [3.2, 7.45], "a2TL": [1.6, 7.45], "a2C": [2.4, 6.4],
+          "a3BL": [4.0, 5.35], "a3BR": [5.6, 5.35], "a3TR": [5.6, 7.45], "a3TL": [4.0, 7.45], "a3C": [4.8, 6.4],
+          "a4BL": [6.4, 5.35], "a4BR": [8.0, 5.35], "a4TR": [8.0, 7.45], "a4TL": [6.4, 7.45], "a4C": [7.2, 6.4],
+          "b1BL": [-0.8, -1.45], "b1BR": [0.8, -1.45], "b1TR": [0.8, 0.65], "b1TL": [-0.8, 0.65], "b1C": [0, -0.4],
+          "b2BL": [1.6, -1.45], "b2BR": [3.2, -1.45], "b2TR": [3.2, 0.65], "b2TL": [1.6, 0.65], "b2C": [2.4, -0.4],
+          "b3BL": [4.0, -1.45], "b3BR": [5.6, -1.45], "b3TR": [5.6, 0.65], "b3TL": [4.0, 0.65], "b3C": [4.8, -0.4],
+          "b4BL": [6.4, -1.45], "b4BR": [8.0, -1.45], "b4TR": [8.0, 0.65], "b4TL": [6.4, 0.65], "b4C": [7.2, -0.4],
+          "T1": [0, 8.35], "T2": [2.4, 8.35], "T3": [4.8, 8.35], "T4": [7.2, 8.35],
+          "N1": [0, 9.05], "N2": [2.4, 9.05], "N3": [4.8, 9.05], "N4": [7.2, 9.05],
+          "GA": [-1.35, 5.0], "GB": [-1.35, -1.8],
+          "gA0": [-1.1, 5.0], "gA1": [8.3, 5.0], "gB0": [-1.1, -1.8], "gB1": [8.3, -1.8],
+          "kA2L": [1.45, 5.0], "kA2R": [3.35, 5.0], "kB2L": [1.45, -1.8], "kB2R": [3.35, -1.8]
+        },
+        "parts": [
+          { "id": "band", "poly": ["bd1", "bd2", "bd3", "bd4"], "fill": "none", "ink": "gold", "w": 5 },
+          { "id": "barA", "seg": ["gA0", "gA1"], "ink": "muted", "w": 6, "start": true },
+          { "id": "barB", "seg": ["gB0", "gB1"], "ink": "muted", "w": 6, "start": true },
+          { "id": "gateA", "label": "P\\to Q", "at": "GA", "dir": "w", "size": "l" },
+          { "id": "gateB", "label": "\\neg P\\lor Q", "at": "GB", "dir": "w", "size": "l" },
+          { "id": "n1", "label": "[3]", "at": "N1", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "n2", "label": "[5]", "at": "N2", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "n3", "label": "[7]", "at": "N3", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "n4", "label": "[8]", "at": "N4", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "t1", "label": "\\mathrm{TT}", "at": "T1", "dir": "c", "size": "m", "start": true },
+          { "id": "t2", "label": "\\mathrm{TF}", "at": "T2", "dir": "c", "size": "m", "start": true },
+          { "id": "t3", "label": "\\mathrm{FT}", "at": "T3", "dir": "c", "size": "m", "start": true },
+          { "id": "t4", "label": "\\mathrm{FF}", "at": "T4", "dir": "c", "size": "m", "start": true },
+          { "id": "a1", "poly": ["a1BL", "a1BR", "a1TR", "a1TL"], "fill": "warm-fill", "ink": "warm", "solid": true, "start": true, "group": "A1" },
+          { "id": "a1s", "label": "\\bigstar", "at": "a1C", "dir": "c", "size": "l", "ink": "gold", "flies": true, "start": true, "group": "A1" },
+          { "id": "a2", "poly": ["a2BL", "a2BR", "a2TR", "a2TL"], "fill": "warm-fill", "ink": "warm", "solid": true, "start": true, "group": "A2" },
+          { "id": "a3", "poly": ["a3BL", "a3BR", "a3TR", "a3TL"], "fill": "paper", "ink": "muted", "solid": true, "start": true, "group": "A3" },
+          { "id": "a3s", "label": "\\bigstar", "at": "a3C", "dir": "c", "size": "l", "ink": "gold", "flies": true, "start": true, "group": "A3" },
+          { "id": "a4", "poly": ["a4BL", "a4BR", "a4TR", "a4TL"], "fill": "paper", "ink": "muted", "solid": true, "start": true, "group": "A4" },
+          { "id": "b1", "poly": ["b1BL", "b1BR", "b1TR", "b1TL"], "fill": "warm-fill", "ink": "warm", "solid": true, "start": true, "group": "B1" },
+          { "id": "b1s", "label": "\\bigstar", "at": "b1C", "dir": "c", "size": "l", "ink": "gold", "flies": true, "start": true, "group": "B1" },
+          { "id": "b2", "poly": ["b2BL", "b2BR", "b2TR", "b2TL"], "fill": "warm-fill", "ink": "warm", "solid": true, "start": true, "group": "B2" },
+          { "id": "b3", "poly": ["b3BL", "b3BR", "b3TR", "b3TL"], "fill": "paper", "ink": "muted", "solid": true, "start": true, "group": "B3" },
+          { "id": "b3s", "label": "\\bigstar", "at": "b3C", "dir": "c", "size": "l", "ink": "gold", "flies": true, "start": true, "group": "B3" },
+          { "id": "b4", "poly": ["b4BL", "b4BR", "b4TR", "b4TL"], "fill": "paper", "ink": "muted", "solid": true, "start": true, "group": "B4" },
+          { "id": "kA2", "seg": ["kA2L", "kA2R"], "ink": "warm", "w": 10 },
+          { "id": "kB2", "seg": ["kB2L", "kB2R"], "ink": "warm", "w": 10 }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Same question, new rules, new row labels. *P* arrow *Q* is an implication: if the card is red, then it has a star. A promise about red cards.",
+          "pause": 0.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "P\\to Q\\quad\\text{vs.}\\quad\\neg P\\lor Q", "label": "Where do they disagree?" },
+            { "do": "highlight", "target": ["n1", "n2", "n3", "n4"], "at": "labels", "until": "arrow" },
+            { "do": "show", "target": "gateA", "at": "arrow" },
+            { "do": "text", "text": "$P\\to Q$: if red, then a star.", "at": "if" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Which card breaks the promise?",
+          "pause": 1.5,
+          "do": [
+            { "do": "highlight", "target": ["a1", "a2", "a3", "a4"], "at": "breaks" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only plain red: red, but no star. The red star keeps the promise. White cards cannot break a promise about red cards, so both pass.",
+          "pause": 1.0,
+          "do": [
+            { "do": "draw", "target": "kA2", "at": "Only" },
+            { "do": "dim", "target": "A2", "at": "Only" },
+            { "do": "move", "points": { "a1BL": [-0.8, 2.55], "a1BR": [0.8, 2.55], "a1TR": [0.8, 4.65], "a1TL": [-0.8, 4.65], "a1C": [0, 3.6] }, "at": "keeps", "dur": 1.2 },
+            { "do": "move", "points": { "a3BL": [4.0, 2.55], "a3BR": [5.6, 2.55], "a3TR": [5.6, 4.65], "a3TL": [4.0, 4.65], "a3C": [4.8, 3.6] }, "at": "both", "dur": 1.2 },
+            { "do": "move", "points": { "a4BL": [6.4, 2.55], "a4BR": [8.0, 2.55], "a4TR": [8.0, 4.65], "a4TL": [6.4, 4.65], "a4C": [7.2, 3.6] }, "at": "both", "dur": 1.2 },
+            { "do": "write", "tex": "P\\to Q\\colon\\ \\mathrm{T\\;F\\;T\\;T}", "fresh": true, "at": "pass" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bottom gate says: not red, or starred. Plain red is neither, so it is stopped. Every other card goes through.",
+          "pause": 1.0,
+          "do": [
+            { "do": "show", "target": "gateB", "at": "bottom" },
+            { "do": "text", "text": "Bottom: (not red) or starred.", "at": "not" },
+            { "do": "draw", "target": "kB2", "at": "stopped" },
+            { "do": "dim", "target": "B2", "at": "stopped" },
+            { "do": "move", "points": { "b1BL": [-0.8, -4.25], "b1BR": [0.8, -4.25], "b1TR": [0.8, -2.15], "b1TL": [-0.8, -2.15], "b1C": [0, -3.2] }, "at": "Every", "dur": 1.2 },
+            { "do": "move", "points": { "b3BL": [4.0, -4.25], "b3BR": [5.6, -4.25], "b3TR": [5.6, -2.15], "b3TL": [4.0, -2.15], "b3C": [4.8, -3.2] }, "at": "Every", "dur": 1.2 },
+            { "do": "move", "points": { "b4BL": [6.4, -4.25], "b4BR": [8.0, -4.25], "b4TR": [8.0, -2.15], "b4TL": [6.4, -2.15], "b4C": [7.2, -3.2] }, "at": "Every", "dur": 1.2 },
+            { "do": "write", "tex": "\\neg P\\lor Q\\colon\\ \\mathrm{T\\;F\\;T\\;T}", "fresh": true, "at": "through" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same one card is stopped at both gates, so no row disagrees. Enter zero, for none.",
+          "pause": 2.0,
+          "do": [
+            { "do": "draw", "target": "band", "at": "same" },
+            { "do": "answer", "tex": "0", "at": "zero" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These rules are equivalent: they agree on every row. An if is an or in disguise.",
+          "pause": 1.0,
+          "do": [
+            { "do": "write", "tex": "P\\to Q\\ \\equiv\\ \\neg P\\lor Q", "fresh": true, "at": "equivalent" },
+            { "do": "text", "text": "Same on every row.", "at": "agree" },
+            { "do": "highlight", "target": ["gateA", "gateB"], "at": "disguise" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To test two rules, send all four cards through both. If the same cards get through, it is the same rule.",
+          "pause": 2.5,
+          "do": [
+            { "do": "text", "text": "Same cards through, same rule.", "at": "same" }
+          ]
+        }
+      ]
+    }
+  ]
+}

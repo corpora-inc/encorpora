@@ -4,6 +4,8 @@ import { secureChromium } from "../browser-security.mjs";
  * at 390 and 1280 px, and measures every visible text node against its
  * effective background (axe color-contrast plus a direct measurement, with
  * hover/active/focus forced on every control through the DevTools protocol).
+ * Axe's other WCAG 2.2 A and AA rules run on the same screens; what the
+ * report already records as open (accessibility-known.ts) passes.
  *
  *   npx tsx scripts/verify-contrast.ts  report only (artifacts/contrast/)
  *   npm run test:contrast               fail on any violation
@@ -25,13 +27,14 @@ import { registerFamilyRoutes } from "../src/family/routes.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { FIRST_RESULT_ANSWERS } from "../src/learning/first-result";
 import { migrate } from "./migrate";
-import { openMenu, practiceHere } from "./ui-controls";
+import { fieldButton, openMenu, practiceHere } from "./ui-controls";
 import { openTopicLesson, startTopic } from "./ui-practice";
 import {
   assertContrastCoverage,
   contrastPartition,
 } from "./contrast-partition";
 import { openHome } from "./launcher";
+import { isKnownAxeFinding } from "./accessibility-known";
 
 const pairs = contrastPartition(process.argv.slice(2));
 const url = process.env.AMP_TEST_DATABASE_URL;
@@ -288,10 +291,24 @@ async function record(
     await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
   }
   const axe = await new AxeBuilder({ page })
-    .withRules(["color-contrast"])
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
   for (const v of axe.violations)
     for (const node of v.nodes) {
+      if (v.id !== "color-contrast") {
+        if (!isKnownAxeFinding(v.id, node.html))
+          push("axe", [
+            {
+              target: `${v.id}: ${String(node.target[0])}`,
+              text: node.html.slice(0, 160),
+              ratio: 0,
+              required: 0,
+              fg: "",
+              bg: "",
+            },
+          ]);
+        continue;
+      }
       const data = node.any[0]?.data as
         | {
             contrastRatio?: number;
@@ -434,7 +451,7 @@ async function sweep(browser: Browser, theme: "light" | "dark", width: number) {
   ] as const) {
     await step(state, async () => {
       await page.goto(`${origin}/design/specimen/${specimen}`);
-      const field = page.getByRole("button", { name: label, exact: true });
+      const field = fieldButton(page, label);
       await field.focus();
       await page.keyboard.press("ArrowDown");
       await page.getByRole("listbox", { name: label, exact: true }).waitFor();

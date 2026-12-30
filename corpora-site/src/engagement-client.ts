@@ -12,12 +12,17 @@ const script = document.querySelector<HTMLScriptElement>(
   "script[data-engagement-endpoint]",
 );
 const privacy = navigator as Navigator & { globalPrivacyControl?: boolean };
-if (
-  script?.dataset.engagementEndpoint &&
-  !privacy.globalPrivacyControl &&
-  navigator.doNotTrack !== "1"
-) {
-  const google = createGoogleAnalytics({sitePages:__AMP_SITE_PAGES__});
+// The tab came from the children's games (from-games.ts).
+const fromGames = () =>
+  (window as Window & { fromGames?: () => boolean }).fromGames?.() === true;
+const optedOut = () =>
+  privacy.globalPrivacyControl || navigator.doNotTrack === "1" || fromGames();
+if (script?.dataset.engagementEndpoint && !optedOut()) {
+  const google = createGoogleAnalytics({sitePages:__AMP_SITE_PAGES__,blocked:fromGames});
+  // Back to a page opened before the games: the browser restores it running.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && fromGames()) google.navigate();
+  });
   google.navigate();
   const endpoint = script.dataset.engagementEndpoint;
   const deliver = createMarketingDelivery();
@@ -58,7 +63,7 @@ if (
   const flush = (unloading = false) => {
     if (timer) clearTimeout(timer);
     timer = undefined;
-    if (privacy.globalPrivacyControl || navigator.doNotTrack === "1") {
+    if (optedOut()) {
       pending = [];
       return;
     }
@@ -107,7 +112,7 @@ if (
     }
   };
   const send = (event: string, props: object) => {
-    if (privacy.globalPrivacyControl || navigator.doNotTrack === "1") return;
+    if (optedOut()) return;
     pending = pending.filter((e) => Date.now() - e.at < 86400000).slice(-24);
     pending.push({
       event,
@@ -202,10 +207,5 @@ if (
         screen,
       });
     });
-  for (const video of Array.from(document.querySelectorAll<HTMLVideoElement>("video[data-lesson-video]"))) {
-    let started=false, completed=false;
-    video.addEventListener("play",()=>{ if(started) return; started=true; google.event("video_play"); send("site_action",{eventId:crypto.randomUUID(),action:"video_play",screen}); });
-    video.addEventListener("ended",()=>{ if(completed) return; completed=true; google.event("video_complete"); send("site_action",{eventId:crypto.randomUUID(),action:"video_complete",screen}); });
-  }
   snapshot();
 }

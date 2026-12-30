@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { CurriculumGoal } from "../src/curriculum/alignment/contracts.js";
-import { skills } from "../src/curriculum/catalog.js";
+import { compileEdition } from "../src/curriculum/alignment/compiler.js";
+import { saxon } from "../src/curriculum/alignment/saxon/index.js";
+import { skills, standards } from "../src/curriculum/catalog.js";
 import { lessons } from "../src/content/lessons.js";
 import { defaultPracticeSettings } from "../src/learning/practice-settings.js";
 import { templateRole } from "../src/learning/placement.js";
@@ -14,6 +16,11 @@ import {
   mixedCurriculumGoals,
   templateGrade,
 } from "../src/server/mixed-practice.js";
+import {
+  projectSkillEvidence,
+  type SkillEvidence,
+} from "../src/server/evidence.js";
+import type { Outcome } from "../src/server/repository.js";
 import { serveBatch } from "../src/server/practice-serve.js";
 import type {
   LearnerTransaction,
@@ -54,7 +61,11 @@ const options = {
   figureCapabilities: [...figureCapabilities],
   responseCapabilities: [...responseCapabilities],
 };
-function context() {
+function context(
+  lesson = goal,
+  frontier = current,
+  evidence: SkillEvidence[] = [],
+) {
   let calls = 0;
   let saved: SavedProblem[] = [];
   const settings = defaultPracticeSettings();
@@ -62,12 +73,12 @@ function context() {
     satMathFocus: async () => false,
     trialRemaining: async () => null,
     recentAttempts: async () => [],
-    skillEvidence: async () => [],
-    frontier: async () => current,
+    skillEvidence: async () => evidence,
+    frontier: async () => frontier,
     practiceSettings: async () => settings,
     curriculumGoals: async () => {
       calls++;
-      return [goal];
+      return [lesson];
     },
     recentSkips: async () => [],
     recentWorkbooks: async () => [],
@@ -115,6 +126,90 @@ test("only new mixed problems read the teacher's goals, and only the internal tr
   await serveBatch(tx, "learner", options, { development: true });
   assert.equal(calls(), 1);
   assert.ok(!JSON.stringify(saved()[0]!.selection).includes(revision));
+});
+
+test("a class on Saxon Math 7/6 lesson 47 is served the practice matched to that lesson", async () => {
+  const math = { skills, standards, families: templates };
+  const lesson = compileEdition(saxon(math), math).goal(
+    "math-76-4e",
+    "math-76-4e-l47",
+  )!;
+  // Lesson 47 is "Circumference · Pi": two problem types of one skill.
+  const types = lesson.links
+    .filter((l) => l.role === "target")
+    .flatMap((l) => l.templateIds ?? []);
+  assert.deepEqual(types, ["circle-circumference-coefficient", "pi-as-ratio"]);
+  const before = new Set(
+    lesson.links.filter((l) => l.role === "prerequisite").map((l) => l.skillId),
+  );
+  const sixth = {
+    overall: { level: 6.5, sd: 0.5, answered: 25, independent: 23 },
+    expected: 6,
+    strands: {},
+  };
+  // Serving reads the clock, so the draws differ from run to run: the counts
+  // asked for below are far under what a run gives.
+  const draws = 120;
+  async function serve(evidence: SkillEvidence[]) {
+    const { tx, saved } = context(lesson, sixth, evidence);
+    const served: { templateId: string; skillId: string; stage?: string }[] =
+      [];
+    for (let i = 0; i < draws; i++) {
+      await serveBatch(tx, "learner-" + i, options, { development: true });
+      const problem = saved()[0]!;
+      const guided = (
+        problem.selection as {
+          trace?: { curriculum?: { stage?: string; weight: number } };
+        }
+      ).trace?.curriculum;
+      served.push({
+        ...problem.public,
+        stage: guided && guided.weight > 0 ? guided.stage : undefined,
+      });
+    }
+    return served;
+  }
+  // With no answers on record, most of the practice is the lesson's: what it
+  // builds on first, with its own problem types among them.
+  const fresh = await serve([]);
+  const own = (served: typeof fresh) =>
+    served.filter((p) => types.includes(p.templateId)).length;
+  const guided = fresh.filter((p) => p.stage);
+  assert.ok(guided.length >= draws / 2, `${guided.length} from the lesson`);
+  for (const p of guided)
+    assert.ok(
+      before.has(p.skillId) || types.includes(p.templateId),
+      p.templateId,
+    );
+  // Once the learner has shown what the lesson builds on, the practice is
+  // the lesson's own problem types.
+  // The answers are an hour old whenever this runs: serving reads the clock.
+  const hourAgo = Date.now() - 3600000;
+  let n = 0;
+  const shown = projectSkillEvidence(
+    templates
+      .filter((t) => before.has(t.skillId))
+      .flatMap((t) =>
+        [0, 1, 2, 3, 4].map((): Outcome => {
+          const id = String(n++);
+          return {
+            id,
+            requestId: id,
+            problemId: id,
+            templateId: t.id,
+            skillId: t.skillId,
+            correct: true,
+            assisted: false,
+            answer: "1",
+            response: "1",
+            explanation: [],
+            createdAt: new Date(hourAgo + n).toISOString(),
+          };
+        }),
+      ),
+  );
+  const ready = await serve(shown);
+  assert.ok(own(ready) >= draws / 10, `${own(ready)} are the lesson's own`);
 });
 
 test("the optional provider adds no settings reads to an unconfigured pack or workbook", async () => {

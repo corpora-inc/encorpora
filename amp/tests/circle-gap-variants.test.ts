@@ -366,12 +366,12 @@ test("major arcs use the long sweep while minor arcs accept exact half degrees",
       .filter((p) => p.variant?.id === "arc-to-central")
       .map((p) => `${p.variant!.axes!["arc-given"]}/${p.public.response.kind}`),
   );
-  assert.deepEqual([...seen].sort(), [
-    "major/choice",
-    "major/number",
-    "minor/choice",
-    "minor/number",
-  ]);
+  // A marked minor arc prints the answer. Version 3 drew it; version 4 does not.
+  assert.deepEqual([...seen].sort(), ["major/choice", "major/number"]);
+  const stored = Array.from({ length: 200 }, (_, i) =>
+    generateProblem("circle-angles", `circle-gap-${i}`, 3),
+  );
+  assert.ok(stored.some((p) => p.variant?.axes?.["arc-given"] === "minor"));
 });
 
 test("drawn radius fixture offers a radius, proper chord, diameter and interior segment", () => {

@@ -1,0 +1,362 @@
+{
+  "id": "benchmark-length-estimate--micro",
+  "title": "Estimate a length with a benchmark",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-0.6, -2.85, 8.8, 6.55],
+        "points": {
+          "E1": [0, 0.8], "E2": [0.4, 0.8], "E3": [0.4, 1.3], "E4": [0, 1.3],
+          "F2": [0.7, 0.8], "F3": [0.7, 1.3],
+          "B2": [6.3, 0.8], "B3": [6.3, 1.3],
+          "T1": [7.0, 0.984], "T2": [7.0, 1.116], "TIP": [7.25, 1.05],
+          "D1": [7.25, 1.05], "D2": [7.25, -0.45],
+          "Z1": [0, 0.8], "Z2": [0, -0.45],
+          "R1": [-0.35, -1.6], "J1": [8.55, -1.6], "J2": [8.37, -1.2], "J3": [8.55, -0.8], "J4": [8.37, -0.4], "J5": [8.55, 0], "R4": [-0.35, 0],
+          "LA": [0, 1.5], "LB": [7.25, 1.5], "PL": [4, -2.2],
+          "SA": [3.1, 3.9], "SB": [4.1, 3.9], "BM": [3.6, 5.5],
+          "sa": [3.23, 3.35], "sb": [3.97, 3.35], "sc": [4.07, 3.45], "sd": [4.07, 3.65], "se": [3.97, 3.75], "sf": [3.23, 3.75], "sg": [3.13, 3.65], "sh": [3.13, 3.45],
+          "sp": [3.33, 3.47], "sq": [3.94, 3.47], "sr": [3.94, 3.63], "ss": [3.33, 3.63],
+          "c1a": [0.13, 0.15], "c1b": [0.87, 0.15], "c1c": [0.97, 0.25], "c1d": [0.97, 0.45], "c1e": [0.87, 0.55], "c1f": [0.13, 0.55], "c1g": [0.03, 0.45], "c1h": [0.03, 0.25],
+          "c1p": [0.23, 0.27], "c1q": [0.84, 0.27], "c1r": [0.84, 0.43], "c1s": [0.23, 0.43],
+          "c2a": [1.13, 0.15], "c2b": [1.87, 0.15], "c2c": [1.97, 0.25], "c2d": [1.97, 0.45], "c2e": [1.87, 0.55], "c2f": [1.13, 0.55], "c2g": [1.03, 0.45], "c2h": [1.03, 0.25],
+          "c2p": [1.23, 0.27], "c2q": [1.84, 0.27], "c2r": [1.84, 0.43], "c2s": [1.23, 0.43],
+          "c3a": [2.13, 0.15], "c3b": [2.87, 0.15], "c3c": [2.97, 0.25], "c3d": [2.97, 0.45], "c3e": [2.87, 0.55], "c3f": [2.13, 0.55], "c3g": [2.03, 0.45], "c3h": [2.03, 0.25],
+          "c3p": [2.23, 0.27], "c3q": [2.84, 0.27], "c3r": [2.84, 0.43], "c3s": [2.23, 0.43],
+          "c4a": [3.13, 0.15], "c4b": [3.87, 0.15], "c4c": [3.97, 0.25], "c4d": [3.97, 0.45], "c4e": [3.87, 0.55], "c4f": [3.13, 0.55], "c4g": [3.03, 0.45], "c4h": [3.03, 0.25],
+          "c4p": [3.23, 0.27], "c4q": [3.84, 0.27], "c4r": [3.84, 0.43], "c4s": [3.23, 0.43],
+          "c5a": [4.13, 0.15], "c5b": [4.87, 0.15], "c5c": [4.97, 0.25], "c5d": [4.97, 0.45], "c5e": [4.87, 0.55], "c5f": [4.13, 0.55], "c5g": [4.03, 0.45], "c5h": [4.03, 0.25],
+          "c5p": [4.23, 0.27], "c5q": [4.84, 0.27], "c5r": [4.84, 0.43], "c5s": [4.23, 0.43],
+          "c6a": [5.13, 0.15], "c6b": [5.87, 0.15], "c6c": [5.97, 0.25], "c6d": [5.97, 0.45], "c6e": [5.87, 0.55], "c6f": [5.13, 0.55], "c6g": [5.03, 0.45], "c6h": [5.03, 0.25],
+          "c6p": [5.23, 0.27], "c6q": [5.84, 0.27], "c6r": [5.84, 0.43], "c6s": [5.23, 0.43],
+          "c7a": [6.13, 0.15], "c7b": [6.87, 0.15], "c7c": [6.97, 0.25], "c7d": [6.97, 0.45], "c7e": [6.87, 0.55], "c7f": [6.13, 0.55], "c7g": [6.03, 0.45], "c7h": [6.03, 0.25],
+          "c7p": [6.23, 0.27], "c7q": [6.84, 0.27], "c7r": [6.84, 0.43], "c7s": [6.23, 0.43]
+        },
+        "parts": [
+          { "id": "rulerbody", "poly": ["R1", "J1", "J2", "J3", "J4", "J5", "R4"], "fill": "wood", "ink": "ink", "w": 2 },
+          { "id": "rule", "axes": true, "y": false, "step": 1, "every": 1, "xrange": [0, 8], "size": "l" },
+          { "id": "eraser", "group": "pen", "poly": ["E1", "E2", "E3", "E4"], "fill": "warm-fill", "ink": "ink", "w": 2 },
+          { "id": "ferrule", "group": "pen", "poly": ["E2", "F2", "F3", "E3"], "fill": "paper", "ink": "ink", "w": 2 },
+          { "id": "body", "group": "pen", "poly": ["F2", "B2", "B3", "F3"], "fill": "gold-fill", "ink": "ink", "w": 2 },
+          { "id": "cone", "group": "pen", "poly": ["B2", "T1", "T2", "B3"], "fill": "wood", "ink": "ink", "w": 2 },
+          { "id": "lead", "group": "pen", "poly": ["T1", "TIP", "T2"], "fill": "walnut", "ink": "ink", "w": 2 },
+          { "id": "plen", "dim": ["LA", "LB"], "side": "n", "tex": "\\text{how long?}" },
+          { "id": "pans", "dim": ["LA", "LB"], "side": "n", "tex": "\\text{about 7 inches}", "ink": "accent" },
+          { "id": "bname", "label": "\\text{benchmark: a length you know}", "at": "BM", "dir": "c", "size": "m" },
+          { "id": "sout", "group": "sample", "poly": ["sa", "sb", "sc", "sd", "se", "sf", "sg", "sh"], "fill": "paper", "ink": "blue", "w": 3 },
+          { "id": "sin", "group": "sample", "poly": ["sp", "sq", "sr", "ss"], "fill": "none", "ink": "blue", "w": 2 },
+          { "id": "sdim", "dim": ["SA", "SB"], "side": "n", "tex": "\\text{about 1 inch}" },
+          { "id": "c1o", "group": "k1", "poly": ["c1a", "c1b", "c1c", "c1d", "c1e", "c1f", "c1g", "c1h"], "fill": "paper", "ink": "blue", "w": 3 },
+          { "id": "c1i", "group": "k1", "poly": ["c1p", "c1q", "c1r", "c1s"], "fill": "none", "ink": "blue", "w": 2 },
+          { "id": "c2o", "group": "k2", "poly": ["c2a", "c2b", "c2c", "c2d", "c2e", "c2f", "c2g", "c2h"], "fill": "paper", "ink": "blue", "w": 3 },
+          { "id": "c2i", "group": "k2", "poly": ["c2p", "c2q", "c2r", "c2s"], "fill": "none", "ink": "blue", "w": 2 },
+          { "id": "c3o", "group": "k3", "poly": ["c3a", "c3b", "c3c", "c3d", "c3e", "c3f", "c3g", "c3h"], "fill": "paper", "ink": "blue", "w": 3 },
+          { "id": "c3i", "group": "k3", "poly": ["c3p", "c3q", "c3r", "c3s"], "fill": "none", "ink": "blue", "w": 2 },
+          { "id": "c4o", "group": "k4", "poly": ["c4a", "c4b", "c4c", "c4d", "c4e", "c4f", "c4g", "c4h"], "fill": "paper", "ink": "blue", "w": 3 },
+          { "id": "c4i", "group": "k4", "poly": ["c4p", "c4q", "c4r", "c4s"], "fill": "none", "ink": "blue", "w": 2 },
+          { "id": "c5o", "group": "k5", "poly": ["c5a", "c5b", "c5c", "c5d", "c5e", "c5f", "c5g", "c5h"], "fill": "paper", "ink": "blue", "w": 3 },
+          { "id": "c5i", "group": "k5", "poly": ["c5p", "c5q", "c5r", "c5s"], "fill": "none", "ink": "blue", "w": 2 },
+          { "id": "c6o", "group": "k6", "poly": ["c6a", "c6b", "c6c", "c6d", "c6e", "c6f", "c6g", "c6h"], "fill": "paper", "ink": "blue", "w": 3 },
+          { "id": "c6i", "group": "k6", "poly": ["c6p", "c6q", "c6r", "c6s"], "fill": "none", "ink": "blue", "w": 2 },
+          { "id": "c7o", "group": "k7", "poly": ["c7a", "c7b", "c7c", "c7d", "c7e", "c7f", "c7g", "c7h"], "fill": "paper", "ink": "blue", "w": 3 },
+          { "id": "c7i", "group": "k7", "poly": ["c7p", "c7q", "c7r", "c7s"], "fill": "none", "ink": "blue", "w": 2 },
+          { "id": "zero", "seg": ["Z1", "Z2"], "ink": "warm", "w": 2, "dash": true },
+          { "id": "drop", "seg": ["D1", "D2"], "ink": "warm", "w": 2, "dash": true },
+          { "id": "far", "label": "\\text{70 inches or 7 feet: longer than you are tall}", "at": "PL", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "past", "label": "\\text{measured: just past 7 inches}", "at": "PL", "dir": "c", "size": "m", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Which is the best estimate for the length of a pencil? To estimate is to make a careful guess, close to the real length, without measuring.",
+          "do": [
+            { "do": "header", "text": "Estimate: a careful, close guess", "at": "Which" },
+            { "do": "problem", "text": "Which is the best estimate for the length of a pencil?", "choices": ["1 inch", "7 inches", "70 inches", "7 feet"], "at": "Which" },
+            { "do": "draw", "target": "pen", "at": "length" },
+            { "do": "show", "target": "plen", "at": "guess" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The trick is a benchmark: a length you already know. A paper clip is about one inch long.",
+          "do": [
+            { "do": "show", "target": "bname", "at": "benchmark" },
+            { "do": "show", "target": ["sample", "sdim"], "at": "clip" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay paper clips along the pencil, end to end, and count them. One, two, three, four, five, six, seven.",
+          "do": [
+            { "do": "highlight", "target": "sout", "at": "Lay", "until": "along" },
+            { "do": "show", "target": "k1", "at": "along" },
+            { "do": "highlight", "target": "c1o", "at": "One", "until": "two" },
+            { "do": "show", "target": "k2", "at": "two" },
+            { "do": "show", "target": "k3", "at": "three" },
+            { "do": "show", "target": "k4", "at": "four" },
+            { "do": "show", "target": "k5", "at": "five" },
+            { "do": "show", "target": "k6", "at": "six" },
+            { "do": "show", "target": "k7", "at": "seven" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "About seven clips, and each clip is about one inch. So the pencil is about seven inches long.",
+          "do": [
+            { "do": "highlight", "target": ["c1o", "c2o", "c3o", "c4o", "c5o", "c6o", "c7o"], "at": "seven", "until": "each" },
+            { "do": "highlight", "target": ["sout", "sdim"], "at": "each", "until": "So" },
+            { "do": "hide", "target": "plen", "at": "So" },
+            { "do": "show", "target": "pans", "at": "pencil" },
+            { "do": "answer", "tex": "\\text{about 7 inches}", "at": "pencil" }
+          ],
+          "pause": 1.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other choices are far off. One inch is a single clip. Seventy inches and seven feet are each longer than you are tall.",
+          "do": [
+            { "do": "highlight", "target": ["sout", "sdim"], "at": "single", "until": "Seventy" },
+            { "do": "show", "target": "far", "at": "Seventy" },
+            { "do": "highlight", "target": ["eraser", "ferrule", "body", "cone", "lead"], "at": "Seventy" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "How close is seven? Check with a real ruler. The tip lands just past seven. An estimate does not have to be exact, only close.",
+          "do": [
+            { "do": "hide", "target": "far", "at": "How" },
+            { "do": "show", "target": ["rulerbody", "rule"], "at": "ruler" },
+            { "do": "draw", "target": ["zero", "drop"], "at": "tip" },
+            { "do": "show", "target": "past", "at": "past" }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-3, -12, 51, 42],
+        "points": {
+          "M1": [0, 9], "M2": [48, 9], "M3": [48, 36], "M4": [0, 36], "MC": [24, 22.5],
+          "r1a": [0.15, -1], "r1b": [11.85, -1], "r1c": [11.85, 6.5], "r1d": [0.15, 6.5], "r1s": [0.15, 5.6], "r1e": [11.85, 5.6], "r1m": [6, 1.4],
+          "r2a": [12.15, -1], "r2b": [23.85, -1], "r2c": [23.85, 6.5], "r2d": [12.15, 6.5], "r2s": [12.15, 5.6], "r2e": [23.85, 5.6], "r2m": [18, 1.4],
+          "r3a": [24.15, -1], "r3b": [35.85, -1], "r3c": [35.85, 6.5], "r3d": [24.15, 6.5], "r3s": [24.15, 5.6], "r3e": [35.85, 5.6], "r3m": [30, 1.4],
+          "r4a": [36.15, -1], "r4b": [47.85, -1], "r4c": [47.85, 6.5], "r4d": [36.15, 6.5], "r4s": [36.15, 5.6], "r4e": [47.85, 5.6], "r4m": [42, 1.4],
+          "T1": [12, -1], "T2": [24, -1], "T3": [36, -1], "T4": [48, -1]
+        },
+        "parts": [
+          { "id": "mat", "poly": ["M1", "M2", "M3", "M4"], "fill": "blue-fill", "ink": "blue", "w": 3, "start": true },
+          { "id": "matname", "label": "\\text{mat}", "at": "MC", "dir": "c", "size": "l", "start": true },
+          { "id": "r1p", "group": "r1", "poly": ["r1a", "r1b", "r1c", "r1d"], "fill": "wood", "ink": "ink", "w": 2 },
+          { "id": "r1t", "group": "r1", "seg": ["r1s", "r1e"], "ink": "ink", "w": 1.5, "ticks": 1, "tickAt": [0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167] },
+          { "id": "r1n", "group": "r1", "label": "12", "at": "r1m", "dir": "c", "size": "m" },
+          { "id": "r2p", "group": "r2", "poly": ["r2a", "r2b", "r2c", "r2d"], "fill": "wood", "ink": "ink", "w": 2 },
+          { "id": "r2t", "group": "r2", "seg": ["r2s", "r2e"], "ink": "ink", "w": 1.5, "ticks": 1, "tickAt": [0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167] },
+          { "id": "r2n", "group": "r2", "label": "12", "at": "r2m", "dir": "c", "size": "m" },
+          { "id": "r3p", "group": "r3", "poly": ["r3a", "r3b", "r3c", "r3d"], "fill": "wood", "ink": "ink", "w": 2 },
+          { "id": "r3t", "group": "r3", "seg": ["r3s", "r3e"], "ink": "ink", "w": 1.5, "ticks": 1, "tickAt": [0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167] },
+          { "id": "r3n", "group": "r3", "label": "12", "at": "r3m", "dir": "c", "size": "m" },
+          { "id": "r4p", "group": "r4", "poly": ["r4a", "r4b", "r4c", "r4d"], "fill": "wood", "ink": "ink", "w": 2 },
+          { "id": "r4t", "group": "r4", "seg": ["r4s", "r4e"], "ink": "ink", "w": 1.5, "ticks": 1, "tickAt": [0.0833, 0.1667, 0.25, 0.3333, 0.4167, 0.5, 0.5833, 0.6667, 0.75, 0.8333, 0.9167] },
+          { "id": "r4n", "group": "r4", "label": "12", "at": "r4m", "dir": "c", "size": "m" },
+          { "id": "t1", "label": "12", "at": "T1", "dir": "s", "size": "l", "ink": "accent" },
+          { "id": "t2", "label": "24", "at": "T2", "dir": "s", "size": "l", "ink": "accent" },
+          { "id": "t3", "label": "36", "at": "T3", "dir": "s", "size": "l", "ink": "accent" },
+          { "id": "t4", "label": "48", "at": "T4", "dir": "s", "size": "l", "ink": "accent" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes the benchmark is longer than one unit. A ruler is twelve inches long. A mat is about four rulers long, end to end. About how long is the mat?",
+          "do": [
+            { "do": "clear", "at": "Sometimes" },
+            { "do": "problem", "text": "A ruler is 12 inches long. A mat is about 4 rulers long, end to end. About how long is the mat?", "at": "Sometimes" },
+            { "do": "show", "target": "r1", "at": "ruler" },
+            { "do": "show", "target": "r2", "at": "four" },
+            { "do": "show", "target": "r3", "at": "rulers" },
+            { "do": "show", "target": "r4", "at": "end" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the rulers one at a time: twelve, twenty-four, thirty-six, forty-eight.",
+          "do": [
+            { "do": "show", "target": "t1", "at": "twelve" },
+            { "do": "highlight", "target": "r1p", "at": "twelve", "until": "twenty-four" },
+            { "do": "show", "target": "t2", "at": "twenty-four" },
+            { "do": "highlight", "target": "r2p", "at": "twenty-four", "until": "thirty-six" },
+            { "do": "show", "target": "t3", "at": "thirty-six" },
+            { "do": "highlight", "target": "r3p", "at": "thirty-six", "until": "forty-eight" },
+            { "do": "show", "target": "t4", "at": "forty-eight" },
+            { "do": "highlight", "target": "r4p", "at": "forty-eight" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve, four times, makes forty-eight. So the mat is about forty-eight inches long.",
+          "do": [
+            { "do": "write", "tex": "12+12+12+12=48", "at": "Twelve" },
+            { "do": "answer", "tex": "\\text{about 48 inches}", "at": "mat" }
+          ],
+          "pause": 1.3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-10.5, -4.5, 19.5, 25.5],
+        "points": {
+          "FL": [-9.5, 0], "FR": [18.5, 0],
+          "D1": [0, 0], "D2": [9, 0], "D3": [9, 20.3], "D4": [0, 20.3],
+          "P1": [1.2, 11.6], "P2": [7.8, 11.6], "P3": [7.8, 18.9], "P4": [1.2, 18.9],
+          "Q1": [1.2, 1.4], "Q2": [7.8, 1.4], "Q3": [7.8, 8.4], "Q4": [1.2, 8.4],
+          "K": [7.9, 10],
+          "A0": [-4, 0], "A1": [-2.5, 0], "A2": [-2.5, 10], "A3": [-4, 10],
+          "B2": [-2.5, 20], "B3": [-4, 20],
+          "N0": [15.6, 0.05], "N1": [17, 0.05], "N2": [17, 0.45], "N3": [15.6, 0.45], "N4": [17.6, 0.25], "NL": [16.6, -0.1],
+          "V0": [11.1, 0.05], "V1": [11.3, 0.05], "V2": [11.3, 0.25], "V3": [11.1, 0.25], "VL": [11.2, -0.1]
+        },
+        "parts": [
+          { "id": "floor", "seg": ["FL", "FR"], "ink": "ink", "w": 3, "start": true },
+          { "id": "door", "group": "dr", "poly": ["D1", "D2", "D3", "D4"], "fill": "wood", "ink": "ink", "w": 3 },
+          { "id": "panel1", "group": "dr", "poly": ["P1", "P2", "P3", "P4"], "fill": "none", "ink": "muted", "w": 1.5 },
+          { "id": "panel2", "group": "dr", "poly": ["Q1", "Q2", "Q3", "Q4"], "fill": "none", "ink": "muted", "w": 1.5 },
+          { "id": "knob", "group": "dr", "circle": "K", "r": 0.4, "fill": "gold-fill", "ink": "ink", "w": 2 },
+          { "id": "hdim", "dim": ["D2", "D3"], "side": "e", "tex": "\\text{how tall?}" },
+          { "id": "hans", "dim": ["D2", "D3"], "side": "e", "tex": "\\text{about 2 meters}", "ink": "accent" },
+          { "id": "m1", "poly": ["A0", "A1", "A2", "A3"], "fill": "accent-fill", "ink": "accent", "w": 2 },
+          { "id": "m1dim", "dim": ["A0", "A3"], "side": "w", "tex": "\\text{1 meter}" },
+          { "id": "kline", "seg": ["A2", "K"], "ink": "accent", "w": 2, "dash": true },
+          { "id": "m2", "poly": ["A3", "A2", "B2", "B3"], "fill": "accent-fill", "ink": "accent", "w": 2 },
+          { "id": "m2dim", "dim": ["A3", "B3"], "side": "w", "tex": "\\text{1 meter}" },
+          { "id": "pbody", "group": "pencil", "poly": ["N0", "N1", "N2", "N3"], "fill": "gold-fill", "ink": "ink", "w": 2 },
+          { "id": "ptip", "group": "pencil", "poly": ["N1", "N4", "N2"], "fill": "wood", "ink": "ink", "w": 2 },
+          { "id": "pencilname", "label": "\\text{20 cm}", "at": "NL", "dir": "s", "size": "m" },
+          { "id": "tiny", "poly": ["V0", "V1", "V2", "V3"], "fill": "warm-fill", "ink": "warm", "w": 2 },
+          { "id": "tinyname", "label": "\\text{2 cm}", "at": "VL", "dir": "s", "size": "m" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more. Which is the best estimate for the height of a classroom door? Two of the choices are in centimeters, and two are in meters.",
+          "do": [
+            { "do": "clear", "at": "One" },
+            { "do": "problem", "text": "Which is the best estimate for the height of a classroom door?", "choices": ["2 centimeters", "20 centimeters", "2 meters", "20 meters"], "at": "One" },
+            { "do": "draw", "target": "dr", "at": "Which" },
+            { "do": "show", "target": "hdim", "at": "door" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "A doorknob is about one meter above the floor. That is the benchmark.",
+          "do": [
+            { "do": "highlight", "target": "knob", "at": "doorknob", "until": "That" },
+            { "do": "draw", "target": ["m1", "kline"], "at": "one" },
+            { "do": "show", "target": "m1dim", "at": "floor" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "One meter reaches the doorknob. One more meter reaches the top. So the door is about two meters tall.",
+          "do": [
+            { "do": "highlight", "target": "m1", "at": "One", "until": "more" },
+            { "do": "draw", "target": "m2", "at": "more" },
+            { "do": "show", "target": "m2dim", "at": "top" },
+            { "do": "write", "tex": "1+1=2", "at": "top" },
+            { "do": "hide", "target": "hdim", "at": "So" },
+            { "do": "show", "target": "hans", "at": "door" },
+            { "do": "answer", "tex": "\\text{about 2 meters}", "at": "door" }
+          ],
+          "pause": 1.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Always check the unit, too. A centimeter is about the width of your fingernail, so two centimeters is two fingernails wide, much too short for a door. Twenty centimeters is only about one pencil.",
+          "do": [
+            { "do": "text", "text": "Check the unit, too.", "at": "Always" },
+            { "do": "show", "target": ["tiny", "tinyname"], "at": "two", "nth": 1 },
+            { "do": "highlight", "target": "tiny", "at": "wide", "until": "Twenty" },
+            { "do": "show", "target": ["pencil", "pencilname"], "at": "pencil" }
+          ],
+          "pause": 0.4
+        }
+      ]
+    },
+    {
+      "figure": {"view": [-28, -12, 72, 212], "points": {"FL": [-22, 0], "FR": [40, 0], "TOP": [9, 200], "d0a": [0, 0], "d0b": [9, 0], "d0c": [9, 20], "d0d": [0, 20], "d1a": [0, 20], "d1b": [9, 20], "d1c": [9, 40], "d1d": [0, 40], "d2a": [0, 40], "d2b": [9, 40], "d2c": [9, 60], "d2d": [0, 60], "d3a": [0, 60], "d3b": [9, 60], "d3c": [9, 80], "d3d": [0, 80], "d4a": [0, 80], "d4b": [9, 80], "d4c": [9, 100], "d4d": [0, 100], "d5a": [0, 100], "d5b": [9, 100], "d5c": [9, 120], "d5d": [0, 120], "d6a": [0, 120], "d6b": [9, 120], "d6c": [9, 140], "d6d": [0, 140], "d7a": [0, 140], "d7b": [9, 140], "d7c": [9, 160], "d7d": [0, 160], "d8a": [0, 160], "d8b": [9, 160], "d8c": [9, 180], "d8d": [0, 180], "d9a": [0, 180], "d9b": [9, 180], "d9c": [9, 200], "d9d": [0, 200], "TM": [9, 100]}, "parts": [{"id": "floor", "seg": ["FL", "FR"], "ink": "ink", "w": 3, "start": true}, {"id": "door", "poly": ["d0a", "d0b", "d0c", "d0d"], "fill": "wood", "ink": "ink", "w": 2, "start": true}, {"id": "t1", "group": "tower", "poly": ["d1a", "d1b", "d1c", "d1d"], "fill": "warm-fill", "ink": "warm", "w": 2}, {"id": "t2", "group": "tower", "poly": ["d2a", "d2b", "d2c", "d2d"], "fill": "warm-fill", "ink": "warm", "w": 2}, {"id": "t3", "group": "tower", "poly": ["d3a", "d3b", "d3c", "d3d"], "fill": "warm-fill", "ink": "warm", "w": 2}, {"id": "t4", "group": "tower", "poly": ["d4a", "d4b", "d4c", "d4d"], "fill": "warm-fill", "ink": "warm", "w": 2}, {"id": "t5", "group": "tower", "poly": ["d5a", "d5b", "d5c", "d5d"], "fill": "warm-fill", "ink": "warm", "w": 2}, {"id": "t6", "group": "tower", "poly": ["d6a", "d6b", "d6c", "d6d"], "fill": "warm-fill", "ink": "warm", "w": 2}, {"id": "t7", "group": "tower", "poly": ["d7a", "d7b", "d7c", "d7d"], "fill": "warm-fill", "ink": "warm", "w": 2}, {"id": "t8", "group": "tower", "poly": ["d8a", "d8b", "d8c", "d8d"], "fill": "warm-fill", "ink": "warm", "w": 2}, {"id": "t9", "group": "tower", "poly": ["d9a", "d9b", "d9c", "d9d"], "fill": "warm-fill", "ink": "warm", "w": 2}, {"id": "towername", "dim": ["d0b", "TOP"], "side": "e", "tex": "\\text{20 meters: 10 doors}", "ink": "warm"}]},
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "And twenty meters? Stack ten doors, one on top of another. That is far taller than a house.",
+          "do": [
+            { "do": "show", "target": "tower", "at": "Stack" },
+            { "do": "show", "target": "towername", "at": "doors" },
+            { "do": "highlight", "target": "door", "at": "And", "until": "Stack" }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-4, -8, 104, 76],
+        "points": {
+          "C1": [0, 60], "C2": [1, 60], "C3": [1, 64], "C4": [0, 64], "CL": [1, 62],
+          "I1": [0, 44], "I2": [2.54, 44], "I3": [2.54, 48], "I4": [0, 48], "IL": [2.54, 46],
+          "F1": [0, 28], "F2": [30.48, 28], "F3": [30.48, 32], "F4": [0, 32], "FL": [30.48, 30],
+          "M1": [0, 12], "M2": [100, 12], "M3": [100, 16], "M4": [0, 16], "ML": [50, 12]
+        },
+        "parts": [
+          { "id": "cm", "group": "gcm", "poly": ["C1", "C2", "C3", "C4"], "fill": "warm-fill", "ink": "warm", "w": 2 },
+          { "id": "cmname", "group": "gcm", "label": "\\text{1 centimeter: a fingernail}", "at": "CL", "dir": "e", "size": "m" },
+          { "id": "inch", "group": "gin", "poly": ["I1", "I2", "I3", "I4"], "fill": "blue-fill", "ink": "blue", "w": 2 },
+          { "id": "inchname", "group": "gin", "label": "\\text{1 inch: a paper clip}", "at": "IL", "dir": "e", "size": "m" },
+          { "id": "foot", "group": "gft", "poly": ["F1", "F2", "F3", "F4"], "fill": "wood", "ink": "ink", "w": 2 },
+          { "id": "footname", "group": "gft", "label": "\\text{1 foot: a ruler}", "at": "FL", "dir": "e", "size": "m" },
+          { "id": "meter", "group": "gm", "poly": ["M1", "M2", "M3", "M4"], "fill": "accent-fill", "ink": "accent", "w": 2 },
+          { "id": "metername", "group": "gm", "label": "\\text{1 meter: floor to doorknob}", "at": "ML", "dir": "s", "size": "m" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are four benchmarks to carry in your head, drawn to scale. A fingernail is about one centimeter wide. A paper clip is about one inch long. A ruler is one foot long: twelve inches. Floor to doorknob is about one meter: a hundred centimeters.",
+          "do": [
+            { "do": "clear", "at": "Here" },
+            { "do": "header", "text": "Estimate with a benchmark", "at": "Here" },
+            { "do": "text", "text": "Four benchmarks, drawn to scale", "at": "Here" },
+            { "do": "show", "target": "gcm", "at": "fingernail" },
+            { "do": "show", "target": "gin", "at": "clip" },
+            { "do": "show", "target": "gft", "at": "ruler" },
+            { "do": "write", "tex": "1\\text{ foot}=12\\text{ inches}", "fresh": true, "at": "twelve" },
+            { "do": "show", "target": "gm", "at": "Floor" },
+            { "do": "write", "tex": "1\\text{ meter}=100\\text{ centimeters}", "fresh": true, "at": "hundred" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "To estimate a length, pick a benchmark: a length you already know. Lay or stack copies of it end to end, count them, and add. Then check that the unit makes sense.",
+          "do": [
+            { "do": "text", "text": "Pick a benchmark: a length you know.", "at": "pick" },
+            { "do": "text", "text": "Lay or stack it end to end; count and add.", "at": "Lay" },
+            { "do": "text", "text": "Check that the unit makes sense.", "at": "check" }
+          ],
+          "pause": 1.5
+        }
+      ]
+    }
+  ]
+}

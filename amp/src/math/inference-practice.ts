@@ -1,3 +1,4 @@
+import { sampleEstimate } from "./scene/sample-walkthroughs";
 import {
   studyDesignTemplate,
   studyDesignCase,
@@ -280,6 +281,7 @@ function proportionEstimate(r: Random): Draft {
   const p = thousands(population),
     estimate = (k * population) / s;
   return {
+    walkthrough: sampleEstimate(k, s, population),
     prompt: `${c.stem(s, p, k)} ${c.ask(p)}`,
     answer: `${estimate}`,
     hint: `A random sample should look like the population. The sample has ${k} out of ${s}; find the same fraction of ${p}.`,

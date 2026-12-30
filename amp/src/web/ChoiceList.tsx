@@ -42,18 +42,25 @@ export function ChoiceList({
         (parseFloat(style.paddingLeft) || 0) -
         (parseFloat(style.paddingRight) || 0);
       const gap = parseFloat(style.columnGap) || 0;
+      const contentWidth = (option: Element) =>
+        option.querySelector(".choice-content")?.getBoundingClientRect().width;
       const sizes = [...el.children].map((option) => {
         const whole = option.getBoundingClientRect().width;
-        const text =
-          option.querySelector(".choice-content")?.getBoundingClientRect()
-            .width ?? whole;
-        return { text, frame: whole - text };
+        const text = contentWidth(option) ?? whole;
+        return { text, frame: whole - text, solid: 0 };
       });
-      // Every option reads within `lines` at 1/n of the width.
+      // The widest piece that cannot break: a word, or a formula between
+      // its relations (a list of numbers set as one formula, a matrix).
+      el.setAttribute("data-measure", "solid");
+      [...el.children].forEach((option, index) => {
+        sizes[index]!.solid = contentWidth(option) ?? 0;
+      });
+      // Every option reads within `lines` at 1/n of the width, and no piece
+      // of it is wider than its column (it would be cut at the edge).
       const fitsIn = (n: number, lines: number) =>
-        sizes.every(({ text, frame }) => {
+        sizes.every(({ text, frame, solid }) => {
           const room = (inner - gap * (n - 1)) / n - frame;
-          return room > 0 && text <= lines * room;
+          return room > 0 && text <= lines * room && solid <= room + 0.5;
         });
       el.removeAttribute("data-measure");
       const rows = across

@@ -1,0 +1,285 @@
+{
+  "id": "fa-own-or-rent--micro",
+  "title": "Give the resale money back",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "stretch": true,
+        "view": [-24, -60000, 112, 420000],
+        "points": {
+          "O": [0, 0],
+          "XT": [50, 0],
+          "YT": [2, 405000],
+          "R0": [0, 0],
+          "R1": [100, 155000],
+          "O0": [0, 280000],
+          "O1": [100, 375000],
+          "G0": [0, 280000],
+          "G1": [100, 375000],
+          "D0": [10, 289500],
+          "D1": [10, 48500],
+          "DM": [10, 169000],
+          "S0": [0, 39000],
+          "PR": [0, 0],
+          "PO": [0, 39000],
+          "X": [65, 100750],
+          "XF": [65, 0],
+          "XL": [65, 25000]
+        },
+        "parts": [
+          { "id": "ax", "axes": true, "step": 10, "every": 20, "ystep": 50000, "yevery": 100000, "xrange": [0, 105], "yrange": [0, 400000], "size": "m", "start": true },
+          { "id": "xt", "label": "\\text{months}", "at": "XT", "dir": "s", "far": 2.6, "ink": "muted", "size": "m", "start": true },
+          { "id": "yt", "label": "\\text{total cost (dollars)}", "at": "YT", "dir": "e", "ink": "muted", "size": "m", "start": true },
+          { "id": "yt2", "label": "\\text{net cost (dollars)}", "at": "YT", "dir": "e", "ink": "ink", "size": "m" },
+          { "id": "ghost", "seg": ["G0", "G1"], "dash": true, "ink": "muted", "w": 2 },
+          { "id": "rentRay", "vector": ["R0", "R1"], "ink": "blue", "w": 4 },
+          { "id": "rentDot", "dot": "R0", "ink": "blue" },
+          { "id": "rentLabel", "label": "\\text{rent}", "at": "R1", "dir": "ne", "ink": "blue", "size": "m" },
+          { "id": "ownRay", "vector": ["O0", "O1"], "ink": "warm", "w": 4 },
+          { "id": "ownDot", "dot": "O0", "ink": "warm" },
+          { "id": "ownLabel", "label": "\\text{own}", "at": "O1", "dir": "se", "ink": "warm", "size": "m", "flies": true },
+          { "id": "drop", "vector": ["D0", "D1"], "ink": "accent", "w": 3 },
+          { "id": "dropLabel", "label": "-\\$241{,}000\\text{ net resale}", "at": "DM", "dir": "e", "ink": "accent", "size": "m" },
+          { "id": "gap", "dim": ["O", "S0"], "side": "w", "tex": "39{,}000", "ink": "warm" },
+          { "id": "pr", "dot": "PR", "ink": "blue", "r": 9 },
+          { "id": "po", "dot": "PO", "ink": "warm", "r": 9 },
+          { "id": "tieLine", "seg": ["X", "XF"], "dash": true, "ink": "muted", "w": 2 },
+          { "id": "tieMonth", "label": "\\text{month }65", "at": "XL", "dir": "e", "ink": "ink", "size": "m" },
+          { "id": "tieCost", "label": "\\$100{,}750", "at": "X", "dir": "se", "far": 1.4, "ink": "accent", "size": "m", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Is it cheaper to rent a home, or to buy one? It depends on how long you stay.",
+          "pause": 0.6,
+          "do": [
+            { "do": "problem", "text": "Rent: 1,550 dollars a month. Own: 280,000 dollars cash, plus 950 dollars a month. Net resale: 241,000 dollars. After how many months are net costs equal?" },
+            { "do": "highlight", "target": ["xt", "yt"], "at": "long" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rent is fifteen hundred fifty dollars a month. On a graph of total cost, renting starts at zero and climbs fifteen fifty every month.",
+          "pause": 0.6,
+          "do": [
+            { "do": "show", "target": "rentDot", "at": "Rent" },
+            { "do": "highlight", "target": "yt", "at": "graph", "until": "renting" },
+            { "do": "draw", "target": "rentRay", "at": "climbs", "dur": 2 },
+            { "do": "show", "target": "rentLabel", "at": "every" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Buying costs two hundred eighty thousand dollars in cash, plus nine fifty a month for tax, insurance and repairs.",
+          "pause": 0.6,
+          "do": [
+            { "do": "show", "target": "ownDot", "at": "Buying" },
+            { "do": "draw", "target": "ownRay", "at": "plus", "dur": 2 },
+            { "do": "show", "target": "ownLabel", "at": "repairs" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Over these hundred months, owning looks hopeless.",
+          "pause": 0.6,
+          "do": [
+            { "do": "highlight", "target": "ownRay", "at": "owning" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But a home can be sold. Net resale is what the seller keeps after paying the costs of selling: here, two hundred forty one thousand dollars comes back.",
+          "pause": 0.6,
+          "do": [
+            { "do": "draw", "target": "drop", "at": "Net", "dur": 1.6 },
+            { "do": "show", "target": "dropLabel", "at": "here" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take that off to get the net cost: what you pay minus what comes back. Rent gets nothing back. The owning line drops, every point by the same amount.",
+          "pause": 1.5,
+          "do": [
+            { "do": "write", "tex": "280{,}000-241{,}000=39{,}000", "at": "Take" },
+            { "do": "hide", "target": "yt", "at": "net" },
+            { "do": "show", "target": "yt2", "at": "net" },
+            { "do": "show", "target": "ghost", "at": "line" },
+            { "do": "move", "points": { "O0": [0, 39000], "O1": [100, 134000] }, "at": "drops", "dur": 2.2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Owning now starts at thirty nine thousand: the only part of the price really spent. The lines cross. But where?",
+          "pause": 1.2,
+          "do": [
+            { "do": "show", "target": "gap", "at": "thirty" },
+            { "do": "highlight", "target": "gap", "at": "thirty", "until": "The" },
+            { "do": "hide", "target": ["drop", "dropLabel"], "at": "lines" },
+            { "do": "highlight", "target": ["rentRay", "ownRay"], "at": "cross" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each month, the renter pays six hundred more: fifteen fifty minus nine fifty. So the thirty nine thousand gap between the lines closes by six hundred a month.",
+          "pause": 0.8,
+          "do": [
+            { "do": "show", "target": ["pr", "po"], "at": "Each" },
+            { "do": "write", "tex": "1{,}550-950=600", "at": "renter" },
+            { "do": "highlight", "target": "rentRay", "at": "fifteen", "until": "nine" },
+            { "do": "highlight", "target": "ownRay", "at": "nine", "until": "So" },
+            { "do": "highlight", "target": "gap", "at": "gap" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many six hundreds fit into thirty nine thousand? Thirty nine thousand divided by six hundred is sixty five.",
+          "pause": 1.2,
+          "do": [
+            { "do": "highlight", "target": "gap", "at": "thirty", "until": "Thirty" },
+            { "do": "write", "tex": "39{,}000\\div600=65", "at": "Thirty" },
+            { "do": "move", "points": { "PR": "X", "PO": "X" }, "at": "is", "dur": 2.5 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check month sixty five. Renting: sixty five times fifteen fifty is one hundred thousand, seven fifty. Owning: sixty five times nine fifty is sixty one thousand, seven fifty. Plus thirty nine thousand: the same.",
+          "pause": 1,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "When are the net costs equal?" },
+            { "do": "show", "target": ["tieLine", "tieMonth"], "at": "Check" },
+            { "do": "write", "tex": "65\\times1{,}550=100{,}750", "fresh": true, "at": "Renting" },
+            { "do": "show", "target": "tieCost", "at": "hundred" },
+            { "do": "write", "tex": "65\\times950=61{,}750", "fresh": true, "at": "Owning" },
+            { "do": "write", "tex": "39{,}000+61{,}750=100{,}750", "fresh": true, "at": "Plus" },
+            { "do": "highlight", "target": "tieCost", "at": "same" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the net costs are equal after sixty five months: five years and five months. Stay longer and owning costs less; leave sooner and renting does.",
+          "pause": 2.5,
+          "do": [
+            { "do": "answer", "tex": "65\\text{ months}", "at": "equal" },
+            { "do": "highlight", "target": "ownRay", "at": "longer", "until": "leave" },
+            { "do": "highlight", "target": "rentRay", "at": "leave" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [-16, -18000, 80, 106000],
+        "points": {
+          "O": [0, 0],
+          "XT": [32, 0],
+          "YT": [2, 100000],
+          "R0": [0, 0],
+          "R1": [60, 84000],
+          "O0": [0, 30000],
+          "O1": [60, 69000],
+          "X": [40, 56000],
+          "XF": [40, 0],
+          "S60": [60, 0],
+          "A": [60, 69000],
+          "B": [60, 84000]
+        },
+        "parts": [
+          { "id": "ax", "axes": true, "step": 10, "every": 10, "ystep": 10000, "yevery": 30000, "xrange": [0, 66], "yrange": [0, 100000], "size": "m", "start": true },
+          { "id": "stay", "seg": ["S60", "A"], "dash": true, "ink": "muted", "w": 2 },
+          { "id": "xt", "label": "\\text{months}", "at": "XT", "dir": "s", "far": 2.6, "ink": "muted", "size": "m", "start": true },
+          { "id": "yt", "label": "\\text{net cost (dollars)}", "at": "YT", "dir": "e", "ink": "muted", "size": "m", "start": true },
+          { "id": "rentRay", "vector": ["R0", "R1"], "ink": "blue", "w": 4 },
+          { "id": "rentDot", "dot": "R0", "ink": "blue" },
+          { "id": "rentLabel", "label": "\\text{rent}", "at": "R1", "dir": "n", "ink": "blue", "size": "m" },
+          { "id": "ownRay", "vector": ["O0", "O1"], "ink": "warm", "w": 4 },
+          { "id": "ownDot", "dot": "O0", "ink": "warm" },
+          { "id": "ownLabel", "label": "\\text{own}", "at": "O1", "dir": "se", "ink": "warm", "size": "m", "halo": true },
+          { "id": "cross", "dot": "X", "ink": "accent", "r": 9 },
+          { "id": "tieLine", "seg": ["X", "XF"], "dash": true, "ink": "muted", "w": 2 },
+          { "id": "late", "dim": ["A", "B"], "side": "e", "tex": "15{,}000", "ink": "accent" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now one stay: over sixty months, how much less does owning cost?",
+          "pause": 1.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Rent: 1,400 dollars a month. Own: a 240,000-dollar home, plus 650 dollars a month. Net resale: 210,000 dollars. Over 60 months, how much less does owning cost?" },
+            { "do": "show", "target": "stay", "at": "sixty" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rent is fourteen hundred a month. The home costs two hundred forty thousand and sells for a net two hundred ten thousand. Only thirty thousand is spent.",
+          "pause": 0.8,
+          "do": [
+            { "do": "show", "target": "rentDot", "at": "Rent" },
+            { "do": "draw", "target": "rentRay", "at": "fourteen", "dur": 1.6 },
+            { "do": "show", "target": "rentLabel", "at": "month" },
+            { "do": "write", "tex": "240{,}000-210{,}000=30{,}000", "at": "sells" },
+            { "do": "show", "target": "ownDot", "at": "Only" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Owning costs six fifty a month, so the renter pays seven fifty more: fourteen hundred minus six fifty. Thirty thousand divided by seven fifty is forty: they meet at month forty.",
+          "pause": 1,
+          "do": [
+            { "do": "draw", "target": "ownRay", "at": "Owning", "dur": 1.6 },
+            { "do": "show", "target": "ownLabel", "at": "month" },
+            { "do": "write", "tex": "1{,}400-650=750", "at": "renter" },
+            { "do": "highlight", "target": ["rentRay", "ownRay"], "at": "renter", "until": "Thirty" },
+            { "do": "write", "tex": "30{,}000\\div750=40", "at": "Thirty" },
+            { "do": "show", "target": ["cross", "tieLine"], "at": "meet" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "After month forty, owning is cheaper by seven fifty a month. Twenty months times seven fifty is fifteen thousand.",
+          "pause": 1,
+          "do": [
+            { "do": "highlight", "target": "ownRay", "at": "cheaper", "until": "Twenty" },
+            { "do": "write", "tex": "(60-40)\\times750=15{,}000", "fresh": true, "at": "Twenty" },
+            { "do": "show", "target": "late", "at": "Twenty" },
+            { "do": "highlight", "target": "late", "at": "fifteen" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check month sixty. Renting: sixty times fourteen hundred is eighty four thousand. Owning: thirty thousand plus sixty times six fifty is sixty nine thousand. Fifteen thousand dollars less.",
+          "pause": 2.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Check at month 60" },
+            { "do": "write", "tex": "60\\times1{,}400=84{,}000", "fresh": true, "at": "Renting" },
+            { "do": "write", "tex": "30{,}000+60\\times650=69{,}000", "fresh": true, "at": "Owning" },
+            { "do": "write", "tex": "84{,}000-69{,}000=15{,}000", "fresh": true, "at": "Fifteen" },
+            { "do": "highlight", "target": "late", "at": "Fifteen" },
+            { "do": "answer", "tex": "\\$15{,}000", "at": "less" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: count only the part of the price that does not come back. Divide it by how much less owning costs each month. That gives the months until owning catches up.",
+          "pause": 3,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "off": true },
+            { "do": "text", "text": "Count only what does not come back." },
+            { "do": "write", "tex": "\\text{spent}=\\text{price}-\\text{net resale}", "fresh": true, "at": "price" },
+            { "do": "write", "tex": "\\text{months}=\\dfrac{\\text{spent}}{\\text{rent}-\\text{owning cost}}", "fresh": true, "at": "divide" },
+            { "do": "highlight", "target": "cross", "at": "months" }
+          ]
+        }
+      ]
+    }
+  ]
+}

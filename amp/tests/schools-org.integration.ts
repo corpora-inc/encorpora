@@ -5,6 +5,7 @@ import { unzipSync, strFromU8 } from "fflate";
 import { Pool } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import { SchoolRepository } from "../src/schools/repository.js";
+import { addDivision } from "../src/schools/setup.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { AGREEMENT_VERSION } from "../src/schools/agreement.js";
 import { ERASE_BATCH, schoolExport } from "../src/schools/privacy.js";
@@ -14,6 +15,7 @@ import { deliverRequestAlerts } from "../src/schools/request-alerts.js";
 import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
+import { turnStarts } from "./helpers/rewards-start.js";
 
 const DAY = 86_400_000;
 const YEAR_AHEAD = new Date(Date.now() + 365 * DAY).toISOString();
@@ -317,7 +319,7 @@ test(
       );
 
       await t.test(
-        "every rostered student is on the standing curves, unanswered ones wide",
+        "the standing curves hold every student, and beside them only those with a level",
         async () => {
           const response = await get(`/orgs/${alder.id}/standing`, HEAD);
           assert.equal(response.statusCode, 200, response.body);
@@ -327,6 +329,8 @@ test(
           assert.equal(view.all.settling, 2);
           const total = view.all.behind + view.all.within + view.all.ahead;
           assert.ok(Math.abs(total - 4) < 0.01, `${total}`);
+          // Amara and Caleb alone have a level.
+          assert.equal(view.all.known.n, 2);
           // The curve integrates to one over its axis.
           const area =
             view.all.density.reduce((sum: number, y: number) => sum + y, 0) *
@@ -641,6 +645,47 @@ test(
         },
       );
 
+      await t.test(
+        "a school whose own agreement ended is sent to its own page, which can fix it",
+        async () => {
+          const lines = async () =>
+            (await get(`/orgs/${district.id}/overview`, DISTRICT))
+              .json()
+              .attention.filter((item: { id: string }) =>
+                item.id.startsWith("agreement"),
+              )
+              .map((item: { action: { org: string } }) => item.action.org);
+          const accept = (org: string) =>
+            post(`/orgs/${org}/setup/agreement`, DISTRICT, {
+              version: AGREEMENT_VERSION,
+              signerName: "Dana Ruiz",
+            });
+          assert.deepEqual(await lines(), []);
+          await db.query(
+            "UPDATE amp_data_agreements SET ended_at=now() WHERE org_id=$1",
+            [district.id],
+          );
+          assert.deepEqual(await lines(), [district.id]);
+          await db.query(
+            `INSERT INTO amp_data_agreements(id,org_id,version,signer_name,accepted_at,ended_at)
+             VALUES(gen_random_uuid(),$1,$2,'Ruth Adeyemi',now(),now())`,
+            [birch.id, AGREEMENT_VERSION],
+          );
+          assert.deepEqual(await lines(), [district.id, birch.id]);
+          // The district's covers the school that has none, and only that one.
+          assert.equal((await accept(district.id)).statusCode, 200);
+          assert.deepEqual(await lines(), [birch.id]);
+          assert.equal((await accept(birch.id)).statusCode, 200);
+          assert.deepEqual(await lines(), []);
+          // The tests below begin as this one did.
+          await db.query(
+            "DELETE FROM amp_data_agreements WHERE org_id=$1 OR signer_name='Dana Ruiz'",
+            [birch.id],
+          );
+          await db.query("UPDATE amp_data_agreements SET ended_at=NULL");
+        },
+      );
+
       const rollover = {
         startsOn: iso(61),
         endsOn: iso(61 + 300),
@@ -688,6 +733,24 @@ test(
         "year rollover: all at once, idempotent, history stays",
         async () => {
           const body = { ...rollover, graduating: { [alder.id]: 8 } };
+          // Games go along to next year only while starts are on.
+          await turnStarts(db, true, schema);
+          // The class's games: off, with a limit, and one game off.
+          await db.query(
+            `INSERT INTO amp_reward_class_settings(class_id,enabled,practice_answers) VALUES($1,false,35)`,
+            [grade5.id],
+          );
+          await db.query(
+            `INSERT INTO amp_reward_game_choices(class_id,game_id,allowed) VALUES($1,'chess',false)`,
+            [grade5.id],
+          );
+          // One game each that a student who goes on, and one who
+          // graduates, is left out of.
+          await db.query(
+            `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed)
+             VALUES($1,$2,'canyon-run',false),($1,$3,'canyon-run',false)`,
+            [grade5.id, caleb.personId, senior.personId],
+          );
           const applied = await post(
             `/orgs/${alder.id}/year/apply`,
             HEAD,
@@ -707,6 +770,48 @@ test(
           assert.notEqual(copy.join_code, grade5.joinCode);
           assert.equal(copy.session_id, result.year.id);
           assert.equal(copy.name, "Grade 5 Math");
+          // What its teacher chose about games goes with it.
+          assert.deepEqual(
+            (
+              await db.query(
+                `SELECT s.enabled,s.practice_answers,g.game_id,g.allowed FROM amp_reward_class_settings s
+                 JOIN amp_reward_game_choices g ON g.class_id=s.class_id AND g.person_id IS NULL
+                 WHERE s.class_id=$1`,
+                [copy.id],
+              )
+            ).rows,
+            [
+              {
+                enabled: false,
+                practice_answers: 35,
+                game_id: "chess",
+                allowed: false,
+              },
+            ],
+          );
+          assert.deepEqual(
+            (
+              await db.query(
+                `SELECT person_id,game_id,allowed FROM amp_reward_game_choices
+                 WHERE class_id=$1 AND person_id IS NOT NULL`,
+                [copy.id],
+              )
+            ).rows,
+            [
+              {
+                person_id: caleb.personId,
+                game_id: "canyon-run",
+                allowed: false,
+              },
+            ],
+          );
+          // The export's tests, below, begin with no games anywhere.
+          for (const table of [
+            "amp_reward_class_settings",
+            "amp_reward_game_choices",
+          ])
+            await db.query(`DELETE FROM ${table}`);
+          await turnStarts(db, false, schema);
           const teacher = await db.query(
             "SELECT 1 FROM amp_enrollments WHERE class_id=$1 AND person_id=$2 AND role='teacher'",
             [copy.id, staff.personId],
@@ -742,6 +847,26 @@ test(
             await post(`/orgs/${alder.id}/year/apply`, HEAD, body)
           ).json();
           assert.equal(again.alreadyDone, true);
+          // Terms chosen now are for this year and for the one set up ahead.
+          const own = randomUUID();
+          await db.query(
+            `INSERT INTO amp_academic_sessions(id,org_id,kind,name,starts_on,ends_on)
+             VALUES($1,$2,'year','This year here',$3,$4)`,
+            [own, alder.id, iso(-120), iso(60)],
+          );
+          await addDivision(schools, alder.id, { kind: "trimester" });
+          const terms = await db.query(
+            `DELETE FROM amp_academic_sessions WHERE org_id=$1 AND kind='trimester' RETURNING parent_id`,
+            [alder.id],
+          );
+          assert.equal(terms.rowCount, 6);
+          assert.equal(
+            terms.rows.filter((row) => row.parent_id === own).length,
+            3,
+          );
+          await db.query("DELETE FROM amp_academic_sessions WHERE id=$1", [
+            own,
+          ]);
           assert.equal(
             (
               await db.query(
@@ -1095,6 +1220,7 @@ test(
         "rewards' files are in the export only where rewards are open to the school or its students have rewards rows",
         async () => {
           const REWARD_FILES = [
+            "game_choices.csv",
             "game_purchases.csv",
             "game_saves.csv",
             "game_sessions.csv",
@@ -1117,9 +1243,12 @@ test(
             ))
               chunks.push(chunk as Buffer);
             return Object.fromEntries(
-              Object.entries(unzipSync(new Uint8Array(Buffer.concat(chunks)))).map(
-                ([name, data]) => [name, strFromU8(data).replace(/^\uFEFF/, "")],
-              ),
+              Object.entries(
+                unzipSync(new Uint8Array(Buffer.concat(chunks))),
+              ).map(([name, data]) => [
+                name,
+                strFromU8(data).replace(/^\uFEFF/, ""),
+              ]),
             );
           };
           const rewardFiles = (exported: Record<string, string>) =>
@@ -1129,9 +1258,16 @@ test(
           // Offered nowhere, no rows: the export is what it was before rewards.
           assert.deepEqual(rewardFiles(await files()), []);
           // Offered elsewhere only: still nothing.
-          assert.deepEqual(rewardFiles(await files(new Set([randomUUID()]))), []);
+          assert.deepEqual(
+            rewardFiles(await files(new Set([randomUUID()]))),
+            [],
+          );
           // Offered to every class, to this school, or to one of its classes.
-          for (const open of ["all" as const, new Set([alder.id]), new Set([grade5.id])])
+          for (const open of [
+            "all" as const,
+            new Set([alder.id]),
+            new Set([grade5.id]),
+          ])
             assert.deepEqual(rewardFiles(await files(open)), REWARD_FILES);
           // Rows a student earned while rewards were open stay theirs, and
           // in the school's export, after rewards are withdrawn.
@@ -1140,17 +1276,46 @@ test(
              VALUES($1,$2,1,'correct','export-check','rewards-default-v1',$3)`,
             [randomUUID(), amara.learnerId, repeat0],
           );
-          const response = await get(`/orgs/${alder.id}/privacy/export.zip`, HEAD);
+          await db.query(
+            `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed)
+             VALUES($1,NULL,'canyon-run',true),($1,$2,'canyon-run',false)`,
+            [grade5.id, amara.personId],
+          );
+          const response = await get(
+            `/orgs/${alder.id}/privacy/export.zip`,
+            HEAD,
+          );
           const exported = Object.fromEntries(
             Object.entries(unzipSync(new Uint8Array(response.rawPayload))).map(
               ([name, data]) => [name, strFromU8(data).replace(/^\uFEFF/, "")],
             ),
           );
           assert.deepEqual(rewardFiles(exported), REWARD_FILES);
+          const choices = exported["game_choices.csv"]!.trim().split("\r\n");
+          assert.equal(
+            choices[0],
+            "class_id,class,person_id,game_id,choice,updated_at",
+          );
+          assert.deepEqual(
+            choices
+              .slice(1)
+              .map((line) => line.split(",").slice(2, 5))
+              .sort(),
+            [
+              ["", "canyon-run", "on"],
+              [amara.personId, "canyon-run", "off"],
+            ],
+          );
           const ledger = exported["reward_ledger.csv"]!.trim().split("\r\n");
-          assert.equal(ledger[0], "person_id,day,at,amount,reason,policy_version");
+          assert.equal(
+            ledger[0],
+            "person_id,day,at,amount,reason,policy_version",
+          );
           assert.equal(ledger.length, 2);
-          assert.match(ledger[1]!, new RegExp(`^${amara.personId},.*,1,correct,rewards-default-v1$`));
+          assert.match(
+            ledger[1]!,
+            new RegExp(`^${amara.personId},.*,1,correct,rewards-default-v1$`),
+          );
         },
       );
 

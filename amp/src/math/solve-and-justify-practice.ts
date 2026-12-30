@@ -49,7 +49,7 @@ export const solveJustifyTemplates: readonly TemplateMetadata[] = [
     title: "Solve a linear inequality and justify each step",
     skillId: "linear-inequalities",
     gradeBand: "9–12",
-    difficultyOffset: 0.4,
+    difficultyOffset: 1,
     requiredResponseCapability: capability,
     description:
       "Solve a linear inequality with grouped terms, writing each line and the property of inequality that justifies it, including reversing the sign when multiplying or dividing by a negative number.",

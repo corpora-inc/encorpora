@@ -372,10 +372,18 @@ button:focus-visible {
   -webkit-text-stroke: 4px var(--ink);
   paint-order: stroke fill;
 }
+.wild-icon {
+  width: 34px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, transparent 50%, #ff8a5c 50% 64%, transparent 64%), linear-gradient(225deg, transparent 50%, #7fc4f2 50% 64%, transparent 64%), #9b5cff;
+}
 .home-row {
   margin-top: auto;
   display: flex;
-  gap: 14px;
+  justify-content: center;
+  gap: clamp(6px, 2.4vw, 14px);
+  max-width: 100%;
 }
 .tile {
   display: flex;
@@ -383,9 +391,10 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 112px;
+  box-sizing: border-box;
+  min-width: min(112px, 29vw);
   min-height: 76px;
-  padding: 8px 14px;
+  padding: 8px clamp(6px, 2.4vw, 14px);
   background: var(--panel);
   color: var(--panel-ink);
   border: 3px solid var(--ink);
@@ -587,9 +596,11 @@ button:focus-visible {
   grid-row: 1;
   font-weight: 800;
   font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Whole names, on two lines where one is not enough. */
+  line-height: 1.02;
+  min-height: 2.04em;
+  display: flex;
+  align-items: center;
 }
 .card .stars,
 .card > .lock {
@@ -640,6 +651,8 @@ button:focus-visible {
   width: 100%;
 }
 .garage-hero {
+  box-sizing: border-box;
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -654,6 +667,7 @@ button:focus-visible {
   height: 70px;
 }
 .hero-text {
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -711,8 +725,8 @@ button:focus-visible {
   position: relative;
 }
 .car canvas {
-  width: 48px;
-  height: 32px;
+  width: 60px;
+  height: 40px;
 }
 .car.on,
 .swatch.on {
@@ -720,20 +734,36 @@ button:focus-visible {
   color: var(--ink);
 }
 .car.locked canvas {
-  filter: brightness(0) opacity(0.35);
+  /* Not the child's yet: a little faded, and still itself. */
+  filter: saturate(0.35) opacity(0.8);
 }
 .car-name {
   font-weight: 800;
   font-size: 11px;
 }
+/* Under the name, so that nothing is printed over the buggy. */
 .need {
-  position: absolute;
-  top: 6px;
   display: flex;
   align-items: center;
   gap: 3px;
   font-weight: 900;
-  font-size: 14px;
+  font-size: 12px;
+  line-height: 14px;
+}
+.need .lock {
+  transform: scale(0.7);
+  margin: 4px 0 0;
+}
+/* A lock on a dark panel is drawn in the panel's own light. */
+.need .lock,
+.card > .lock,
+.locked-world .lock {
+  background: currentColor;
+}
+.need .lock::before,
+.card > .lock::before,
+.locked-world .lock::before {
+  border-color: currentColor;
 }
 .swatch {
   flex: 0 0 auto;
@@ -754,6 +784,44 @@ button:focus-visible {
 /* Not yet the child's: the face dims; the price (where sold) and what play earns it show below. */
 .swatch.shop > :first-child {
   opacity: 0.55;
+}
+/* The paints, a page at a time. */
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.page {
+  width: 48px;
+  height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 3px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.page::before {
+  content: "";
+  border-left: 14px solid var(--ink);
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+}
+.page.back::before {
+  transform: scaleX(-1);
+}
+.page:disabled {
+  opacity: 0.35;
+}
+.page-at {
+  min-width: 3.2em;
+  text-align: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: #ffffff;
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
 }
 .chip {
   width: 26px;
@@ -983,6 +1051,25 @@ button:focus-visible {
   padding: 4px 10px;
 }
 /* The answer, on the card it was asked from: it pops in once. */
+.result-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  /* As tall as the offer it stands for, so nothing on the card moves. */
+  min-height: 48px;
+  margin-top: 6px;
+}
+/* Two rewards take two rows on a narrow card: the room is there from the start. */
+@media (max-width: 460px) {
+  .result-answer {
+    min-height: 68px;
+  }
+}
+.result-answer .offer {
+  margin-top: 0;
+}
 .reward.fresh {
   animation: reward-pop 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
@@ -1001,13 +1088,6 @@ button:focus-visible {
 }
 /* A wrong answer: said plainly in the offer's place, never a scold. */
 .offer-result {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  margin-top: 6px;
-  padding: 6px 16px;
-  border: 3px solid rgba(0, 0, 0, 0.18);
-  border-radius: 16px;
   color: var(--soft);
   font-weight: 800;
   font-size: 16px;
@@ -1051,6 +1131,9 @@ button:focus-visible {
 }
 /* On the narrowest frames Again is its icon alone, like Levels beside it. */
 @media (max-width: 360px) {
+  .result-card {
+    padding: 10px 14px 12px;
+  }
   .result-actions .again {
     padding: 0;
     width: 52px;
@@ -1237,18 +1320,28 @@ button:focus-visible {
 .hud-ghost::after {
   background: rgba(255, 255, 255, 0.6);
 }
-.hud-call {
+/* What is called out, and the note under it, however many lines the call takes. */
+.hud-said {
   position: absolute;
   top: calc(var(--top) + 88px);
-  left: 50%;
-  transform: translate(-50%, 0);
-  max-width: 92%;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.hud-call {
+  min-height: 1.05em;
+  /* The longest calls take two lines on an upright phone. */
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.05;
   font-weight: 900;
   font-size: 24px;
   color: #ffffff;
   -webkit-text-stroke: 5px var(--ink);
   paint-order: stroke fill;
-  white-space: nowrap;
   opacity: 0;
 }
 .hud-call.big {
@@ -1256,10 +1349,6 @@ button:focus-visible {
   color: var(--sun);
 }
 .hud-note {
-  position: absolute;
-  top: calc(var(--top) + 128px);
-  left: 50%;
-  transform: translateX(-50%);
   padding: 6px 14px;
   border-radius: 999px;
   background: rgba(31, 26, 46, 0.78);
@@ -1311,29 +1400,64 @@ button:focus-visible {
 .hud.airborne .pad.left .pad-icon::before {
   content: "↺";
 }
-.hud.airborne .pad.right .pad-icon::before {
-  content: "↻";
+/* The hand: it presses the pad the child should press, and says nothing. The game's own loop moves it (hud.ts), so a pause stops it dead. */
+.hand {
+  position: absolute;
+  right: 12%;
+  bottom: 4px;
+  width: 44px;
+  height: 52px;
+  opacity: 0;
+  pointer-events: none;
 }
-.hud.teach .pad {
+.pad.left .hand {
+  right: auto;
+  left: 58%;
+}
+.hand svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #fff7e8;
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.hand .key {
+  display: none;
+}
+.hud.show-left .pad.left,
+.hud.show-right .pad.right {
+  background: rgba(255, 207, 63, 0.86);
   border-color: var(--ink);
-  background: rgba(255, 255, 255, 0.34);
+  transform: scale(1.08);
 }
-.hud.teach .pad.right {
-  background: rgba(255, 207, 63, 0.75);
+.hud.show-left .pad.right,
+.hud.show-right .pad.left {
+  background: rgba(255, 255, 255, 0.12);
 }
-.hud.teach .pad.right .pad-icon::after {
-  content: "Hold";
-  font-size: 18px;
-  margin-left: 8px;
-  vertical-align: middle;
+.hud.show-left .pad.left .hand,
+.hud.show-right .pad.right .hand {
+  opacity: 1;
 }
-.hud.keys.teach .pad.right .pad-icon::after {
-  content: "→";
+/* On the keyboard: the key. */
+.hud.keys .hand svg {
+  display: none;
 }
-.hud.keys.teach .pad.left .pad-icon::after {
-  content: "←";
-  font-size: 18px;
-  margin-left: 8px;
+.hud.keys .hand .key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: #fff7e8;
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font-weight: 900;
+  font-size: 22px;
 }
 
 /* The pads do nothing while the menu is open; they go so nothing sits beside its buttons. */
@@ -1377,7 +1501,7 @@ button:focus-visible {
     grid-template-areas:
       "logo top"
       "logo play"
-      "row play";
+      "row row";
     align-items: center;
     justify-items: center;
   }
@@ -1386,17 +1510,32 @@ button:focus-visible {
     justify-self: end;
     align-self: start;
   }
+  /* The name in one line at the top, and the buggy drives under it (LOGO_PX in camera.ts). */
   .logo {
     grid-area: logo;
+    align-self: start;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.5em;
+    margin: 0;
+    transform: rotate(-1.5deg);
+  }
+  .logo-flip {
+    font-size: clamp(32px, 6.2vw, 46px);
+  }
+  .logo-canyon {
+    font-size: clamp(23px, 4.3vw, 32px);
     margin: 0;
   }
   .home-play {
     grid-area: play;
     margin: 0;
   }
+  /* Three tiles across the whole frame: half of it holds two (Wild comes with the third level). */
   .home-row {
     grid-area: row;
     margin: 0;
+    max-width: 100%;
   }
   .play {
     min-width: 180px;
@@ -1404,7 +1543,9 @@ button:focus-visible {
     font-size: 30px;
   }
   .tile {
-    min-height: 60px;
+    min-height: 52px;
+    flex-direction: row;
+    gap: 10px;
   }
 
   /* Levels: four to a row, with slim pictures. */
@@ -1452,6 +1593,15 @@ button:focus-visible {
     flex: 1 1 0;
     min-width: 0;
   }
+  /* The end: each half has its own half of the card, and its words wrap in it. */
+  .end-card .result-main,
+  .end-card .result-side {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .end-next {
+    margin-top: 4px;
+  }
   .big-stars {
     font-size: 44px;
   }
@@ -1464,5 +1614,91 @@ button:focus-visible {
     flex-direction: row;
     align-items: center;
     padding: 18px 64px 18px 18px;
+  }
+}
+
+/* The shortest: every star and time won, and the names on two lines, still fit. */
+@media (max-height: 300px) {
+  /* One line in any letters, so that the answer after it moves nothing. */
+  .result-answer .offer {
+    --problem-mark: 20px;
+    gap: 6px;
+    padding: 4px 9px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .screen.map .card {
+    padding: 2px 8px;
+  }
+  .screen.map .card canvas {
+    height: 15px;
+    margin: 1px 0;
+  }
+  .card-name {
+    font-size: 11px;
+  }
+  .card .stars {
+    font-size: 15px;
+  }
+}
+/* Beside the longest of names, six buggies stand in two rows. */
+@media (max-height: 460px) and (max-width: 760px) {
+  .shelf.cars {
+    grid-template-columns: repeat(3, var(--cell));
+  }
+}
+
+/* A phone on its side, turned by its host or by the hand: the buggies and the roads are as large as the frame has room for. */
+@media (min-width: 640px) and (min-height: 320px) and (max-height: 460px) {
+  .grid {
+    max-width: 780px;
+  }
+  .screen.map .card canvas {
+    height: 44px;
+  }
+  .shelf.cars {
+    grid-template-columns: repeat(3, minmax(66px, 118px));
+  }
+  .car canvas {
+    width: min(90px, 100%);
+    height: 60px;
+    object-fit: contain;
+  }
+  .garage-hero canvas {
+    width: 150px;
+    height: 96px;
+  }
+}
+
+/* A laptop or a tablet, either way up: the garage and the levels fill the room they have. */
+@media (min-width: 900px) and (min-height: 600px), (min-width: 700px) and (min-height: 740px) {
+  .garage-body {
+    zoom: 1.6;
+  }
+  /* Six buggies to look at, big enough to fill the shelf under the one that is driven. */
+  .shelf.cars {
+    --cell: 142px;
+    grid-template-columns: repeat(3, var(--cell));
+    gap: 8px;
+  }
+  .car canvas {
+    width: 108px;
+    height: 72px;
+  }
+  .car-name {
+    font-size: 13px;
+  }
+}
+/* The roads as well, where four rows of them, or two of four, have the height. */
+@media (min-width: 900px) and (min-height: 600px), (min-width: 700px) and (min-height: 860px) {
+  .grid {
+    max-width: 1080px;
+    gap: 16px;
+  }
+  .card canvas {
+    height: 78px;
+  }
+  .card-name {
+    font-size: 17px;
   }
 }

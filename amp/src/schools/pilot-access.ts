@@ -51,6 +51,28 @@ export const classPilotIdsSql = (c: string, o: string) =>
   `(SELECT cp.pilot_id FROM amp_class_pilots cp WHERE cp.class_id=${c}.id
      UNION ALL SELECT op.pilot_id FROM amp_org_pilots op WHERE op.org_id=ANY(${o}.path))`;
 
+/** Until when pilot `t` covers class `c` (SQL, a timestamp): its grace, an
+ * operator's extension, or `STUDY_CLASS_GRACE_DAYS` after its educator's
+ * study access ends, whichever is latest (migration 0211
+ * `amp_class_pilot_until`; docs/research-join.md, "An educator's class").
+ * The one place a pilot's end for a class is decided: the access check
+ * (`amp_school_pilot_until`), the teacher's screens (`classPilotState`) and
+ * the teacher's own practice (`adultPracticeEnd`) read it, so they agree. */
+export const classPilotUntilSql = (c: string, t: string) =>
+  `amp_class_pilot_until(${c}.id,${t}.id)`;
+
+/** A class whose educator's study access has ended keeps practicing this
+ * many days more, when its pilot gives it less: a class is never cut off
+ * the day a place lapses or sharing stops. The migration's function holds
+ * the same number (tests/study-class-hold.integration.ts). */
+export const STUDY_CLASS_GRACE_DAYS = 14;
+
+/** Whether the study holds class `c`'s pilot open now (SQL, a boolean): the
+ * account that started its school as "Just my class" has study access
+ * running (migration 0211 `amp_class_study_end`). */
+export const classStudyHeldSql = (c: string) =>
+  `COALESCE(amp_class_study_end(${c}.id)>now(),false)`;
+
 /** Why a school class's students can't practice, when they can't: it has
  * no students yet (or, for a class made before pilots started by
  * themselves, no pilot), or practice has ended. `null` when sign-in leads
@@ -164,7 +186,7 @@ export async function classPracticeStates(
 /** The next moment anything that decides a class's practice, or this
  * reader's access to it, can change (CP-3 r4 H1, r5): a license, a valid
  * seat or a grant, a teacher's pilot, its grace or an extension starting or
- * ending; any of the class's students' enrollments (here, or in a class
+ * ending, or the study's hold on it; any of the class's students' enrollments (here, or in a class
  * whose pilot covers them) or student roles starting or ending; the
  * reader's own role and enrollment, a Clever administrator's bootstrap
  * authority, and the class's session ending (`classLiveSql`). A date flips at `localDayStart` (the same comparison the gate
@@ -303,6 +325,11 @@ export async function classRecheckQuery(
            LATERAL unnest(ARRAY[t.started_at,t.ends_at,t.grace_ends_at]) x
          UNION ALL SELECT x.until_at FROM pilots t CROSS JOIN LATERAL (
              SELECT x.until_at FROM amp_pilot_extensions x WHERE x.pilot_id=t.id OFFSET 0) x
+         -- The study's hold on each class a student is in: when its
+         -- educator's study access ends, and when the days after it do.
+         UNION ALL SELECT x FROM (SELECT DISTINCT class FROM placed) e
+           CROSS JOIN LATERAL (SELECT amp_class_study_end(e.class) AS ends OFFSET 0) s,
+           LATERAL unnest(ARRAY[s.ends,s.ends+interval '${STUDY_CLASS_GRACE_DAYS} days']) x
          -- A Clever administrator's authority ends at its bootstrap's end:
          -- the same membership amp_school_role_current reads (owned, an
          -- admin role), found by the owned (kind,local_id) index.

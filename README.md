@@ -1,88 +1,51 @@
 # encorpora
 
-![Corpán](corpan/corpan-app/src-tauri/icons/512x512.png)
+The public repository of [Corpora Inc](https://corpora.inc): learning apps, the content they teach, and the sites that present them.
 
-**encorpora** (“on corpora”) is Corpora Inc’s monorepo. Products, packs, content,
-infrastructure and the marketing site all live here and ship from one trunk.
+## Live products
 
-Development is trunk-based: short-lived branch → PR → automated adversarial review →
-squash-merge to `main`. See [AGENTS.md](AGENTS.md) for the worker loop and the gates.
+| Product | What it is | Where | Source |
+|---|---|---|---|
+| AMP Mathematics | Adaptive math practice, counting to precalculus | [Web](https://amp.corpora.inc) | [`amp/`](amp/README.md) |
+| Corpán | Language learning with downloadable packs | [iOS](https://apps.apple.com/gb/app/corp%C3%A1n/id6746082061), [Android](https://play.google.com/store/apps/details?id=com.corpora.corpan) | [`corpan/`](corpan/) |
+| Dynawalla | Arcade games in which the arithmetic is the mechanic | [Android](https://play.google.com/store/apps/details?id=inc.corpora.dynawalla) | [`dynawalla/`](dynawalla/docs/README.md) |
+| Homeschool Offline | A private homeschool journal and calendar | [Android](https://play.google.com/store/apps/details?id=com.corpora.homeschool) | [`homeschool-offline/`](homeschool-offline/README.md) |
+| Yijing | An I Ching oracle | [iOS](https://apps.apple.com/gb/app/y%C3%ACj%C4%ABng/id6744656859), [Android](https://play.google.com/store/apps/details?id=com.corpora_yijing.app) | [corpora-inc/yijing](https://github.com/corpora-inc/yijing) |
+| PaKO A1 | Korean and English flashcards | [iOS](https://apps.apple.com/gb/app/pako-a1/id6745461113), [Android](https://play.google.com/store/apps/details?id=com.pako.app) | [`panko/pako/`](panko/pako/README.md) |
 
-## What's in here
+The store links come from [`web/io/data/apps.json`](web/io/data/apps.json).
 
-- **Corpán** (`corpan/`) — the language-learning app. Tauri (Rust) + React,
-  shipping on iOS, Android and desktop. 54 interface locales
-  (`corpan/corpan-app/public/locales/`) over a corpus of narrated, translated content.
-- **Corpán Packs** (`corpan/packs/`) — the pack system and the packs themselves:
-  games, readers, an on-device LLM tutor, a multiplayer city. Packs deploy
-  over-the-air on merge to `main` and are versioned against app floors.
-- **Dynawalla: Apprentice of Numbers** (`dynawalla/`, planned — not yet on `main`)
-  — the newest product: children's mathematics, grades 1–6 plus an introduction
-  to pre-algebra, set in an ancient-futurist world of astrolabes, gears and
-  mechanical computers.
-- **Books & publishing** (`books/`) — the authored source for narration packs.
-- **Site** (`web/`) — encorpora.io, built and deployed to GitHub Pages.
+## Layout
 
-Corpán and Dynawalla share `main`, and Dynawalla will share the native/Tauri plugin
-layer under `corpan/plugins/`. Path filters decide what CI runs for a given change.
+| Path | What is there |
+|---|---|
+| `amp/`, `corpan/`, `dynawalla/`, `homeschool-offline/`, `panko/` | The products above |
+| [`aha/`](aha/README.md) | ¡AHA!, a local-first math tutor app |
+| [`arcade/`](arcade/README.md) | Reward games played inside AMP |
+| [`corpan-beyond/`](corpan-beyond/README.md) | A language-learning engine in development |
+| `corpan/packs/`, `corpan/plugins/` | Corpán's packs, and native plugins the apps share |
+| [`corpora-site/`](corpora-site/README.md) | corpora.inc |
+| [`web/`](web/pages/README.md) | encorpora.io |
+| `books/`, `third-grade-homeschool/`, `world-history-illustrated/`, `030-grade3/`, `math-*/`, `college-algebra-*/`, `lengua-*/`, `yijing/` | Books and course text |
+| `voices/` | Voice references and sampling scripts for narration |
+| [`tools/`](tools/README.md), `scripts/`, `.github/` | The `uni` workspace command, review scripts, CI |
+| [`bonsai/`](bonsai/index.md) | How we work |
+| `arb/`, `corpus-reader/`, `3read/`, `total-history/` | Earlier tools and experiments |
 
-## Live Demos
+## Run the checks
 
-Browse packs and content at:
-**https://encorpora.io/**
+SQLite databases, images, PDFs and EPUBs are in Git LFS: run `git lfs install` before cloning, or `git lfs pull` after.
 
-- [Corpán Packs](https://encorpora.io/corpan/packs/)
-- [Hover Runner](https://encorpora.io/corpan/packs/hover-runner/)
+Each project has its own manifest, and its README names its commands; most are `npm ci`, then `npm test`. [`ci.yml`](.github/workflows/ci.yml) runs the checks for the paths a pull request touches. The rules for the whole repository (dependencies, licenses, provenance) run with:
 
-## Local Development
-
-### Quick Start
-
-```bash
-# One-command setup
-./web/scripts/setup.sh
-
-# Start development server with hot reload
-npm run dev
+```sh
+cargo run --locked --manifest-path tools/universe/Cargo.toml -- check
 ```
 
-Visit **http://localhost:8000** - all changes auto-rebuild:
-- web/io/ site (Next.js hot reload)
-- Corpan pages (auto rebuild)
-- Packs (auto rebuild)
-
-See [DEVELOPMENT.md](DEVELOPMENT.md) for detailed development guide.
-
-### Production Build
-
-```bash
-npm run build  # Builds to web/io/out/
-npm run serve  # Test locally
-```
-
-See [GITHUB_PAGES_SETUP.md](GITHUB_PAGES_SETUP.md) for deployment architecture.
-
-## Contributing
-
-Read [AGENTS.md](AGENTS.md) first — it is the runbook, and it applies to humans and
-agents alike.
+To contribute, read [AGENTS.md](AGENTS.md); it applies to people and agents alike.
 
 ## License
 
-Business Source License 1.1 — see [LICENSE](LICENSE). You may read, modify and
-use this code, including for personal, non-commercial and non-profit
-educational use; offering it, or anything built on it, commercially requires a
-license from Corpora Inc. Each version becomes Apache License 2.0 four years
-after publication, and versions published before this change remain Apache
-2.0 ([LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)). [NOTICE](NOTICE) lists what it does
-not cover: the Corpora, Corpán, ¡AHA! and Dynawalla trademarks, store art, voices,
-music, and third-party material under its own license.
+[Business Source License 1.1](LICENSE): you may read, modify and use the code, including for personal, non-commercial and non-profit educational use. Offering it, or anything built on it, commercially needs a license from Corpora Inc. Each version becomes Apache 2.0 four years after it is published; versions published before this license was adopted remain [Apache 2.0](LICENSES/Apache-2.0.txt). [NOTICE](NOTICE) lists what it does not cover, including trademarks and third-party material.
 
-## Community
-
-- YouTube: https://www.youtube.com/@corp%C3%A1n1
-- Free2Z: https://free2z.cash/corpora
-
-## Contact
-
-team@encorpora.io
+Contact: team@encorpora.io

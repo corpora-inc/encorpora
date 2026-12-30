@@ -120,10 +120,14 @@ export function admit({ web, adults }: Admits) {
     throw redirect({ href: studentPracticeHref(), replace: true });
 }
 
+/** Where a teacher's class or a school begins. Whoever opens it signed out is
+ * new: they make their account, with signing in one line below. */
+const STARTS = /^\/school\/start(?:\/school)?\/?$/;
+
 /** The sign-in address that comes back to `location`. */
 export function signInTarget(location: GateLocation, back: Back = "continue") {
   return authStep(
-    "sign-in",
+    STARTS.test(location.pathname) ? "sign-up" : "sign-in",
     typeof back === "object"
       ? back
       : back === "here"
@@ -149,8 +153,8 @@ export async function requireSignedIn(
   admit(admits);
   const session = await queryClient.ensureQueryData(sessionOptions);
   if (session) return session;
-  if (back === "here") {
-    // Account creation learns this person is on their way to a place.
+  if (back === "here" && location.pathname.startsWith("/school")) {
+    // Account creation learns this person is on their way into a school.
     const { markSchoolSignup } = await import("../features/school/paths");
     markSchoolSignup("1");
   }

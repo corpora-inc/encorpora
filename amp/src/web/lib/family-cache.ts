@@ -27,20 +27,6 @@ export function useFamilyCache(identity: string | null) {
   }).data;
   return nativeRuntime ? (native ?? null) : me?.signedIn ? me.family : null;
 }
-/** The canonical account resource as already loaded, without fetching it
- * again: a screen inside the app reads what the app holds. */
-export function useAccountCache(identity: string | null) {
-  const readAccount = useCallback(
-    () => queryClient.getQueryData<Me | null>(meKey(identity)),
-    [identity],
-  );
-  const me = useSyncExternalStore(
-    subscribeAccountCache,
-    readAccount,
-    readAccount,
-  );
-  return me?.signedIn ? me : null;
-}
 /** The family the account holds now, outside render (`useFamilyCache`'s
  * answer, from the same cache). */
 export function familySnapshot(identity: string | null) {
@@ -66,11 +52,4 @@ export function setNativeFamilySnapshot(
 ) {
   if (identity && nativeRuntime)
     queryClient.setQueryData(nativeFamilyKey(identity), value);
-}
-export function clearFamilyAccount(identity: string | null) {
-  if (identity) {
-    void queryClient.cancelQueries({ queryKey: qk.account(identity) });
-    queryClient.removeQueries({ queryKey: qk.account(identity) });
-    queryClient.removeQueries({ queryKey: nativeFamilyKey(identity) });
-  }
 }

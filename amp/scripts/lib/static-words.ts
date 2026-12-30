@@ -210,6 +210,13 @@ export function paintedWords(
  * manifest key) and its stylesheets. */
 export type ViteManifest = Record<string, { file: string; imports?: string[]; css?: string[] }>;
 
+/** The app's own stylesheets, by file. `dist/assets` also holds the ones
+ * that belong to pages with no app (the library's, the public arcade's
+ * player, which shares the app's modules and so their class names). */
+export const appSheets = (manifest: ViteManifest): string[] => [
+  ...new Set(Object.values(manifest).flatMap((chunk) => chunk.css ?? [])),
+];
+
 /**
  * The stylesheets the app's router adds when it loads a screen from
  * `module` (a lazy route's `import()`), in the order Vite's preload adds

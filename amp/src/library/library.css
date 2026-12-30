@@ -450,8 +450,9 @@ html[data-ask="member"] .library-header nav a[data-member-link] {
 }
 .library-player {
   --film-bar: 60px;
+  --film-captions: 0px;
   position: relative;
-  height: calc(100cqw * 9 / 16 + var(--film-bar));
+  height: calc(100cqw * 9 / 16 + var(--film-bar) + var(--film-captions));
   overflow: hidden;
   border-radius: var(--radius-panel);
   border: 1px solid var(--color-border);
@@ -467,10 +468,20 @@ html[data-ask="member"] .library-header nav a[data-member-link] {
   .library-player {
     /* Tall, within the screen, and never so short the picture turns wide. */
     height: calc(
-      clamp(125cqw, 100svh - var(--space-6) - var(--film-bar), 178cqw) +
-        var(--film-bar)
+      clamp(
+          125cqw,
+          100svh - var(--space-6) - var(--film-bar) - var(--film-captions),
+          178cqw
+        ) +
+        var(--film-bar) + var(--film-captions)
     );
   }
+}
+/* Captions are a band under the picture (live.css): the box grows by it, so
+   the picture keeps its size when they are switched on, and on a phone the
+   picture gives the band room where the screen has none to spare. */
+.library-player:has(.live-captions:not([hidden])) {
+  --film-captions: var(--live-captions-band, 0px);
 }
 
 .library-player-stage {

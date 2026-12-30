@@ -24,7 +24,7 @@ export const family = {
   archetypeLinks: { "data-list-for-display": ["univariate.displays"] },
   connections: [
     {
-      from: "scaled-graphs",
+      from: "picture-bar-graphs",
       to: "line-plots",
       kind: "related",
       explanation:

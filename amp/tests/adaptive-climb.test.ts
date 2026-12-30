@@ -76,13 +76,21 @@ test("an adult working at grade 10 who starts at grade 2 reaches their level wit
   assert.equal(run.start, 2);
   const served = answersToServe(run);
   assert.ok(served !== null && served <= TARGET, `${served}: ${trace(run)}`);
-  const warm = medianToEstimate({ level: 10 }, 0.5);
+  /* Measured 2026-12-22 over 400 seeds: the median is the 20th answer under
+     both policies. One run settles anywhere from the 13th answer to past the
+     30th, so a median over eight seeds ranges from 15 to 30 from one set of
+     seeds to the next, and any change to the problems drawn moves it. Over 48
+     seeds it stays between 18 and 22, and within 4 of the policy before. The
+     bounds leave one answer of room beyond that. */
+  const seeds = 48;
+  const warm = medianToEstimate({ level: 10 }, 0.5, undefined, seeds);
   const before = medianToEstimate(
     { level: 10 },
     0.5,
     GRADE_COVERAGE_PRACTICE_POLICY,
+    seeds,
   );
-  assert.ok(warm <= before + 2 && warm <= 20, `${warm} against ${before}`);
+  assert.ok(warm <= before + 5 && warm <= 23, `${warm} against ${before}`);
 });
 
 test("a struggling 7th grader working at grade 4 comes down to their level within 15 problems", () => {

@@ -1,7 +1,9 @@
 import { accountProfile, cleverDisplay } from "./profile.js";
 import { readSetup } from "./first-run.js";
 import { readAccountProgram } from "./program.js";
+import { readTold } from "./told.js";
 import { accountAsks } from "./asks.js";
+import { dataUseState } from "../research/data-use.js";
 import { studyState } from "../research/join.js";
 import { followDemo } from "../schools/demo/shared.js";
 import { availableGift } from "../access-grants/repository.js";
@@ -11,6 +13,10 @@ import type { FamilyRepository } from "../family/repository.js";
 import { activeToday, isSchoolAccount } from "../schools/principal.js";
 import { familyClassOf } from "../family/family-class.js";
 import { pendingApprovalOf } from "../family/approvals.js";
+import {
+  rewardsAvailableForOwn,
+  type RewardsAvailability,
+} from "../rewards/availability.js";
 import { absorbLiveTrial } from "../server/absorb-trial.js";
 import { secondParentFamilies } from "../family/second-parent.js";
 import { listProfiles } from "./practice-profiles.js";
@@ -53,6 +59,8 @@ export async function accountSummary(
   accountId: string,
   /** The configured Stripe namespace; without billing no purchase is offered. */
   billingNamespace: string | null = null,
+  /** Where rewards are offered (`AMP_REWARDS`). Absent: nowhere. */
+  rewards?: RewardsAvailability,
 ): Promise<SignedInMe> {
   // A student session is answered before this runs. A school account is not
   // a family, so its trial, if it has one, stays where it is.
@@ -211,6 +219,9 @@ export async function accountSummary(
           active: adult.canPractice === true,
         }
       : null,
+    ...(adult && rewardsAvailableForOwn(rewards, adult.id)
+      ? { rewards: true as const }
+      : {}),
   };
   const staffOf = staffRows.rows.map(({ setupPending, demo, ...place }) => ({
     ...place,
@@ -226,6 +237,20 @@ export async function accountSummary(
         if (error.code === "42P01") return null;
         throw error;
       });
+  const dataUse = await dataUseState(pool, accountId).catch(
+    (error: { code?: string }) => {
+      // A fixture before migration 0197.
+      if (error.code === "42P01" || error.code === "42703") return null;
+      throw error;
+    },
+  );
+  const gamesTold = await readTold(pool, accountId, "games").catch(
+    (error: { code?: string }) => {
+      // A fixture before migrations 0205 and 0206: no games start on there.
+      if (error.code === "42P01") return true;
+      throw error;
+    },
+  );
   const value = {
     signedIn: true as const,
     account: {
@@ -257,8 +282,10 @@ export async function accountSummary(
     ...(profiles.length ? { practiceProfiles: profiles } : {}),
     ...(gift ? { availableAccessGrant: gift } : {}),
     ...(research ? { research } : {}),
+    ...(dataUse ? { dataUse } : {}),
     setup: await readSetup(pool, accountId),
     fundedProgram: await readAccountProgram(pool, accountId),
+    ...(gamesTold ? { gamesTold: true as const } : {}),
     ...(unassigned
       ? {
           unassignedPurchase: {

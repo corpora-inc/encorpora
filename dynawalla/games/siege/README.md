@@ -16,7 +16,7 @@ difference between a tower and no tower.
 ```
 npm install
 npm run dev        # http://localhost:4187
-npm test           # 19 tests, node's native runner, no dependencies
+npm test           # node's native runner, no dependencies
 node qa/playtest.mjs   # plays itself, screenshots, measures frames (needs playwright)
 ```
 

@@ -1,7 +1,7 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { formatJoinCode } from "../../../../schools/contracts";
 import { QrCode } from "../../../ui/QrCode";
-import { CopyButton } from "../parts";
+import { CopyButton } from "../../../ui/CopyButton";
 import type { SpaceWords } from "../../spaces/words";
 import styles from "./JoinWays.module.css";
 

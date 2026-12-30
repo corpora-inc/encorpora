@@ -17,7 +17,9 @@
 //     react later to the child, aim worse at the child, wind up longer
 //     against the child, chase the child less and pick jellies less well. No
 //     bot hunts the child in a round's first 20 seconds, or while the child
-//     has almost nothing to lose. Their bodies never change.
+//     has almost nothing to lose (in Splash Out there is always a heart to
+//     lose). Their bodies never
+//     change.
 
 import { type Arena, edgeDistance, edgeNormal, spoonDistance } from "./arenas.ts"
 import { type Personality, RIVALS, type CastId } from "./cast.ts"
@@ -278,7 +280,7 @@ export class Bot implements InputSource {
   private childHuntFactor(state: State, target: Critter, played: number): number {
     const o = this.options
     if (target.id !== o.child) return 1
-    if (played < SAFE_START || target.shield > 0 || score(target) <= 2) return 0
+    if (played < SAFE_START || target.shield > 0 || (score(target) <= 2 && state.cfg.mode !== "splash")) return 0
     if (o.gentle && target.st.bonks === 0 && played < 40 * TICK_HZ) return 0
     // Behind the leader, the child is left alone more.
     const top = standings(state)[0]

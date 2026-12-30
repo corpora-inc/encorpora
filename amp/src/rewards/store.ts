@@ -2,8 +2,10 @@ import { createHash, randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { ApiError } from "../server/repository.js";
 import { studentInClassSql } from "../schools/principal.js";
+import { practiceSurfaceSql } from "../learning/practice-time.js";
 import {
   rewardsAvailableFor,
+  rewardsAvailableForOwn,
   type RewardsAvailability,
 } from "./availability.js";
 import { catalogItem, slots } from "./catalog.js";
@@ -15,6 +17,7 @@ import {
   gameRate,
   meteredGame,
   meteredGames,
+  type GameChoice,
   type MeteredGame,
 } from "./games.js";
 import {
@@ -30,6 +33,7 @@ import {
   type MeterSession,
   type Standing,
 } from "./meter.js";
+import { ownGameChoices, type OwnGames } from "./own.js";
 import {
   DEFAULT_REWARD_POLICY,
   itemPrice,
@@ -42,11 +46,14 @@ import {
   learnerRewardSettings,
   marketGateOf,
   marketScheduleOpen,
+  REWARDS_BROUGHT_IN_KEY,
   REWARDS_LEFT_OFF_KEY,
-  settingsFromRow,
+  REWARDS_START,
+  settingsInForce,
   type LearnerRewardSettings,
   type MarketGate,
-  type SettingsRow,
+  type RewardsStart,
+  type StoredSettings,
 } from "./settings.js";
 import {
   DEFAULT_VALUES,
@@ -57,12 +64,22 @@ import {
   type RewardValues,
 } from "./variables.js";
 
+import { classSwitchSql } from "./school-switch.js";
+import { REWARDS_START_ON_SQL } from "./start-switch.js";
+
 type Database = Pick<PoolClient, "query">;
 
-/** Rewards in force for one learner: their classes' controls, their policy
- * and the values those give. Absent when rewards are off for them. */
+/** Rewards in force for one learner: their classes' controls (an own
+ * learner's are their own), their policy and the values those give. Absent
+ * when rewards are off for them. */
 export type RewardContext = {
   settings: LearnerRewardSettings;
+  /** The classes those controls are from: the ones whose choice of games
+   * holds (rewards/games.ts, `gameAllowedFor`). */
+  classIds: string[];
+  /** Where the learner's own switch counts (own.ts): what they chose about
+   * games, under their own id. Null for everyone else. */
+  ownGames: GameChoice[] | null;
   policy: RewardPolicy;
   values: RewardValues;
 };
@@ -91,9 +108,40 @@ export type RewardCredit = {
   entrySeconds: number;
 };
 
-/** The surfaces whose active time is practice: the time reports' own
- * (rewards/class-routes.ts, schools/evidence.ts). */
-const PRACTICE_SURFACES = ["practice", "lesson", "feedback"];
+/**
+ * SQL: whether rewards could matter to a learner now, for the read of the
+ * learner's own row that every practice request makes anyway
+ * (`PostgresRepository.transaction`): a class they are enrolled in has its
+ * switch on (its own choice, or its school's: `classSwitchSql`), their own
+ * switch is on, or a visit is open; and, only for a kind of account that
+ * starts on (`RewardsStart`, and only while starts are turned on:
+ * start-switch.ts), no one has chosen yet. It is wider than
+ * `RewardStore.load` (no dates, no `AMP_REWARDS` list), never narrower: false
+ * means rewards are off for them with nothing to close, so a request by a learner with rewards off makes no
+ * query about them (docs/rewards.md, "What rewards cost practice"). It is
+ * read as the request takes the learner's lock: a switch or a visit another
+ * request changes in that moment is the next request's.
+ */
+export const rewardsPossibleSql = (
+  learner: string,
+  start: RewardsStart = REWARDS_START,
+) =>
+  `(EXISTS(SELECT 1 FROM amp_people rp JOIN amp_enrollments re ON re.person_id=rp.id AND re.role='student'
+      JOIN amp_classes rc ON rc.id=re.class_id AND rc.archived_at IS NULL JOIN amp_orgs rg ON rg.id=rc.org_id
+      LEFT JOIN amp_reward_class_settings rs ON rs.class_id=re.class_id
+      WHERE rp.learner_id=${learner} AND COALESCE(${classSwitchSql("rg.path", "rs.enabled")},${REWARDS_START_ON_SQL} AND (${
+        start.school ? "rg.kind<>'family'" : "false"
+      }${
+        start.family
+          ? ` OR re.class_id=(SELECT rf.class_id FROM amp_learners rl JOIN amp_families rf ON rf.account_id=rl.account_id
+          WHERE rl.id=${learner})
+        OR EXISTS(SELECT 1 FROM amp_scope_settings rb WHERE rb.scope_kind='class' AND rb.scope_id=re.class_id
+          AND rb."values"->'${REWARDS_BROUGHT_IN_KEY}' ? rp.id::text)`
+          : ""
+      })))
+    OR EXISTS(SELECT 1 FROM amp_learners rl LEFT JOIN amp_reward_own_settings rw ON rw.account_id=rl.account_id
+      WHERE rl.id=${learner} AND rl.adult AND NOT rl.simulation AND COALESCE(rw.enabled,${REWARDS_START_ON_SQL} AND ${start.own}))
+    OR EXISTS(SELECT 1 FROM amp_reward_sessions ro WHERE ro.learner_id=${learner} AND ro.ended_at IS NULL))`;
 
 /** The policy for a learner: their own latest assignment, else the latest
  * of their classes', else the default. A version this code doesn't know
@@ -292,6 +340,13 @@ export type CheckInWord = {
 };
 
 /**
+ * A visit opened that no page on screen has checked in to yet: outside the
+ * hub, not there. That costs nothing. Never "away in a game", which spends
+ * the day's free away time and, past it, the bank (meter.ts `charge`).
+ */
+const DOOR = { activity: "hub", active: false } as const;
+
+/**
  * One learner's bank, its sessions and their items. Every method runs
  * inside a transaction that holds the learner's row lock
  * (`PostgresRepository.transaction`, `OfflineRepository`), so two requests
@@ -307,13 +362,18 @@ export class RewardStore {
     private readonly db: Database,
     readonly learnerId: string,
     /** Where rewards are offered at all (`AMP_REWARDS`): unset, nowhere, and
-     * no method reads the database to say so. */
+     * no method reads the database to say so. Practice passes none either
+     * for a learner whose own row said they cannot be on
+     * (`rewardsPossibleSql`). */
     private readonly availability: RewardsAvailability | undefined,
+    /** Whether each kind of account starts on (settings.ts). */
+    private readonly start: RewardsStart = REWARDS_START,
   ) {}
 
   /** Null when rewards are off for this learner (`learnerRewardSettings`):
    * no class open to rewards turned them on, one turned them off or left
-   * them off, or they have no class. Read once per store. */
+   * them off, or they have no class and no switch of their own that is on.
+   * Read once per store. */
   context(): Promise<RewardContext | null> {
     if (!this.availability) return Promise.resolve(null);
     this.loaded ??= this.load(this.availability);
@@ -322,37 +382,68 @@ export class RewardStore {
   private async load(
     availability: RewardsAvailability,
   ): Promise<RewardContext | null> {
+    // The learner's classes, and for an account's own learner (never a
+    // practice profile) the account's own row, stored or not: one read. A
+    // class is `family` only for a child the family's own account holds: one
+    // from another family, in a tutor's class, has a parent with no switch
+    // here, so their class starts off, unless its adult brought them in by
+    // name. A school's class reads its switch with its school's and its
+    // district's (`classSwitchSql`). `starting`: whether a start holds at all
+    // (start-switch.ts).
     const rows = (
       await this.db.query(
-        `SELECT c.id AS class_id,c.org_id,o.path::text[] AS path,
-           s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,
-           COALESCE(ss."values"->$2::text ? p.id::text,false) AS left_off
+        `SELECT ${REWARDS_START_ON_SQL} AS starting,false AS own,c.id::text AS id,c.org_id,o.path::text[] AS path,
+           (f.class_id IS NOT NULL OR COALESCE(ss."values"->$3::text ? p.id::text,false)) AS family,
+           o.kind<>'family' AS school,${classSwitchSql("o.path", "s.enabled")} AS enabled,
+           s.market_opens,s.market_days,s.practice_answers,s.dials,
+           COALESCE(ss."values"->$2::text ? p.id::text,false) AS left_off,NULL::jsonb AS games
          FROM amp_people p JOIN amp_enrollments e ON e.person_id=p.id
          JOIN amp_classes c ON c.id=e.class_id AND c.archived_at IS NULL
          JOIN amp_orgs o ON o.id=c.org_id
+         LEFT JOIN amp_families f ON f.class_id=c.id
+           AND f.account_id=(SELECT h.account_id FROM amp_learners h WHERE h.id=$1)
          LEFT JOIN amp_reward_class_settings s ON s.class_id=c.id
          LEFT JOIN amp_scope_settings ss ON ss.scope_kind='class' AND ss.scope_id=c.id
-         WHERE p.learner_id=$1 AND ${studentInClassSql("e", "p", "c", "o")}`,
-        [this.learnerId, REWARDS_LEFT_OFF_KEY],
+         WHERE p.learner_id=$1 AND ${studentInClassSql("e", "p", "c", "o")}
+         UNION ALL
+         SELECT ${REWARDS_START_ON_SQL},true,l.id,NULL,NULL,false,false,
+           s.enabled,s.market_opens,s.market_days,s.practice_answers,s.dials,false,s.games
+         FROM amp_learners l LEFT JOIN amp_reward_own_settings s ON s.account_id=l.account_id
+         WHERE l.id=$1 AND l.adult AND NOT l.simulation`,
+        [this.learnerId, REWARDS_LEFT_OFF_KEY, REWARDS_BROUGHT_IN_KEY],
       )
-    ).rows as (Partial<SettingsRow> & {
-      class_id: string;
-      org_id: string;
-      path: string[];
-      left_off: boolean;
-    })[];
-    const settings = learnerRewardSettings(
-      rows.map((row) => ({
-        settings:
-          row.enabled == null ? null : settingsFromRow(row as SettingsRow),
-        available: rewardsAvailableFor(availability, {
-          classId: row.class_id,
-          orgId: row.org_id,
-          path: row.path,
-        }),
-        leftOff: row.left_off,
-      })),
-    );
+    ).rows as (StoredSettings &
+      (
+        | { own: false; org_id: string; path: string[] }
+        | { own: true; org_id: null; path: null }
+      ) & {
+        id: string;
+        starting: boolean;
+        family: boolean;
+        school: boolean;
+        left_off: boolean;
+        games: OwnGames | null;
+      })[];
+    const votes = rows.map((row) => ({
+      row,
+      settings: settingsInForce(
+        row,
+        row.starting &&
+          (row.own
+            ? this.start.own
+            : (row.family && this.start.family) ||
+              (row.school && this.start.school)),
+      ),
+      available: row.own
+        ? rewardsAvailableForOwn(availability, row.id)
+        : rewardsAvailableFor(availability, {
+            classId: row.id,
+            orgId: row.org_id,
+            path: row.path,
+          }),
+      leftOff: row.left_off,
+    }));
+    const settings = learnerRewardSettings(votes);
     if (!settings) {
       this.off = true;
       return null;
@@ -360,14 +451,24 @@ export class RewardStore {
     const policy = await learnerPolicy(
       this.db,
       this.learnerId,
-      rows.map((row) => row.class_id),
+      rows.filter((row) => !row.own).map((row) => row.id),
     );
     const values = resolveRewardValues({
       policy: policy.values,
       dials: settings.dials,
     });
     if (!valuesActive(values)) this.off = true;
-    return { settings, policy, values };
+    const counted = votes
+      .filter((vote) => vote.available && vote.settings?.enabled)
+      .map((vote) => vote.row);
+    const own = counted.find((row) => row.own);
+    return {
+      settings,
+      classIds: counted.filter((row) => !row.own).map((row) => row.id),
+      ownGames: own ? ownGameChoices(own.id, own.games) : null,
+      policy,
+      values,
+    };
   }
 
   /** Whether rewards are on for this learner: what practice reads to show
@@ -564,8 +665,9 @@ export class RewardStore {
    * Earning by active practice time (docs/rewards.md, "Earning by active
    * time"). The minutes are the whole minutes of active practice the
    * learner's own record holds for today and yesterday (their days, the
-   * measure the time reports use: `amp_active_days`, credited by the page's
-   * heartbeat), less those already counted. They are paid only as far as
+   * measure the time reports use: practice time, learning/practice-time.ts,
+   * in `amp_active_days`, credited by the page's heartbeat), less those
+   * already counted. They are paid only as far as
    * answers carry them (`carriedSeconds`, in whole minutes rounded up at
    * each payment); while the guessing floor trips, what is paid is times
    * `integrity.accuracyMultiplier`, as a right answer's pay is. Minutes the
@@ -583,20 +685,14 @@ export class RewardStore {
     const days = (
       await this.db.query(
         `SELECT to_char(a.day,'YYYY-MM-DD') AS day,
-           floor(sum(a.active_ms)/$4::numeric/$5::numeric)::int AS minutes,
+           floor(sum(a.active_ms)/$3::numeric/$4::numeric)::int AS minutes,
            COALESCE((SELECT max(reverse(split_part(reverse(r.source_id),'#',1))::int) FROM amp_reward_ledger r
              WHERE r.learner_id=$1 AND r.reason='active-time'
                AND split_part(r.source_id,'#',1)=to_char(a.day,'YYYY-MM-DD')),0) AS paid
          FROM amp_active_days a
-         WHERE a.learner_id=$1 AND a.surface=ANY($2::text[]) AND a.day>=$3::date-1
+         WHERE a.learner_id=$1 AND ${practiceSurfaceSql("a.surface")} AND a.day>=$2::date-1
          GROUP BY a.day ORDER BY a.day`,
-        [
-          this.learnerId,
-          PRACTICE_SURFACES,
-          today,
-          MS_PER_SECOND,
-          SECONDS_PER_MINUTE,
-        ],
+        [this.learnerId, today, MS_PER_SECOND, SECONDS_PER_MINUTE],
       )
     ).rows as { day: string; minutes: number; paid: number }[];
     const fresh = days.filter(({ minutes, paid }) => minutes > paid);
@@ -1201,10 +1297,11 @@ export class RewardStore {
   /** The items with their prices in seconds, and the games the server
    * meters with their rates, under this learner's values. */
   async catalog() {
-    const { values } = await this.required();
+    const context = await this.required();
+    const { values } = context;
     return {
       items: pricedCatalog(values),
-      games: (await this.allowedGames()).map((game) => ({
+      games: (await this.allowedGames(context)).map((game) => ({
         id: game.id,
         kind: game.kind,
         rate: gameRate(game, values),
@@ -1230,24 +1327,24 @@ export class RewardStore {
     );
   }
 
-  /** An activity the server meters, or a refusal. A game is one on the
-   * shelf that this learner may play (`gameAllowedFor`). */
-  private async activity(
-    activity: string,
-    values: RewardValues,
-  ): Promise<string> {
-    if (isActivity(activity) && isGame(activity)) {
-      const id = activity.slice("game:".length);
-      if (
-        rateOf(activity, values) === undefined ||
-        !(await gameAllowedFor({ learnerId: this.learnerId }, id))
-      )
-        throw new ApiError(404, "game-not-found");
-      return activity;
-    }
+  /** An activity the server meters, or a refusal. Whether this learner may
+   * go into a game is asked where they would (`enter`). */
+  private activity(activity: string, values: RewardValues): string {
     if (isActivity(activity) && rateOf(activity, values) !== undefined)
       return activity;
+    if (isActivity(activity) && isGame(activity))
+      throw new ApiError(404, "game-not-found");
     throw new ApiError(400, "activity-unknown");
+  }
+  /** Going into a place: a game only when this learner's adults have it on.
+   * Never asked of a visit already there, so a game turned off while a
+   * child plays it runs to the end of that visit. */
+  private async enter(context: RewardContext, activity: string) {
+    if (
+      isGame(activity) &&
+      !(await this.gameOn(context, activity.slice("game:".length)))
+    )
+      throw new ApiError(404, "game-not-found");
   }
 
   /** Rewards in force; or, off, `"closed"` after closing the session open
@@ -1286,19 +1383,29 @@ export class RewardStore {
    * accident never costs the entry minimum again. The tab that opens it
    * holds it. A place that spends time opens only on a bank with time in
    * it, whatever the entry minimum.
+   *
+   * Opening it is not being there: the page that asked may never show it (the
+   * person goes elsewhere first), and then no word would ever stop the meter.
+   * So nothing is charged until a page on screen checks in that the learner
+   * is here, which it does as it mounts. Until then the visit waits at the
+   * door (`DOOR`). The answer still says the learner is here, in the place
+   * they asked for: that page counts from its first frame.
    */
   async startSession(word: Omit<CheckInWord, "active">) {
     const context = await this.onOrOff();
     if (!("policy" in context)) return context;
-    const where = await this.activity(word.activity, context.values);
+    const where = this.activity(word.activity, context.values);
     const clock = await this.clock();
     const open = await this.settle(clock.now);
     if (open)
-      return this.checkInWith(context, open, clock, {
-        ...word,
-        activity: where,
-        active: true,
-      });
+      return this.checkInWith(
+        context,
+        open,
+        clock,
+        { ...word, activity: where, active: true },
+        true,
+      );
+    await this.enter(context, where);
     const balance = await this.balance();
     const gate = await this.gate(context, clock, balance);
     if (!gate.open) throw new ApiError(409, gate.reason);
@@ -1308,17 +1415,20 @@ export class RewardStore {
       ...word,
       day: clock.day,
       at: clock.now,
-      activity: where,
-      active: true,
+      ...DOOR,
     });
-    return this.view(session, "running", clock.now);
+    return this.view(
+      { ...session, activity: where, active: true },
+      "running",
+      clock.now,
+    );
   }
   /** The page's check-in: what it is doing, and whether the learner is
    * there. Charges the time since the last one at what the page said then. */
   async checkIn(word: CheckInWord) {
     const context = await this.onOrOff();
     if (!("policy" in context)) return context;
-    const where = await this.activity(word.activity, context.values);
+    const where = this.activity(word.activity, context.values);
     const clock = await this.clock();
     const open = await this.settle(clock.now);
     if (!open) return this.closedView(context);
@@ -1329,6 +1439,8 @@ export class RewardStore {
     open: { session: OpenSession; standing: Standing },
     clock: { now: number; day: string; weekday: number },
     word: CheckInWord,
+    /** The market being opened, not a page on screen (`startSession`). */
+    opening = false,
   ) {
     const held = open.session;
     // A word from the holding tab older than one already counted: nothing
@@ -1358,6 +1470,8 @@ export class RewardStore {
         ...(await this.view(held, open.standing, clock.now)),
         counted: false,
       };
+    if (word.activity !== held.activity)
+      await this.enter(context, word.activity);
     let session: OpenSession | null = held;
     // The time since the last word, at what it said (meter.ts): a gap past
     // the lapse window is charged in full, as it would be had the page
@@ -1419,10 +1533,18 @@ export class RewardStore {
       (word.active || word.activity !== session.activity)
     )
       session = await this.endProblem(session);
+    // Opened again: the page that is there goes on being where it is, and any
+    // other waits at the door. Out of time, a round's grace is its game's.
+    const there = session.active && word.tab === session.tabId;
+    const place =
+      !opening || session.ranOutAt !== null
+        ? { activity: word.activity, active: opening ? there : word.active }
+        : there
+          ? { activity: session.activity, active: true }
+          : DOOR;
     const next: OpenSession = {
       ...session,
-      activity: word.activity,
-      active: word.active,
+      ...place,
       tabId: word.tab,
       tabSeq: word.seq,
       // A takeover: from now, a word from a page that has not seen it is
@@ -1441,7 +1563,11 @@ export class RewardStore {
           : session.lastActiveAt,
     };
     await this.persist(next);
-    return this.view(next, standingOf(next, clock.now, next.values), clock.now);
+    return this.view(
+      { ...next, activity: word.activity, active: word.active },
+      standingOf(next, clock.now, next.values),
+      clock.now,
+    );
   }
   /** The session that goes on from `before` (split at midnight, or by an
    * adult's change) as this word reaches it. A word that the learner is not
@@ -1635,23 +1761,108 @@ export class RewardStore {
 
   // ─── Games (docs/rewards.md, "Games") ─────────────────────────────────────
 
-  /** The games this learner may play: listed, and allowed. */
-  private async allowedGames(): Promise<MeteredGame[]> {
+  /** What this learner's adults chose about games, for their classes and
+   * for them. Read once per store and only by a request about games:
+   * practice, an answer and a check-in that stays where it is never do. An
+   * own learner's choices came with their controls (`ownGames`). */
+  private chosen?: Promise<GameChoice[]>;
+  private choices(context: RewardContext): Promise<GameChoice[]> {
+    this.chosen ??= this.classChoices(context).then((choices) => [
+      ...choices,
+      ...(context.ownGames ?? []),
+    ]);
+    return this.chosen;
+  }
+  private async classChoices(context: RewardContext): Promise<GameChoice[]> {
+    if (!context.classIds.length) return [];
+    return this.db
+      .query(
+        `SELECT g.class_id,g.person_id,g.game_id,g.allowed,g.updated_at FROM amp_reward_game_choices g
+         WHERE g.class_id=ANY($1::uuid[])
+           AND (g.person_id IS NULL OR g.person_id=(SELECT p.id FROM amp_people p WHERE p.learner_id=$2))`,
+        [context.classIds, this.learnerId],
+      )
+      .then(({ rows }) =>
+        rows.map((row) => ({
+          classId: row.class_id as string,
+          personId: row.person_id as string | null,
+          gameId: row.game_id as string,
+          allowed: row.allowed as boolean,
+          since: (row.updated_at as Date).getTime(),
+        })),
+      );
+  }
+  /** Whether this learner's adults have the game on (`gameAllowedFor`). */
+  private async gameOn(context: RewardContext, gameId: string) {
+    return gameAllowedFor(
+      {
+        classIds: context.ownGames
+          ? [...context.classIds, this.learnerId]
+          : context.classIds,
+        choices: await this.choices(context),
+      },
+      gameId,
+    );
+  }
+  /** The games on for this learner. */
+  private async allowedGames(context: RewardContext): Promise<MeteredGame[]> {
     const games: MeteredGame[] = [];
     for (const game of meteredGames())
-      if (await gameAllowedFor({ learnerId: this.learnerId }, game.id))
-        games.push(game);
+      if (await this.gameOn(context, game.id)) games.push(game);
     return games;
   }
-  /** A game on the shelf this learner may play, or `404 game-not-found`. */
-  private async shelved(gameId: string) {
+  /** A game on the shelf, or `404 game-not-found`. */
+  private onShelf(gameId: string) {
     const game = meteredGame(gameId);
-    if (
-      !game?.shelved ||
-      !(await gameAllowedFor({ learnerId: this.learnerId }, gameId))
-    )
-      throw new ApiError(404, "game-not-found");
+    if (!game?.shelved) throw new ApiError(404, "game-not-found");
     return { ...game, shelved: game.shelved };
+  }
+  /** Whether the learner's visit is in this game now: one gone past
+   * resuming is over, and closes here. */
+  private async playing(gameId: string) {
+    const open = await this.settle((await this.clock()).now);
+    return open?.session.activity === `game:${gameId}`;
+  }
+  /** A game on the shelf this learner may play: on for them, or turned off
+   * while they are in it, to the end of that visit (`lastSave`: and just
+   * after, `turnedOffThisVisit`). Else `404 game-not-found`, as for a game
+   * that isn't there. */
+  private async shelved(
+    context: RewardContext,
+    gameId: string,
+    lastSave = false,
+  ) {
+    const game = this.onShelf(gameId);
+    if (
+      (await this.gameOn(context, gameId)) ||
+      (await this.playing(gameId)) ||
+      (lastSave && (await this.turnedOffThisVisit(context, gameId)))
+    )
+      return game;
+    throw new ApiError(404, "game-not-found");
+  }
+  /**
+   * Whether a game that is off for this learner was turned off during the
+   * visit still open (settled: `playing` closed one that was over), or just
+   * ended (`session.resumeSeconds`): its page sends a last save as it
+   * closes, and the next screen's word can land first. That save is kept.
+   */
+  private async turnedOffThisVisit(context: RewardContext, gameId: string) {
+    const offs = (await this.choices(context)).filter(
+      (choice) => choice.gameId === gameId && !choice.allowed,
+    );
+    if (offs.length === 0) return false;
+    return (
+      await this.db.query(
+        `SELECT EXISTS(SELECT 1 FROM amp_reward_sessions WHERE learner_id=$1 AND started_at<=$2
+           AND COALESCE(ended_at,clock_timestamp())>clock_timestamp()-make_interval(secs=>$3)) AS during`,
+        [
+          this.learnerId,
+          new Date(Math.min(...offs.map((choice) => choice.since))),
+          context.values["session.resumeSeconds"],
+        ],
+      )
+    ).rows[0].during as boolean;
   }
   /** The open session, in this game: what a spend, an award and a problem
    * need. */
@@ -1764,9 +1975,10 @@ export class RewardStore {
   /** The arcade's shelf for this learner: each game as its card shows it,
    * by its manifest's name and picture. */
   async arcade() {
-    const { values } = await this.required();
+    const context = await this.required();
+    const { values } = context;
     return {
-      games: (await this.allowedGames()).flatMap((game) => {
+      games: (await this.allowedGames(context)).flatMap((game) => {
         if (!game.shelved) return [];
         const { manifest, hash } = game.shelved;
         return [
@@ -1788,8 +2000,9 @@ export class RewardStore {
    * it, where its files are, its rate, what the learner owns in it, the
    * round's grace and the problems left in this visit. */
   async game(gameId: string) {
-    const { values } = await this.required();
-    const game = await this.shelved(gameId);
+    const context = await this.required();
+    const { values } = context;
+    const game = await this.shelved(context, gameId);
     return {
       id: game.id,
       manifest: game.shelved.manifest,
@@ -1832,7 +2045,7 @@ export class RewardStore {
       };
     }
     const context = await this.required();
-    const game = await this.shelved(input.gameId);
+    const game = await this.shelved(context, input.gameId);
     const skus = game.shelved.manifest.skus;
     const declared = Object.hasOwn(skus, input.sku)
       ? skus[input.sku]
@@ -1880,7 +2093,7 @@ export class RewardStore {
    */
   async creditGameAward(input: { gameId: string; award: string }) {
     const context = await this.required();
-    const game = await this.shelved(input.gameId);
+    const game = await this.shelved(context, input.gameId);
     const awards = game.shelved.manifest.awards;
     const declared = Object.hasOwn(awards, input.award)
       ? awards[input.award]
@@ -1920,9 +2133,9 @@ export class RewardStore {
   }
 
   /** A game that keeps saves, or `404 saves-off`. */
-  private async saving(gameId: string) {
-    await this.required();
-    const game = await this.shelved(gameId);
+  private async saving(gameId: string, storing = false) {
+    const context = await this.required();
+    const game = await this.shelved(context, gameId, storing);
     if (!game.shelved.manifest.saves) throw new ApiError(404, "saves-off");
   }
   private async saveRow(gameId: string) {
@@ -1946,7 +2159,7 @@ export class RewardStore {
    * the game to merge or adopt.
    */
   async storeGameSave(input: { gameId: string; data: unknown; base: number }) {
-    await this.saving(input.gameId);
+    await this.saving(input.gameId, true);
     const bytes = jsonBytes(input.data);
     // Postgres keeps no NUL in a string; the kit's plain JSON may hold one.
     if (bytes === null || JSON.stringify(input.data).includes("\\u0000"))
@@ -1986,7 +2199,7 @@ export class RewardStore {
    */
   async openGameProblem(gameId: string, word?: { tab: string; seq: number }) {
     const context = await this.required();
-    await this.shelved(gameId);
+    await this.shelved(context, gameId);
     const clock = await this.clock();
     const open = await this.settle(clock.now);
     if (!open || open.session.activity !== `game:${gameId}`) {
@@ -2067,7 +2280,8 @@ export class RewardStore {
    */
   async closeGameProblem(gameId: string) {
     const context = await this.required();
-    await this.shelved(gameId);
+    // On the shelf is enough: closing one opens nothing.
+    this.onShelf(gameId);
     const clock = await this.clock();
     const open = await this.settle(clock.now);
     const before = open?.session.problemEarnedBefore ?? null;

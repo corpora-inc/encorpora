@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { PublicProblem } from "../src/math/contracts";
 import { generateProblem, templates } from "../src/math/engine";
-import { letteredOptions } from "../src/math/figure-panels";
+import { letteredOptions, namesLetter } from "../src/math/figure-panels";
 import { answerSheetQuery } from "../src/web/answer-sheet";
 import { mediaMatches, practiceViewports } from "./fixtures/viewport-media";
 
@@ -74,6 +74,38 @@ test("a lettered option names a letter the figure draws or the prompt defines", 
     if (missing.length) faults.push(`${p.templateId}: ${missing.join(", ")}`);
   }
   assert.deepEqual(faults, []);
+});
+
+test("an option that is a letter name is told from a sentence, a unit and a formula", () => {
+  // A list with one such option draws no A, B, C, D badges (the badge A
+  // beside the option "B": same-area-border-choice on a phone).
+  for (const label of [
+    "A",
+    "$B$",
+    "Set B",
+    "Point $R$",
+    "Number line C",
+    "A and C",
+    "$A$ or $B$",
+  ])
+    assert.equal(namesLetter(label), true, label);
+  for (const label of [
+    "They are equal",
+    "Same cost",
+    "110 N",
+    "$4\\pi$ L",
+    "$\\tan A$",
+    "$2LW$",
+    "A rectangle",
+    "Each term of B is 3 more than the matching term of A.",
+    "Draw the line through $O$ and $T$",
+  ])
+    assert.equal(namesLetter(label), false, label);
+  // The two rectangles named A and B, beside "They are equal".
+  const problem = generateProblem("same-area-border-choice", "d-1").public;
+  assert.equal(problem.response.kind, "choice");
+  if (problem.response.kind === "choice")
+    assert.ok(problem.response.options.some((o) => namesLetter(o.label)));
 });
 
 test("figure-letter multi-selects leave no media query to hide their options", () => {

@@ -15,7 +15,7 @@ import {
   useKeypadCaret,
 } from "./lib/keypadEdit";
 import { acceptedAnswer } from "../math/answer-format";
-import { displayAnswer } from "../math/polish";
+import { enteredAnswer, workedAnswer } from "../math/polish";
 import {
   joinAnswerLabels,
   parseSelection,
@@ -66,7 +66,7 @@ import {
   figureReview,
 } from "./FigureChoiceInput";
 import { figureChoiceName } from "../math/figure-choice";
-import { panelChoice } from "../math/figure-panels";
+import { namesLetter, panelChoice } from "../math/figure-panels";
 import { answerSheetQuery, figureLetterChoices } from "./answer-sheet";
 import { SceneFigure } from "./scene/SceneFigure";
 import { useCompact } from "./scene/useCompact";
@@ -122,6 +122,8 @@ import { AnswerInput } from "./ui/AnswerInput";
 import { Form } from "./ui/Form";
 import { watchVisualFrame } from "./lib/visual-frame";
 import { FocusDialog } from "./FocusDialog";
+import { explanationAloud, problemAloud } from "./features/practice/aloud";
+import { ListenButton } from "./features/practice/Listen";
 type ReportSheet = typeof import("./ReportProblemSheet");
 /** The report sheet's module, once in hand: each later problem's workspace
  * starts with it, so no verdict waits on a render that brings it. */
@@ -194,6 +196,9 @@ type Props = {
   skip?: () => void;
   /** Explicit difficulty recovery, offered only after a neutral skip. */
   easier?: () => void;
+  /** Offers to read the problem out loud: a grade where many can't read yet
+   * (features/practice/Listen.tsx `canListen`). */
+  listen?: boolean;
   /** This problem allows a calculator (computation is not the skill). */
   calculator?: boolean;
   /** A request error to show at the answer rather than at the top of the app. */
@@ -342,6 +347,8 @@ export function PracticeWorkspace(props: Props) {
   const shapeStage = shapeStep.id === problem.id ? shapeStep.index : 0;
   const setShapeStage = (index: number) =>
     setShapeStep({ id: problem.id, index });
+  // The pieces last asked to join that did not fit; moving one clears it.
+  const [shapeMisfit, setShapeMisfit] = useState({ id: "", value: "" });
   // Multi-part choices answer in the problem too: blanks, slots or a table.
   const parts =
     problem.response.kind === "multi-part-choice" ? problem.response : null;
@@ -373,7 +380,8 @@ export function PracticeWorkspace(props: Props) {
       visibleSteps(problem.figure.scene.steps ?? [], "hint").length)
       ? problem.figure.scene
       : null;
-  const displayResponse = (value: string) => {
+  // `typed`: the learner's own answer, shown as they wrote it.
+  const displayResponse = (value: string, typed = false) => {
     if (pegs) return pegBoardAnswerText(pegs, value);
     if (problem.response.kind === "line-plot-build")
       return linePlotBuildAnswerText(problem.response, value);
@@ -407,7 +415,7 @@ export function PracticeWorkspace(props: Props) {
         problem.response.options.find((option) => option.id === value)?.label ??
         "Unavailable answer"
       );
-    return props.strand === "fractions" ? value : displayAnswer(value);
+    return typed ? enteredAnswer(value) : workedAnswer(value, props.strand);
   };
   const input = useRef<HTMLInputElement>(null);
   const prompt = useRef<HTMLHeadingElement>(null);
@@ -1101,6 +1109,7 @@ export function PracticeWorkspace(props: Props) {
           submit={submitAnswer}
           stageIndex={Math.min(shapeStage, shapes.stages.length - 1)}
           setStage={setShapeStage}
+          misfit={() => setShapeMisfit({ id: problem.id, value: response })}
         />
       );
     if (problem.response.kind === "point-plot")
@@ -1250,13 +1259,13 @@ export function PracticeWorkspace(props: Props) {
         </Form>
       );
     }
-    // Options that are themselves letters ("A", "B") need no second letter
-    // beside them, which could name a different one.
+    // Options that are themselves letters ("A", "B"), or that name a lettered
+    // thing ("Rectangle B"), need no second letter beside them, which could
+    // name a different one. One such option is enough: beside "A", "B" and
+    // "They are the same", a badge A on the option "B" misleads.
     const letterOptions =
       problem.response.kind === "choice" &&
-      problem.response.options.every((o) =>
-        /^\$?[A-Z]\$?$/.test(o.label.trim()),
-      );
+      problem.response.options.some((o) => namesLetter(o.label));
     if (problem.response.kind === "choice")
       return (
         <Form
@@ -1320,7 +1329,7 @@ export function PracticeWorkspace(props: Props) {
             if (
               marking
                 ? normalizeUnitSquareMarking(response) === null
-                : !acceptedAnswer(response)
+                : !acceptedAnswer(response, problem)
             )
               return setAnswerError(
                 marking
@@ -1371,7 +1380,7 @@ export function PracticeWorkspace(props: Props) {
           </span>
         </Form>
         {keypad && (
-          <div className="math-keypad" aria-label="Math keypad">
+          <div className="math-keypad" role="group" aria-label="Math keypad">
             {[
               "7",
               "8",
@@ -1392,6 +1401,9 @@ export function PracticeWorkspace(props: Props) {
               <button
                 type="button"
                 key={value}
+                // Its place where the keys stand in three rows of five
+                // (practice-sideways.css).
+                data-key={value}
                 disabled={locked}
                 className={
                   value === "0"
@@ -1541,10 +1553,32 @@ export function PracticeWorkspace(props: Props) {
               ? "chose"
               : "entered"
         } `}
-        <MathText text={displayResponse(outcome.response)} />
+        <MathText text={displayResponse(outcome.response, true)} />
         {support && `, ${support}`}
       </>
     );
+  }
+  /** The result as a screen reader hears it, once: the live region that says
+   * it is on the page, empty, before the answer is checked. */
+  function spokenResult(): string {
+    if (!outcome || review) return "";
+    const said = (text: string) => spokenMath(text).replace(/[^.!?]$/, "$&.");
+    const answer = `Answer: ${said(displayResponse(outcome.answer))}`;
+    if (skipped)
+      return `Skipped. Your progress is unchanged.${pegs || shapes ? "" : ` ${answer}`}`;
+    if (outcome.correct) return "Correct.";
+    if (pegs) return `Not quite. ${pegBoardFeedback(pegs, outcome.response)}`;
+    if (shapes)
+      return `Not quite. ${shapeFeedbackSummary(shapes, outcome.response)}`;
+    const verb =
+      problem.response.kind === "multi-select"
+        ? "selected"
+        : figures || parts || problem.response.kind === "choice"
+          ? "chose"
+          : plot || lineBuild || trend
+            ? "placed"
+            : "entered";
+    return `Not quite. ${answer} You ${verb} ${said(displayResponse(outcome.response, true))}`;
   }
   /** The result and its explanation; with `progress`, the skill's progress
    * too (the stacked sheet pins that below its scrolling body instead). */
@@ -1554,9 +1588,6 @@ export function PracticeWorkspace(props: Props) {
       <>
         <div
           className="feedback-head"
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
           // A long answer may scroll inside the head; keyboards reach it.
           // Inside the scrolling details the details are the stop instead.
           tabIndex={longAnswer && !scrollFeedback ? 0 : undefined}
@@ -1604,7 +1635,7 @@ export function PracticeWorkspace(props: Props) {
                     )}
                     <span className="sr-only">
                       . {review?.who ? `${review.who}’s` : "Your"} last line:{" "}
-                      {spokenMath(displayResponse(outcome.response))}
+                      {spokenMath(displayResponse(outcome.response, true))}
                     </span>
                     {support && `, ${support}`}
                   </small>
@@ -1615,7 +1646,7 @@ export function PracticeWorkspace(props: Props) {
                     {partsSummary(parts, outcome)}
                     <span className="sr-only">
                       . {review?.who ? `${review.who} chose` : "You chose"}:{" "}
-                      {spokenMath(displayResponse(outcome.response))}
+                      {spokenMath(displayResponse(outcome.response, true))}
                     </span>
                     {support && `, ${support}`}
                   </small>
@@ -1623,7 +1654,7 @@ export function PracticeWorkspace(props: Props) {
                   <small>
                     <span className="sr-only">
                       {review?.who ? `${review.who} entered` : "You entered"}{" "}
-                      {displayResponse(outcome.response)}.
+                      {displayResponse(outcome.response, true)}.
                     </span>
                     {support && capitalize(support)}
                   </small>
@@ -1637,7 +1668,7 @@ export function PracticeWorkspace(props: Props) {
                       {review?.who
                         ? `${review.who} entered`
                         : "You entered"}{" "}
-                      {displayResponse(outcome.response)}.
+                      {displayResponse(outcome.response, true)}.
                     </span>
                     {support && ` ${capitalize(support)}.`}
                   </small>
@@ -1647,7 +1678,7 @@ export function PracticeWorkspace(props: Props) {
                   <small>
                     <span className="sr-only">
                       {review ? `${review.who} placed` : "You placed"}{" "}
-                      {spokenMath(displayResponse(outcome.response))}
+                      {spokenMath(displayResponse(outcome.response, true))}
                       {support ? ", " : "."}
                     </span>
                     {support && capitalize(support)}
@@ -1683,6 +1714,30 @@ export function PracticeWorkspace(props: Props) {
   function tools(feedback = false) {
     return (
       <div className="practice-tools">
+        {props.listen &&
+          (!outcome ? (
+            <ListenButton
+              key={problem.id}
+              title="Hear this problem read out loud"
+              lines={() => problemAloud(problem)}
+            />
+          ) : (
+            // Wherever the reason is on screen, or one tap from it.
+            (stepsInline || !outcome.correct) && (
+              <ListenButton
+                key={outcome.id}
+                title="Hear why read out loud"
+                lines={() =>
+                  explanationAloud(
+                    outcome,
+                    answerShownInProblem || figures
+                      ? null
+                      : displayResponse(outcome.answer),
+                  )
+                }
+              />
+            )
+          ))}
         {outcome ? (
           !stepsInline && (
             <button
@@ -2031,6 +2086,7 @@ export function PracticeWorkspace(props: Props) {
           data-letter-fit={letterScene ? "" : undefined}
           ref={stage}
           tabIndex={0}
+          role="region"
           aria-label="Problem workspace"
         >
           <div
@@ -2180,6 +2236,10 @@ export function PracticeWorkspace(props: Props) {
                 setStage={setShapeStage}
                 answer={outcome?.answer}
                 skipped={outcome?.skipped}
+                misfit={
+                  shapeMisfit.id === problem.id &&
+                  shapeMisfit.value === response
+                }
               />
             )}
             {pegs && (
@@ -2280,6 +2340,15 @@ export function PracticeWorkspace(props: Props) {
             }}
           />
         )}
+        <div
+          className="sr-only"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-answer-live
+        >
+          {spokenResult()}
+        </div>
         {outcome && (
           <div
             ref={sheet}
@@ -2304,6 +2373,7 @@ export function PracticeWorkspace(props: Props) {
               <div
                 className="feedback-details"
                 tabIndex={0}
+                role="group"
                 aria-label="Feedback details"
               >
                 {feedbackDetails()}
@@ -2412,6 +2482,19 @@ export function PracticeWorkspace(props: Props) {
           )}
           <div className="answer-dock compact-entry">
             {answerControls(!!(multiResponse && problem.figure))}
+            {/* What is wrong with the answer as typed, here where it was
+                typed: the dock's own message is behind this sheet. Under
+                the keys, so nothing above it moves. */}
+            {inputError && !outcome && (
+              <p
+                className="answer-error"
+                role="alert"
+                // On a short sheet it can be under the fold.
+                ref={(alert) => alert?.scrollIntoView?.({ block: "nearest" })}
+              >
+                {inputError}
+              </p>
+            )}
           </div>
         </FocusDialog>
       )}

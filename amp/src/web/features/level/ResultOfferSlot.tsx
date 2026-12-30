@@ -10,5 +10,6 @@ import { AskCard } from "../ask/AskCard";
  * never with the app's entry or practice.
  */
 export function ResultOfferSlot({ learnerId }: { learnerId: string }) {
-  return <AskCard moment="first-result" learnerId={learnerId} />;
+  // Quiet: "Keep going" is the sheet's one filled button.
+  return <AskCard moment="first-result" learnerId={learnerId} quiet />;
 }

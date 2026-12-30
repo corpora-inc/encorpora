@@ -157,7 +157,9 @@ test("fourth grade reads as it is taught", () => {
   expect(at("Adding and subtracting mixed numbers")).toBeLessThan(
     at("Tenths and hundredths as decimals"),
   );
-  expect(at("Money with decimals")).toBeLessThan(at("Measuring angles"));
+  expect(at("Adding and subtracting decimals and money")).toBeLessThan(
+    at("Measuring angles"),
+  );
 });
 
 test("standing is the dashboard's own rule, word for word", () => {
@@ -320,9 +322,9 @@ test("Discrete spans existing levels and lists only its own problem types on sha
   const course = gradeIndex({ skills: catalog, templates }, "discrete").flatMap(
     (s) => s.skills,
   );
-  expect(new Set(course.map((s) => s.skill.id)).size).toBe(41);
+  expect(new Set(course.map((s) => s.skill.id)).size).toBe(45);
   const ids = course.flatMap((s) => s.types.map((t) => t.id)).sort();
-  expect(ids.length).toBe(104);
+  expect(ids.length).toBe(109);
   expect(ids).toEqual(
     templates
       .map((t) => t.id)

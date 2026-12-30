@@ -1,18 +1,26 @@
 /**
- * The adult's side of rewards (docs/rewards.md) in a real browser: a
- * teacher's class Settings, a family's Settings, and each one's report, at
- * 320, 390, 768 and 1280 px, light and dark.
+ * The adult's side of games (docs/rewards.md) in a real browser: a teacher's
+ * class Settings and report, and a family's one Games page, at 320, 390, 768
+ * and 1280 px, light and dark.
  *
- * - Open to the class (`AMP_REWARDS=all` on this stack): the Rewards section
+ * - Open to the class (`AMP_REWARDS=all` on this stack): the games' controls
  *   paints with the page (no layout shift on load); the switch turns it on
  *   and back off with nothing above it moving, and the rows it opens fold
- *   open only after the press (ui/Reveal); the market's rule, the day's game
- *   time and a child left off each save, and survive a reload.
- * - The report paints whole from its route, keeps its period across a
- *   reload, and changing the period moves nothing above the figures.
+ *   open only after the press (ui/Reveal); when they can play, the daily
+ *   limit and a child left off each save, and survive a reload.
+ * - The arcade's games (a real shelf: `--shelf <dir>`, built to
+ *   artifacts/arcade-shelf when missing): every one on; turning one off
+ *   moves nothing above it and is saved; its sheet says what it is, leaves
+ *   one child off it, and the game itself opens to try, over the page, and
+ *   closes back to the sheet, with no request but its own files.
+ * - What was played (a class's report, the children on a family's page)
+ *   paints whole from its route, keeps its period across a reload, and
+ *   changing the period moves nothing above the figures.
+ * - A family's Settings holds one row for games: how they stand, and the way
+ *   to the page.
  * - Not open to the class (the server's `{available: false}`): the same
- *   Settings pages have no Rewards section, no link to the report, and the
- *   report's address says rewards aren't on here.
+ *   Settings pages have nothing of games, and the games' own address says
+ *   they aren't open.
  * - A second parent (a family's teacher too) sees what the holder set.
  * - Everywhere: no horizontal overflow, no word broken across lines in a
  *   label, no failed request and no console error.
@@ -23,7 +31,10 @@
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
 import pg from "pg";
 import {
   chromium as rawChromium,
@@ -51,8 +62,17 @@ const WIDTHS = (argument("widths") ?? "320,390,768,1280")
   .split(",")
   .map(Number);
 await mkdir(OUT, { recursive: true });
-// The stack's API reads it: rewards open to every class and family here.
+// The shelf: every shippable game, built as AMP serves it.
+const shelfDir = resolve(argument("shelf") ?? "artifacts/arcade-shelf");
+if (!existsSync(`${shelfDir}/shelf.json`))
+  execFileSync("npm", ["run", "-s", "shelf", "--", shelfDir], {
+    cwd: "../arcade/kit",
+    stdio: "inherit",
+  });
+// The stack's API reads them: rewards open to every class and family here,
+// and the shelf.
 process.env.AMP_REWARDS = "all";
+process.env.AMP_ARCADE_SHELF = shelfDir;
 const stack = await startPersonaStack({
   webPort: Number(argument("port") ?? 4996),
   personas: ["teacher-class", "family", "second-parent"],
@@ -311,7 +331,30 @@ try {
         headers,
         data: { leftOff: false },
       });
+    for (const game of await gamesOf(context, headers, klass)) {
+      await context.request.post(`${api(klass)}/games/${game.id}`, {
+        headers,
+        data: { on: true },
+      });
+      for (const student of game.leftOff)
+        await context.request.post(
+          `${api(klass)}/games/${game.id}/students/${student}`,
+          { headers, data: { leftOff: false } },
+        );
+    }
   };
+  const gamesOf = async (
+    context: BrowserContext,
+    headers: Record<string, string>,
+    klass: string,
+  ) =>
+    (
+      (await (
+        await context.request.get(`${api(klass)}/games`, { headers })
+      ).json()) as {
+        games: { id: string; title: string; on: boolean; leftOff: string[] }[];
+      }
+    ).games;
   const stored = async (
     context: BrowserContext,
     headers: Record<string, string>,
@@ -327,6 +370,121 @@ try {
       students: { id: string; name: string; leftOff: boolean }[];
     };
 
+  /** The arcade's games: one turned off, one child left off another, and
+   * that one tried. */
+  async function gamesRow(
+    page: Page,
+    tag: string,
+    shot: (name: string) => Promise<unknown>,
+    target: {
+      klass: string;
+      context: BrowserContext;
+      headers: Record<string, string>;
+    },
+  ) {
+    const row = page.locator('[data-setting="games"]');
+    const shelf = await gamesOf(target.context, target.headers, target.klass);
+    const [first, second] = shelf as [(typeof shelf)[0], (typeof shelf)[0]];
+    check(
+      (await row.locator("[data-reward-game]").count()) === shelf.length &&
+        (await row.getByRole("switch", { checked: true }).count()) ===
+          shelf.length,
+      `${tag}: every game on the shelf, on`,
+    );
+    const small = await row
+      .locator("[data-reward-game] button")
+      .evaluateAll((nodes) =>
+        nodes
+          .map((node) => node.getBoundingClientRect())
+          .filter((box) => box.width < 44 || box.height < 44)
+          .map((box) => [box.width, box.height]),
+      );
+    check(small.length === 0, `${tag}: a game's targets are 44 px`, small);
+    const toggle = row.getByRole("switch", { name: first.title });
+    await toggle.scrollIntoViewIfNeeded();
+    // A row wider than its place would slide every row under the fold.
+    const edges = await page
+      .locator("[data-rewards-controls] [data-setting] h2")
+      .evaluateAll((nodes) => [
+        ...new Set(nodes.map((node) => node.getBoundingClientRect().left)),
+      ]);
+    check(edges.length === 1, `${tag}: every row starts at one edge`, edges);
+    await settle(page);
+    await resetShift(page);
+    const before = await boxes(page, "main");
+    await toggle.click();
+    await row.getByText(`${shelf.length - 1} of ${shelf.length} on.`).waitFor();
+    await settle(page, 700);
+    const after = await boxes(page, "main");
+    check(
+      before.filter((box) => !after.includes(box)).length === 0 &&
+        (await shiftOf(page)) === 0,
+      `${tag}: a game turned off moves nothing`,
+      before.filter((box) => !after.includes(box)).slice(0, 4),
+    );
+    await shot("games");
+    // What the next one is.
+    await row
+      .locator(`[data-reward-game="${second.id}"] button`)
+      .first()
+      .click();
+    const sheet = page.getByRole("dialog", { name: second.title });
+    await sheet.locator("img").waitFor();
+    await settle(page);
+    await fits(page, "[data-reward-game-sheet]", `${tag} a game`);
+    const child = sheet
+      .getByRole("group", { name: `Left off ${second.title}` })
+      .getByRole("button")
+      .first();
+    const several = (await child.count()) > 0;
+    if (several) {
+      await child.click();
+      await settle(page, 700);
+    }
+    await page.screenshot({
+      path: `${OUT}/${tag.replaceAll(" ", "-")}-game.png`,
+    });
+    const saved = await gamesOf(target.context, target.headers, target.klass);
+    check(
+      saved.find((game) => game.id === first.id)?.on === false &&
+        saved.find((game) => game.id === second.id)?.on === true &&
+        saved.find((game) => game.id === second.id)?.leftOff.length ===
+          (several ? 1 : 0),
+      `${tag}: the choice of games is saved`,
+      saved.filter((game) => !game.on || game.leftOff.length),
+    );
+    // Tried: the game itself, over the page.
+    const asked: string[] = [];
+    const listen = (request: { url(): string }) =>
+      asked.push(new URL(request.url()).pathname);
+    await sheet.getByRole("button", { name: "Try it" }).click();
+    const tried = page.locator(`[data-game-try="${second.id}"]`);
+    await tried.and(page.locator('[data-phase="playing"]')).waitFor();
+    page.on("request", listen);
+    await settle(page, 1500);
+    page.off("request", listen);
+    const box = await tried.boundingBox();
+    const view = page.viewportSize()!;
+    check(
+      box?.width === view.width && box.height === view.height,
+      `${tag}: a game tried fills the screen`,
+      box,
+    );
+    check(
+      asked.every((path) => path.startsWith(`/api/arcade/${second.id}/`)),
+      `${tag}: a game tried asks for nothing but its own files`,
+      asked.filter((path) => !path.startsWith("/api/arcade/")),
+    );
+    await page.screenshot({
+      path: `${OUT}/${tag.replaceAll(" ", "-")}-game-try.png`,
+    });
+    await tried.getByRole("button", { name: "Close" }).click();
+    await sheet.waitFor();
+    await sheet.getByRole("button", { name: "Close" }).click();
+    await sheet.waitFor({ state: "detached" });
+    await settle(page);
+  }
+
   /** One Settings page: load, toggle, each control, reload. */
   async function settingsPage(
     page: Page,
@@ -334,14 +492,20 @@ try {
     shot: (name: string) => Promise<unknown>,
     target: {
       path: string;
+      /** What holds the controls, and the name of their one switch. */
+      section: string;
+      turnOn: string;
       klass: string;
       context: BrowserContext;
       headers: Record<string, string>;
     },
   ) {
     await page.goto(`${origin}${target.path}`);
-    const section = page.locator("[data-rewards-section]");
-    const toggle = section.getByRole("switch", { name: "Rewards" });
+    const section = page.locator(target.section);
+    const toggle = section.getByRole("switch", {
+      name: target.turnOn,
+      exact: true,
+    });
     await toggle.waitFor();
     await settle(page, 700);
     check(
@@ -351,12 +515,12 @@ try {
     );
     check(
       (await toggle.getAttribute("aria-checked")) === "false",
-      `${tag}: off until an adult turns it on`,
+      `${tag}: off, as its adult left it`,
     );
     await toggle.scrollIntoViewIfNeeded();
     await settle(page);
     await shot("off");
-    await fits(page, "[data-rewards-section]", `${tag} off`);
+    await fits(page, target.section, `${tag} off`);
     // On: nothing above the switch, nor the switch, moves.
     const top = await toggle.evaluate(
       (node) => node.getBoundingClientRect().bottom + window.scrollY,
@@ -367,7 +531,7 @@ try {
     await page.waitForFunction(
       () =>
         document
-          .querySelector("[data-rewards-section] [role=switch]")
+          .querySelector("[data-setting=rewards] [role=switch]")
           ?.getAttribute("aria-checked") === "true",
     );
     await settle(page, 700);
@@ -384,22 +548,23 @@ try {
         .enabled,
       `${tag}: on is saved`,
     );
-    await fits(page, "[data-rewards-section]", `${tag} on`);
+    await fits(page, target.section, `${tag} on`);
     await section
       .getByRole("radio", { name: "Any time" })
       .scrollIntoViewIfNeeded();
     await settle(page);
     await shot("on");
+    await gamesRow(page, tag, shot, target);
     // The market's rule: set days, then a day more.
     const segmented = section.getByRole("radiogroup", {
-      name: "When the market opens",
+      name: "When they can play",
     });
     const segTop = await segmented.evaluate(
       (node) => node.getBoundingClientRect().bottom + window.scrollY,
     );
     const beforeDays = await boxes(page, "main", segTop);
     await section.getByRole("radio", { name: "Set days" }).click();
-    const days = section.getByRole("group", { name: "Market days" });
+    const days = section.getByRole("group", { name: "Days to play" });
     await days.getByRole("button", { name: "Sat" }).waitFor();
     await settle(page, 700);
     const afterDays = await boxes(page, "main", segTop);
@@ -410,16 +575,20 @@ try {
     );
     await days.getByRole("button", { name: "Sat" }).click();
     await settle(page, 700);
-    await fits(page, "[data-rewards-section]", `${tag} days`);
+    await fits(page, target.section, `${tag} days`);
     await shot("days");
     // The daily limit, a step up from none.
-    await section
-      .getByRole("button", { name: "Increase daily limit" })
-      .click();
+    await section.getByRole("button", { name: "Increase daily limit" }).click();
     await settle(page, 700);
     // A child left off.
-    const left = section.getByRole("group", { name: "Left off rewards" });
-    const first = left.getByRole("button").first();
+    // A class of many chooses them in a dialog.
+    const many = section.getByRole("button", { name: "Choose students" });
+    const several = (await many.count()) > 0;
+    if (several) await many.click();
+    const first = page
+      .getByRole("group", { name: "Left off games" })
+      .getByRole("button")
+      .first();
     await first.scrollIntoViewIfNeeded();
     await first.click();
     await settle(page, 700);
@@ -428,6 +597,10 @@ try {
       `${tag}: a child left off shows at once`,
     );
     await shot("left-off");
+    if (several) {
+      await page.keyboard.press("Escape");
+      await page.getByRole("dialog").waitFor({ state: "detached" });
+    }
     const saved = await stored(target.context, target.headers, target.klass);
     check(
       saved.settings.marketOpens === "days" &&
@@ -452,6 +625,13 @@ try {
         .getAttribute("aria-checked")) === "true",
       `${tag}: the reload keeps the market's rule`,
     );
+    check(
+      (await page
+        .locator('[data-setting="games"]')
+        .getByRole("switch", { checked: false })
+        .count()) === 1,
+      `${tag}: the reload keeps the game turned off`,
+    );
     // Off again: the rows fold away, their values kept.
     await toggle.scrollIntoViewIfNeeded();
     await toggle.click();
@@ -469,10 +649,13 @@ try {
     tag: string,
     shot: (name: string) => Promise<unknown>,
     path: string,
+    /** The report, and a word of its figures. */
+    root: string,
+    figures: string,
   ) {
     await page.goto(`${origin}${path}`);
-    const report = page.locator("[data-rewards-report]");
-    await report.getByText("Time in rewards").first().waitFor();
+    const report = page.locator(root);
+    await report.getByText(figures).first().waitFor();
     await settle(page, 900);
     check(
       (await shiftOf(page)) === 0,
@@ -505,7 +688,7 @@ try {
     );
     await shot("month");
     await page.reload();
-    await report.getByText("Time in rewards").first().waitFor();
+    await report.getByText(figures).first().waitFor();
     await settle(page, 700);
     check(
       (await report
@@ -538,6 +721,8 @@ try {
           }),
         {
           path: `/school/${orgId}/classes/${classId}/settings`,
+          section: "[data-rewards-section]",
+          turnOn: "On for the class",
           klass: classId,
           context: lead,
           headers: teacher.headers,
@@ -552,9 +737,11 @@ try {
             fullPage: true,
           }),
         `/school/${orgId}/classes/${classId}/rewards`,
+        "[data-rewards-report]",
+        "Share playing",
       );
       // Not open to the class: the page as it was, nothing of rewards.
-      await tPage.route("**/api/v1/school/classes/*/rewards", (route) =>
+      await tPage.route("**/api/v1/school/classes/*/rewards*", (route) =>
         route.request().method() === "GET"
           ? route.fulfill({ json: { available: false } })
           : route.continue(),
@@ -567,7 +754,7 @@ try {
       check(
         (await tPage.locator("[data-rewards-section]").count()) === 0 &&
           (await tPage.locator('a[href$="/rewards"]').count()) === 0,
-        `teacher ${size}: not open, no Rewards and no link`,
+        `teacher ${size}: not open, nothing of games`,
       );
       check(
         (await shiftOf(tPage)) === 0,
@@ -579,7 +766,7 @@ try {
         fullPage: true,
       });
       await tPage.goto(`${origin}/school/${orgId}/classes/${classId}/rewards`);
-      await tPage.getByText("Rewards aren’t on here").waitFor();
+      await tPage.getByText("Games aren’t open to this class yet").waitFor();
       await tContext.close();
 
       // ---- a family ---------------------------------------------------
@@ -589,30 +776,66 @@ try {
       watch(fPage, `family ${size}`);
       await settingsPage(
         fPage,
-        `family settings ${size}`,
+        `family games ${size}`,
         (name) =>
           fPage.screenshot({
-            path: `${OUT}/family-settings-${name}-${size}.png`,
+            path: `${OUT}/family-games-${name}-${size}.png`,
             fullPage: true,
           }),
         {
-          path: `/family/${familyId}/settings`,
+          path: `/family/${familyId}/rewards`,
+          section: "[data-family-games-page]",
+          turnOn: "On for the family",
           klass: familyClass,
           context: parentContext,
           headers: parent.headers,
         },
       );
+      // Settings has one row for them: how they stand, and the way there.
+      const row = fPage.locator(
+        "[data-rewards-section] [data-rewards-report-link]",
+      );
+      await fPage.goto(`${origin}/family/${familyId}/settings`);
+      await row.getByText("Off", { exact: true }).waitFor();
+      check(
+        (await fPage.locator("[data-rewards-controls]").count()) === 0,
+        `family ${size}: Settings repeats none of the Games page`,
+      );
+      const turned = await parentContext.request.post(api(familyClass), {
+        headers: parent.headers,
+        data: { enabled: true, dials: { "limit.dailySeconds": 1800 } },
+      });
+      assert.ok(turned.ok(), `family games on: ${turned.status()}`);
+      await fPage.reload();
+      await row.getByText("On", { exact: true }).waitFor();
+      await row.getByText("30 min a day").waitFor();
+      await settle(fPage, 700);
+      check(
+        (await shiftOf(fPage)) === 0,
+        `family ${size}: Settings, no layout shift on load`,
+      );
+      await row.click();
+      await fPage.waitForURL(`**/family/${familyId}/rewards`);
+      await fPage.locator("[data-family-games-page]").waitFor();
       await reportPage(
         fPage,
-        `family report ${size}`,
+        `family played ${size}`,
         (name) =>
           fPage.screenshot({
             path: `${OUT}/family-report-${name}-${size}.png`,
             fullPage: true,
           }),
         `/family/${familyId}/rewards`,
+        "[data-family-games-report]",
+        "Practiced",
       );
-      await fPage.route("**/api/v1/school/classes/*/rewards", (route) =>
+      check(
+        (await fPage.locator("[data-family-games-report] li").count()) ===
+          (await stored(parentContext, parent.headers, familyClass)).students
+            .length,
+        `family ${size}: every child is on the page`,
+      );
+      await fPage.route("**/api/v1/school/classes/*/rewards*", (route) =>
         route.request().method() === "GET"
           ? route.fulfill({ json: { available: false } })
           : route.continue(),
@@ -622,7 +845,7 @@ try {
       await settle(fPage, 700);
       check(
         (await fPage.locator("[data-rewards-section]").count()) === 0,
-        `family ${size}: not open, no Rewards`,
+        `family ${size}: not open, nothing of games`,
       );
       check(
         (await shiftOf(fPage)) === 0,
@@ -633,6 +856,8 @@ try {
         path: `${OUT}/family-settings-unavailable-${size}.png`,
         fullPage: true,
       });
+      await fPage.goto(`${origin}/family/${familyId}/rewards`);
+      await fPage.getByText("Games aren’t open to your family yet").waitFor();
       await fContext.close();
     }
 
@@ -645,13 +870,13 @@ try {
   const second = await signedIn(browser, "second-parent", 390, "light");
   const sPage = await second.newPage();
   watch(sPage, "second parent");
-  await sPage.goto(`${origin}/family/${familyId}/settings`);
-  const sSection = sPage.locator("[data-rewards-section]");
-  await sSection.getByRole("switch", { name: "Rewards" }).waitFor();
+  await sPage.goto(`${origin}/family/${familyId}/rewards`);
+  const sSection = sPage.locator("[data-family-games-page]");
+  await sSection.getByRole("switch", { name: "On for the family" }).waitFor();
   await settle(sPage, 700);
   check(
     (await sSection
-      .getByRole("switch", { name: "Rewards" })
+      .getByRole("switch", { name: "On for the family" })
       .getAttribute("aria-checked")) === "true",
     "second parent: sees what the holder set",
   );
@@ -663,7 +888,7 @@ try {
     "second parent: the daily limit as set",
   );
   await sPage.screenshot({
-    path: `${OUT}/second-parent-settings-390-light.png`,
+    path: `${OUT}/second-parent-games-390-light.png`,
     fullPage: true,
   });
   await second.close();

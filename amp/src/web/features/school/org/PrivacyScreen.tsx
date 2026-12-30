@@ -4,8 +4,9 @@ import { Link, useParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
   AGREEMENT_VERSION,
-  agreementPromises,
+  agreements,
   agreementTitle,
+  currentAgreement,
 } from "../../../../schools/agreement";
 import { formatDay } from "../../../../schools/calendar";
 import type { StudentResource } from "../../../../schools/contracts";
@@ -14,6 +15,7 @@ import { AppError } from "../../../lib/AppError";
 import { useLoggedError } from "../../../feedback";
 import { Button, buttonClass } from "../../../ui/Button";
 import { CheckboxControl } from "../../../ui/Checkbox";
+import { Disclosure } from "../../../ui/Disclosure";
 import { EmptyState } from "../../../ui/EmptyState";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { SearchField } from "../../../ui/SearchField";
@@ -29,7 +31,7 @@ import {
 import { displayName } from "../ClassesScreen";
 import { number } from "../classes/teacher-shared";
 import { OrgFrame } from "../OrgFrame";
-import { FormNote, PageHead } from "../parts";
+import { FormNote, gradeLabel, PageHead } from "../parts";
 import { orgPath } from "../paths";
 import { AgreementText } from "../SetupScreen";
 import {
@@ -45,11 +47,15 @@ const COLLECTED = [
   "How they sign in: a card, class code and pictures, or their school account.",
   "The problems they’re given, their answers, and the time they spend.",
   "What AMP works out from that: skills shown, levels and suggested grades.",
+  // The school is told what is collected (the agreement, section 4): a
+  // class whose teacher turned games on has these records too
+  // (docs/rewards.md, "Privacy").
+  "Where a class has games and rewards on: the time each student earns and spends, the avatar pieces they own and wear, what they buy inside games with earned time, their time in the market and in games, and each game’s saved progress.",
 ];
 const NEVER_COLLECTED =
   "Never a home address, a phone number or a government ID, and no advertising trackers of any kind.";
 
-function Agreement({
+export function Agreement({
   orgId,
   orgName,
   data,
@@ -62,12 +68,23 @@ function Agreement({
 }) {
   const session = currentSession();
   const [reading, setReading] = useState(false);
+  const [version, setVersion] = useState(AGREEMENT_VERSION);
+  const read = (which: string) => {
+    setVersion(which);
+    setReading(true);
+  };
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<{ name?: string }>({});
   const [error, setError] = useState("");
   useLoggedError(error);
   const accepted = data.agreement;
+  // The text this school accepted, or the one it would.
+  const governing = accepted?.version ?? AGREEMENT_VERSION;
+  const text = agreements.get(governing);
+  // Versions are dates. One accepted above this org is that org's to renew.
+  const newer =
+    !!accepted && !accepted.signedBy && accepted.version < AGREEMENT_VERSION;
   const accept = async () => {
     const missing = name.trim() ? {} : { name: "Enter your name." };
     setErrors(missing);
@@ -91,6 +108,33 @@ function Agreement({
       setBusy(false);
     }
   };
+  const acceptForm = (
+    <Form
+      className={styles.acceptForm}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void accept();
+      }}
+    >
+      <TextField
+        label="Your name"
+        autoComplete="name"
+        maxLength={100}
+        value={name}
+        error={errors.name}
+        onChange={(event) => setName(event.target.value)}
+      />
+      <FormNote error={error} />
+      <Button
+        variant={accepted ? "secondary" : "primary"}
+        type="submit"
+        aria-busy={busy}
+        disabled={busy}
+      >
+        {accepted ? "Accept the new version" : "Accept the agreement"}
+      </Button>
+    </Form>
+  );
   return (
     <section
       aria-labelledby="privacy-agreement"
@@ -112,51 +156,42 @@ function Agreement({
           {orgName} accepts it.
         </p>
       )}
+      {newer && canAccept && (
+        <div className={styles.newerAgreement}>
+          <p>
+            A newer version is available{" "}
+            <span className={styles.newerDate}>
+              ({formatDay(AGREEMENT_VERSION)}).
+            </span>
+          </p>
+          <p>{currentAgreement.adds}</p>
+          <Button variant="secondary" onClick={() => read(AGREEMENT_VERSION)}>
+            Read the new version
+          </Button>
+          {acceptForm}
+        </div>
+      )}
       <ul className={styles.promises}>
-        {agreementPromises.map((promise) => (
+        {(text ?? currentAgreement).promises.map((promise) => (
           <li key={promise.title}>
             <strong>{promise.title}</strong>
             <span>{promise.detail}</span>
           </li>
         ))}
       </ul>
-      <Button variant="secondary" onClick={() => setReading(true)}>
-        Read the full agreement
-      </Button>
-      {!accepted && canAccept && (
-        <Form
-          className={styles.acceptForm}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void accept();
-          }}
-        >
-          <TextField
-            label="Your name"
-            autoComplete="name"
-            maxLength={100}
-            value={name}
-            error={errors.name}
-            onChange={(event) => setName(event.target.value)}
-          />
-          <FormNote error={error} />
-          <Button
-            variant="primary"
-            type="submit"
-            aria-busy={busy}
-            disabled={busy}
-          >
-            Accept the agreement
-          </Button>
-        </Form>
+      {text && (
+        <Button variant="secondary" onClick={() => read(governing)}>
+          Read the full agreement
+        </Button>
       )}
+      {!accepted && canAccept && acceptForm}
       <Sheet
         open={reading}
         onOpenChange={setReading}
         title={agreementTitle}
         description={`For ${orgName}`}
       >
-        <AgreementText />
+        <AgreementText version={version} />
       </Sheet>
     </section>
   );
@@ -178,7 +213,6 @@ function ExportSection({ orgId, orgName }: { orgId: string; orgName: string }) {
         enrollments, grades, skills by day, time by day and levels by day. The
         activity log records who exported it.
       </p>
-      <FormNote error={error} status={status} />
       <Button
         variant="secondary"
         aria-busy={busy}
@@ -202,6 +236,7 @@ function ExportSection({ orgId, orgName }: { orgId: string; orgName: string }) {
       >
         Export all student data
       </Button>
+      <FormNote error={error} status={status} />
     </section>
   );
 }
@@ -230,9 +265,11 @@ function ProgressLine({
             ? `Stopped after ${number(progress.done)} of ${number(progress.total)}. Everyone else is untouched, and it picks up where it left off.`
             : `Deleting ${number(progress.done)} of ${number(progress.total)} students.`}
       </p>
-      <span className={styles.seatTrack} aria-hidden="true">
-        <span className={styles.seatFill} style={{ width: `${share}%` }} />
-      </span>
+      {progress.state !== "finished" && (
+        <span className={styles.seatTrack} aria-hidden="true">
+          <span className={styles.seatFill} style={{ width: `${share}%` }} />
+        </span>
+      )}
       {progress.state === "failed" && (
         <Button variant="secondary" onClick={onResume}>
           Try again
@@ -301,7 +338,7 @@ function DeleteSome({ orgId }: { orgId: string }) {
   ];
   return (
     <div className={styles.deleteBlock}>
-      <h3>One student, or a few</h3>
+      <h3>Students</h3>
       <p>
         Removes their learning data and frees their seat. Final grades stay with
         your records.
@@ -329,7 +366,16 @@ function DeleteSome({ orgId }: { orgId: string }) {
                 />
                 <span className={styles.classWords}>
                   <strong>{displayName(row)}</strong>
-                  {row.identifier && <span>ID {row.identifier}</span>}
+                  <span>
+                    {[
+                      row.gradeLevel === null
+                        ? ""
+                        : `Grade ${gradeLabel(row.gradeLevel)}`,
+                      row.identifier ? `ID ${row.identifier}` : "",
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </span>
                 </span>
               </label>
             </li>
@@ -412,14 +458,12 @@ function DeleteAll({
   if (progress)
     return (
       <div className={styles.deleteBlock}>
-        <h3>All of {orgName}’s student data</h3>
         <ProgressLine progress={progress} onResume={() => void run()} />
         <FormNote error={error} />
       </div>
     );
   return (
     <div className={styles.deleteBlock}>
-      <h3>All of {orgName}’s student data</h3>
       <p>
         Permanently deletes every student’s learning data, final grades and
         school ID here. Students who moved to another school in your district
@@ -463,14 +507,7 @@ export function PrivacyScreen() {
   const isSchool = org?.kind === "school";
   return (
     <OrgFrame orgId={orgId} nav="privacy" title="Privacy">
-      <PageHead
-        title="Privacy"
-        detail={
-          data
-            ? `${number(data.students)} ${data.students === 1 ? "student" : "students"} here today`
-            : " "
-        }
-      />
+      <PageHead title="Privacy" />
       {privacy.isPending ? (
         <LoadingScreen overlay />
       ) : !data || !org ? (
@@ -522,7 +559,12 @@ export function PrivacyScreen() {
                   </h2>
                   <DeleteSome orgId={orgId} />
                   {isSchool ? (
-                    <DeleteAll orgId={orgId} orgName={org.name} data={data} />
+                    <Disclosure
+                      summary={`All of ${org.name}’s student data`}
+                      defaultOpen={!!data.erasing}
+                    >
+                      <DeleteAll orgId={orgId} orgName={org.name} data={data} />
+                    </Disclosure>
                   ) : (
                     <div className={styles.deleteBlock}>
                       <h3>A whole school</h3>

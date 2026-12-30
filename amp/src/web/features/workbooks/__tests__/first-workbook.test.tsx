@@ -16,6 +16,7 @@ import { startingPractice } from "../../../lib/practice-starting";
 import { sessionOptions } from "../../../lib/query";
 import { workbookHistoryOptions } from "../api";
 import { FirstWorkbookUntilMade } from "../FirstWorkbook";
+import { offerRequestId } from "../offer-id";
 
 afterEach(() => {
   cleanup();
@@ -56,7 +57,7 @@ function deferred() {
  * a practice screen to leave for (`/practice`, its load held by the test),
  * over a server the test answers: each request waits for the test. */
 function renderCard(start: { answered?: number; cached?: boolean } = {}) {
-  const asked: { method: string; path: string }[] = [];
+  const asked: { method: string; path: string; body?: string }[] = [];
   const waiting = new Map<string, () => void>();
   vi.stubGlobal(
     "fetch",
@@ -65,6 +66,7 @@ function renderCard(start: { answered?: number; cached?: boolean } = {}) {
       asked.push({
         method: init?.method ?? "GET",
         path: url.pathname + url.search,
+        ...(init?.body ? { body: String(init.body) } : {}),
       });
       const body = url.pathname.endsWith("/preview")
         ? preview
@@ -214,4 +216,42 @@ test("between screens, a card the cache already decides shows at once: the scree
   // It asks nothing until the move is over.
   expect(card.asked).toEqual([]);
   await act(async () => card.practiceLoad.resolve());
+});
+
+test("the same workbook is offered on every load, until one is made", async () => {
+  const offered: string[] = [];
+  for (let load = 0; load < 2; load++) {
+    const card = renderCard();
+    await card.answer(HISTORY);
+    await vi.waitFor(() => expect(card.previews()).toHaveLength(1));
+    offered.push(JSON.parse(card.previews()[0]!.body!).requestId);
+    cleanup();
+  }
+  expect(offered[0]).toBe(offered[1]);
+  const id = (learner: string, date: string, made: number) =>
+    offerRequestId(learner, date, made);
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const ids = ["a", "b"].flatMap((learner) =>
+    ["2026-12-21", "2026-12-22"].flatMap((date) =>
+      [0, 1].map((made) => id(learner, date, made)),
+    ),
+  );
+  for (const one of ids) expect(one).toMatch(uuid);
+  expect(new Set(ids).size).toBe(ids.length);
+});
+
+test("back from practice, the preview is asked for again: it is made from the answers so far", async () => {
+  const card = renderCard();
+  await card.answer(HISTORY);
+  await card.answer("/api/v1/learners/child-1/workbooks/preview");
+  expect(card.previews()).toHaveLength(1);
+  act(() => card.router.history.push("/practice"));
+  await act(async () => card.practiceLoad.resolve());
+  await vi.waitFor(() =>
+    expect(document.querySelector("[data-first-workbook]")).toBeNull(),
+  );
+  act(() => card.router.history.back());
+  await vi.waitFor(() => expect(card.previews()).toHaveLength(2));
+  const [before, after] = card.previews().map((entry) => entry.body);
+  expect(after).toBe(before);
 });

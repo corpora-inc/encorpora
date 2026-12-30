@@ -20,6 +20,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "vendor": "node bin/vendor.ts",
+    "public": "node bin/public.ts ../games",
     "shelf": "node bin/shelf.ts ../games"
   },
   "nx": {

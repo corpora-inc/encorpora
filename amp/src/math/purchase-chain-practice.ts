@@ -18,7 +18,7 @@ export const walletPurchaseTemplate: TemplateMetadata = {
   title: "Money totals, then a coupon or a purchase",
   skillId: "money-values",
   gradeBand: "3–5",
-  difficultyOffset: 0.6,
+  difficultyOffset: 1,
   description:
     "Add two prices and subtract a coupon, or count a wallet of bills and coins and subtract a purchase price, giving dollars and cents.",
 };

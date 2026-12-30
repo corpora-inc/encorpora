@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
+import type { z } from "zod";
 import { migrate } from "../scripts/migrate.js";
 import { assertTestDatabaseTarget } from "../scripts/test-database-preflight.js";
 import type { AiClient, AiRequest, AiResult } from "../src/ai/client.js";
@@ -14,15 +15,31 @@ import {
 import { insightService } from "../src/ai/insights/service.js";
 import { noUsage } from "../src/ai/models.js";
 import { AGREEMENT_VERSION } from "../src/schools/agreement.js";
+import { agreementInForce } from "../src/schools/agreement-in-force.js";
 import { aiMayReadRecords } from "../src/schools/ai-records.js";
+import {
+  connectAnySchool,
+  requestAnySchool,
+} from "../src/schools/clever/anyschool.js";
 import { zonedInstant } from "../src/schools/demo/roster.js";
 import { currentSchool, warmDemoSchools } from "../src/schools/demo/shared.js";
 import { SchoolRepository } from "../src/schools/repository.js";
+import { acceptClassAuthorization } from "../src/schools/pilots.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
 import { workbookWorker } from "../src/workbook/off-thread.js";
+
+/** The class sheet's own words for how many practiced (class-sheet.ts
+ * `clause`): by the end of a week the demo class has all practiced, and the
+ * sentence then starts "All 24 students". */
+const practicedWords = (n: number, all: number) =>
+  n === 0
+    ? "No student practiced this week"
+    : n === all && all > 1
+      ? `All ${all} students practiced this week`
+      : `${n} of ${all} students practiced this week`;
 
 /* A teacher asks about their class (docs/ai-help.md): the demo school's is
    answered; a real one's records never reach a model. Every name is made
@@ -139,12 +156,12 @@ test(
       });
 
     await t.test(
-      "a real class is refused, and nothing reaches the model",
+      "a school on the earlier agreement is refused, and nothing reaches the model; one that accepts the current one is answered",
       async () => {
         const school = await schools.createOrg(
           { kind: "school", name: "Alder Street School", timezone: ZONE },
           {
-            version: AGREEMENT_VERSION,
+            version: "2026-11-06",
             signerName: "Fixture Signer",
             signerTitle: "Principal",
           },
@@ -233,8 +250,292 @@ test(
           [school.id],
         );
         assert.equal(await may(covers), false, "an ended one covers nothing");
-        assert.equal(await may(new Set([AGREEMENT_VERSION])), false);
+        assert.equal(await may(new Set(["2026-11-06"])), false);
         assert.equal(await aiMayReadRecords(db, randomUUID(), covers), false);
+
+        // The school's own admin accepts the current version.
+        const head = "amp|real-head";
+        await schools.addStaff({
+          orgId: school.id,
+          role: "admin",
+          givenName: "Head",
+          accountId: head,
+        });
+        await db.query(
+          "DELETE FROM amp_data_agreements WHERE org_id=$1 AND version='fixture-later'",
+          [school.id],
+        );
+        const accept = (account: string, version: string) =>
+          call("POST", `orgs/${school.id}/setup/agreement`, account, {
+            version,
+            signerName: "Head Example",
+          });
+        assert.equal((await accept(head, "2026-11-06")).statusCode, 409);
+        assert.equal(
+          (await accept(teacher, AGREEMENT_VERSION)).statusCode,
+          404,
+        );
+        assert.equal(await may(), false);
+        const accepted = await accept(head, AGREEMENT_VERSION);
+        assert.equal(accepted.statusCode, 200, accepted.body);
+        assert.deepEqual(
+          (
+            await db.query(
+              "SELECT version FROM amp_data_agreements WHERE org_id=$1 ORDER BY accepted_at",
+              [school.id],
+            )
+          ).rows.map(({ version }) => version),
+          ["2026-11-06", AGREEMENT_VERSION],
+          "the earlier acceptance stays on record",
+        );
+        assert.equal(
+          (await call("GET", `classes/${period.id}/today`, teacher)).json()
+            .canAskRecords,
+          true,
+        );
+        const answered = await ask(teacher, period.id, "How is Zebulon doing?");
+        assert.equal(answered.statusCode, 200, answered.body);
+        assert.equal(asked.length, 1);
+        assert.doesNotMatch(JSON.stringify(asked), /Zebulon|Quillfeather/);
+        asked.length = 0;
+
+        // A question AMP wrote goes by its kind and the student's id; the
+        // server writes it, so a screen left open can't send an old name.
+        const prepared = (question: object, earlier: object[] = []) =>
+          call("POST", `classes/${period.id}/questions`, teacher, {
+            question,
+            earlier,
+          });
+        const { rows } = await db.query<{ id: string }>(
+          "SELECT id FROM amp_people WHERE given_name='Zebulon'",
+        );
+        const zebulon = { ready: "how", learner: rows[0]!.id };
+        const sent: readonly AiRequest<unknown>[] = asked;
+        const words = () => sent.at(-1)!.messages.at(-1)!.content;
+        const how = await prepared(zebulon);
+        assert.equal(how.statusCode, 200, how.body);
+        assert.match(words(), /Question: How is Student 1 doing\?$/);
+        const aside = await prepared({ ready: "pull-aside" });
+        assert.equal(aside.statusCode, 200, aside.body);
+        assert.match(
+          words(),
+          /Question: Which three students should I pull aside, and why\?$/,
+        );
+
+        // Renamed since the page opened: the old name is nowhere in it, nor
+        // in a later question over the same conversation.
+        await db.query(
+          "UPDATE amp_people SET given_name='Marigold',family_name='Thistledown' WHERE id=$1",
+          [zebulon.learner],
+        );
+        const { reply, people, asked: read } = how.json();
+        const turn = { question: read, reply, people };
+        for (const [question, earlier] of [
+          [zebulon, []],
+          [{ follow: 0 }, [turn]],
+        ] as const)
+          assert.equal(
+            (await prepared(question, [...earlier])).statusCode,
+            200,
+          );
+        const old = /Zebulon|Quillfeather|Marigold|Thistledown/;
+        assert.doesNotMatch(JSON.stringify(asked), old);
+
+        // No longer in the class: refused, and nothing is sent. So is
+        // someone who never was, and a question a class doesn't have.
+        const before = asked.length;
+        await db.query(
+          "UPDATE amp_enrollments SET begin_on=CURRENT_DATE-3,end_on=CURRENT_DATE-2 WHERE person_id=$1",
+          [zebulon.learner],
+        );
+        for (const question of [
+          zebulon,
+          { ready: "how", learner: randomUUID() },
+          { ready: "help", learner: zebulon.learner, skill: "x" },
+        ]) {
+          const refused = await prepared(question);
+          assert.equal(refused.statusCode, 404, refused.body);
+        }
+        assert.equal(asked.length, before);
+        asked.length = 0;
+      },
+    );
+
+    await t.test(
+      "the nearest agreement decides, whichever is newer; a class's own authorization opens nothing",
+      async () => {
+        const place = async (
+          teacher: string,
+          district: string | null,
+          own: string | null,
+        ) => {
+          const above =
+            district &&
+            (await schools.createOrg(
+              { kind: "district", name: "Fixture District", timezone: ZONE },
+              { version: district, signerName: "Fixture Signer" },
+            ));
+          const school = await schools.createOrg({
+            kind: "school",
+            name: "Fixture School",
+            ...(above ? { parentId: above.id } : { timezone: ZONE }),
+          });
+          if (own)
+            await schools.recordDataAgreement(school.id, {
+              version: own,
+              signerName: "Fixture Signer",
+            });
+          // The district's is the later acceptance either way.
+          if (above)
+            await db.query(
+              "UPDATE amp_data_agreements SET accepted_at=now()+interval '1 day' WHERE org_id=$1",
+              [above.id],
+            );
+          const made = await schools.createClass(school.id, { name: "Math" });
+          await schools.addStaff({
+            orgId: school.id,
+            role: "teacher",
+            givenName: "Grace",
+            accountId: teacher,
+            classId: made.id,
+          });
+          return [teacher, made.id] as const;
+        };
+        const EARLIER = "2026-11-06";
+        const alone = await place("amp|class-only", null, null);
+        await acceptClassAuthorization(schools, ...alone, {
+          version: AGREEMENT_VERSION,
+          signerName: "Grace Example",
+          authorized: true,
+        });
+        const before = asked.length;
+        for (const [teacher, id] of [
+          alone,
+          await place("amp|nested-old", AGREEMENT_VERSION, EARLIER),
+          await place("amp|under-old", EARLIER, null),
+        ]) {
+          const refused = await ask(teacher, id, "How is the class doing?");
+          assert.equal(refused.statusCode, 404, teacher);
+          assert.equal(
+            (await call("GET", `classes/${id}/questions`, teacher)).statusCode,
+            404,
+            teacher,
+          );
+        }
+        assert.equal(asked.length, before, "nothing reached the model");
+        for (const [teacher, id] of [
+          await place("amp|nested-new", EARLIER, AGREEMENT_VERSION),
+          await place("amp|under-new", AGREEMENT_VERSION, null),
+        ])
+          assert.equal(
+            (await call("GET", `classes/${id}/questions`, teacher)).statusCode,
+            200,
+            teacher,
+          );
+      },
+    );
+
+    await t.test(
+      "a district's copy of a school's agreement ends with it; one a person accepted does not",
+      async () => {
+        const head = "amp|carried-head";
+        const source = await schools.createOrg(
+          { kind: "school", name: "School A", timezone: ZONE },
+          { version: AGREEMENT_VERSION, signerName: "Fixture Signer" },
+        );
+        await schools.addStaff({
+          orgId: source.id,
+          role: "admin",
+          givenName: "Head",
+          accountId: head,
+        });
+        const agreement = (await agreementInForce(db, source.id))!;
+        const request = await requestAnySchool(
+          schools,
+          { orgId: source.id, accountId: head },
+          { setupEmail: "head@example.test", agreementId: agreement.id },
+        );
+        const CLEVER = "a00000000000000000000001";
+        const { districtOrgId } = await connectAnySchool(
+          schools,
+          {
+            environment: "sandbox",
+            client: {
+              sharedDistricts: async () => [CLEVER],
+              districtToken: async () => "fixture",
+              get: (async (_path: string, _token: string, shape: z.ZodType) =>
+                shape.parse({
+                  id: CLEVER,
+                  name: "School A",
+                  connection_type: "anyschool",
+                })) as never,
+            },
+          },
+          { id: request.id, districtId: CLEVER },
+        );
+        const direct = await schools.createOrg(
+          { kind: "district", name: "Direct District", timezone: ZONE },
+          { version: AGREEMENT_VERSION, signerName: "Fixture Signer" },
+        );
+        const under = async (parentId: string, teacher: string) => {
+          const school = await schools.createOrg({
+            kind: "school",
+            name: "School B",
+            parentId,
+          });
+          const made = await schools.createClass(school.id, { name: "Math" });
+          await schools.addStaff({
+            orgId: school.id,
+            role: "teacher",
+            givenName: "Grace",
+            accountId: teacher,
+            classId: made.id,
+          });
+          return { school: school.id, class: made.id, teacher };
+        };
+        const copied = await under(districtOrgId, "amp|under-copy");
+        const own = await under(direct.id, "amp|under-direct");
+        const status = async (at: typeof own) =>
+          (await call("GET", `classes/${at.class}/questions`, at.teacher))
+            .statusCode;
+        const student = { givenName: "Ana", gradeLevel: 5 };
+        await schools.provisionStudent(copied.school, {
+          ...student,
+          classId: copied.class,
+        });
+        assert.equal(await status(copied), 200);
+        assert.equal(await status(own), 200);
+
+        const before = asked.length;
+        await db.query(
+          "UPDATE amp_data_agreements SET ended_at=now() WHERE id=$1",
+          [agreement.id],
+        );
+        const ended = async (org: string) =>
+          (
+            await db.query<{ ended_at: Date | null }>(
+              "SELECT ended_at FROM amp_data_agreements WHERE org_id=$1",
+              [org],
+            )
+          ).rows.map((row) => row.ended_at !== null);
+        assert.deepEqual(await ended(districtOrgId), [true]);
+        assert.equal(await agreementInForce(db, copied.school), null);
+        await assert.rejects(
+          schools.provisionStudent(copied.school, {
+            ...student,
+            classId: copied.class,
+          }),
+          /agreement_required/,
+        );
+        assert.equal(await status(copied), 404);
+        assert.equal(
+          (await ask(copied.teacher, copied.class, "How is Ana?")).statusCode,
+          404,
+        );
+        assert.equal(asked.length, before, "nothing reached the model");
+
+        assert.deepEqual(await ended(direct.id), [false]);
+        assert.equal(await status(own), 200);
       },
     );
 
@@ -298,7 +599,7 @@ test(
       const practiced = today.json().week.working as number;
       assert.equal(
         answer.records.replace(/ in \d.*$/, ""),
-        `${practiced} of ${students.length} students practiced this week. ${first.name} did ${first.weekProblems ? `${first.weekProblems} ${first.weekProblems === 1 ? "problem" : "problems"}` : "not practice this week."}`,
+        `${practicedWords(practiced, students.length)}. ${first.name} did ${first.weekProblems ? `${first.weekProblems} ${first.weekProblems === 1 ? "problem" : "problems"}` : "not practice this week."}`,
         "the figures are Today's own",
       );
       assert.equal(answer.suggestion, `Check in with ${first.name}.`);
@@ -353,7 +654,10 @@ test(
       );
       const events = response.body.match(/^event: \w+/gm);
       assert.deepEqual(events, ["event: part", "event: part", "event: answer"]);
-      assert.match(response.body, /"\d+ of \d+ students practiced this week\./);
+      assert.match(
+        response.body,
+        /"(?:\d+ of \d+ students|All \d+ students|No student) practiced this week\./,
+      );
       const shown = response.body.slice(
         0,
         response.body.indexOf("event: answer"),

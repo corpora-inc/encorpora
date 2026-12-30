@@ -8,6 +8,7 @@ import { selectLearner } from "../../learner-store";
 import { track } from "../../lib/analytics";
 import { request } from "../../lib/api";
 import { AppError } from "../../lib/AppError";
+import { withFieldFallback } from "../../lib/batch-capability-fallback";
 import {
   invalidateAccount,
   meOptions,
@@ -27,6 +28,7 @@ import { rememberPlace } from "../onboarding/place-memory";
 import { familyToday, usePracticeHere } from "../onboarding/setup/FamilySetup";
 import { StepFrame } from "../onboarding/setup/StepFrame";
 import { deviceTimeZone } from "../onboarding/starter-api";
+import { rememberOpenProblem } from "../practice/open-problem";
 import { practiceParams } from "../spaces/identity";
 import { clearVisit, heldVisit } from "./visit-store";
 import styles from "./Try.module.css";
@@ -47,6 +49,7 @@ const kept = z.object({
   learnerId: z.string().min(1),
   home: z.string().nullable(),
   answered: z.number().int().min(1),
+  next: z.string().nullable().default(null),
 });
 
 /**
@@ -90,22 +93,34 @@ export function KeepVisit() {
               birthYear: Number(childYear),
               ...(name.trim() ? { name: name.trim() } : {}),
             };
-      const result = await request("/start/keep", kept, {
-        token: session.token,
-        body: {
-          who: answer,
-          visit: {
-            start: visit.start,
-            nonce: visit.nonce,
-            entries: visit.entries.map(({ problem, record, mac }) => ({
-              problem,
-              record,
-              mac,
-            })),
+      const send = (added: { next?: string }) =>
+        request("/start/keep", kept, {
+          token: session.token,
+          body: {
+            who: answer,
+            visit: {
+              start: visit.start,
+              nonce: visit.nonce,
+              entries: visit.entries.map(({ problem, record, mac }) => ({
+                problem,
+                record,
+                mac,
+              })),
+              ...added,
+            },
           },
-        },
-      });
+        });
+      const { next } = visit;
+      const result = next
+        ? await withFieldFallback(
+            () => send({ next }),
+            ["visit"],
+            () => send({}),
+          )
+        : await send({});
       selectLearner(result.learnerId);
+      // Practice opens on the problem the result named.
+      if (result.next) rememberOpenProblem(result.learnerId, result.next);
       rememberPlace(session.accountId, as === "myself" ? "me" : "home");
       await refreshMe(session);
       void invalidateAccount(session.accountId);
@@ -124,8 +139,10 @@ export function KeepVisit() {
       : who === "parent"
         ? /^\d{4}$/.test(childYear)
         : false;
+  // Kept, the screen stays busy until practice takes its place.
+  const busy = keep.isPending || keep.isSuccess;
   const submit = () => {
-    if (!who || !ready || keep.isPending) return;
+    if (!who || !ready || busy) return;
     setError("");
     keep.mutate(who, {
       onSuccess: async (result) => {
@@ -181,16 +198,26 @@ export function KeepVisit() {
             : ""
         }
         next={
-          <Button
-            variant="primary"
-            aria-busy={keep.isPending || undefined}
-            data-waiting={(!ready && !keep.isPending) || undefined}
-            disabled={keep.isPending || !ready}
-            onClick={submit}
-            data-keep-visit=""
-          >
-            Keep these answers
-          </Button>
+          <>
+            <Button
+              variant="quiet"
+              onClick={startFresh}
+              disabled={busy}
+              data-keep-skip=""
+            >
+              Start without these answers
+            </Button>
+            <Button
+              variant="primary"
+              aria-busy={busy || undefined}
+              data-waiting={(!ready && !busy) || undefined}
+              disabled={busy || !ready}
+              onClick={submit}
+              data-keep-visit=""
+            >
+              Keep these answers
+            </Button>
+          </>
         }
       >
         <div className={styles.who}>
@@ -203,7 +230,7 @@ export function KeepVisit() {
             value={who}
             onChange={(value) => setWho(value)}
             columns={{ narrow: 2, wide: 2 }}
-            disabled={keep.isPending}
+            disabled={busy}
           />
           {who === "myself" && (
             <div className={styles.field} data-keep-own="">
@@ -214,7 +241,7 @@ export function KeepVisit() {
                 value={ownYear}
                 onChange={setOwnYear}
                 labelledBy="keep-own-year"
-                disabled={keep.isPending}
+                disabled={busy}
               />
             </div>
           )}
@@ -228,7 +255,7 @@ export function KeepVisit() {
                   value={childYear}
                   onChange={setChildYear}
                   label="Birth year"
-                  disabled={keep.isPending}
+                  disabled={busy}
                   earlier
                 />
               </div>
@@ -238,19 +265,10 @@ export function KeepVisit() {
                 maxLength={60}
                 autoComplete="off"
                 onChange={(event) => setName(event.target.value)}
-                disabled={keep.isPending}
+                disabled={busy}
               />
             </div>
           )}
-          <Button
-            variant="quiet"
-            className={styles.quiet}
-            onClick={startFresh}
-            disabled={keep.isPending}
-            data-keep-skip=""
-          >
-            Start without these answers
-          </Button>
         </div>
       </StepFrame>
       <Toast message={error} onDismiss={() => setError("")} />

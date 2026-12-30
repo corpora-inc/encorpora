@@ -1,8 +1,13 @@
 // Which purchase is best now: the one that pays itself back soonest,
 // counting the wait to afford it. The game points at it (a glow on the button,
-// a bouncing arrow on the station), and the careful simulated player buys by it.
+// a bouncing arrow on the station) in the first steps, and after that only when
+// a child has bought nothing for a while; the choosing is the child's. The
+// careful simulated player buys by it.
 
-import { type BuyId, buy, purchases, rates, type Run, type State } from "./state.ts"
+import { type BuyId, buy, playPay, priceOf, purchases, rates, type Run, type State } from "./state.ts"
+
+/** Seconds with something within reach and nothing bought, after which the game points at the best of it. (On a first visit's first steps it points at once.) */
+export const POINT_AFTER = 25
 
 export type Advice = { id: BuyId; price: number; gain: number; score: number }
 
@@ -11,13 +16,15 @@ function copyRun(r: Run): Run {
 }
 
 /** How much more a second (on average, nobody tapping) a purchase would earn. */
-export function gainOf(s: State, id: BuyId, before = rates(s).average): number {
+export function gainOf(s: State, id: BuyId, before = playPay(rates(s))): number {
   const saved = s.run
   const counts = { ...s.counts }
   s.run = copyRun(saved)
-  s.run.pearls = Number.MAX_VALUE
+  s.run.pearls = saved.pearls
+  const price = priceOf(s, id)
+  if (price !== null && saved.pearls < price) s.run.pearls = price
   let after = before
-  if (buy(s, id)) after = rates(s).average
+  if (buy(s, id)) after = playPay(rates(s))
   s.run = saved
   s.counts = counts
   return after - before
@@ -28,7 +35,7 @@ export function gainOf(s: State, id: BuyId, before = rates(s).average): number {
  * for it to pay itself back. Lower is better.
  */
 export function advise(s: State): Advice[] {
-  const before = rates(s).average
+  const before = playPay(rates(s))
   const income = Math.max(before, 1e-9)
   const out: Advice[] = []
   for (const { id, price } of purchases(s)) {

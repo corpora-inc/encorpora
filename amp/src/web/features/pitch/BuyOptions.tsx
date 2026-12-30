@@ -7,7 +7,6 @@ import { fundedPrograms, type FundedProgram } from "../../lib/funded-entry";
 import { rememberPlanChoice } from "../../lib/pending-trial";
 import { Button, buttonClass, type ButtonVariant } from "../../ui/Button";
 import { PlanChoice } from "../billing/PlanChoice";
-import { formatUsd } from "../billing/payment-url";
 import {
   annualInvoiceOffer,
   invoiceOffersOptions,
@@ -41,12 +40,6 @@ export {
   GUARANTEE_FOOTNOTE,
   formatPrice,
 };
-
-/** The annual price per day, rounded up to the next 10 cents, so "under" is
- * always true: $599 a year is $1.641 a day, written "under $1.70". */
-export function underPerDay(annualMinor: number) {
-  return formatUsd((Math.floor(annualMinor / 365 / 10) + 1) * 10);
-}
 
 /** Loads what Buy needs before a screen paints, so Buy never appears late
  * and moves the page. A failure stays for the screen to show in place. */

@@ -1,43 +1,24 @@
-# Corpan content packs (prototype)
+# Content packs: the host side
 
-Content packs are web bundles loaded at runtime via a manifest URL. The host injects the pack's script/style tags and calls a `mount()` method registered on `window.CorpanGames`.
+A content pack is a web bundle the app installs and mounts. This directory finds packs in the catalog, installs them and gives them the host API. To write a pack, start at [PACK_DEV.md](../../../packs/PACK_DEV.md).
 
-## Manifest fields
+## Contract
 
-```json
-{
-  "id": "hover_runner",
-  "name": "Hover Runner",
-  "version": "0.1.0",
-  "entry": "app.js",
-  "styles": ["app.css"],
-  "entryType": "script",
-  "sdkVersion": "0.1.0",
-  "baseUrl": "./"
-}
+`ContentPackHost.tsx` adds the pack's script and styles to the page, then calls the function the pack registered:
+
+```ts
+window.CorpanGames[id].mount(container, hostApi, initialState) // may return { unmount }
 ```
 
-## Host API
+`types.ts` is the reference: `ContentPackManifest` for the manifest fields, `HostApi` for what a pack can call, `PackLaunchEntry` for launch hints. Many `HostApi` members are optional; a pack must check for them, because older apps lack them. `entry` and `styles` resolve against the manifest URL, or against `baseUrl` when it is set.
 
-- `speak(uiCode, text)`
-- `getStackConfig()`
-- `onStackConfigChange(listener)`
-- `getRandomEntry()`
-- `getEntryById(entryId)`
+## Two ways to install
 
-## Runtime contract
+| URL given to the installer | Result |
+|---|---|
+| `.../<pack>.zip` | Downloaded, unpacked to `corpan-packs/<id>/` in the app's data directory and served from disk. Works offline. The catalog uses this. |
+| `.../manifest.json` | Only the manifest URL is stored; files load from the network. In a dev build, a manifest on localhost or a private network is watched, and the pack reloads when it changes. |
 
-- Game bundles must register themselves on `window.CorpanGames[id]` with a `mount(container, hostApi, initialState)` function.
-- The host resolves asset URLs relative to the manifest URL (or `baseUrl` if provided).
-- Packs can be loaded from `/packs/<id>/manifest.json` (dev) or any remote manifest URL.
+Installed files are served by `plugins/tauri-plugin-game-packs` at `corpan-pack://localhost/<id>/...` (`http://corpan-pack.localhost/<id>/...` on Android).
 
-## Host API additions
-
-- `queryPackDb({ sql, params, dbName })` runs read-only SQL against a pack-owned SQLite DB declared in the manifest `databases` map.
-- `searchEntriesByText({ text, languageCodes, limit, offset })` fetches core corpus entries whose translations include the requested text.
-- Content packs are served locally via the `corpan-pack://` scheme (Android uses `http://corpan-pack.localhost/`).
-- Native delivery is implemented in `plugins/tauri-plugin-game-packs`.
-
-## Platform delivery (no server)
-
-For production delivery, see `corpan-app/src/contentPacks/DELIVERY_PLAN.md`.
+How packs are published: [DELIVERY_PLAN.md](DELIVERY_PLAN.md).

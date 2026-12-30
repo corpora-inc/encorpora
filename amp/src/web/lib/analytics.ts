@@ -22,6 +22,7 @@ import { screenForPath } from "../../analytics/engagement";
 import type { TrafficKind } from "../../analytics/engagement";
 import { nativeRuntime } from "../native-runtime";
 import { createGoogleAnalytics } from "../../analytics/google-analytics";
+import { cleanArrival, sessionChecked } from "./clean-arrival";
 import { isStudentDevice } from "./student-device";
 import { arrivalTitleLabels } from "./program-choice";
 import { currentBrowserKind } from "../../analytics/browser-kind";
@@ -59,7 +60,7 @@ export function trackGooglePage(ownTitle?: string): void {
   if (nativeRuntime || (!analyticsAllowed() && !google)) return;
   (google ??= createGoogleAnalytics({
     home: () => (pitchShown ? "pitch" : "app"),
-    blocked: isStudentDevice,
+    blocked: () => isStudentDevice() || cleanArrival(),
     arrival: arrivalTitleLabels,
   })).navigate(ownTitle);
 }
@@ -117,6 +118,7 @@ export function analyticsSessionId() {
   return documentSession;
 }
 export function setAnalyticsSession(next: AuthSession | null) {
+  sessionChecked(!!next);
   const previous = account?.accountId;
   if (previous !== next?.accountId) {
     beforeScopeChange();
@@ -239,10 +241,15 @@ export function initializeAnalyticsContext(): void {
   const { browser: _browser, ...landing } = landingProps();
   entryContext ??= currentIdentity().context(landing);
 }
+/** A child's device is not measured (`isStudentDevice`), and a handed one is
+ * the child's until the grown-up's session is back on screen: their sign-in
+ * has already left the device then, and what is on screen is still theirs. */
 export function analyticsAllowed(): boolean {
   return (
     !nativeRuntime &&
     !isStudentDevice() &&
+    !account?.accountId.startsWith("school:") &&
+    !cleanArrival() &&
     !(navigator as Navigator & { globalPrivacyControl?: boolean })
       .globalPrivacyControl
   );

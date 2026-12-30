@@ -1,3 +1,4 @@
+import { netChoices } from "./scene/chance-walkthroughs";
 import { withArticle } from "./agreement";
 import { nounFor, isAre, article } from "./agreement";
 import type {
@@ -1415,6 +1416,10 @@ function strategyCase(r: Random): Built {
       return {
         variant,
         draft: {
+          walkthrough: netChoices(
+            nets.map((x, i) => ({ label: names[i]!, cells: [value(x)] })),
+            bestIndex,
+          ),
           prompt: `Four games are offered. ${lines} Which game has the greatest expected net gain per play (prize chance times prize, minus the cost)?`,
           answer: correct,
           hint: `For one game, such as the one with ${article(games[0]!.w)} ${games[0]!.w}-dollar prize at probability $${frac(games[0]!.k, games[0]!.d)}$ and cost ${games[0]!.c}, multiply the prize by its probability and subtract the cost. Do that for each game and compare.`,
@@ -1452,7 +1457,14 @@ function strategyCase(r: Random): Built {
       Math.round((expected + (r(0, 1) ? 1 : -1) * r(5, 40)) / 5) * 5,
     );
     const buy = expected > price;
-    const dec = buy ? "Buy the warranty" : "Skip the warranty";
+    // The 10-dollar price floor can tie the expected repair cost. Keep the
+    // draw and option order stable, including for saved attempts.
+    const tie = expected === price;
+    const dec = tie
+      ? "Either choice"
+      : buy
+        ? "Buy the warranty"
+        : "Skip the warranty";
     const exp = shown(R * k, d);
     const wrongExp = (R * (d - k)) / d;
     const wrongDec =
@@ -1461,6 +1473,14 @@ function strategyCase(r: Random): Built {
     return {
       variant,
       draft: {
+        walkthrough: netChoices(
+          [
+            { label: "Warranty", cells: [price] },
+            { label: "No warranty", cells: [expected] },
+          ],
+          buy ? 0 : 1,
+          true,
+        ),
         prompt: `A warranty costs ${price} dollars. Without it, there is a probability of $${frac(k, d)}$ that you pay ${article(R)} ${R}-dollar repair bill and otherwise pay nothing. Which statement is justified by comparing expected costs?`,
         answer: correct,
         hint: `Expected repair cost without the warranty = repair bill × probability of needing it: ${R} × $${frac(k, d)}$. Compare that expected cost with the ${price}-dollar price.`,
@@ -1468,7 +1488,9 @@ function strategyCase(r: Random): Built {
           EXPECTED,
           `Without the warranty, you pay ${R} dollars with probability $${frac(k, d)}$, and 0 otherwise. Expected cost: $${R}\\cdot${frac(k, d)}=${exp}$ ${nounFor(exp, "dollar")}.`,
           `With the warranty, you pay ${price} dollars for sure.`,
-          `${exp} dollars is ${buy ? "more" : "less"} than ${price} dollars, so on average ${buy ? "buying the warranty costs less." : "skipping the warranty costs less."}`,
+          tie
+            ? `Both options cost ${price} dollars on average. The warranty fixes the cost. Without it, you pay either nothing or ${R} dollars.`
+            : `${exp} dollars is ${buy ? "more" : "less"} than ${price} dollars, so on average ${buy ? "buying the warranty costs less." : "skipping the warranty costs less."}`,
         ],
         choices: options(r, correct, [
           {
@@ -1486,9 +1508,12 @@ function strategyCase(r: Random): Built {
             feedback: `The probability of needing a repair is $${frac(k, d)}$, not its complement, so the expected cost uses ${k} out of ${d}.`,
           },
           {
-            label: `Either choice is equally good: you pay at most ${R} dollars either way.`,
-            feedback:
-              "The two choices have different expected costs. Compute and compare them.",
+            label: tie
+              ? "The two options always cost the same amount."
+              : `Either choice is equally good: you pay at most ${R} dollars either way.`,
+            feedback: tie
+              ? "Equal expected costs do not guarantee equal bills for every outcome."
+              : "The two choices have different expected costs. Compute and compare them.",
           },
         ]),
       },
@@ -1514,6 +1539,13 @@ function strategyCase(r: Random): Built {
   return {
     variant,
     draft: {
+      walkthrough: netChoices(
+        [
+          { label: "Sure", cells: [S] },
+          { label: "Gamble", cells: [num / d] },
+        ],
+        num / d > S ? 1 : 0,
+      ),
       prompt: `You can take a sure ${S} dollars or a gamble. In the gamble you win ${W} dollars with probability $${frac(k, d)}$ and otherwise ${L === 0 ? "win nothing" : `lose ${-L} dollar${L === -1 ? "" : "s"}`}. Which statement is justified by comparing expected values?`,
       answer: correct,
       hint: `Expected value of the gamble: ${W} times $${frac(k, d)}$, plus the other payoff (−${-L}) times the leftover probability. Compare that total with the sure ${S}.`,

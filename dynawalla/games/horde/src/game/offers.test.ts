@@ -64,7 +64,8 @@ test("under stress the water is full from the first frame, the diver stays, and 
   assert.match(director, /if \(this\.stressed\) \{\s*(?:\/\/.*\s*)*for \(let left = deficit; left > 0; left -= RING\)/)
   assert.match(director, /this\.spawnRing\(Math\.min\(RING, left\), this\.pickType\(minutes\)/)
   assert.match(body(GAME, "hurt"), /if \(this\.stressed\) return/)
-  assert.ok(before(body(GAME, "closeRun"), "if (this.stressed) return", "recordRun("), "a stress run reaches the child's progress")
+  assert.ok(before(body(GAME, "keepDive"), "this.stressed) return []", "recordRun("), "a stress run reaches the child's progress")
+  assert.equal((GAME.match(/recordRun\(/g) ?? []).length, 1, "a run is counted somewhere that does not ask about stress")
 })
 
 test("every store hands the kept progress back to the game, merged, and logs a failure", () => {

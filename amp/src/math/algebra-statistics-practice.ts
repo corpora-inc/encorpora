@@ -27,6 +27,7 @@ import type { Point, Scene } from "./scene/spec";
 import type { Step } from "./scene/timeline";
 import { pick, seeded, shuffle, type Random } from "./algebra-one-kit";
 import { fiveNumbers } from "./scene/components/dot-plot";
+import { wordingSince } from "./variation/axes";
 
 /** Algebra 1 statistics (S-ID): center and spread with outliers and skew,
  * relative frequencies in two-way tables, least-squares lines, residuals and
@@ -133,7 +134,8 @@ export const algebraStatisticsTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "study-design-choice",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     ...scenes,
     ...choice,
     title: "Studies that can show a cause",
@@ -2359,6 +2361,8 @@ function causalClaim(r: Random): Case {
 type StudyContext = {
   key: string;
   subjects: string;
+  /** Who decided the treatment when the subjects cannot: the plants' owners. */
+  deciders?: string;
   question: string;
   claim: string;
   random: (n: number) => string;
@@ -2396,6 +2400,7 @@ const studyContexts: StudyContext[] = [
   {
     key: "fertilizer",
     subjects: "bean plants",
+    deciders: "owners",
     question: "whether a new fertilizer makes bean plants grow taller",
     claim: "the fertilizer makes the plants grow taller",
     random: (n) =>
@@ -2470,10 +2475,14 @@ const kinds = {
 function studyDesign(r: Random): Case {
   const frame = pick(r, ["design", "identify", "conclusion"] as const);
   const c = pick(r, studyContexts);
+  // Plants do not choose a treatment: from version 2 their owners do.
+  const owners = wordingSince(2) ? c.deciders : undefined;
   if (frame === "design") {
     const [right, ...wrong] = c.design;
     const why = [
-      "Those groups chose themselves, so they may differ in other ways that affect the outcome.",
+      owners
+        ? `The ${owners} chose the treatment, so the groups may differ in other ways that affect the outcome.`
+        : "Those groups chose themselves, so they may differ in other ways that affect the outcome.",
       "With no comparison group, a change could come from time, practice or anything else that changed.",
       "The groups formed by choice or by a plan, so they may differ in ways other than the treatment.",
     ];
@@ -2488,7 +2497,7 @@ function studyDesign(r: Random): Case {
         "Random assignment makes the groups alike, on average, in everything else, and a comparison group shows what happens without the treatment.",
         right,
       ],
-      hint: `Look for the study in which the researcher decides, by chance, which ${c.subjects} get the treatment, and compares them with ${c.subjects} who do not.`,
+      hint: `Look for the study in which the researcher decides, by chance, which ${c.subjects} get the treatment, and compares them with ${c.subjects} ${owners ? "that" : "who"} do not.`,
       tags: [frame, c.key],
     };
   }
@@ -2508,7 +2517,9 @@ function studyDesign(r: Random): Case {
               label,
               feedback: randomized
                 ? "The researchers assigned the treatment at random, so this is an experiment, and random assignment is what lets it show cause and effect."
-                : "The researchers only recorded what the subjects already did, so this is an observational study, and it cannot rule out other differences between the groups.",
+                : owners
+                  ? `The researchers only recorded what the ${owners} had already done, so this is an observational study, and it cannot rule out other differences between the groups.`
+                  : "The researchers only recorded what the subjects already did, so this is an observational study, and it cannot rule out other differences between the groups.",
             },
       ),
       explanation: [
@@ -2517,10 +2528,12 @@ function studyDesign(r: Random): Case {
           : "The researchers only observed which subjects had the treatment: an observational study.",
         randomized
           ? "Random assignment balances other differences, so a clear difference in outcomes is evidence of cause and effect."
-          : "The groups chose themselves, so they may differ in other ways; the study can show association only.",
+          : owners
+            ? `The ${owners} chose the treatment, so the groups may differ in other ways; the study can show association only.`
+            : "The groups chose themselves, so they may differ in other ways; the study can show association only.",
         right,
       ],
-      hint: `Ask who decided which of the ${n} ${c.subjects} got the treatment: the researcher, by chance, or the ${c.subjects} themselves?`,
+      hint: `Ask who decided which of the ${n} ${c.subjects} got the treatment: the researcher, by chance, or ${owners ? `their ${owners}` : `the ${c.subjects} themselves`}?`,
       tags: [frame, randomized ? "experiment" : "observational", c.key],
     };
   }

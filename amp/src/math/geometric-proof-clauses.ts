@@ -1349,6 +1349,8 @@ export const geometricClauseExtensions: Record<string, ClauseExtension> = {
       "copy-angle",
       "parallel-through-point",
     ],
+    // The named constructions come up more often than the folding tasks.
+    revised: { since: 4, weights: [5, 1, 1, 2, 2, 2] },
     capability: "figure-choice-v1",
     build: construction,
   },

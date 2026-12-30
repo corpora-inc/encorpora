@@ -1,0 +1,1536 @@
+{
+  "id": "aq-precision--micro",
+  "title": "Round to 3 significant figures",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.8,
+          12.2,
+          4.6
+        ],
+        "points": {
+          "T": [
+            0,
+            1.8
+          ],
+          "c1": [
+            0.65,
+            0.9
+          ],
+          "c2": [
+            1.95,
+            0.9
+          ],
+          "c3": [
+            3.25,
+            0.9
+          ],
+          "c4": [
+            4.55,
+            0.9
+          ],
+          "c5": [
+            5.85,
+            0.9
+          ],
+          "c6": [
+            7.15,
+            0.9
+          ],
+          "P": [
+            1.3,
+            0.3
+          ],
+          "U": [
+            8.2,
+            0.9
+          ],
+          "Cv": [
+            7.6,
+            -0.62
+          ],
+          "F1": [
+            1.3,
+            -0.18
+          ],
+          "F2": [
+            5.2,
+            -0.18
+          ],
+          "F3": [
+            5.2,
+            1.98
+          ],
+          "F4": [
+            1.3,
+            1.98
+          ],
+          "B1": [
+            -0.8,
+            -1.1
+          ],
+          "B2": [
+            11.5,
+            -1.1
+          ],
+          "B3": [
+            11.5,
+            2.7
+          ],
+          "B4": [
+            -0.8,
+            2.7
+          ],
+          "S1": [
+            5.05,
+            2.7
+          ],
+          "S2": [
+            5.05,
+            3.25
+          ],
+          "K1": [
+            2.75,
+            3.25
+          ],
+          "K2": [
+            7.35,
+            3.25
+          ],
+          "K3": [
+            7.35,
+            3.55
+          ],
+          "K4": [
+            2.75,
+            3.55
+          ],
+          "G": [
+            5.05,
+            3.8
+          ],
+          "N": [
+            7.15,
+            -0.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "body",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "stem",
+            "seg": [
+              "S1",
+              "S2"
+            ],
+            "ink": "muted",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "pan",
+            "poly": [
+              "K1",
+              "K2",
+              "K3",
+              "K4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "grain",
+            "dot": "G",
+            "ink": "warm",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "box",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "T",
+            "size": [
+              1.3,
+              1.8
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "label": "0",
+            "at": "c1",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "label": "0",
+            "at": "c2",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "label": "4",
+            "at": "c3",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "label": "9",
+            "at": "c4",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "label": "3",
+            "at": "c5",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d6",
+            "label": "3",
+            "at": "c6",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "pt",
+            "dot": "P",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "ug",
+            "label": "\\text{g}",
+            "at": "U",
+            "dir": "e",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "umg",
+            "label": "\\text{mg}",
+            "at": "U",
+            "dir": "e",
+            "size": "xl"
+          },
+          {
+            "id": "conv",
+            "label": "1\\text{ g}=1000\\text{ mg}",
+            "at": "Cv",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "frame",
+            "poly": [
+              "F1",
+              "F2",
+              "F3",
+              "F4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "nextL",
+            "label": "\\text{next}",
+            "at": "N",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A balance reads zero point zero four nine three three grams. Report this mass to three significant figures.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "header",
+              "text": "Round 0.04933 g to 3 significant figures"
+            },
+            {
+              "do": "highlight",
+              "target": "grain",
+              "at": "balance",
+              "until": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "0.04933\\text{ g}",
+              "fresh": true,
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "ug"
+              ],
+              "at": "zero",
+              "until": "Report"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Significant figures are the digits that tell how much was actually measured. To round to three, keep three of them, and let the next digit decide the last.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "term",
+              "word": "Significant figures",
+              "meaning": "the digits that tell how much was measured",
+              "at": "Significant"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "digits",
+              "until": "measured"
+            },
+            {
+              "do": "highlight",
+              "target": "grain",
+              "at": "measured",
+              "until": "keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d4",
+                "d5"
+              ],
+              "at": "keep",
+              "until": "next"
+            },
+            {
+              "do": "highlight",
+              "target": "d6",
+              "at": "next"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Which three? A common mistake counts three places after the point: zero point zero four nine.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "frame",
+              "at": "counts"
+            },
+            {
+              "do": "clear",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "0.04933\\to0.049\\ ?",
+              "fresh": true,
+              "id": "tempt",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But look at the zero right after the point. Did the balance measure it?",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "d2",
+              "at": "zero",
+              "until": "Did"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d2",
+                "grain"
+              ],
+              "at": "measure"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same grain, now in milligrams. A gram is one thousand milligrams, so the point hops three places right: one, two, three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "grain",
+              "at": "grain",
+              "until": "now"
+            },
+            {
+              "do": "hide",
+              "target": "ug",
+              "at": "milligrams"
+            },
+            {
+              "do": "show",
+              "target": "umg",
+              "at": "milligrams"
+            },
+            {
+              "do": "show",
+              "target": "conv",
+              "at": "thousand"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  2.6,
+                  0.3
+                ]
+              },
+              "at": "one",
+              "nth": 2,
+              "dur": 0.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  3.9,
+                  0.3
+                ]
+              },
+              "at": "two",
+              "dur": 0.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  5.2,
+                  0.3
+                ]
+              },
+              "at": "three",
+              "nth": 2,
+              "dur": 0.5
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The digits never moved. Now it reads forty-nine point three three, and the front zeros have nothing to do.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d4",
+                "d5",
+                "d6"
+              ],
+              "at": "digits",
+              "until": "Now"
+            },
+            {
+              "do": "write",
+              "tex": "0.0\\cg{4933}\\text{ g}",
+              "fresh": true,
+              "at": "Now"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{49}.\\cg{33}\\text{ mg}",
+              "fresh": true,
+              "at": "forty-nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "zeros",
+              "until": "nothing"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "nothing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, no. The unit put those zeros there: a gram is big for a tiny mass. The guess counted a zero nobody measured.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "umg",
+              "at": "unit",
+              "until": "big"
+            },
+            {
+              "do": "highlight",
+              "target": "grain",
+              "at": "tiny",
+              "until": "guess"
+            },
+            {
+              "do": "strike",
+              "target": "tempt",
+              "at": "nobody"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The measured digits are four, nine, three, three. The box slides to start at the four and holds three: four, nine, three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "conv"
+            },
+            {
+              "do": "highlight",
+              "target": "d3",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "d4",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "d5",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "d6",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "slide",
+              "target": "frame",
+              "by": [
+                1.3,
+                0
+              ],
+              "at": "slides",
+              "dur": 1.2
+            },
+            {
+              "do": "clear",
+              "at": "holds"
+            },
+            {
+              "do": "write",
+              "tex": "\\boxed{49.3}\\,3\\text{ mg}",
+              "fresh": true,
+              "at": "holds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The next digit, three, is less than five, so the kept digits stay: forty-nine point three milligrams.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "tint",
+              "target": "box.6",
+              "fill": "gold-fill",
+              "at": "next"
+            },
+            {
+              "do": "show",
+              "target": "nextL",
+              "at": "next"
+            },
+            {
+              "do": "write",
+              "tex": "3<5,\\ \\text{so } 49.3\\text{ mg}",
+              "fresh": true,
+              "at": "less"
+            },
+            {
+              "do": "dim",
+              "target": "d6",
+              "at": "forty-nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Back to grams: the point hops home, and the zeros return to hold its place. The answer: zero point zero four nine three grams.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "umg",
+              "at": "grams"
+            },
+            {
+              "do": "show",
+              "target": "ug",
+              "at": "grams"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  1.3,
+                  0.3
+                ]
+              },
+              "at": "hops",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "zeros"
+            },
+            {
+              "do": "answer",
+              "tex": "0.0493\\text{ g}",
+              "at": "answer"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare. Zero point zero four nine three keeps three measured digits. Zero point zero four nine keeps only two.",
+          "pause": 2.13,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "0.0\\boxed{493}\\text{ g}\\ \\ \\checkmark",
+              "fresh": true,
+              "at": "Compare"
+            },
+            {
+              "do": "text",
+              "text": "3 measured digits: 4, 9, 3",
+              "tone": "muted",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "0.0\\boxed{49}\\text{ g}\\ \\ \\times",
+              "fresh": true,
+              "at": "nine",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "only 2 measured digits: 4, 9",
+              "tone": "muted",
+              "at": "two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.8,
+          11.9,
+          4.6
+        ],
+        "points": {
+          "T": [
+            0,
+            1.8
+          ],
+          "c1": [
+            0.65,
+            0.9
+          ],
+          "c2": [
+            1.95,
+            0.9
+          ],
+          "c3": [
+            3.25,
+            0.9
+          ],
+          "c4": [
+            4.55,
+            0.9
+          ],
+          "c5": [
+            5.85,
+            0.9
+          ],
+          "c6": [
+            7.15,
+            0.9
+          ],
+          "c7": [
+            8.45,
+            0.9
+          ],
+          "P": [
+            1.3,
+            0.3
+          ],
+          "U": [
+            9.5,
+            0.9
+          ],
+          "Ua": [
+            7.15,
+            2.33
+          ],
+          "F1": [
+            3.9,
+            -0.18
+          ],
+          "F2": [
+            7.8,
+            -0.18
+          ],
+          "F3": [
+            7.8,
+            1.98
+          ],
+          "F4": [
+            3.9,
+            1.98
+          ],
+          "B1": [
+            -0.8,
+            -1.1
+          ],
+          "B2": [
+            11.2,
+            -1.1
+          ],
+          "B3": [
+            11.2,
+            2.7
+          ],
+          "B4": [
+            -0.8,
+            2.7
+          ],
+          "S1": [
+            4.55,
+            2.7
+          ],
+          "S2": [
+            4.55,
+            3.25
+          ],
+          "K1": [
+            2.25,
+            3.25
+          ],
+          "K2": [
+            6.85,
+            3.25
+          ],
+          "K3": [
+            6.85,
+            3.55
+          ],
+          "K4": [
+            2.25,
+            3.55
+          ],
+          "G": [
+            4.55,
+            3.78
+          ],
+          "N": [
+            8.45,
+            -0.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "body",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "stem",
+            "seg": [
+              "S1",
+              "S2"
+            ],
+            "ink": "muted",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "pan",
+            "poly": [
+              "K1",
+              "K2",
+              "K3",
+              "K4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "grain",
+            "dot": "G",
+            "ink": "warm",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "box",
+            "grid": [
+              7,
+              1
+            ],
+            "at": "T",
+            "size": [
+              1.3,
+              1.8
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "label": "0",
+            "at": "c1",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "label": "0",
+            "at": "c2",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "label": "0",
+            "at": "c3",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "label": "6",
+            "at": "c4",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "label": "0",
+            "at": "c5",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d6",
+            "label": "7",
+            "at": "c6",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d7",
+            "label": "8",
+            "at": "c7",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "up",
+            "label": "7\\to8",
+            "at": "Ua",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "pt",
+            "dot": "P",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "ug",
+            "label": "\\text{g}",
+            "at": "U",
+            "dir": "e",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "frame",
+            "poly": [
+              "F1",
+              "F2",
+              "F3",
+              "F4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "nextL",
+            "label": "\\text{next}",
+            "at": "N",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The easy way needs no unit change. Start at the first digit that is not zero, box three, and look at the next. Less than five, keep. Five or more, the last digit goes up: what is dropped is at least half a step.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Round 0.006078 g to 3 significant figures"
+            },
+            {
+              "do": "text",
+              "text": "1. Box 3 from first non-0 digit.",
+              "at": "Start"
+            },
+            {
+              "do": "text",
+              "text": "2. Next: 0–4 keep, 5–9 round up.",
+              "at": "Less"
+            },
+            {
+              "do": "highlight",
+              "target": "d4",
+              "at": "Start",
+              "until": "box"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d4",
+                "d5",
+                "d6"
+              ],
+              "at": "box",
+              "until": "next"
+            },
+            {
+              "do": "highlight",
+              "target": "d7",
+              "at": "next",
+              "until": "goes"
+            },
+            {
+              "do": "highlight",
+              "target": "d6",
+              "at": "goes",
+              "until": "dropped"
+            },
+            {
+              "do": "highlight",
+              "target": "d7",
+              "at": "dropped"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Memory tip: decimal point Present, count from the Pacific side, the left on a map of the United States.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pt",
+              "at": "point",
+              "until": "map"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d3",
+                "d4"
+              ],
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The zeros in front only hold the point, so start on the six. The box holds six, zero, seven.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "dim",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "at": "zeros"
+            },
+            {
+              "do": "draw",
+              "target": "frame",
+              "at": "six",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "0.00\\boxed{607}\\,8",
+              "fresh": true,
+              "at": "holds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That middle zero was measured too: no ten-thousandths. So it counts.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d5",
+                "box.5"
+              ],
+              "at": "middle",
+              "until": "counts"
+            },
+            {
+              "do": "highlight",
+              "target": "frame",
+              "at": "counts"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The next digit, eight, is five or more, so the seven goes up: zero point zero zero six zero eight grams.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "tint",
+              "target": "box.7",
+              "fill": "gold-fill",
+              "at": "next"
+            },
+            {
+              "do": "show",
+              "target": "nextL",
+              "at": "next"
+            },
+            {
+              "do": "show",
+              "target": "up",
+              "at": "seven"
+            },
+            {
+              "do": "dim",
+              "target": "d7",
+              "at": "point"
+            },
+            {
+              "do": "answer",
+              "tex": "0.00608\\text{ g}",
+              "at": "point"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.8,
+          11.9,
+          4.6
+        ],
+        "points": {
+          "T": [
+            0,
+            1.8
+          ],
+          "c1": [
+            0.65,
+            0.9
+          ],
+          "c2": [
+            1.95,
+            0.9
+          ],
+          "c3": [
+            3.25,
+            0.9
+          ],
+          "c4": [
+            4.55,
+            0.9
+          ],
+          "c5": [
+            5.85,
+            0.9
+          ],
+          "c6": [
+            7.15,
+            0.9
+          ],
+          "c7": [
+            8.45,
+            0.9
+          ],
+          "P": [
+            1.3,
+            0.3
+          ],
+          "U": [
+            9.5,
+            0.9
+          ],
+          "Ua": [
+            5.85,
+            2.33
+          ],
+          "F1": [
+            3.9,
+            -0.18
+          ],
+          "F2": [
+            7.8,
+            -0.18
+          ],
+          "F3": [
+            7.8,
+            1.98
+          ],
+          "F4": [
+            3.9,
+            1.98
+          ],
+          "B1": [
+            -0.8,
+            -1.1
+          ],
+          "B2": [
+            11.2,
+            -1.1
+          ],
+          "B3": [
+            11.2,
+            2.7
+          ],
+          "B4": [
+            -0.8,
+            2.7
+          ],
+          "S1": [
+            4.55,
+            2.7
+          ],
+          "S2": [
+            4.55,
+            3.25
+          ],
+          "K1": [
+            2.25,
+            3.25
+          ],
+          "K2": [
+            6.85,
+            3.25
+          ],
+          "K3": [
+            6.85,
+            3.55
+          ],
+          "K4": [
+            2.25,
+            3.55
+          ],
+          "G": [
+            4.55,
+            3.78
+          ],
+          "N": [
+            8.45,
+            -0.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "body",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "stem",
+            "seg": [
+              "S1",
+              "S2"
+            ],
+            "ink": "muted",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "pan",
+            "poly": [
+              "K1",
+              "K2",
+              "K3",
+              "K4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "grain",
+            "dot": "G",
+            "ink": "warm",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "box",
+            "grid": [
+              7,
+              1
+            ],
+            "at": "T",
+            "size": [
+              1.3,
+              1.8
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "label": "0",
+            "at": "c1",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "label": "0",
+            "at": "c2",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "label": "0",
+            "at": "c3",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "label": "7",
+            "at": "c4",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "label": "9",
+            "at": "c5",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d6",
+            "label": "9",
+            "at": "c6",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "d7",
+            "label": "6",
+            "at": "c7",
+            "dir": "c",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "up",
+            "label": "799\\to800",
+            "at": "Ua",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "pt",
+            "dot": "P",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "ug",
+            "label": "\\text{g}",
+            "at": "U",
+            "dir": "e",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "frame",
+            "poly": [
+              "F1",
+              "F2",
+              "F3",
+              "F4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "nextL",
+            "label": "\\text{next}",
+            "at": "N",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more, where rounding carries: zero point zero zero seven nine nine six. Box seven, nine, nine. The next digit, six, rounds up.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Round 0.007996 g to 3 significant figures"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "at": "Box"
+            },
+            {
+              "do": "draw",
+              "target": "frame",
+              "at": "Box"
+            },
+            {
+              "do": "write",
+              "tex": "0.00\\boxed{799}\\,6",
+              "fresh": true,
+              "at": "nine"
+            },
+            {
+              "do": "tint",
+              "target": "box.7",
+              "fill": "gold-fill",
+              "at": "next"
+            },
+            {
+              "do": "show",
+              "target": "nextL",
+              "at": "next"
+            },
+            {
+              "do": "write",
+              "tex": "6\\ge5:\\ 799\\to800",
+              "fresh": true,
+              "at": "rounds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven ninety-nine becomes eight hundred: zero point zero zero eight zero zero grams. Keep both end zeros: they are measured digits.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "up",
+              "at": "Seven"
+            },
+            {
+              "do": "dim",
+              "target": "d7",
+              "at": "eight",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "0.00800\\text{ g}",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "up",
+              "at": "Keep"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Significant figures are the measured digits. Zeros before the first digit that is not zero only hold the point. Start there, box three, and let the next digit decide the last.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Significant figures"
+            },
+            {
+              "do": "text",
+              "text": "They are the measured digits.",
+              "at": "measured"
+            },
+            {
+              "do": "text",
+              "text": "Zeros before the first nonzero digit only hold the point.",
+              "at": "Zeros"
+            },
+            {
+              "do": "text",
+              "text": "Start there, box three, and let the next digit decide the last.",
+              "at": "Start"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

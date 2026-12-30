@@ -1,0 +1,372 @@
+{
+  "id": "fa-claims--micro",
+  "title": "How big is that promise?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [-4.5, -13, 34, 29.5],
+        "points": {
+          "AX0": [0, 8],
+          "AXd": [0, -12.6],
+          "AXu": [0, 28.8],
+          "O": [0, 0],
+          "Z1": [27, 0],
+          "b1": [6, 0],
+          "b2": [11, 0],
+          "b3": [16, 0],
+          "b4": [21, 0],
+          "p1": [6, -9],
+          "p2": [11, 6],
+          "p3": [16, 11],
+          "p4": [21, 16],
+          "PL0": [0, 25],
+          "PL1": [27, 25],
+          "PLm": [13.5, 25],
+          "Gt": [23.8, 25],
+          "Gb": [23.8, 16],
+          "GtL": [23.2, 25],
+          "GtR": [24.4, 25],
+          "GbL": [23.2, 16],
+          "GbR": [24.4, 16],
+          "G9": [23.8, 20.5],
+          "G19": [23.8, 15.5],
+          "B16": [21, 16],
+          "M0": [0, 6],
+          "M1": [27, 6],
+          "A15a": [7.8, -9],
+          "A15b": [7.8, 6],
+          "L15": [7.8, -2],
+          "A5a": [14.2, 11],
+          "A5b": [14.2, 6],
+          "L5": [14.2, 8.5],
+          "A10a": [19.2, 16],
+          "A10b": [19.2, 6],
+          "L10": [19.2, 13.4]
+        },
+        "parts": [
+          { "id": "axis", "axes": true, "step": 5, "every": 5, "size": "m", "xrange": [0, 0.001], "yrange": [-12, 28], "start": true },
+          { "id": "arrD", "vector": ["AX0", "AXd"], "ink": "muted", "w": 3.5, "start": true },
+          { "id": "arrU", "vector": ["AX0", "AXu"], "ink": "muted", "w": 3.5, "start": true },
+          { "id": "zeroL", "label": "0", "at": "O", "dir": "w", "size": "m", "ink": "muted", "start": true },
+          { "id": "zero", "seg": ["O", "Z1"], "ink": "muted", "w": 2, "dash": true },
+          { "id": "s1", "seg": ["b1", "p1"], "ink": "warm", "w": 4 },
+          { "id": "s2", "seg": ["b2", "p2"], "ink": "blue", "w": 4 },
+          { "id": "s3", "seg": ["b3", "p3"], "ink": "blue", "w": 4 },
+          { "id": "s4", "seg": ["b4", "p4"], "ink": "blue", "w": 4 },
+          { "id": "d1", "dot": "p1", "ink": "warm", "r": 13 },
+          { "id": "d2", "dot": "p2", "ink": "blue", "r": 13 },
+          { "id": "d3", "dot": "p3", "ink": "blue", "r": 13 },
+          { "id": "d4", "dot": "p4", "ink": "blue", "r": 13 },
+          { "id": "l1", "label": "-9", "at": "p1", "dir": "s", "size": "l", "ink": "warm", "halo": true, "flies": true },
+          { "id": "l2", "label": "6", "at": "p2", "dir": "nw", "size": "l", "ink": "blue", "halo": true, "flies": true },
+          { "id": "l3", "label": "11", "at": "p3", "dir": "w", "size": "l", "ink": "blue", "halo": true, "flies": true },
+          { "id": "l4", "label": "16", "at": "p4", "dir": "w", "size": "l", "ink": "blue", "halo": true, "flies": true },
+          { "id": "lossL", "label": "\\text{a loss}", "at": "p1", "dir": "e", "ink": "warm" },
+          { "id": "bestL", "label": "\\text{best}", "at": "B16", "dir": "n", "ink": "blue" },
+          { "id": "promise", "seg": ["PL0", "PL1"], "ink": "gold", "w": 5 },
+          { "id": "promiseL", "label": "\\text{promise: } 25", "at": "PLm", "dir": "n", "size": "l", "ink": "gold" },
+          { "id": "bar", "seg": ["Gb", "Gt"], "ink": "accent", "w": 5 },
+          { "id": "capB", "seg": ["GbL", "GbR"], "ink": "accent", "w": 5 },
+          { "id": "capT", "seg": ["GtL", "GtR"], "ink": "accent", "w": 5 },
+          { "id": "lab9", "label": "9\\text{ points}", "at": "G9", "dir": "e", "size": "l", "ink": "accent" },
+          { "id": "lab19", "label": "19\\text{ points}", "at": "G19", "dir": "e", "size": "l", "ink": "accent" },
+          { "id": "mean", "seg": ["M0", "M1"], "ink": "warm", "w": 3, "dash": true },
+          { "id": "meanL", "label": "\\text{mean } 6", "at": "M1", "dir": "e", "ink": "warm" },
+          { "id": "v15", "vector": ["A15a", "A15b"], "ink": "warm", "w": 3.5, "dash": true },
+          { "id": "v5", "vector": ["A5a", "A5b"], "ink": "blue", "w": 3.5, "dash": true },
+          { "id": "v10", "vector": ["A10a", "A10b"], "ink": "blue", "w": 3.5, "dash": true },
+          { "id": "lv15", "label": "+15", "at": "L15", "dir": "e", "ink": "warm", "halo": true },
+          { "id": "lv5", "label": "-5", "at": "L5", "dir": "w", "ink": "blue", "halo": true },
+          { "id": "lv10", "label": "-10", "at": "L10", "dir": "w", "ink": "blue", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An ad promises that a fund will return twenty-five percent every year, after fees. The fund's real record: it lost nine percent in its first year, then gained six, eleven and sixteen percent.",
+          "pause": 0.6,
+          "do": [
+            { "do": "problem", "text": "After fees a fund lost 9% in its first year, then gained 6%, 11% and 16%. An ad promises 25% every year after fees. How many percentage points above the best recorded year is the promise?" },
+            { "do": "draw", "target": "promise", "at": "promises" },
+            { "do": "show", "target": "promiseL", "at": "twenty-five" },
+            { "do": "draw", "target": ["s1", "d1"], "at": "lost" },
+            { "do": "show", "target": "l1", "at": "nine" },
+            { "do": "draw", "target": ["s2", "d2", "l2"], "at": "six" },
+            { "do": "draw", "target": ["s3", "d3", "l3"], "at": "eleven" },
+            { "do": "draw", "target": ["s4", "d4", "l4"], "at": "sixteen" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A return is how much the fund's money grew or shrank in a year, in percent, after fees. Each return is a dot on a line marked in percents. A loss is a negative return, so the first year sits below zero, at negative nine.",
+          "pause": 0.5,
+          "do": [
+            { "do": "highlight", "target": ["d2", "d3", "d4"], "at": "grew", "until": "shrank" },
+            { "do": "highlight", "target": ["d1", "s1"], "at": "shrank", "until": "Each" },
+            { "do": "draw", "target": "zero", "at": "line" },
+            { "do": "show", "target": "lossL", "at": "loss" },
+            { "do": "highlight", "target": ["d1", "l1", "s1"], "at": "below" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many percentage points above the best year is the promise? A percentage point is one step of one on this line. From the best year, sixteen, count up to twenty-five: nine steps.",
+          "pause": 0.4,
+          "do": [
+            { "do": "text", "text": "1 percentage point = 1 step on this line", "at": "step" },
+            { "do": "highlight", "target": ["d4", "l4", "s4"], "at": "best", "until": "count" },
+            { "do": "show", "target": "bestL", "at": "best" },
+            { "do": "draw", "target": ["capB", "bar", "capT"], "at": "count", "dur": 1.6 },
+            { "do": "show", "target": "lab9", "at": "nine" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The promise is nine percentage points above the best year.",
+          "pause": 2,
+          "do": [
+            { "do": "answer", "tex": "25-16=9\\text{ points}", "at": "nine" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same fund, new question: how many points above the mean is the promise? The mean is the average year: add up the returns, then divide by how many there are.",
+          "pause": 0.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Same fund, same ad. How many percentage points above the mean is the promise?" },
+            { "do": "hide", "target": ["bar", "capB", "capT", "lab9"] },
+            { "do": "hide", "target": ["lossL", "bestL"], "at": "mean" },
+            { "do": "text", "text": "Mean = sum of the returns ÷ how many", "at": "average" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative nine plus six plus eleven plus sixteen is twenty-four. Twenty-four divided by four years is six. The mean is six.",
+          "pause": 1,
+          "do": [
+            { "do": "write", "tex": "\\frac{\\cw{-9}+6+11+16}{4}=\\frac{24}{4}=6", "at": "Negative" },
+            { "do": "highlight", "target": ["d1", "l1", "s1"], "at": "Negative", "until": "plus" },
+            { "do": "draw", "target": "mean", "at": "divided", "dur": 1.4 },
+            { "do": "show", "target": "meanL", "at": "six", "nth": 2 },
+            { "do": "highlight", "target": ["mean", "meanL"], "at": "mean" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why six? Bring every year to six. The loss climbs fifteen points. Sixteen comes down ten, eleven comes down five: fifteen in all, exactly what the loss climbed. Six stays put.",
+          "pause": 0.8,
+          "do": [
+            { "do": "hide", "target": ["l1", "l2", "l3", "l4"], "at": "Bring" },
+            { "do": "draw", "target": "v15", "at": "climbs" },
+            { "do": "show", "target": "lv15", "at": "fifteen" },
+            { "do": "move", "points": { "p1": [6, 6] }, "at": "climbs", "dur": 2.2 },
+            { "do": "draw", "target": "v10", "at": "Sixteen" },
+            { "do": "show", "target": "lv10", "at": "ten" },
+            { "do": "move", "points": { "p4": [21, 6] }, "at": "Sixteen", "dur": 1.8 },
+            { "do": "draw", "target": "v5", "at": "eleven" },
+            { "do": "show", "target": "lv5", "at": "five" },
+            { "do": "move", "points": { "p3": [16, 6] }, "at": "eleven", "dur": 1.6 },
+            { "do": "highlight", "target": ["v15", "lv15"], "at": "exactly", "until": "stays" },
+            { "do": "highlight", "target": ["d2", "s2"], "at": "stays" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The promise has not moved, but now we measure from six. From six up to twenty-five is nineteen percentage points.",
+          "pause": 2,
+          "do": [
+            { "do": "highlight", "target": ["promise", "promiseL"], "at": "promise", "until": "but" },
+            { "do": "hide", "target": ["v15", "v10", "v5", "lv15", "lv10", "lv5"], "at": "measure" },
+            { "do": "move", "points": { "Gb": [23.8, 6], "GbL": [23.2, 6], "GbR": [24.4, 6] }, "dur": 0.05 },
+            { "do": "draw", "target": ["capB", "bar", "capT"], "at": "From", "dur": 2 },
+            { "do": "show", "target": "lab19", "at": "nineteen" },
+            { "do": "answer", "tex": "25-6=19\\text{ points}", "at": "nineteen" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same promise, two starting places, two answers. And even the best real year was still nine points short of the promise.",
+          "pause": 1.6,
+          "do": [
+            { "do": "move", "points": { "p1": [6, -9], "p3": [16, 11], "p4": [21, 16] }, "at": "answers", "dur": 1.8 },
+            { "do": "show", "target": ["l1", "l2", "l3", "l4"], "at": "answers" },
+            { "do": "highlight", "target": ["d4", "l4", "s4"], "at": "best", "until": "short" },
+            { "do": "highlight", "target": ["promise", "promiseL"], "at": "short" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-4.5, -11.5, 32, 21.5],
+        "points": {
+          "AX0": [0, 4],
+          "AXd": [0, -11],
+          "AXu": [0, 21],
+          "O": [0, 0],
+          "Z1": [27, 0],
+          "b1": [6, 0],
+          "b2": [11, 0],
+          "b3": [16, 0],
+          "b4": [21, 0],
+          "qL": [6, 8],
+          "q14": [11, 14],
+          "q6": [16, 10],
+          "q12": [21, 12],
+          "PL0": [0, 18],
+          "PL1": [27, 18],
+          "PLm": [16, 18],
+          "M0": [0, 11],
+          "M1": [27, 11],
+          "Gt": [24.8, 18],
+          "Gb": [24.8, 11],
+          "GtL": [24.2, 18],
+          "GtR": [25.4, 18],
+          "GbL": [24.2, 11],
+          "GbR": [25.4, 11],
+          "G7": [24.8, 14.5],
+          "G11": [24.8, 12.5],
+          "Bt": [12.4, 18],
+          "Bb": [12.4, 14],
+          "BtL": [11.9, 18],
+          "BtR": [12.9, 18],
+          "BbL": [11.9, 14],
+          "BbR": [12.9, 14],
+          "B3": [12.4, 16],
+          "T8": [7.9, 8],
+          "Tm8": [7.9, -8],
+          "LT16": [7.9, -4],
+          "T10": [2.4, 11],
+          "T6": [2.4, 7],
+          "LT4": [2.4, 9]
+        },
+        "parts": [
+          { "id": "axis", "axes": true, "step": 5, "every": 5, "size": "m", "xrange": [0, 0.001], "yrange": [-10.4, 20.4], "start": true },
+          { "id": "arrD", "vector": ["AX0", "AXd"], "ink": "muted", "w": 3.5, "start": true },
+          { "id": "arrU", "vector": ["AX0", "AXu"], "ink": "muted", "w": 3.5, "start": true },
+          { "id": "zeroL", "label": "0", "at": "O", "dir": "w", "size": "m", "ink": "muted", "start": true },
+          { "id": "zero", "seg": ["O", "Z1"], "ink": "muted", "w": 2, "dash": true, "start": true },
+          { "id": "sL", "seg": ["b1", "qL"], "ink": "warm", "w": 4 },
+          { "id": "s14", "seg": ["b2", "q14"], "ink": "blue", "w": 4 },
+          { "id": "s6", "seg": ["b3", "q6"], "ink": "blue", "w": 4 },
+          { "id": "s12", "seg": ["b4", "q12"], "ink": "blue", "w": 4 },
+          { "id": "dL", "dot": "qL", "ink": "warm", "r": 13 },
+          { "id": "d14", "dot": "q14", "ink": "blue", "r": 13 },
+          { "id": "d6", "dot": "q6", "ink": "blue", "r": 13 },
+          { "id": "d12", "dot": "q12", "ink": "blue", "r": 13 },
+          { "id": "l14", "label": "14", "at": "q14", "dir": "w", "size": "m", "ink": "blue", "halo": true },
+          { "id": "l6", "label": "10", "at": "q6", "dir": "w", "size": "m", "ink": "blue", "halo": true },
+          { "id": "l12", "label": "12", "at": "q12", "dir": "w", "size": "m", "ink": "blue", "halo": true },
+          { "id": "lL8", "label": "+8", "at": "qL", "dir": "w", "size": "m", "ink": "warm", "halo": true, "flies": true },
+          { "id": "lLm8", "label": "-8", "at": "qL", "dir": "s", "size": "l", "ink": "warm", "halo": true, "flies": true },
+          { "id": "promise", "seg": ["PL0", "PL1"], "ink": "gold", "w": 5 },
+          { "id": "promiseL", "label": "\\text{promise: } 18", "at": "PLm", "dir": "n", "size": "l", "ink": "gold" },
+          { "id": "mean", "seg": ["M0", "M1"], "ink": "warm", "w": 3, "dash": true },
+          { "id": "meanL", "label": "\\text{mean}", "at": "M1", "dir": "e", "ink": "warm", "flies": true },
+          { "id": "bar", "seg": ["Gb", "Gt"], "ink": "accent", "w": 5 },
+          { "id": "capB", "seg": ["GbL", "GbR"], "ink": "accent", "w": 5 },
+          { "id": "capT", "seg": ["GtL", "GtR"], "ink": "accent", "w": 5 },
+          { "id": "lab7", "label": "7\\,?", "at": "G7", "dir": "e", "size": "l", "ink": "warm" },
+          { "id": "lab11", "label": "11\\text{ points}", "at": "G11", "dir": "e", "size": "l", "ink": "accent" },
+          { "id": "bbar", "seg": ["Bb", "Bt"], "ink": "blue", "w": 5 },
+          { "id": "bcapB", "seg": ["BbL", "BbR"], "ink": "blue", "w": 5 },
+          { "id": "bcapT", "seg": ["BtL", "BtR"], "ink": "blue", "w": 5 },
+          { "id": "lab3", "label": "4\\text{ points}", "at": "B3", "dir": "e", "size": "l", "ink": "blue", "halo": true },
+          { "id": "t16", "vector": ["T8", "Tm8"], "ink": "warm", "w": 3.5, "dash": true },
+          { "id": "lt16", "label": "-16", "at": "LT16", "dir": "e", "ink": "warm", "halo": true },
+          { "id": "t4", "vector": ["T10", "T6"], "ink": "warm", "w": 3.5, "dash": true },
+          { "id": "lt4", "label": "-4", "at": "LT4", "dir": "e", "ink": "warm", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new fund lost eight percent in its first year, then gained fourteen, ten and twelve. An ad promises eighteen percent. How many points above the mean is the promise?",
+          "pause": 0.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "After fees a fund lost 8% in its first year, then gained 14%, 10% and 12%. An ad promises 18% every year after fees. How many percentage points above the mean is the promise?" },
+            { "do": "draw", "target": ["s14", "d14", "l14"], "at": "fourteen" },
+            { "do": "draw", "target": ["s6", "d6", "l6"], "at": "ten" },
+            { "do": "draw", "target": ["s12", "d12", "l12"], "at": "twelve" },
+            { "do": "draw", "target": "promise", "at": "promises" },
+            { "do": "show", "target": "promiseL", "at": "eighteen" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A common slip drops the minus sign and puts the loss at plus eight. Then the mean is eleven, and the promise looks only seven points away. Is it?",
+          "pause": 1.4,
+          "do": [
+            { "do": "draw", "target": ["sL", "dL", "lL8"], "at": "slip" },
+            { "do": "draw", "target": "mean", "at": "mean" },
+            { "do": "show", "target": "meanL", "at": "eleven" },
+            { "do": "write", "tex": "\\frac{8+14+10+12}{4}=11", "id": "slip", "at": "eleven" },
+            { "do": "draw", "target": ["capB", "bar", "capT"], "at": "promise", "dur": 1.2 },
+            { "do": "show", "target": "lab7", "at": "seven" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But a loss goes below zero. Move it down to negative eight, and watch the mean follow.",
+          "pause": 0.6,
+          "do": [
+            { "do": "strike", "target": "slip", "at": "loss" },
+            { "do": "hide", "target": ["lL8", "lab7"], "at": "below" },
+            { "do": "move", "points": { "qL": [6, -8] }, "at": "Move", "dur": 2.8 },
+            { "do": "move", "points": { "M0": [0, 7], "M1": [27, 7], "Gb": [24.8, 7], "GbL": [24.2, 7], "GbR": [25.4, 7] }, "at": "Move", "dur": 2.8 },
+            { "do": "show", "target": "lLm8", "at": "watch" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That one year fell sixteen points. Sixteen split four ways is four, so the mean drops four, from eleven to seven. Check: twenty-eight divided by four is seven.",
+          "pause": 1,
+          "do": [
+            { "do": "draw", "target": "t16", "at": "fell" },
+            { "do": "show", "target": "lt16", "at": "sixteen" },
+            { "do": "write", "tex": "16\\div 4=4", "fresh": true, "at": "split" },
+            { "do": "draw", "target": "t4", "at": "drops" },
+            { "do": "show", "target": "lt4", "at": "drops" },
+            { "do": "highlight", "target": ["mean", "meanL"], "at": "drops", "until": "Check" },
+            { "do": "write", "tex": "\\frac{\\cw{-8}+14+10+12}{4}=7", "fresh": true, "at": "Check" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the promise is eighteen minus seven: eleven percentage points above the mean, not seven.",
+          "pause": 2,
+          "do": [
+            { "do": "show", "target": "lab11", "at": "promise" },
+            { "do": "answer", "tex": "18-7=11\\text{ points}", "at": "eleven" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The best year, fourteen, never moved: the promise is still four points above it.",
+          "pause": 1.4,
+          "do": [
+            { "do": "highlight", "target": ["d14", "l14"], "at": "best", "until": "promise" },
+            { "do": "draw", "target": ["bcapB", "bbar", "bcapT"], "at": "promise", "dur": 1.2 },
+            { "do": "show", "target": "lab3", "at": "four" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: measure from what the question names, the best year or the mean, and count up to the promise. And a loss goes below zero.",
+          "pause": 3,
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "1. Measure from what the question names: the best year, or the mean.", "at": "measure" },
+            { "do": "text", "text": "2. Count up to the promise: promise − that value, in points.", "at": "count" },
+            { "do": "text", "text": "3. A loss is negative: it goes below zero.", "at": "loss" }
+          ]
+        }
+      ]
+    }
+  ]
+}

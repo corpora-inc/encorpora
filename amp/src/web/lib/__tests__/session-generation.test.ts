@@ -153,6 +153,32 @@ test("CP-2 r4 M1: a replaced session's late 401 never signs the new one out", as
   expect(recovery).not.toHaveBeenCalled();
 });
 
+test("a 401 for a child's sign-in this tab doesn't hold never ends the parent's; the tab's own does", async () => {
+  vi.mocked(fetch).mockImplementation(
+    async () => new Response('{"error":"sign_in_required"}', { status: 401 }),
+  );
+  const recovery = vi.fn(() => false);
+  onSignedOut(recovery);
+  const asked = (token: string) =>
+    request("/probe", z.unknown(), { token }).catch((error: unknown) => error);
+  changeSession(undefined, parent.token);
+  // Being prepared for a hand-over, or left by the parent.
+  expect(await asked(child.token)).toMatchObject({ status: 401 });
+  expect(recovery).not.toHaveBeenCalled();
+  // Handed over, practice still loading: stored here, not yet on screen.
+  sessionStorage.setItem("amp.student", JSON.stringify(child));
+  await asked(child.token);
+  expect(recovery).toHaveBeenCalledTimes(1);
+  // On screen, and still so while the way to sign in loads.
+  become(parent, child);
+  sessionStorage.removeItem("amp.student");
+  await asked(child.token);
+  expect(recovery).toHaveBeenCalledTimes(2);
+  become(child, parent);
+  await asked(parent.token);
+  expect(recovery).toHaveBeenCalledTimes(3);
+});
+
 test("CP-2 r4 M1: cancelling the session check doesn't bring the old session back", async () => {
   const gate = deferred<typeof parent | null>();
   const checking = queryClient

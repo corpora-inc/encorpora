@@ -1,0 +1,353 @@
+/**
+ * AMP's screens and the arcade's, as the house interface check judges them
+ * (verify-house-ui.ts; the rules are ui/check's). Everything here says where
+ * a screen is and how to reach its states; no rule is chosen here. What a
+ * rule found and nobody has mended yet is on `known`, each with why it
+ * waits; a fault that is not there fails the run.
+ */
+import type {
+  Excuse,
+  Known,
+  Overlay,
+  Product,
+  Screen,
+} from "../../ui/check/src/screens.ts";
+import type { ShellState } from "./app-shell-fixture";
+import { SCHEDULE } from "../src/public-arcade/schedule";
+import { practicePath } from "../src/web/features/spaces/identity";
+
+/** The games opened here: one played sideways, one any way up. The check
+ * judges AMP's screen round a game, never the game. */
+export const SIDEWAYS = "flip-canyon",
+  UPRIGHT = "glowvine";
+export const GAMES = [SIDEWAYS, UPRIGHT];
+
+/** How many learners the signed-in arcade's screens need: each screen has a
+ * learner of its own, whose visit to the market nothing here opens, so every
+ * load of it shows the same thing. */
+export const PLAYERS = 2;
+
+/* Not judged on any screen here yet: the bottom bar (`bar-bottom`). AMP's
+   screens carry none of the house's marks and this list names no bar, so the
+   rule finds none to judge. Practice's answer dock (`.answer-dock`) was tried
+   as one, 2026-12-24, and is not one as the rule means it: on a phone on its
+   side the whole practice surface scrolls and the dock with it, by design
+   (a finger brings the keypad's last row up: measured), and on a tablet the
+   dock stands 16 px off the edge. It is judged when AMP's bars take the
+   house's shell (encorpora#3203). */
+
+export function houseScreens({
+  learner,
+  child,
+  players,
+  classroom,
+  plainClassroom,
+}: {
+  /** Who practises. */
+  learner: string;
+  /** The child whose settings are opened: one nobody here practises as.
+   * Practice at a named problem sets its learner a focus, and their
+   * settings would gain its row while another screen was being judged. */
+  child: string;
+  /** The arcade's learners, `PLAYERS` of them. */
+  players: string[];
+  /** The address of a class's settings, its teacher the starter. */
+  classroom: string;
+  /** The same, for a class rewards are not open to. */
+  plainClassroom: string;
+}): {
+  product: Product;
+  /** Who each screen is opened as. */
+  as: Record<string, ShellState>;
+  /** Records a screen's browser already keeps when it opens, by their
+   * names in its local storage. The page stamps each with its own day as it
+   * loads (`day`, as free-play.ts `localDay` writes it), so a run that
+   * passes midnight still finds today's. */
+  local: Record<string, Record<string, object>>;
+} {
+  const as: Record<string, ShellState> = {};
+  const local: Record<string, Record<string, object>> = {};
+  const screen = (
+    state: ShellState,
+    entry: Screen,
+    kept?: Record<string, object>,
+  ): Screen => {
+    as[entry.name] = state;
+    if (kept) local[entry.name] = kept;
+    return entry;
+  };
+  const arcade = (player: number) => `/learners/${players[player]}/arcade`;
+  /** The day's free play already used, as an earlier visit left it. */
+  const spent = { "amp.arcade.free": { used: SCHEDULE.stopAtSeconds } };
+  /** None of it used. A browser new for each screen has none on record; a
+   * device's own browser keeps what the screens before left it. */
+  const unspent = { "amp.arcade.free": { used: 0 } };
+  /** The last ask: the day's play is spent, so Play opens it at once. */
+  const lastAsk = {
+    name: "the last ask",
+    open: [{ click: ".arcade-play" }, { wait: "[data-arcade-ask=limit]" }],
+    root: "[data-arcade-ask=limit]",
+    close: [{ click: "[data-arcade-on]" }],
+  };
+  const screens: Screen[] = [
+    // A visitor.
+    screen("guest", {
+      name: "landing",
+      path: "/",
+      ready: "h1",
+      excuse: [
+        {
+          rule: "clipping",
+          selector: '[class*="schoolsShot"]',
+          why: "the top of a taller capture, cut by its frame on purpose (Pitch.module.css)",
+        },
+      ],
+    }),
+    screen("guest", {
+      name: "sign-in",
+      path: "/sign-in",
+      ready: "input[type=email]",
+    }),
+    screen("guest", {
+      name: "sign-up",
+      path: "/sign-up",
+      ready: "input[type=email]",
+    }),
+    // A learner at work: one problem answered on AMP's own keys, one by a
+    // choice.
+    screen("paid", {
+      name: "practice-typed",
+      path: practicePath(learner, { template: "prism-volume-edges" }),
+      ready: DOCKED,
+      bars: [DOCK],
+      overlays: [ANSWER_SHEET],
+    }),
+    screen("paid", {
+      name: "practice-choice",
+      path: practicePath(learner, { template: "name-flat-shape" }),
+      ready: DOCKED,
+      bars: [DOCK],
+      overlays: [ANSWER_SHEET],
+    }),
+    // The family's places.
+    screen("paid", {
+      name: "family",
+      path: "/",
+      ready: "[data-practice-here]",
+    }),
+    screen("paid", {
+      name: "child-page",
+      path: "/overview",
+      // The page, with its practice-time chart drawn (the run puts a week
+      // of practice and a level on record first, lib/house-family.ts): the
+      // chart's box holds a loading line until its days arrive
+      // (ChildActivity.tsx).
+      ready: '[data-child-page] [role=group][aria-label$="practice time"]',
+      overlays: [
+        // The menu, open. It was left out while a finger that began a
+        // scroll on its place switcher opened the switcher (ui/Menu.tsx
+        // opened on pointer down, for a finger as for a mouse): where the
+        // check's finger landed after the sheet had scrolled differed run
+        // to run. The Menu now waits for the finger to lift.
+        {
+          name: "menu",
+          open: [{ click: "[data-navigation-trigger]" }],
+          root: "[data-navigation-sheet]",
+        },
+      ],
+    }),
+    screen("paid", {
+      name: "pathways",
+      path: "/pathways",
+      ready: "[data-app-bar] [data-tabs]",
+    }),
+    screen("paid", {
+      name: "family-learners",
+      path: "/family/learners",
+      ready: "[data-family-settings]",
+      overlays: [
+        // A child's settings, in a sheet over the family's.
+        {
+          name: "a child's settings",
+          open: [{ click: `[data-child-settings-open="${child}"]` }],
+        },
+        // The question before a child's practice level is reset, over that
+        // sheet.
+        {
+          name: "reset level",
+          open: [
+            { click: `[data-child-settings-open="${child}"]` },
+            { click: "[data-reset-level] button" },
+          ],
+        },
+      ],
+    }),
+    // A class's settings, as its teacher: every section, with the students
+    // left off standings, left off rewards and left off one game.
+    screen("starter", {
+      name: "class-settings",
+      path: classroom,
+      ready:
+        'main:has([aria-label="Students left off standings"]) [role=group][aria-label="Left off games"]',
+      overlays: [
+        {
+          name: "a game's settings",
+          open: [{ click: "[data-reward-game] button" }],
+        },
+      ],
+    }),
+    // The same page where rewards are not open: who is left off standings
+    // is all but the last thing before the school's settings and the roster.
+    screen("starter", {
+      name: "class-settings-plain",
+      path: plainClassroom,
+      ready:
+        'main:not(:has([data-rewards-section])) [role=group][aria-label="Students left off standings"]',
+    }),
+    // The arcade, signed in, before the visit to the market opens: the
+    // shelf under the market's way in, and AMP's screen round a game with
+    // the market's line over the game. Not judged here: a game being played
+    // and paused. A visit ends when its page goes, and the check loads a
+    // screen afresh for each state, so what a load finds there is a race;
+    // verify-arcade-ui.ts plays the games, and the public arcade's screen
+    // round a game (the same Game.module.css) is judged below while played.
+    screen("paid", {
+      name: "arcade",
+      path: arcade(0),
+      ready: "[data-market-closed] button",
+    }),
+    screen("paid", {
+      name: "arcade-game-closed",
+      path: `${arcade(1)}/${SIDEWAYS}`,
+      ready: "[data-closed-visit] button",
+    }),
+    // The public arcade: its pages, a game being played, and the last ask.
+    screen("guest", { name: "games", path: "/games", ready: "h1" }, unspent),
+    screen(
+      "guest",
+      {
+        name: "games-game",
+        path: `/games/${UPRIGHT}`,
+        ready: ".arcade-play",
+        states: [
+          {
+            name: "playing",
+            steps: [
+              { click: ".arcade-play" },
+              { wait: "[data-game-page][data-phase=playing]" },
+            ],
+            moves: "the game takes the whole screen",
+          },
+        ],
+      },
+      unspent,
+    ),
+    screen(
+      "guest",
+      {
+        name: "games-spent",
+        path: `/games/${UPRIGHT}`,
+        ready: ".arcade-play",
+        overlays: [lastAsk],
+      },
+      spent,
+    ),
+    screen(
+      "guest",
+      {
+        name: "games-spent-sideways",
+        path: `/games/${SIDEWAYS}`,
+        ready: ".arcade-play",
+        overlays: [lastAsk],
+      },
+      spent,
+    ),
+  ];
+  return {
+    product: { product: "AMP", screens, known: KNOWN, excuse: EXCUSED },
+    as,
+    local,
+  };
+}
+
+/** A known fault's words as the device lane says them (ui/check
+ * device.ts): the same fault, measured on the glass. */
+const onDevice = (words: string) =>
+  words.replace(
+    "the field's submit button is not wholly in view",
+    "the field's submit button is cut off by",
+  );
+
+/** The practice screen's bottom bar: the answer, Check, AMP's own keys and
+ * Hint, Skip, Lesson (practice.css). */
+const DOCK = ".answer-dock";
+/** On the smallest phone the answer is entered in a sheet one action under
+ * the problem opens (answer-sheet.ts `compactAnswerQuery`: up to 650 px
+ * wide and 640 px high): the field and AMP's keys, or the choices. */
+const ANSWER_SHEET: Overlay = {
+  name: "the answer sheet",
+  open: [{ click: ".compact-answer-action" }],
+  sizes: ["320x568", "568x320"],
+};
+/** A problem is up with its dock: a practice screen that lost its dock is not
+ * ready, and fails (a bar that is not there is not judged). */
+const DOCKED = ".practice-surface:has(.problem-stage) .answer-dock";
+
+/** Where a device's browser is given the records a screen's browser
+ * already keeps (verify-house-device.ts answers `${KEPT_PATH}/<screen>`). */
+export const KEPT_PATH = "/house-device/kept";
+/** The name, in a device's list, of the page that writes them for a screen. */
+export const keptName = (screen: string) => `${screen}, what its browser keeps`;
+
+/**
+ * The list for a tablet or phone on a cable (verify-house-device.ts): every
+ * screen of the list. A device's own browser cannot be dressed from outside
+ * and keeps what the screen before left it, so each screen comes after a
+ * page that makes the browser its own (`KEPT_PATH/<screen>`, answered by the
+ * run's server: the screen's sign-in or none, and the records its browser
+ * already keeps). That page is judged like any screen: the lane waits for
+ * the address it asked for, so it cannot send the browser on itself. A
+ * known fault waits at the device's own size too, so the sizes it was found
+ * at are left off.
+ */
+export function deviceScreens(who: Parameters<typeof houseScreens>[0]): {
+  product: Product;
+  /** Who each screen is opened as, by the screen's name. */
+  as: Record<string, ShellState>;
+  /** The records each screen's browser keeps, by the screen's name. */
+  kept: Record<string, Record<string, object>>;
+} {
+  const { product, as, local } = houseScreens(who);
+  const screens = product.screens.flatMap((entry): Screen[] => [
+    {
+      name: keptName(entry.name),
+      path: `${KEPT_PATH}/${entry.name}`,
+      ready: "#kept",
+    },
+    entry,
+  ]);
+  const known = (product.known ?? []).map(({ sizes: _sizes, ...entry }) => ({
+    ...entry,
+    match: [entry.match].flat().map(onDevice),
+  }));
+  return { product: { ...product, screens, known }, as, kept: local };
+}
+
+/** Not judged by a rule, each for its reason. */
+const EXCUSED: Excuse[] = [];
+
+/** Faults the check found that wait to be mended. A run prints each with its
+ * reason and passes; take an entry off when the fault is gone (the run says
+ * "mended?" once it finds nothing for one). Each entry names one fault: its
+ * element, what is wrong with it, and the sizes it was found at. The same
+ * element with another fault, or the same fault at another size, is new
+ * and fails the run. */
+const KNOWN: Known[] = [
+  {
+    screen: "pathways",
+    rule: "keyboard",
+    match: '"Search" the focused field is not wholly in view',
+    sizes: ["568x320"],
+    why: "on the smallest phone held sideways the search field is 4 px under the keyboard. Found 2026-12-24, encorpora#3203",
+  },
+];

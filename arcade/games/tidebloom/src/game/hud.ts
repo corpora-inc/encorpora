@@ -6,15 +6,15 @@
 import { friendOf } from "../core/creatures.ts"
 import { type Game, type GoalKind, TIDE } from "../core/game.ts"
 import { type GoalKey, goalProgress, goalText, type RunGoal } from "../core/goals.ts"
-import { shellsByLines, twoLine } from "../core/levels.ts"
+import { atStake } from "../core/levels.ts"
 import { h } from "./dom.ts"
 import { ic, type IconName } from "./icons.ts"
 import type { Rect } from "./layout.ts"
 
-const GOAL_ICON: Record<GoalKind, IconName> = { free: "friend", bloom: "bud", crust: "crust", kelp: "kelp", score: "score", lines: "lines" }
-const GOAL_LABEL: Record<GoalKind, string> = { free: "Friends to free", bloom: "Buds to bloom", crust: "Crusts to clear", kelp: "Kelp to cut", score: "Points", lines: "Lines" }
+const GOAL_ICON: Record<GoalKind, IconName> = { free: "friend", bloom: "bud", crust: "crust", kelp: "kelp", pearl: "pearl", score: "score", lines: "lines" }
+const GOAL_LABEL: Record<GoalKind, string> = { free: "Friends to free", bloom: "Buds to bloom", crust: "Crusts to clear", kelp: "Kelp to cut", pearl: "Pearls to find", score: "Points", lines: "Lines" }
 
-export type HudActions = { menu: () => void; hint: () => void; undo: () => void }
+export type HudActions = { menu: () => void; hint: () => void; undo: () => void; goal: (words: string) => void }
 
 export class Hud {
   readonly root: HTMLElement
@@ -32,9 +32,13 @@ export class Hud {
   private readonly pearls: HTMLElement
   private readonly pearlNum: HTMLElement
   private readonly clockEl: HTMLElement
-  /** Under the moves in a level: the shells still in reach. */
+  /**
+   * A level: its three shells. The moves left belong to one of them, and stand
+   * under it: it tips as they run out, falls, and the next one has its own.
+   * The first never goes and has no number: nothing is lost by running out.
+   */
   private readonly lineRow: HTMLElement
-  private readonly lineShells: HTMLElement[]
+  private readonly lineShells: { readonly el: HTMLElement; readonly num: HTMLElement }[]
   private readonly clockNum: HTMLElement
   private chips = new Map<GoalKind, { el: HTMLElement; num: HTMLElement; shown: number }>()
   /** Endless: the three run goals. */
@@ -43,12 +47,18 @@ export class Hud {
   private scoreTarget = 0
   private scoreShown = 0
 
+  private readonly actions: HudActions
+
   constructor(actions: HudActions) {
+    this.actions = actions
     const menu = h("button", { class: "hud-btn menu-btn", label: "Menu", on: actions.menu }, ic("menu", 26))
     this.movesNum = h("span", { class: "moves-num", text: "0" })
     this.movesLabel = h("span", { class: "moves-label", text: "moves" })
-    this.lineShells = [0, 1, 2].map(() => ic("shell", 13))
-    this.lineRow = h("span", { class: "moves-shells", attrs: { hidden: "" } }, ...this.lineShells)
+    this.lineShells = [0, 1, 2].map(() => {
+      const num = h("span", { class: "line-num" })
+      return { el: h("span", { class: "line-shell" }, h("span", { class: "line-pic" }, ic("shell", 24)), num), num }
+    })
+    this.lineRow = h("span", { class: "moves-shells", attrs: { hidden: "" } }, ...this.lineShells.map((s) => s.el))
     this.moves = h("div", { class: "moves" }, this.movesNum, this.movesLabel, this.lineRow)
     this.goals = h("div", { class: "goals" })
     this.swellNum = h("span", { class: "swell-num", text: "×1" })
@@ -100,7 +110,9 @@ export class Hud {
     }
     this.runGoals = list.map((goal, i) => {
       const num = h("span", { class: "chip-num" })
-      const el = h("div", { class: `chip run-goal${met[i] ? " done" : ""}`, label: goalText(goal) }, ic(RUN_GOAL_ICON[goal.key], 20, "icon chip-icon"), num)
+      const el = h("div", { class: `chip run-goal${met[i] ? " done" : ""}`, label: goalText(goal), attrs: { "data-goal": "" } }, ic(RUN_GOAL_ICON[goal.key], 20, "icon chip-icon"), num)
+      // It says what it is in words, in the hand that touches it.
+      el.addEventListener("click", () => this.actions.goal(goalText(goal)))
       return { goal, el, num, met: met[i] === true, shown: "" }
     })
   }
@@ -109,6 +121,7 @@ export class Hud {
     this.root.hidden = false
     this.goals.replaceChildren()
     this.chips.clear()
+    this.run = game
     if (game.mode === "endless") for (const r of this.runGoals) this.goals.append(r.el)
     for (const goal of game.goals) {
       const num = h("span", { class: "chip-num" })
@@ -118,6 +131,10 @@ export class Hud {
       this.chips.set(goal.kind, { el, num, shown: -1 })
     }
     this.shownScore = -1
+    this.movesNum.dataset["digits"] = ""
+    this.brief = false
+    this.moves.classList.remove("snug")
+    this.movesNum.style.fontSize = ""
     this.scoreShown = game.score
     this.scoreTarget = game.score
     this.update(game, 0)
@@ -134,13 +151,48 @@ export class Hud {
     if (text !== null && this.clockNum.textContent !== text) this.clockNum.textContent = text
   }
 
-  /** When the bar is crowded (endless goals and a clock on a small screen), the goals drop their pictures. */
+  /** When the bar is crowded (four goals and a clock on a small screen), the swell drops its dots and each endless goal says only what it is after, beside its picture; still crowded, everything draws in. */
   private fit(): void {
     if (this.root.hidden) return
-    this.root.classList.remove("tight")
+    this.root.classList.remove("tight", "tiny")
+    this.fitScore()
+    this.sayGoals()
+    if (!this.crowded()) return
+    this.root.classList.add("tight")
+    this.sayGoals()
+    if (this.crowded()) this.root.classList.add("tiny")
+  }
+
+  /** The score is said short ("123k"): there is no room for all of it. */
+  private brief = false
+  /** The score as large as its box has room for, whatever the letters: smaller, then in thousands. */
+  private fitScore(): void {
+    const full = this.movesNum.dataset["digits"]
+    if (!full) return
+    const n = Math.max(0, this.shownScore)
+    const over = () => {
+      const s = getComputedStyle(this.moves)
+      return this.movesNum.getBoundingClientRect().width > this.moves.clientWidth - Number.parseFloat(s.paddingLeft) - Number.parseFloat(s.paddingRight) + 0.5
+    }
+    for (const brief of [false, true]) {
+      this.brief = brief
+      this.movesNum.textContent = brief ? short(n) : full
+      this.movesNum.style.fontSize = ""
+      this.moves.classList.remove("snug")
+      if (!over()) return
+      this.moves.classList.add("snug")
+      for (let size = Number.parseFloat(getComputedStyle(this.movesNum).fontSize); over() && size > 17; size--) this.movesNum.style.fontSize = `${size - 1}px`
+      if (!over()) return
+    }
+  }
+
+  /** Whether the goals, the clock and the swell need more room than there is. */
+  private crowded(): boolean {
+    if (this.root.classList.contains("wide")) return this.root.scrollHeight > this.root.clientHeight + 1 || this.crowdedColumn()
+    // Measured chip by chip: a row that squeezes its goals overlaps before it scrolls.
     const row = this.goals.parentElement as HTMLElement
-    const over = this.root.classList.contains("wide") ? this.root.scrollHeight > this.root.clientHeight + 1 || this.crowdedColumn() : row.scrollWidth > row.clientWidth + 1 || this.goals.scrollWidth > this.goals.clientWidth + 1
-    if (over) this.root.classList.add("tight")
+    const chips = [...this.goals.children, this.clockEl, this.swell].filter((el) => !(el as HTMLElement).hidden)
+    return chips.reduce((w, el) => w + el.getBoundingClientRect().width + 5, -5) > row.clientWidth + 0.5
   }
 
   /** Wide: whether the column's chips reach down into the tools at its foot. */
@@ -150,6 +202,22 @@ export class Hud {
     let bottom = 0
     for (const el of [this.goals, this.swell, this.clockEl, this.pearls, this.moves]) if (!el.hidden) bottom = Math.max(bottom, el.getBoundingClientRect().bottom)
     return bottom > top - 4
+  }
+
+  private run: Game | null = null
+  /** The run's goals, as the room allows. */
+  private sayGoals(game = this.run): void {
+    this.run = game
+    if (game?.mode !== "endless") return
+    // Crowded, a goal keeps its picture and says only what it is after.
+    const tight = this.root.classList.contains("tight")
+    for (const r of this.runGoals) {
+      const have = Math.min(r.goal.need, goalProgress(game, r.goal.key))
+      const text = r.met ? "✓" : !tight ? `${short(have)}/${short(r.goal.need)}` : r.goal.key === "swell" ? `×${r.goal.need}` : short(r.goal.need)
+      if (text === r.shown) continue
+      r.shown = text
+      r.num.textContent = text
+    }
   }
 
   hide(): void {
@@ -169,28 +237,28 @@ export class Hud {
     chip.el.classList.add("bump")
   }
 
-  update(game: Game, dt: number, pearls = 0, hintFree = false, teach = false): void {
-    // A level: the moves left before a shell slips away, and the shells still in reach. Endless: the score.
+  /** `flying`: friends freed and still swimming here: counted when they arrive. */
+  update(game: Game, dt: number, { pearls, teach, canUndo, undoFree, flying }: { pearls: number; teach: boolean; canUndo: boolean; undoFree: boolean; flying: number } = { pearls: 0, teach: false, canUndo: false, undoFree: false, flying: 0 }): void {
+    // A level: its shells, the one at stake with its moves. Endless: the score.
     this.lineRow.hidden = true
     this.movesLabel.hidden = false
+    this.movesNum.hidden = false
     if (game.mode !== "endless" && game.budget !== null && !teach) {
-      const three = game.budget
-      const reach = shellsByLines(three, game.moves + 1, game.tides)
-      for (const [i, el] of this.lineShells.entries()) el.classList.toggle("off", i >= reach)
-      this.lineRow.hidden = false
-      this.lineRow.setAttribute("aria-label", reach === 1 ? "One shell" : `${reach} shells in reach`)
-      if (reach > 1) {
-        const left = (reach === 3 ? three : twoLine(three)) - game.moves
-        this.movesNum.textContent = String(left)
-        this.movesLabel.hidden = true
-        this.moves.setAttribute("aria-label", `${left} ${left === 1 ? "move" : "moves"} for ${reach} shells`)
-        this.moves.classList.toggle("low", left <= 2)
-      } else {
-        this.movesNum.textContent = String(game.moves)
-        this.movesLabel.hidden = true
-        this.moves.setAttribute("aria-label", `${game.moves} moves`)
-        this.moves.classList.remove("low")
+      const { shells, left } = atStake(game.budget, game.moves, game.tides)
+      for (const [i, { el, num }] of this.lineShells.entries()) {
+        const mine = left !== null && i === shells - 1
+        el.classList.toggle("off", i >= shells)
+        el.classList.toggle("low", mine && left <= 2)
+        // Upright till six are left, then over a little with each.
+        el.style.setProperty("--tip", mine ? String(Math.max(0, 6 - left) / 6) : "0")
+        const text = mine ? String(left) : ""
+        if (num.textContent !== text) num.textContent = text
       }
+      this.lineRow.hidden = false
+      this.movesNum.hidden = true
+      this.movesLabel.hidden = true
+      this.moves.classList.remove("low")
+      this.moves.setAttribute("aria-label", left === null ? "One shell, and it stays" : `${shells} shells: ${left} ${left === 1 ? "move" : "moves"} keep the last of them`)
       this.moves.style.visibility = ""
     } else if (game.mode !== "level") {
       this.scoreTarget = game.score
@@ -199,43 +267,41 @@ export class Hud {
       const n = Math.round(this.scoreShown)
       if (n !== this.shownScore) {
         this.shownScore = n
-        this.movesNum.textContent = n.toLocaleString()
+        const text = n.toLocaleString()
+        const longer = text.length !== this.movesNum.dataset["digits"]?.length
+        this.movesNum.dataset["digits"] = text
+        if (longer) this.fitScore()
+        else this.movesNum.textContent = this.brief ? short(n) : text
       }
       this.movesLabel.textContent = game.mode === "daily" ? `${game.moves} moves` : "points"
       this.moves.classList.remove("low")
+      this.moves.setAttribute("aria-label", `${this.shownScore} points`)
       this.moves.style.visibility = ""
     } else this.moves.style.visibility = "hidden"
     for (const goal of game.goals) {
       const chip = this.chips.get(goal.kind)
       if (!chip) continue
-      const have = Math.min(goal.need, game.progress(goal.kind))
-      const shownValue = goal.kind === "score" ? `${have}/${goal.need}` : `${have}/${goal.need}`
+      const have = Math.min(goal.need, game.progress(goal.kind) - (goal.kind === "free" ? Math.min(flying, game.freed) : 0))
       if (have !== chip.shown) {
         chip.shown = have
-        chip.num.textContent = shownValue
+        chip.num.textContent = `${have}/${goal.need}`
         chip.el.classList.toggle("done", have >= goal.need)
       }
     }
-    if (game.mode === "endless") {
-      for (const r of this.runGoals) {
-        const have = Math.min(r.goal.need, goalProgress(game, r.goal.key))
-        const text = r.met ? "✓" : `${short(have)}/${short(r.goal.need)}`
-        if (text !== r.shown) {
-          r.shown = text
-          r.num.textContent = text
-        }
-      }
-    }
+    this.sayGoals(game)
     this.swellNum.textContent = `×${Math.max(1, game.swell)}`
     this.swell.classList.toggle("live", game.swell >= 1)
     this.swell.classList.toggle("high", game.swell >= 3)
     for (let i = 0; i < this.tideDots.length; i++) (this.tideDots[i] as HTMLElement).classList.toggle("on", game.swell > 0 && i < game.tide)
+    const longer = String(pearls).length !== this.pearlNum.textContent?.length
     this.pearlNum.textContent = String(pearls)
-    const canHint = !game.over && (hintFree || pearls >= 1)
-    const canUndo = game.canUndo() && pearls >= 1
+    // More pearls leave the score less room.
+    if (longer) this.fit()
+    const canHint = !game.over && (teach || pearls >= 1)
     this.hintButton.disabled = !canHint
     this.undoButton.disabled = !canUndo
-    this.hintCost.hidden = hintFree
+    this.hintCost.hidden = teach
+    this.undoCost.hidden = undoFree
   }
 }
 
@@ -244,14 +310,15 @@ export const RUN_GOAL_ICON: Record<GoalKey, IconName> = {
   swell: "wave",
   score: "score",
   lines: "lines",
-  multi: "lines",
+  multi: "multi",
+  stars: "star",
   kelp: "kelp",
   barnacles: "crust",
   pearls: "pearl",
 }
 
 /** A number for a small chip: 2500 → "2.5k". */
-function short(n: number): string {
+export function short(n: number): string {
   if (n < 1000) return String(n)
   const k = n / 1000
   return `${k >= 10 ? Math.floor(k) : Math.floor(k * 10) / 10}k`

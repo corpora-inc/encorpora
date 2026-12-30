@@ -2,11 +2,11 @@
  * its own head, words and structured data), the 404 document and the static
  * server's known-route map. */
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { libraryScript } from "./lib/library-script";
 import { withoutMathFontPreloads } from "./lib/math-font-preloads";
 import { documentRoutesNginxMap } from "./lib/nginx-map";
-import { paintedWords, routeSheets, sheetsFor, withStaticWords, type StaticWords, type ViteManifest } from "./lib/static-words";
+import { appSheets, paintedWords, routeSheets, sheetsFor, withStaticWords, type StaticWords, type ViteManifest } from "./lib/static-words";
 import { breadcrumbList } from "./lib/structured-data";
 import { comparisonCopyProblems, comparisonHubProblems, researchCopyProblems } from "./lib/comparison-copy";
 import { brandTitle } from "../src/brand.js";
@@ -55,9 +55,9 @@ const manifest = JSON.parse(
 ) as ViteManifest;
 const sheets = new Map(
   await Promise.all(
-    (await readdir(new URL("assets/", dist)))
-      .filter((file) => file.endsWith(".css"))
-      .map(async (file) => [`/assets/${file}`, await readFile(new URL(`assets/${file}`, dist), "utf8")] as const),
+    appSheets(manifest).map(
+      async (file) => [`/${file}`, await readFile(new URL(file, dist), "utf8")] as const,
+    ),
   ),
 );
 const linked = new Set([...shell.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"/g)].map((match) => match[1]!));

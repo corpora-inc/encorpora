@@ -3,26 +3,29 @@
 // calls, and the camera. The model is stepped only here; drawing reads it.
 
 import type { Goal } from "../goals.ts"
-import { RoundLog } from "../goals.ts"
+import { goalLeft, goalMet, goalProgress, RoundLog } from "../goals.ts"
 import { botsFor, type Lineup } from "../lineup.ts"
 import { arenaFor } from "../sim/arenas.ts"
-import { Bot, dashRange, type Intent, rivalSkill } from "../sim/bots.ts"
-import { RIVALS } from "../sim/cast.ts"
+import { Bot, type BotMemory, dashRange, type Intent, rivalSkill } from "../sim/bots.ts"
+import { type CastId, RIVALS } from "../sim/cast.ts"
 import { HeldInput, type InputSource, Match } from "../sim/match.ts"
-import { CHARGE_FULL, createRound, DT, type Event, IDLE, type Input, inPlay, type RoundConfig, STAR, type State, TICK_HZ } from "../sim/sim.ts"
-import { JELLIES, type Look, towerHeight, towerLayers } from "./art.ts"
+import { CHARGE_FULL, createRound, type Critter, DT, type Event, GOLD, IDLE, type Input, inPlay, OUT_TICKS, type RoundConfig, score, STAR, type State, TICK_HZ, winnersOf } from "../sim/sim.ts"
+import { JELLIES, type Look } from "./art.ts"
+import { tallFor } from "./tall.ts"
 import { Fx } from "./fx.ts"
+import { words } from "./lines.ts"
+import { type Box, kickAfter } from "./place.ts"
 import { Renderer } from "./render.ts"
-import type { Sound } from "./sound.ts"
-import { follow, type Frame, framing, project, TILT, toAxes, type View, zoomRange } from "./view.ts"
+import type { ScoreState, Sound } from "./sound.ts"
+import { follow, type Frame, framing, project, screenToWorldDir, TILT, toAxes, type View, zoomRange } from "./view.ts"
 
 export type RoundHooks = {
   /** A word to call out big, over the arena. */
   call(text: string, tone?: "good" | "bad" | "gold"): void
   /** The child splashed out (or was knocked out of Splash Out), with this many jellies lost. */
   splashed(lost: number, gone: boolean): void
-  /** The bell. */
-  ended(): void
+  /** The bell: said on screen at once, in these words. */
+  ended(text: string): void
   /** One of the round's goals was just met. */
   goal(index: number): void
 }
@@ -30,6 +33,9 @@ export type RoundHooks = {
 export const quietHooks: RoundHooks = { call: () => {}, splashed: () => {}, ended: () => {}, goal: () => {} }
 
 export type RoundKind = "play" | "attract" | "stress"
+
+/** A round picked up part-way (held.ts). */
+export type Resume = { readonly state: State; readonly minds: readonly unknown[]; readonly log: object; readonly met: readonly boolean[] }
 
 export class Round {
   readonly kind: RoundKind
@@ -64,31 +70,44 @@ export class Round {
   /** Hit-stop: the round holds still for a moment when a bonk lands. Then a pin plays slow. */
   private hold = 0
   private slow = 0
+  /** Who has the round, from the bell on. */
+  private winners: readonly number[] = []
   /** The screen kicked the way a hit went: direction on screen, and how long ago. */
   private kickX = 0
   private kickY = 0
   private kickT = 9
   private kickAmp = 0
   private zoom = 0
+  /** What the count-in's goals take of the screen, top and bottom: the arena is shown clear of them, and has it back at "go". */
+  room = { top: 0, bottom: 0 }
+  /** The bonk button: the child's "You" in the count-in stands clear of it. */
+  button: Box | null = null
+  private given = 1
   /** The child's splash plays out on screen before the round asks anything. */
   private pendingSplash: { t: number; lost: number; gone: boolean } | null = null
   /** Where the child went over, and when: the camera stays to watch the splash. */
   private splashSpot: { x: number; y: number; at: number } | null = null
 
-  constructor(kind: RoundKind, lineup: Lineup, looks: Look[], hooks: RoundHooks, sound: Sound, calm: () => boolean) {
+  constructor(kind: RoundKind, lineup: Lineup, looks: Look[], hooks: RoundHooks, sound: Sound, calm: () => boolean, resume: Resume | null = null) {
     this.kind = kind
     this.lineup = lineup
     this.looks = looks
     this.hooks = hooks
     this.sound = sound
     this.calm = calm
-    const state = createRound(lineup.cfg, lineup.seed)
+    const state = resume?.state ?? createRound(lineup.cfg, lineup.seed)
     this.you = new HeldInput()
     this.bots = kind === "play" ? botsFor(lineup) : lineup.seats.map((s) => pilot(s.cast, s.rank, lineup.seed * 13 + s.id * 101))
     const sources: InputSource[] = this.bots.map((b) => b ?? this.you)
     this.match = new Match(state, sources)
     this.log = new RoundLog(state, lineup.child)
-    this.goalsMet = lineup.goals.map(() => false)
+    this.goalsMet = lineup.goals.map((_, i) => resume?.met[i] ?? false)
+    if (resume) {
+      Object.assign(this.log, resume.log)
+      this.bots.forEach((b, i) => {
+        if (b && resume.minds[i]) b.memory = resume.minds[i] as BotMemory
+      })
+    }
     this.fx.calm = calm()
   }
 
@@ -146,6 +165,8 @@ export class Round {
   private react(events: readonly Event[]): void {
     const s = this.state
     const me = this.kind === "play" ? this.child : -1
+    const out = s.cs[this.child]
+    if (me >= 0 && out?.gone && out.ghost && s.tick - out.goneAt === OUT_TICKS && s.phase === "play") this.hooks.call(words.draw("bubble"), "good")
     const near = (x: number, y: number) => {
       const c = s.cs[Math.max(0, me)]
       if (!c || me < 0) return 0.4
@@ -160,23 +181,20 @@ export class Round {
         case "go":
           if (big) {
             this.sound.count(0)
-            this.sound.startMusic()
-            this.hooks.call("Go!", "good")
+            this.hooks.call(words.draw("go"), "good")
           }
           break
         case "rush":
           if (big) {
             this.sound.rush()
-            this.sound.quicken()
-            this.hooks.call("Gold rush!", "gold")
+            // A child just out of Splash Out is being told it floats: the bell coming nearer is not its call.
+            if (!out?.gone) this.hooks.call(words.draw("rush"), "gold")
           }
           break
         case "end":
-          if (big) {
-            this.sound.stopMusic()
-            this.sound.bell()
-          }
-          this.hooks.ended()
+          if (big) this.sound.bell()
+          this.ring()
+          this.hooks.ended(words.draw("bell"))
           break
         case "charge":
           this.sound.charge(e.c === me)
@@ -200,7 +218,7 @@ export class Round {
           if (e.pinned) {
             // The moment the game is for: everything stops, a burst, slow motion, the crowd gasps.
             this.fx.pow(e.x, e.y, 1, 1.5, "#ffcf3a", 0.7)
-            this.fx.word("PINNED!", e.x, e.y, this.renderer.topOf(e.v) + 1.1, "#ffcf3a", true, 1.3)
+            this.fx.word(words.draw("pin"), e.x, e.y, this.renderer.topOf(e.v) + 1.1, "#ffcf3a", true, 1.3)
             this.fx.ring(e.x, e.y, 0.6, 16, "#ffcf3a", 0.55, 7)
             this.fx.burst("star", e.x, e.y, 1.4, 14, ["#ffcf3a", "#ffffff", "#ff8a3d"], 5, 4)
             this.renderer.pinAt(s, this.arena, e.x, e.y, e.nx, e.ny)
@@ -215,7 +233,7 @@ export class Round {
           } else {
             if (involved || e.k >= 4) {
               this.fx.pow(e.x, e.y, 1, e.k >= 6 ? 1.1 : 0.85, "#ffffff", 0.4)
-              this.fx.word(e.k >= 6 ? "BONK!!" : "BONK!", e.x, e.y, this.renderer.topOf(e.v) + 0.9, "#ffffff", e.k >= 4)
+              this.fx.word(words.draw(e.k >= 6 ? "bigBonk" : "bonk"), e.x, e.y, this.renderer.topOf(e.v) + 0.9, "#ffffff", e.k >= 4)
             }
             this.renderer.cheer(e.x, e.y, 0.5 + e.pow * 0.4)
             if (seen) this.hold = Math.max(this.hold, (involved ? 0.06 : 0.035) + 0.04 * e.pow)
@@ -224,30 +242,37 @@ export class Round {
           if (hit && e.k > 0) this.fx.word(`-${e.k}`, e.x, e.y, 0.6, "#ff9aa8", false, 0.9)
           if (seen && !calm) this.kick(e.nx, e.ny, e.pinned ? 1 : involved ? 0.6 : 0.3)
           this.sound.bonk(e.k, e.pinned, involved ? 1 : near(e.x, e.y))
+          // Bonked off another's tray, it is caught all the same.
+          const by = s.cs[e.a]
+          if (e.star && by) this.caught(by, mine)
           break
         }
         case "clash":
           this.fx.burst("star", e.x, e.y, 1, 6, ["#ffffff", "#ffe14a"], 2.5, 3)
-          this.fx.word("CLONK!", e.x, e.y, 2, "#ffffff")
+          this.fx.word(words.draw("clash"), e.x, e.y, 2, "#ffffff")
           this.sound.clash()
           break
         case "shrug":
-          this.fx.word("Hmph!", e.x, e.y, 3, "#ffd0d0")
+          this.fx.word(words.draw("shrug"), e.x, e.y, 3, "#ffd0d0")
           this.renderer.shake(e.v, 0.3)
           this.sound.shrug()
           break
         case "grab": {
           const c = s.cs[e.c]
           if (!c) break
-          this.sound.grab(c.stack.length, e.c === me, e.k === 9)
-          if (e.k === 9 && e.c === me) this.fx.word("+3", c.x, c.y, 3.2, "#ffd84a", false, 0.9)
+          if (e.k === STAR) {
+            this.caught(c, e.c === me)
+            break
+          }
+          this.sound.grab(c.stack.length, e.c === me, e.k === GOLD)
+          if (e.k === GOLD && e.c === me) this.gain("+3", c, false, 0.9)
           break
         }
         case "topple": {
           const c = s.cs[e.c]
           if (!c) break
           this.renderer.shake(e.c, 0.8, "oof")
-          this.fx.word("Wobble!", c.x, c.y, 2.8, "#ffe0f0")
+          this.fx.word(words.draw("topple"), c.x, c.y, 2.8, "#ffe0f0")
           this.sound.topple(e.c === me)
           break
         }
@@ -288,13 +313,13 @@ export class Round {
         case "stomp":
           this.fx.ring(e.x, e.y, 0.5, 18, "#ff6a5a", 0.4, 7)
           this.fx.burst("dust", e.x, e.y, 0.1, 18, ["#ffffff", "#e9d9c0"], 5, 0.8)
-          this.fx.word("STOMP!", e.x, e.y, 3.5, "#ff9a8a", true)
+          this.fx.word(words.draw("stomp"), e.x, e.y, 3.5, "#ff9a8a", true)
           if (!this.calm()) this.shake = Math.min(1, this.shake + 0.7)
           this.sound.stomp()
           break
         case "whomp":
           this.fx.burst("spark", e.x, e.y, 0.6, 6, ["#ffb03a", "#ffffff"], 3, 2)
-          this.fx.word("WHOMP!", e.x, e.y, 2, "#ffd0a0")
+          this.fx.word(words.draw("whomp"), e.x, e.y, 2, "#ffd0a0")
           this.sound.whomp()
           break
         case "thud":
@@ -302,7 +327,7 @@ export class Round {
           break
         case "gust":
           this.sound.gust(e.phase)
-          if (e.phase === 1 && big) this.hooks.call("Wind!")
+          if (e.phase === 1 && big) this.hooks.call(words.draw("wind"))
           break
         case "flip":
           this.sound.flip()
@@ -317,7 +342,7 @@ export class Round {
         case "soon":
           if (big) {
             this.sound.soon(e.kind)
-            this.hooks.call(e.kind === "rain" ? "Jelly rain!" : e.kind === "star" ? "Big gold jelly!" : "Squeeze!", e.kind === "star" ? "gold" : "good")
+            this.hooks.call(words.draw(e.kind), e.kind === "star" ? "gold" : "good")
           }
           break
         case "happen":
@@ -327,32 +352,38 @@ export class Round {
           const c = s.cs[e.c]
           if (!c) break
           this.fx.burst("drop", c.x, c.y, 0.2, 8, ["#d4fff2", "#ffffff"], 2, 2)
-          this.fx.word("Hop!", c.x, c.y, 2.2, "#d4fff2", false, 0.7)
+          this.fx.word(words.draw("hop"), c.x, c.y, 2.2, "#d4fff2", false, 0.7)
           this.sound.zip(true)
           break
         }
         case "again": {
           const c = s.cs[e.c]
-          if (c) this.fx.word("Again!", c.x, c.y, 2.6, "#e3d4ff", true, 0.9)
+          if (c) this.fx.word(words.draw("again"), c.x, c.y, 2.6, "#e3d4ff", true, 0.9, true)
           break
         }
         case "block":
           this.fx.burst("spark", e.x, e.y, 1, 12, ["#bfe9ff", "#ffffff"], 4, 3)
           this.fx.pow(e.x, e.y, 1.6, 0.8, "#bfe9ff", 0.4)
-          this.fx.word("CLANG!", e.x, e.y, 2, "#bfe9ff", true)
+          this.fx.word(words.draw("clang"), e.x, e.y, 2, "#bfe9ff", true)
           this.renderer.cheer(e.x, e.y, 0.8)
           if (e.a === me || this.onScreen(e.x, e.y)) this.hold = Math.max(this.hold, 0.08)
           this.sound.clang()
           break
         case "bank":
           this.fx.burst("spark", e.x, e.y, 0.6, 8, ["#ffb03a", "#ffffff"], 3, 2)
-          this.fx.word("Zing!", e.x, e.y, 1.6, "#fff0dc", false, 0.7)
+          this.fx.word(words.draw("bank"), e.x, e.y, 1.6, "#fff0dc", false, 0.7)
           this.sound.zip(false)
           break
         case "jam":
           this.fx.burst("drop", e.x, e.y, 0.3, 12, ["#e0306e", "#b0174e"], 3, 3)
-          this.fx.word("SPLAT!", e.x, e.y, 1.4, "#ffb0c8", false, 0.8)
+          this.fx.word(words.draw("jam"), e.x, e.y, 1.4, "#ffb0c8", false, 0.8)
           this.sound.splat()
+          break
+        case "puff":
+          this.fx.ring(e.x, e.y, 0.5, 7, "#d8f3ff", 0.45, 5)
+          this.fx.burst("dust", e.x, e.y, 0.8, 12, ["#ffffff", "#d8f3ff"], 4, 0.6)
+          this.fx.word(words.draw("puff"), e.x, e.y, 2.4, "#d8f3ff", e.n > 0, 0.8)
+          this.sound.puff(e.pow)
           break
         case "angry": {
           const c = s.cs[e.c]
@@ -373,12 +404,68 @@ export class Round {
     for (let i = 0; i < this.goals.length; i++) {
       if (this.goalsMet[i]) continue
       const g = this.goals[i] as Goal
-      if (g.kind === "win" || g.kind === "top3" || g.kind === "dry" || g.kind === "lead") continue
-      if (earlyMet(g, this.state, this.log)) {
+      if (g.kind === "win" || g.kind === "top3" || g.kind === "dry") continue
+      if (goalMet(g, this.state, this.log)) {
         this.goalsMet[i] = true
         this.hooks.goal(i)
       }
     }
+  }
+
+  /** The number on each goal's picture, as it stands. */
+  numbers(): (number | null)[] {
+    return this.goals.map((g) => goalLeft(g, this.state, this.log))
+  }
+
+  /** The jelly everyone raced for, on a tray: a burst and a cheer for whoever has it, and its own fanfare for the child. */
+  private caught(c: Critter, mine: boolean): void {
+    this.fx.ring(c.x, c.y, 0.5, 14, "#ffd84a", 0.6, 6)
+    this.fx.burst("star", c.x, c.y, 1.2, mine ? 22 : 10, ["#ffd84a", "#ffffff", "#ffb03a"], 5, 5)
+    this.renderer.cheer(c.x, c.y, mine ? 1.3 : 0.7, mine ? 18 : 9)
+    if (mine) {
+      this.fx.pow(c.x, c.y, 1.6, 1.4, "#ffd84a", 0.7)
+      // Under its feet: the number over the tower has just grown, and is what to look at.
+      this.fx.word(words.draw("bigGold"), c.x, c.y, -1.1, "#ffd84a", true, 1.3)
+      // Only the child's own: a rival's, close by, would read as the child's.
+      this.gain("+5", c, true, 1.3)
+      this.renderer.shake(c.id, 0.6, "proud")
+      this.hold = Math.max(this.hold, 0.09)
+    }
+    this.sound.bigGold(mine)
+  }
+
+  /** What a gold jelly brought, beside the tower, on the side with more room: never over the number it adds to. */
+  private gain(text: string, c: { readonly x: number; readonly y: number }, big: boolean, life: number): void {
+    const v = this.view
+    const side = v && project(v, c.x, c.y)[0] > v.width / 2 ? -1 : 1
+    const [dx, dy] = screenToWorldDir(v?.turned ?? false, side, 0)
+    this.fx.word(text, c.x + dx * 1.5, c.y + dy * 1.5, 1.1, "#ffd84a", big, life)
+  }
+
+  /** How far along each goal is, for the rings round their pictures. */
+  progress(): number[] {
+    return this.goals.map((g) => goalProgress(g, this.state, this.log))
+  }
+
+  /** The bell: whoever has the round hops under a crown, confetti over them; everyone else sits down. */
+  private ring(): void {
+    const s = this.state
+    this.winners = winnersOf(s)
+    this.slow = 0
+    this.hold = 0
+    this.renderer.over = { winners: new Set(this.winners), at: this.time }
+    for (const id of this.winners) {
+      const c = s.cs[id]
+      if (!c || !inPlay(c)) continue
+      this.fx.burst("confetti", c.x, c.y, 2, 26, ["#ffd84a", "#ff8fa8", "#7fd1ff", "#9dff8a"], 3, 6)
+      this.fx.ring(c.x, c.y, 0.6, 9, "#ffd84a", 0.6, 5)
+      this.renderer.cheer(c.x, c.y, 1.4, 99)
+    }
+  }
+
+  /** The numbers no call may cover: the child's own, and after the bell the winners'. */
+  get badges(): readonly Box[] {
+    return this.kind === "play" ? this.renderer.badges : []
   }
 
   // ─── Drawing ───────────────────────────────────────────────────────────────
@@ -401,8 +488,8 @@ export class Round {
     const len = Math.hypot(a, b * TILT) || 1
     this.kickX = a / len
     this.kickY = (b * TILT) / len
+    this.kickAmp = kickAfter(this.kickT, this.kickAmp, amount)
     this.kickT = 0
-    this.kickAmp = Math.max(this.kickT < 0.2 ? this.kickAmp : 0, amount)
   }
 
   /** Snap the camera to where it should be (a new round, a new size). */
@@ -412,8 +499,11 @@ export class Round {
     this.view = null
   }
 
-  draw(ctx: CanvasRenderingContext2D, dpr: number, frame: Frame): void {
+  draw(ctx: CanvasRenderingContext2D, dpr: number, whole: Frame): void {
     const s = this.state
+    this.given = s.phase === "count" ? 1 : Math.max(0, this.given - this.lastDt * 2.2)
+    const ease = this.given * this.given * (3 - 2 * this.given)
+    const frame = ease > 0 ? { ...whole, top: whole.top + this.room.top * ease, bottom: whole.bottom + this.room.bottom * ease } : whole
     const arena = this.arena
     const range = zoomRange(arena, frame)
     const calm = this.calm()
@@ -444,13 +534,19 @@ export class Round {
         }
         if (c.charge > 0 && d < dashRange(c, c.charge) + 2.5) points.push([c.x, c.y])
       }
-      if (nearest) {
+      // After the bell: the child and whoever won.
+      const first = s.phase === "done" ? s.cs[this.winners.includes(this.child) ? this.child : (this.winners[0] ?? -1)] : undefined
+      if (first && inPlay(first)) {
+        points.push([first.x, first.y])
+        fx += (first.x - fx) * 0.5
+        fy += (first.y - fy) * 0.5
+      } else if (nearest) {
         points.push([nearest.x, nearest.y])
         fx += (nearest.x - fx) * 0.3
         fy += (nearest.y - fy) * 0.3
       }
       want = this.kind === "play" ? framing(range, frame, points) : range.scale
-      if (!home) lift = towerHeight(towerLayers(focus.stack), this.zoom || range.scale) * 0.45
+      if (!home) lift = tallFor(this.zoom || range.scale, frame.height - frame.top)(score(focus)) * 0.45
     }
     if (calm) want = (range.scale + range.near) / 2
     if (!this.camReady) {
@@ -507,10 +603,26 @@ export class Round {
         calm,
         floorScale: range.near,
         lean: this.fx.budget < 0.7,
+        button: this.button,
       },
       this.fx,
     )
     ctx.setTransform(1, 0, 0, 1, 0, 0)
+  }
+
+  /** How the round is going for the child, for a score to follow. */
+  tension(): ScoreState {
+    const s = this.state
+    const me = s.cs[this.child]
+    if (s.phase === "count") return "count"
+    if (!me) return "calm"
+    if (me.gone) return "bubble"
+    if (s.rush) return "rush"
+    for (const [i, c] of s.cs.entries()) if (c.charge > 6 && inPlay(c) && this.intents[i]?.target === this.child && this.intents[i]?.kind === "hunt" && Math.hypot(c.x - me.x, c.y - me.y) < 5) return "danger"
+    const mine = score(me)
+    const best = s.cs.reduce((n, c) => (c.team !== me.team ? Math.max(n, score(c)) : n), 0)
+    if (s.left < 45 * TICK_HZ && Math.abs(mine - best) <= 3) return "tense"
+    return mine > best && mine >= 5 ? "lead" : "calm"
   }
 
   /** The wind-up of the child, 0 to 1, and whether the bonk is cooling down. */
@@ -543,34 +655,6 @@ function pilot(cast: string, rank: number, seed: number): Bot {
   return Bot.forRival(cast as never, Math.max(1, rank), seed, -1, 0)
 }
 
-/** A goal judged mid-round (it can only become true). */
-function earlyMet(g: Goal, state: State, log: RoundLog): boolean {
-  const me = state.cs[log.child]
-  if (!me) return false
-  switch (g.kind) {
-    case "carry":
-      return me.st.best >= g.n
-    case "bonks":
-      return me.st.bonks >= g.n
-    case "pins":
-      return me.st.pins >= g.n
-    case "golds":
-      return me.st.golds >= g.n
-    case "snatch":
-      return me.st.steals >= g.n
-    case "rival":
-      return state.cs.some((c, i) => c.cast === g.target && (log.bonksOn[i] ?? 0) > 0)
-    case "topple":
-      return log.toppled >= g.n
-    case "splash":
-      return log.splashedOn.some((n) => n > 0)
-    case "wob":
-      return state.cs.some((c, i) => c.cast === "wob" && (log.bonksOn[i] ?? 0) >= g.n)
-    default:
-      return false
-  }
-}
-
 /** The fullest round, for the frame-rate check: eight critters with big towers in the factory, no clock. */
 export function stressLineup(): Lineup {
   const casts = ["you", "gobbo", "fizz", "bonko", "clank", "zigzag", "gloop", "snoot"] as const
@@ -594,8 +678,9 @@ export function stressLineup(): Lineup {
 }
 
 /** The title's round: four rivals in a garden, forever. */
-export function attractLineup(arena: Lineup["cfg"]["arena"] = "green", seed = 77): Lineup {
-  const casts = ["gobbo", "bonko", "fizz", "clank"] as const
+export function attractLineup(arena: Lineup["cfg"]["arena"] = "green", seed = 77, friends: readonly CastId[] = []): Lineup {
+  // Friends come first: they are the ones who turn up to play on the title.
+  const casts = [...friends, ...(["gobbo", "bonko", "fizz", "clank"] as const).filter((c) => !friends.includes(c))].slice(0, 4)
   const cfg: RoundConfig = { arena, mode: "scramble", seconds: 600, critters: casts.map((cast, i) => ({ cast, team: i + 1, perk: null, start: 3 + i })), modifiers: [], endless: true }
   return {
     choice: { mode: "scramble", arena, perk: null },

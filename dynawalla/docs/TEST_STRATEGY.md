@@ -1,5 +1,7 @@
 # Dynawalla — Test strategy
 
+> **Record of the July 2026 plan.** Written before the app shipped and not updated since. It is kept because code and decision records cite its item ids. For the current state see [README.md](README.md).
+
 What is tested where, what each layer can and cannot tell us, and the four things no
 test in this program will ever establish.
 

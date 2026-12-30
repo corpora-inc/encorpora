@@ -1,15 +1,15 @@
 import { reportError } from "../../lib/report-error";
 import { SMALL_CLASS } from "../navigation/shell-frame";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import { useOpenSheet, useSheetNav } from "../../nav/sheet";
-import { useScreenView } from "./view-store";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { StaffResource } from "../../../schools/setup-contracts";
 import { useLoggedError } from "../../feedback";
 import { Badge } from "../../ui/Badge";
 import { Button, buttonClass } from "../../ui/Button";
 import { Checkbox } from "../../ui/Checkbox";
+import { DataGrid, type DataGridColumn } from "../../ui/DataGrid";
 import { EmptyState } from "../../ui/EmptyState";
 import { Segmented } from "../../ui/Segmented";
 import { Sheet } from "../../ui/Sheet";
@@ -24,8 +24,11 @@ import {
   staffOptions,
 } from "./api";
 import { OrgFrame } from "./OrgFrame";
-import { CopyButton, FormNote, PageHead, roleNames } from "./parts";
+import { CopyButton } from "../../ui/CopyButton";
+import { FormNote, PageHead, roleNames } from "./parts";
+import { INVITE, orgPath } from "./paths";
 import styles from "./School.module.css";
+import { classAt, useSchoolNames } from "./school-names";
 import { compareClassNames } from "./sort";
 import { Form } from "../../ui/Form";
 
@@ -52,25 +55,37 @@ const roleHelp: Record<InviteRole, string> = {
   viewer: "Reads everything. Changes nothing.",
 };
 
-function InviteForm({ orgId }: { orgId: string }) {
+function InviteForm({
+  orgId,
+  classId,
+  first = false,
+}: {
+  orgId: string;
+  /** Nobody is here yet: the first person is the one who runs the school. */
+  first?: boolean;
+  /** The class it was opened from, already chosen. */
+  classId?: string;
+}) {
   const session = currentSession();
   const classes = [
     ...(useQuery(classesOptions(session, orgId)).data ?? []),
   ].sort((a, b) => compareClassNames(a.name, b.name));
-  // "Invite a co-teacher" on a class's Students arrives with that class
-  // chosen (this screen's view, view-store.ts).
-  const [{ class: forClass }] = useScreenView<{ class: string }>();
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState<InviteRole>("teacher");
-  const [classIds, setClassIds] = useState<string[]>(() =>
-    typeof forClass === "string" && classes.some((c) => c.id === forClass)
-      ? [forClass]
-      : [],
+  const schools = useSchoolNames(
+    orgId,
+    useQuery(orgOptions(session, orgId)).data,
   );
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<InviteRole>(first ? "admin" : "teacher");
+  const [classIds, setClassIds] = useState<string[]>(classId ? [classId] : []);
   const [busy, setBusy] = useState(false);
   const [emailError, setEmailError] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  // Whose email didn't go out: their link is copied from here instead.
+  const [unsent, setUnsent] = useState("");
+  const link = (useQuery(staffOptions(session, orgId)).data ?? []).find(
+    (person) => person.id === unsent,
+  )?.inviteUrl;
   useLoggedError(error);
   const teaches = role === "teacher" || role === "aide";
   const submit = async () => {
@@ -82,6 +97,7 @@ function InviteForm({ orgId }: { orgId: string }) {
     setBusy(true);
     setError("");
     setStatus("");
+    setUnsent("");
     try {
       const sent = await school.invite(session, orgId, {
         email: address,
@@ -89,13 +105,17 @@ function InviteForm({ orgId }: { orgId: string }) {
         ...(teaches && classIds.length ? { classIds } : {}),
       });
       await refreshSchool(session);
+      const said = sent.linked
+        ? `${address} already has an account here, so the role applies now.`
+        : sent.mailed
+          ? `Invitation sent to ${address}.`
+          : `Invitation ready for ${address}. The email didn’t send, so copy the link and send it yourself.`;
       setStatus(
-        sent.linked
-          ? `${address} already has an account here, so the role applies now.`
-          : sent.mailed
-            ? `Invitation sent to ${address}.`
-            : `Invitation ready. The email didn’t send, so copy the link below and send it yourself.`,
+        teaches && classes.length > 0 && !classIds.length && !sent.linked
+          ? `${said} They have no class yet: open their row to choose one.`
+          : said,
       );
+      if (!sent.linked && !sent.mailed) setUnsent(sent.personId);
       setEmail("");
       setClassIds([]);
     } catch (failure) {
@@ -111,13 +131,12 @@ function InviteForm({ orgId }: { orgId: string }) {
   };
   return (
     <Form
-      className={styles.invite}
+      className={styles.sheetForm}
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
       }}
     >
-      <h2>Invite someone</h2>
       <TextField
         label="Email"
         type="email"
@@ -162,7 +181,7 @@ function InviteForm({ orgId }: { orgId: string }) {
                   )
                 }
               >
-                {klass.name}
+                {classAt(klass, schools)}
               </Checkbox>
             ))}
           </div>
@@ -173,143 +192,212 @@ function InviteForm({ orgId }: { orgId: string }) {
         type="submit"
         aria-busy={busy}
         disabled={busy}
-        className={styles.inviteSend}
+        className={styles.sheetAction}
       >
         Send invitation
       </Button>
       <FormNote error={error} status={status} />
+      {link && (
+        <CopyButton text={link} label="Copy invite link" copied="Link copied" />
+      )}
     </Form>
   );
 }
 
-function StaffRow({
-  person,
+/** Until they accept, an invited person has no name but their address (a
+ * roster file gives none at all). */
+const nameOf = (person: StaffResource) =>
+  person.email &&
+  (!person.name.trim() ||
+    (person.status === "invited" && person.email.split("@")[0] === person.name))
+    ? person.email
+    : person.name;
+const rolesOf = (person: StaffResource) =>
+  person.roles.map((role) => roleNames[role]).join(", ");
+/** An admin can take classes too, and teaches them from then on. */
+const canTeach = (person: StaffResource) =>
+  person.roles.some((role) => ["teacher", "aide", "admin"].includes(role));
+
+/** One person: how they get in, what they teach, and the way to end it. */
+function PersonSheet({
   orgId,
-  manages,
+  person,
   canEnd,
-  onEdit,
+  onClose,
 }: {
-  person: StaffResource;
   orgId: string;
-  manages: boolean;
+  person: StaffResource;
   canEnd: boolean;
-  onEdit: () => void;
+  onClose: () => void;
 }) {
   const session = currentSession();
   const classes = [
     ...(useQuery(classesOptions(session, orgId)).data ?? []),
   ].sort((a, b) => compareClassNames(a.name, b.name));
-  const [busy, setBusy] = useState<"resend" | "end" | null>(null);
+  const schools = useSchoolNames(
+    orgId,
+    useQuery(orgOptions(session, orgId)).data,
+  );
+  const [classIds, setClassIds] = useState(person.classIds);
+  const [busy, setBusy] = useState<"save" | "resend" | "end" | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   useLoggedError(error);
-  const resend = async () => {
-    setBusy("resend");
+  const invited = person.status === "invited";
+  const changed =
+    classIds.length !== person.classIds.length ||
+    classIds.some((id) => !person.classIds.includes(id));
+  /** One change at a time: what went wrong is said in the sheet. */
+  const run = async (
+    kind: NonNullable<typeof busy>,
+    doing: string,
+    fallback: string,
+    change: () => Promise<void>,
+  ) => {
+    setBusy(kind);
     setError("");
     setNote("");
     try {
-      const sent = await school.resendInvite(session, orgId, person.id);
-      await refreshSchool(session);
-      setNote(
-        sent.mailed
-          ? "Sent again."
-          : "The email didn’t send. Copy the link and send it yourself.",
-      );
+      await change();
     } catch (failure) {
-      setError(
-        reportError(failure, {
-          doing: "resend a staff invitation",
-          fallback: "That didn’t send. Try again.",
-        }),
-      );
+      setError(reportError(failure, { doing, fallback }));
     } finally {
       setBusy(null);
     }
   };
-  const end = async () => {
-    setBusy("end");
-    setError("");
-    try {
-      await school.endStaff(session, orgId, person.id);
-      await refreshSchool(session);
-    } catch (failure) {
-      setError(
-        reportError(failure, {
-          doing: "end a staff member's access",
-          fallback: "That didn’t save. Try again.",
-        }),
-      );
-      setBusy(null);
-    }
-  };
-  const classList = person.classIds
-    .map((id) => classes.find((klass) => klass.id === id)?.name)
-    .filter(Boolean)
-    .join(", ");
-  // An admin can take classes too, and teaches them from then on.
-  const teaches =
-    person.roles.includes("teacher") ||
-    person.roles.includes("aide") ||
-    person.roles.includes("admin");
-  // Until they accept, an invited person's only name is their address.
-  const onlyAddress =
-    person.status === "invited" && person.email?.split("@")[0] === person.name;
-  const shown = onlyAddress ? person.email! : person.name;
+  const resend = () =>
+    run(
+      "resend",
+      "resend a staff invitation",
+      "That didn’t send. Try again.",
+      async () => {
+        const sent = await school.resendInvite(session, orgId, person.id);
+        await refreshSchool(session);
+        setNote(
+          sent.mailed
+            ? "Sent again."
+            : "The email didn’t send. Copy the link and send it yourself.",
+        );
+      },
+    );
+  const save = () =>
+    run(
+      "save",
+      "save a staff member's classes",
+      "That didn’t save. Try again.",
+      async () => {
+        await school.setStaffClasses(session, orgId, person.id, classIds);
+        await refreshSchool(session);
+        onClose();
+      },
+    );
+  const end = () =>
+    run(
+      "end",
+      "end a staff member's access",
+      "That didn’t save. Try again.",
+      async () => {
+        await school.endStaff(session, orgId, person.id);
+        await refreshSchool(session);
+        onClose();
+      },
+    );
   return (
-    <li className={styles.staffRow}>
-      <div className={styles.staffText}>
-        <strong>
-          {person.self ? (
-            "You"
-          ) : onlyAddress ? (
-            <Address email={shown} />
-          ) : (
-            shown
-          )}
-        </strong>
-        {!onlyAddress && person.email && (
-          <span>
-            <Address email={person.email} />
-          </span>
+    <Sheet
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title={person.self ? "You" : nameOf(person)}
+      description={invited ? `${rolesOf(person)}, invited` : rolesOf(person)}
+    >
+      <div className={styles.sheetForm}>
+        {invited ? (
+          <>
+            <p className={styles.quiet}>
+              They get in with the link in their invitation. If the email didn’t
+              reach them, send the link another way.
+            </p>
+            <div className={styles.emptyActions}>
+              {person.inviteUrl && (
+                <CopyButton
+                  text={person.inviteUrl}
+                  label="Copy invite link"
+                  copied="Link copied"
+                />
+              )}
+              {person.email && (
+                <Button
+                  variant="secondary"
+                  aria-busy={busy === "resend"}
+                  disabled={!!busy}
+                  onClick={() => void resend()}
+                >
+                  {person.inviteUrl ? "Send again" : "Send a new invitation"}
+                </Button>
+              )}
+            </div>
+          </>
+        ) : (
+          person.email &&
+          !person.self && (
+            <p className={styles.quiet}>
+              Signs in as <Address email={person.email} />
+            </p>
+          )
         )}
-      </div>
-      <span className={styles.staffClasses}>
-        {teaches ? classList || "No classes yet" : ""}
-      </span>
-      <div className={styles.staffBadges}>
-        {person.roles.map((role) => (
-          <Badge key={role}>{roleNames[role]}</Badge>
-        ))}
-        {person.status === "invited" && <Badge tone="warning">Invited</Badge>}
-      </div>
-      {manages && (
-        <div className={styles.staffActions}>
-          {person.status === "invited" && person.inviteUrl && (
-            <CopyButton
-              text={person.inviteUrl}
-              label="Copy invite link"
-              copied="Link copied"
-            />
-          )}
-          {person.status === "invited" && person.email && (
-            <Button
-              variant="secondary"
-              aria-busy={busy === "resend"}
-              disabled={!!busy}
-              onClick={() => void resend()}
-            >
-              {person.inviteUrl ? "Send again" : "Send a new invitation"}
-            </Button>
-          )}
-          {teaches && classes.length > 0 && (
-            <Button variant="quiet" onClick={onEdit} disabled={!!busy}>
-              Classes
-            </Button>
-          )}
-          {canEnd &&
-            (confirming ? (
-              <>
+        {canTeach(person) && classes.length > 0 && (
+          <fieldset className={styles.classChecks}>
+            <legend className={styles.fieldLabel}>Classes</legend>
+            <div className={styles.classCheckList}>
+              {classes.map((klass) => (
+                <Checkbox
+                  key={klass.id}
+                  checked={classIds.includes(klass.id)}
+                  onChange={(checked) =>
+                    setClassIds((prior) =>
+                      checked
+                        ? [...prior, klass.id]
+                        : prior.filter((id) => id !== klass.id),
+                    )
+                  }
+                >
+                  {classAt(klass, schools)}
+                </Checkbox>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        <FormNote error={error} status={note} />
+        {canTeach(person) && classes.length > 0 && (
+          <Button
+            variant="primary"
+            className={styles.sheetAction}
+            aria-busy={busy === "save"}
+            disabled={!!busy || !changed}
+            onClick={() => void save()}
+          >
+            Save classes
+          </Button>
+        )}
+        {canEnd && !person.self && (
+          <div className={styles.dangerZone}>
+            <h3>{invited ? "End the invitation" : "Leaving the school"}</h3>
+            <p>
+              {invited
+                ? "The link stops working. You can invite them again."
+                : "They can’t open this school anymore. Their classes, students and grades stay."}
+            </p>
+            {confirming ? (
+              <div className={styles.dangerActions}>
+                <Button
+                  variant="secondary"
+                  disabled={!!busy}
+                  onClick={() => setConfirming(false)}
+                >
+                  Keep
+                </Button>
                 <button
                   type="button"
                   className={styles.danger}
@@ -317,118 +405,83 @@ function StaffRow({
                   disabled={!!busy}
                   onClick={() => void end()}
                 >
-                  End {person.status === "invited" ? "invitation" : "access"}{" "}
-                  now
+                  End {invited ? "invitation" : "access"} now
                 </button>
-                <Button
-                  variant="quiet"
-                  disabled={!!busy}
-                  onClick={() => setConfirming(false)}
-                >
-                  Keep
-                </Button>
-              </>
+              </div>
             ) : (
-              <Button variant="quiet" onClick={() => setConfirming(true)}>
-                End access
+              <Button variant="secondary" onClick={() => setConfirming(true)}>
+                End {invited ? "invitation" : "access"}
               </Button>
-            ))}
-        </div>
-      )}
-      {(note || error) && <FormNote error={error} status={note} />}
-    </li>
-  );
-}
-
-function ClassesSheet({
-  orgId,
-  person,
-  onClose,
-}: {
-  orgId: string;
-  person: StaffResource;
-  onClose: () => void;
-}) {
-  const session = currentSession();
-  const classes = [
-    ...(useQuery(classesOptions(session, orgId)).data ?? []),
-  ].sort((a, b) => compareClassNames(a.name, b.name));
-  const [classIds, setClassIds] = useState(person.classIds);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  useLoggedError(error);
-  return (
-    <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-      title={`${person.name}’s classes`}
-    >
-      <div className={styles.sheetForm}>
-        <div className={styles.classCheckList}>
-          {classes.map((klass) => (
-            <Checkbox
-              key={klass.id}
-              checked={classIds.includes(klass.id)}
-              onChange={(checked) =>
-                setClassIds((prior) =>
-                  checked
-                    ? [...prior, klass.id]
-                    : prior.filter((id) => id !== klass.id),
-                )
-              }
-            >
-              {klass.name}
-            </Checkbox>
-          ))}
-        </div>
-        <FormNote error={error} />
-        <Button
-          variant="primary"
-          className={styles.sheetAction}
-          aria-busy={busy}
-          disabled={busy}
-          onClick={() => {
-            setBusy(true);
-            setError("");
-            void school
-              .setStaffClasses(session, orgId, person.id, classIds)
-              .then(() => refreshSchool(session))
-              .then(onClose)
-              .catch((failure) => {
-                setError(
-                  reportError(failure, {
-                    doing: "save a staff member's classes",
-                    fallback: "That didn’t save. Try again.",
-                  }),
-                );
-                setBusy(false);
-              });
-          }}
-        >
-          Save classes
-        </Button>
+            )}
+          </div>
+        )}
       </div>
     </Sheet>
   );
 }
 
-/** Staff: who has access, who's still invited, and the way to end either. */
+/** Staff: who has access and who is still invited, one row each. A person's
+ * row opens them; inviting is the list's one action. */
 export function StaffScreen() {
   const { org: orgId } = useParams({ strict: false }) as { org: string };
-  // One person's edit sheet over the list (nav/sheet.ts).
+  // The invitation, and one person, are sheets over the list (nav/sheet.ts).
   const sheets = useSheetNav();
   const openSheet = useOpenSheet();
+  const inviting = openSheet?.split(":")[0] === INVITE ? openSheet : null;
   const session = currentSession();
   const org = useQuery(orgOptions(session, orgId)).data;
   const staff = useQuery(staffOptions(session, orgId));
+  const classes = useQuery(classesOptions(session, orgId)).data;
+  const schools = useSchoolNames(orgId, org);
   const manages = org?.can?.includes("staff.manage") === true;
   const rows = staff.data ?? [];
   const admins = rows.filter(
     (person) => person.roles.includes("admin") && person.status === "active",
   );
-  const editing = rows.find((person) => openSheet === `edit:${person.id}`);
+  const editing = manages
+    ? rows.find((person) => openSheet === `person:${person.id}`)
+    : undefined;
+  const classNames = useMemo(
+    () => new Map(classes?.map((klass) => [klass.id, classAt(klass, schools)])),
+    [classes, schools],
+  );
+  const taught = (person: StaffResource) =>
+    canTeach(person)
+      ? person.classIds
+          .map((id) => classNames.get(id))
+          .filter((name) => name !== undefined)
+          .sort(compareClassNames)
+          .join(", ") ||
+        // An admin needs none.
+        (person.roles.includes("admin") ? "" : "No classes yet")
+      : "";
+  const standing = (person: StaffResource) => (
+    <>
+      {rolesOf(person)}
+      {person.status === "invited" && (
+        <>
+          {" "}
+          <Badge tone="warning">Invited</Badge>
+        </>
+      )}
+    </>
+  );
+  const columns: DataGridColumn<StaffResource>[] = [
+    {
+      id: "name",
+      header: "Name",
+      width: 260,
+      compare: (a, b) => nameOf(a).localeCompare(nameOf(b), "en"),
+      cell: (person) => (
+        <strong className={styles.staffName}>
+          {person.self ? "You" : <Address email={nameOf(person)} />}
+        </strong>
+      ),
+    },
+    { id: "classes", header: "Classes", width: 260, cell: taught },
+    { id: "role", header: "Role", width: 180, cell: standing },
+  ];
+  const open = (person: StaffResource) => sheets.show(`person:${person.id}`);
   return (
     <OrgFrame orgId={orgId} nav="staff" title="Staff">
       <PageHead
@@ -440,81 +493,177 @@ export function StaffScreen() {
             : undefined
         }
       />
-      <div className={manages ? styles.staffLayout : undefined}>
-        {manages && <InviteForm orgId={orgId} />}
-        <section>
-          {staff.isError ? (
-            <EmptyState
-              title="The staff list didn’t load"
-              action={
-                <Button
-                  variant="secondary"
-                  onClick={() => void staff.refetch()}
-                >
-                  Try again
-                </Button>
-              }
-            />
-          ) : (
-            <ul className={styles.staffList}>
-              {rows.map((person) => (
-                <StaffRow
-                  key={person.id}
-                  person={person}
-                  orgId={orgId}
-                  manages={manages}
-                  canEnd={
-                    !(
-                      person.roles.includes("admin") &&
-                      person.status === "active" &&
-                      admins.length <= 1
-                    )
-                  }
-                  onEdit={() => sheets.show(`edit:${person.id}`)}
-                />
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+      {staff.isError ? (
+        <EmptyState
+          title="The staff list didn’t load"
+          action={
+            <Button variant="secondary" onClick={() => void staff.refetch()}>
+              Try again
+            </Button>
+          }
+        />
+      ) : staff.data?.length === 0 ? (
+        // A school its district runs, before anyone is invited to it.
+        <EmptyState
+          title="No staff yet"
+          action={
+            manages ? (
+              <Button variant="primary" onClick={() => sheets.show(INVITE)}>
+                Invite someone
+              </Button>
+            ) : undefined
+          }
+        >
+          {manages
+            ? "Start with whoever runs the school. They can invite its teachers."
+            : "Teachers and admins are listed here once they’re invited."}
+        </EmptyState>
+      ) : (
+        <DataGrid
+          label="Staff"
+          columns={columns}
+          rows={rows}
+          rowKey={(person) => person.id}
+          defaultSort={{ column: "name", direction: "ascending" }}
+          onRowActivate={manages ? open : undefined}
+          action={
+            manages ? (
+              <Button variant="primary" onClick={() => sheets.show(INVITE)}>
+                Invite someone
+              </Button>
+            ) : undefined
+          }
+          cardLayout="row"
+          cardEstimate={72}
+          card={(person) => {
+            const words = (
+              <span className={styles.studentCardText}>
+                <strong>
+                  {person.self ? "You" : <Address email={nameOf(person)} />}
+                </strong>
+                <span>
+                  {[rolesOf(person), taught(person)]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </span>
+            );
+            const badge = person.status === "invited" && (
+              <Badge tone="warning">Invited</Badge>
+            );
+            return manages ? (
+              <button
+                type="button"
+                className={`${styles.studentCard} ${styles.staffCard}`}
+                onClick={() => open(person)}
+              >
+                {words}
+                {badge}
+              </button>
+            ) : (
+              <div className={`${styles.studentCard} ${styles.staffCard}`}>
+                {words}
+                {badge}
+              </div>
+            );
+          }}
+        />
+      )}
+      {manages && (
+        <Sheet
+          open={inviting !== null}
+          onOpenChange={(next) =>
+            next ? sheets.show(INVITE) : sheets.close(inviting ?? INVITE)
+          }
+          title="Invite someone"
+        >
+          <InviteForm
+            orgId={orgId}
+            classId={inviting?.slice(INVITE.length + 1) || undefined}
+            first={staff.data?.length === 0}
+          />
+        </Sheet>
+      )}
       {editing && (
-        <ClassesSheet
+        <PersonSheet
           key={editing.id}
           orgId={orgId}
           person={editing}
-          onClose={() => sheets.close(`edit:${editing.id}`)}
+          canEnd={
+            !(
+              editing.roles.includes("admin") &&
+              editing.status === "active" &&
+              admins.length <= 1
+            )
+          }
+          onClose={() => sheets.close(`person:${editing.id}`)}
         />
       )}
     </OrgFrame>
   );
 }
 
-/** One page to send to IT: what to allow, with the values to paste. Nothing here
- * is secret, and a school with no IT department can skip it: cards and class
- * codes need none of this. */
+/** Someone can't get in: what to do for a teacher and for a student, then
+ * the page to send to IT, with the values to paste. Nothing here is secret,
+ * and a school with no IT department can skip that half: cards and class codes
+ * need none of it. */
 export function SignInHelpScreen() {
   const { org: orgId } = useParams({ strict: false }) as { org: string };
   const session = currentSession();
   const help = useQuery(signInHelpOptions(session, orgId));
   const data = help.data;
+  const sso = !!data?.google || !!data?.microsoft;
   return (
-    <OrgFrame orgId={orgId} nav="staff" title="Sign-in help">
-      <PageHead
-        title="Sign-in help for IT"
-        detail="Only needed if your school signs in with Google Workspace or Microsoft 365."
-        action={
-          <CopyButton
-            text={typeof location === "undefined" ? "" : location.href}
-            label="Copy link to this page"
-          />
-        }
-      />
+    <OrgFrame orgId={orgId} nav="sign-in-help" title="Sign-in help">
+      <PageHead title="Sign-in help" />
       <div className={styles.helpBody}>
-        <p className={styles.helpLead}>
-          Student cards, class codes and email sign-in work with no IT setup. If
-          your domain restricts third-party apps, allow AMP below so staff and
-          students can use their school account.
-        </p>
+        <section className={styles.helpSection}>
+          <h2>A teacher can’t get in</h2>
+          <ul className={styles.helpPoints}>
+            <li>
+              <strong>Never signed in.</strong> Open them in{" "}
+              <Link to="/$" params={{ _splat: orgPath(orgId, "staff") }}>
+                All staff
+              </Link>{" "}
+              and send their invitation again, or copy its link.
+            </li>
+            <li>
+              <strong>Forgot their password.</strong> “Forgot password?” on the
+              sign-in screen emails them a link to set a new one.
+            </li>
+            <li>
+              <strong>Signed in, but sees no school.</strong> They used another
+              address. Theirs is in All staff.
+            </li>
+          </ul>
+        </section>
+        <section className={styles.helpSection}>
+          <h2>A student can’t get in</h2>
+          <ul className={styles.helpPoints}>
+            <li>
+              <strong>Lost their card.</strong> The class’s Roster prints a new
+              one.
+            </li>
+            <li>
+              <strong>Forgot their pictures.</strong> The class’s Roster lets
+              them choose new ones.
+            </li>
+          </ul>
+        </section>
+        <section className={styles.helpSection}>
+          <div className={styles.helpHead}>
+            <h2>For your IT team</h2>
+            <CopyButton
+              text={typeof location === "undefined" ? "" : location.href}
+              label="Copy link to this page"
+            />
+          </div>
+          <p>
+            Cards, class codes and email sign-in need no IT setup.
+            {sso &&
+              " If your school limits which apps can use its accounts, allow AMP here."}
+          </p>
+        </section>
         {help.isError && (
           <EmptyState
             title="These details didn’t load"
@@ -525,102 +674,84 @@ export function SignInHelpScreen() {
             }
           />
         )}
-        <section className={styles.helpSection}>
-          <h2>Google Workspace</h2>
-          {data?.google ? (
-            <>
-              <ol className={styles.helpSteps}>
-                <li>
-                  In the Google Admin console, open Security, then Access and
-                  data control, then API controls.
-                </li>
-                <li>
-                  Choose Manage third-party app access, then Add app, then OAuth
-                  app name or client ID.
-                </li>
-                <li>Paste the client ID below and set AMP to Trusted.</li>
-                <li>
-                  For students under 18, keep it Trusted: Google blocks them
-                  from any app that isn’t.
-                </li>
-                <li>
-                  Tell your AMP admin it’s done. They turn Google on under
-                  Integrations, and the button appears on each class’s join
-                  page.
-                </li>
-              </ol>
-              <div className={styles.helpValue}>
-                <span className={styles.fieldLabel}>Client ID</span>
-                <code>{data.google}</code>
-                <CopyButton text={data.google} label="Copy client ID" />
-              </div>
-            </>
-          ) : (
+        {data?.google && (
+          <section className={styles.helpSection}>
+            <h3>Google Workspace</h3>
+            <ol className={styles.helpSteps}>
+              <li>
+                In the Google Admin console, open Security, then Access and data
+                control, then API controls.
+              </li>
+              <li>
+                Choose Manage third-party app access, then Add app, then OAuth
+                app name or client ID.
+              </li>
+              <li>Paste the client ID below and set AMP to Trusted.</li>
+              <li>
+                For students under 18, keep it Trusted: Google blocks them from
+                any app that isn’t.
+              </li>
+              <li>
+                Tell your AMP admin it’s done. They turn Google on under
+                Integrations, and the button appears on each class’s join page.
+              </li>
+            </ol>
+            <div className={styles.helpValue}>
+              <span className={styles.fieldLabel}>Client ID</span>
+              <code>{data.google}</code>
+              <CopyButton text={data.google} label="Copy client ID" />
+            </div>
+          </section>
+        )}
+        {data?.microsoft && (
+          <section className={styles.helpSection}>
+            <h3>Microsoft 365</h3>
+            <ol className={styles.helpSteps}>
+              <li>Sign in as a Microsoft Entra administrator.</li>
+              <li>Open the admin-consent link below and approve AMP.</li>
+              <li>
+                In Microsoft Entra, under Enterprise applications, check that
+                AMP’s “Assignment required” setting allows your students, or
+                assign their group to it.
+              </li>
+              <li>
+                AMP asks only for each person’s name and email. It doesn’t read
+                mail, files or anything else.
+              </li>
+              <li>
+                Tell your AMP admin it’s done. They turn Microsoft on under
+                Integrations, and the button appears on each class’s join page.
+              </li>
+            </ol>
+            <div className={styles.helpValue}>
+              <span className={styles.fieldLabel}>Client ID</span>
+              <code>{data.microsoft.clientId}</code>
+              <CopyButton
+                text={data.microsoft.clientId}
+                label="Copy client ID"
+              />
+            </div>
+            <a
+              className={buttonClass("primary")}
+              href={data.microsoft.adminConsentUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open admin consent
+            </a>
             <p className={styles.quiet}>
-              Google sign-in isn’t turned on for this deployment. Email sign-in
-              works for everyone in the meantime.
+              If Microsoft doesn’t confirm a person’s email address, AMP asks
+              staff to use email sign-in and students to use their card or class
+              code.
             </p>
-          )}
-        </section>
+          </section>
+        )}
         <section className={styles.helpSection}>
-          <h2>Microsoft 365</h2>
-          {data?.microsoft ? (
-            <>
-              <ol className={styles.helpSteps}>
-                <li>Sign in as a Microsoft Entra administrator.</li>
-                <li>Open the admin-consent link below and approve AMP.</li>
-                <li>
-                  In Microsoft Entra, under Enterprise applications, check that
-                  AMP’s “Assignment required” setting allows your students, or
-                  assign their group to it.
-                </li>
-                <li>
-                  AMP asks only for each person’s name and email. It doesn’t
-                  read mail, files or anything else.
-                </li>
-                <li>
-                  Tell your AMP admin it’s done. They turn Microsoft on under
-                  Integrations, and the button appears on each class’s join
-                  page.
-                </li>
-              </ol>
-              <div className={styles.helpValue}>
-                <span className={styles.fieldLabel}>Client ID</span>
-                <code>{data.microsoft.clientId}</code>
-                <CopyButton
-                  text={data.microsoft.clientId}
-                  label="Copy client ID"
-                />
-              </div>
-              <a
-                className={buttonClass("primary")}
-                href={data.microsoft.adminConsentUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open admin consent
-              </a>
-              <p className={styles.quiet}>
-                If Microsoft doesn’t confirm a person’s email address, AMP asks
-                staff to use email sign-in and students to use their card or
-                class code.
-              </p>
-            </>
-          ) : (
-            <p className={styles.quiet}>
-              Microsoft sign-in isn’t turned on for this deployment. Email
-              sign-in works for everyone in the meantime.
-            </p>
-          )}
-        </section>
-        <section className={styles.helpSection}>
-          <h2>Mail filters</h2>
+          <h3>Mail and web filters</h3>
           <p>
-            Invitations come from AMP’s address. If a filter holds them, the
-            admin can always copy the invite link from the Staff screen and send
-            it another way. Please also allow{" "}
-            <code>{data?.origin || location.origin}</code> through any web
-            filter.
+            If a mail filter holds invitations, copy the link from All staff
+            instead. Allow <code>{data?.origin || location.origin}</code>{" "}
+            through any web filter.
           </p>
         </section>
       </div>

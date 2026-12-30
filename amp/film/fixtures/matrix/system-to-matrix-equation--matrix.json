@@ -1,0 +1,153 @@
+{
+  "id": "system-to-matrix-equation--matrix",
+  "title": "Write a system as one matrix equation",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "A",
+            "matrix": [
+              [
+                "-4",
+                "1"
+              ],
+              [
+                "8",
+                "7"
+              ]
+            ],
+            "name": "A",
+            "later": true,
+            "start": true
+          },
+          {
+            "id": "X",
+            "matrix": [
+              [
+                "x"
+              ],
+              [
+                "y"
+              ]
+            ],
+            "name": "X",
+            "start": true
+          },
+          {
+            "id": "B",
+            "matrix": [
+              [
+                "17"
+              ],
+              [
+                "-17"
+              ]
+            ],
+            "name": "B",
+            "op": "=",
+            "later": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Write these two equations as one matrix equation.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "-4x+y=17",
+              "id": "e1"
+            },
+            {
+              "do": "write",
+              "tex": "8x+7y=-17",
+              "id": "e2",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "say": "Equation one fills row one. The coefficient of *x* is negative four, and the coefficient of *y* is one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "send",
+              "target": "e1",
+              "to": "A.row.1",
+              "at": "fills"
+            },
+            {
+              "do": "highlight",
+              "target": "A.1.1",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "A.1.2",
+              "at": "one",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "say": "Its constant, seventeen, is the first entry of *B*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "send",
+              "target": "e1",
+              "to": "B.1.1",
+              "at": "constant"
+            }
+          ]
+        },
+        {
+          "say": "Equation two fills row two, in the same order, and its constant goes to *B*.",
+          "pause": 0.9,
+          "do": [
+            {
+              "do": "send",
+              "target": "e2",
+              "to": [
+                "A.row.2",
+                "B.2.1"
+              ],
+              "at": "fills"
+            }
+          ]
+        },
+        {
+          "say": "Check it. Lift row one and stand it beside the unknowns. Negative four times *x*. One times *y*. Add them, and the left side of equation one comes back.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "multiply",
+              "target": [
+                "A.row.1",
+                "X.col.1"
+              ],
+              "at": "Lift",
+              "products": [
+                "Negative",
+                "One"
+              ],
+              "sum": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": "B.1.1",
+              "at": "comes"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

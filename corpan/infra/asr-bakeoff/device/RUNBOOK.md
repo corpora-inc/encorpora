@@ -5,7 +5,7 @@ is weight-bound and transfers to device. But three numbers ONLY mean anything
 on real hardware, and they decide the architecture:
 
 1. **Android CPU latency** — Whisper's autoregressive decode is 15–25 s for a
-   short clip on Android CPU (`memory/feedback_android_whisper_gpu`). The
+   short clip on Android CPU. The
    non-autoregressive engines (Parakeet/SenseVoice) and Qwen3 must be measured
    *here*, not on a desktop with a GPU. This is THE reason NAR matters.
 2. **Peak resident RAM** during a transcribe (iOS `os_proc_available_memory`
@@ -15,7 +15,7 @@ on real hardware, and they decide the architecture:
    Whisper, which forces the one-large-model-at-a-time broker).
 
 > Coordinate before running: Android + iOS device builds have ONE owner at a
-> time (`memory/feedback_no_ios_builds`, `feedback_git_workflow`). The agent
+> time. The agent
 > does NOT run the device leg.
 
 ## What's needed from the owner (precise)

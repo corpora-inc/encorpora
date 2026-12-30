@@ -255,7 +255,18 @@ def solve_step_property(public):
     ratios = {(L2(x) / L1(x)) for x in xs if L1(x) != 0} | {(R2(x) / R1(x)) for x in xs if R1(x) != 0}
     scaled = len(ratios) == 1 and ratios != {Q(1)}
     require(added != scaled, 'Step is neither (or both) an addition and a scaling')
-    name = 'Addition property of equality' if added else 'Multiplication property of equality'
+    if public.get('templateVersion', 2) < 2:
+        # Version 1 filed subtracting under addition and dividing under multiplication.
+        name = 'Addition' if added else 'Multiplication'
+    elif added:
+        name = 'Addition' if L2(0) > L1(0) or R2(0) > R1(0) else 'Subtraction'
+    else:
+        name = 'Division' if abs(next(iter(ratios))) < 1 else 'Multiplication'
+    name += ' property of equality'
+    partner = {'Addition': 'Subtraction', 'Subtraction': 'Addition',
+               'Multiplication': 'Division', 'Division': 'Multiplication'}[name.split()[0]]
+    require(not any(o['label'].startswith(partner + ' property') for o in public['response']['options']),
+            'A second name for the same step is offered')
     return only(public, lambda l: l.strip() == name)
 
 

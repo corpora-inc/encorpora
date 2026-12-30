@@ -32,14 +32,5 @@ export const family = {
     "frequency-table-grade4": ["data.frequency-table-read"],
     "scaled-bar-grade4": ["data.graph-read"],
   },
-  connections: [
-    {
-      from: "frequency-bar-graphs",
-      to: "distribution-plots",
-      kind: "extension",
-      explanation:
-        "A frequency table counts how many numbers fall in each equal interval. A histogram draws those counts as bars.",
-      templateIds: ["frequency-table-grade4"],
-    },
-  ],
+  connections: [],
 } satisfies ContentFamily;

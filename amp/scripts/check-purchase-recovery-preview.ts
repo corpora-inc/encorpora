@@ -295,7 +295,7 @@ try {
     const path = `/continue/${learnerId}`;
     await p.goto(origin + path);
     await p
-      .getByRole("button", { name: "Continue to Stripe", exact: true })
+      .getByRole("button", { name: "Continue to payment", exact: true })
       .click();
     await p
       .getByRole("heading", { name: "Test checkout", exact: true })
@@ -305,7 +305,7 @@ try {
     await p.goBack();
     await p.getByRole("radio", { name: /Monthly/ }).click();
     await p
-      .getByRole("button", { name: "Continue to Stripe", exact: true })
+      .getByRole("button", { name: "Continue to payment", exact: true })
       .click();
     await p
       .getByRole("heading", { name: "Test checkout", exact: true })
@@ -315,7 +315,7 @@ try {
     await p.goBack();
     await p.getByRole("radio", { name: /Annual/ }).click();
     await p
-      .getByRole("button", { name: "Continue to Stripe", exact: true })
+      .getByRole("button", { name: "Continue to payment", exact: true })
       .click();
     await p
       .getByRole("heading", { name: "Test checkout", exact: true })

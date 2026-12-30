@@ -37,4 +37,8 @@ export const family = {
       extent: "partial",
     },
   ],
+  archetypeLinks: {
+    "plot-the-polygon": ["coordinate.four-quadrant"],
+    "missing-vertex": ["coordinate.four-quadrant", "coordinate.plane-point"],
+  },
 } satisfies ContentFamily;

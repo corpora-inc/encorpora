@@ -4,6 +4,7 @@ import test from "node:test";
 import { Pool } from "pg";
 import { migrate } from "../scripts/migrate";
 import { skills } from "../src/curriculum/catalog";
+import { DEFAULT_PRACTICE_POLICY } from "../src/learning/practice-policy";
 import { templates } from "../src/math/engine";
 import { SchoolRepository } from "../src/schools/repository";
 import { buildApp } from "../src/server/app";
@@ -121,19 +122,30 @@ test(
         null,
         "a course still does not make up a birth year",
       );
-      // Sixteen right answers: grade 4, and a stretch from grade 5. Two
-      // thirds of grade 4's skills are not earned in sixteen answers.
-      // Every batch is drawn with a fresh random seed, so the mix varies. In
-      // 1,680 runs grade 4 itself was 4 to 11 of the sixteen: a floor of six
-      // failed one run in thirty. The mean grade stayed between 4.08 and
-      // 4.42 (sd 0.055), so the centre is what is asserted.
+      // Sixteen right answers: the warm start (practice-policy.ts `warmup`),
+      // about two grades below the start on purpose, then grade 4 and a
+      // stretch from grade 5. Two thirds of grade 4's skills are not earned
+      // in sixteen answers. Every batch is drawn with a fresh random seed, so
+      // the mix varies. In 2,000 runs (2026-12-25) the five warm problems
+      // were grades 1 to 3, mean 2.2 to 2.6; the eleven after them had a mean
+      // of 4.30 to 4.72 (sd 0.066) and 3 to 9 of grade 4 itself. One mean
+      // over all sixteen mixed the two and failed one run in seventy.
       const grades = await practice(child, 16);
       const sixteen = grades.join(" ");
-      assert.ok(Math.max(...grades) <= 5.5, `sixteen: ${sixteen}`);
-      const mean = grades.reduce((sum, grade) => sum + grade, 0) / 16;
-      assert.ok(mean >= 3.75 && mean < 4.75, `centred on 4: ${sixteen}`);
+      const mean = (values: number[]) =>
+        values.reduce((sum, grade) => sum + grade, 0) / values.length;
+      const { answers } = DEFAULT_PRACTICE_POLICY.warmup;
+      const warm = grades.slice(0, answers);
+      const climb = grades.slice(answers);
+      assert.ok(Math.max(...warm) < 3.5, `opens below grade 4: ${sixteen}`);
+      assert.ok(mean(warm) >= 1.75, `not far below grade 4: ${sixteen}`);
+      assert.ok(Math.max(...climb) <= 5.5, `sixteen: ${sixteen}`);
       assert.ok(
-        grades.filter((grade) => grade >= 3.5 && grade < 4.5).length >= 3,
+        mean(climb) >= 4 && mean(climb) < 5,
+        `centred on grade 4 and its stretch: ${sixteen}`,
+      );
+      assert.ok(
+        climb.filter((grade) => grade >= 3.5 && grade < 4.5).length >= 3,
         `grade 4 problems: ${sixteen}`,
       );
       const after = await frontierOf(child);

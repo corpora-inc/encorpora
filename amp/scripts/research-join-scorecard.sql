@@ -63,11 +63,11 @@ WITH params AS (
       JOIN amp_attempts a ON a.learner_id=l.id
       WHERE l.account_id=first.account_id AND a.created_at>=first.consented_at))::int AS answered,
     count(*) FILTER (WHERE EXISTS(SELECT 1 FROM amp_research_consents c
-      WHERE c.account_id=first.account_id AND c.withdrawn_at IS NULL))::int AS sharing
+      WHERE c.study='rr3' AND c.account_id=first.account_id AND c.withdrawn_at IS NULL))::int AS sharing
   FROM (
     SELECT DISTINCT ON (c.account_id) c.account_id,c.consented_at
     FROM amp_research_consents c
-    WHERE NOT EXISTS(SELECT 1 FROM amp_account_classifications k
+    WHERE c.study='rr3' AND NOT EXISTS(SELECT 1 FROM amp_account_classifications k
       WHERE 'amp|'||k.user_id=c.account_id AND k.category='internal')
     ORDER BY c.account_id,c.consented_at
   ) first CROSS JOIN since

@@ -54,6 +54,21 @@ def term_value(parenthesized, bare):
     return int(raw)
 
 
+# A later term with its sign, in any spelling: "", "+3", "-3", "+(-3)" or "-(-3)".
+SIGNED = r'((?:[+-](?:\d+|\(-?\d+\)))?)'
+
+
+def signed_value(text):
+    if not text:
+        return 0
+    return (-1 if text[0] == '-' else 1) * int(text[1:].strip('()'))
+
+
+def leading(text):
+    """A first coefficient, where nothing means 1."""
+    return {'': 1, '-': -1}[text] if text in ('', '-') else int(text)
+
+
 def agreed_count(n, singular):
     """Both the agreed noun and the older always-plural noun."""
     plural = singular + 's'
@@ -334,11 +349,26 @@ def solve(public):
         require(all(fn_value(c['fn'], a) == b for c in graph(public)['curves']), 'Drawn graphs do not meet at the stated point')
         return choose(public, lambda o: o['label'].startswith('Both graphs contain') and f'f({a})={b}' in o['label'] and f'g({a})={b}' in o['label'])
     if tid == 'rational-abs-solution-count':
-        curves = graph(public)['curves']
-        nonlinear = next(c['fn'] for c in curves if c['fn']['f'] in ('log', 'exp'))
-        line = next(c['fn'] for c in curves if c['fn']['f'] == 'poly')
-        require(nonlinear.get('base', nonlinear.get('b')) > 1 and nonlinear['a'] > 0 and line['c'][1] < 0, 'Monotonicity argument does not apply')
-        return exact_choice(public, '1')
+        stated = re.search(r'does \$(?:\\log_\{(\d+)\}x|(\d+)\^x)=(?:(\d+)-x|x([+-]\d+)?)\$ have', public['prompt'])
+        require(stated, 'Unreadable curve and line')
+        log, base = stated[1] is not None, int(stated[1] or stated[2])
+        slope, shift = (-1, int(stated[3])) if stated[3] else (1, int(stated[4] or 0))
+        require(base > 1, 'A rising curve')
+        if public.get('figure'):
+            curves = graph(public)['curves']
+            drawn = next(c['fn'] for c in curves if c['fn']['f'] in ('log', 'exp'))
+            line = next(c['fn'] for c in curves if c['fn']['f'] == 'poly')
+            require((drawn['f'] == 'log') == log and drawn.get('base', drawn.get('b')) == base and drawn['a'] == 1, 'Drawn curve disagrees with the equation')
+            require([F(str(c)) for c in line['c']] == [shift, slope], 'Drawn line disagrees with the equation')
+        # The gap between the curve and the line is concave (log) or convex (exponential),
+        # so its one turning point and its ends decide the count.
+        gap = (lambda x: math.log(x, base) - slope * x - shift) if log else (lambda x: base ** x - slope * x - shift)
+        if slope < 0:
+            return exact_choice(public, '1')
+        turn = 1 / math.log(base) if log else -math.log(math.log(base), base)
+        best = gap(turn) if log else -gap(turn)
+        require(abs(best) > 0.05, 'Too close to touching to count')
+        return exact_choice(public, '2' if best > 0 else '0')
     if tid == 'fl-function-arithmetic':
         if 'What does the constant' in text:
             return choose(public, lambda o: o['label'].startswith('The room temperature'))
@@ -381,9 +411,9 @@ def solve(public):
         return choose(public, lambda o: o['label'].startswith(prefix))
     if tid == 'inverse-expression':
         if kind == 'choice':
-            found = re.search(r'f\(x\)=(-?[\d.]+)x\+' + TERM, text)
+            found = re.search(r'f\(x\)=(-?[\d.]+)x' + SIGNED + r'\?', text)
             require(found is not None, 'Unreadable linear inverse')
-            a, b = F(found[1]), F(term_value(found[2], found[3]))
+            a, b = F(found[1]), F(signed_value(found[2]))
             distinct_expressions(response['options'])
             return choose(public, lambda o: all(a * evaluate(o['label'], x) + b == x for x in (0, 1, 2, 3, 4)))
         f = re.search(r'f\(x\)=(.*?) (?:and|for)', text)[1]
@@ -437,9 +467,9 @@ def solve(public):
         require(h.denominator == 1, 'Nonlattice vertex')
         return js(sorted([[p, 0], [q, 0], [int(h), int(a * (h - p) * (h - q))], [0, a * p * q]]))
     if tid == 'graph-sqrt-points':
-        found = re.search(r'y=(-?\d+)\\sqrt\[3\]\{x-' + TERM + r'\}\+' + TERM, text)
+        found = re.search(r'y=(-?\d*)\\sqrt\[3\]\{x' + SIGNED + r'\}' + SIGNED + r'\. Place', text)
         require(found is not None, 'Unreadable cube-root graph')
-        a, h, k = int(found[1]), term_value(found[2], found[3]), term_value(found[4], found[5])
+        a, h, k = leading(found[1]), -signed_value(found[2]), signed_value(found[3])
         return js(sorted([[h, k], [h - 1, k - a], [h + 1, k + a]]))
     if tid in ('piecewise-reading', 'polynomial-graph-match', 'rational-function-features', 'sinusoid-parameters'):
         return graph_choice(public)
@@ -477,8 +507,26 @@ def bracket_solution(public):
     return str(float(xs[0] if differences[1] > 0 else xs[2])).rstrip('0').rstrip('.')
 
 
+def described_waves(public, option_graph):
+    """A spoken label that gives the range and the cycle agrees with its curve."""
+    for o in public['response']['options']:
+        said = re.fullmatch(r'(Sine|Cosine) graph from (-?\d+) to (-?\d+), one cycle every (\S+) units?, '
+                            r'starting at (-?\d+) and (rising|falling)', o['label'])
+        if not said:
+            require('signed height factor' in o['label'], 'Unreadable wave label ' + o['label'])
+            continue
+        fn = option_graph(o)['curves'][0]['fn']
+        value = lambda x: fn_value(fn, x)
+        cycle = re.fullmatch(r'\$?(\d*)(π|\\pi)?(?:/(\d+))?\$?', said[4])
+        length = int(cycle[1] or 1) * (math.pi if cycle[2] else 1) / int(cycle[3] or 1)
+        require(abs(length * fn['b'] - 2 * math.pi) < 1e-9, 'Spoken cycle disagrees with the curve')
+        require([int(said[2]), int(said[3])] == [fn['k'] - abs(fn['a']), fn['k'] + abs(fn['a'])], 'Spoken range disagrees with the curve')
+        require(abs(value(0) - int(said[5])) < 1e-9, 'Spoken start disagrees with the curve')
+        require((value(F(1, 1000)) > value(0)) == (said[6] == 'rising'), 'Spoken direction disagrees with the curve')
+
+
 def graph_choice(public):
-    prompt = plain(public['prompt'])
+    prompt =plain(public['prompt'])
     tid = public['templateId']
     def option_graph(o):
         gs = [e for e in o['scene']['elements'] if e['type'] == 'graph']
@@ -492,9 +540,10 @@ def graph_choice(public):
                 curves = option_graph(o)['curves']
                 return len(curves) == 3 and all(c['domain'] == [i, i + 1] and c['ends'] == ['closed', 'open'] and fn_value(c['fn'], F(2 * i + 1, 2)) == values[i] for i, c in enumerate(curves))
         else:
-            found = re.search(r'-x\+' + TERM + r'.*?2x\+' + TERM, prompt)
+            found = re.search(r'-x' + SIGNED + r'&.*?2x' + SIGNED + '&', prompt)
             require(found is not None, 'Unreadable piecewise rule')
-            b, intercept = term_value(found[1], found[2]), term_value(found[3], found[4])
+            b, intercept = signed_value(found[1]), signed_value(found[2])
+            require(f'x\\le{b}\\\\' in prompt and f'x>{b}\\end' in prompt, 'The boundary is where the left rule is 0')
             def matches(o):
                 curves = option_graph(o)['curves']
                 return len(curves) == 2 and curves[0]['domain'][1] == b and curves[1]['domain'][0] == b and curves[0]['ends'][1] == 'closed' and curves[1]['ends'][0] == 'open' and all(fn_value(curves[0]['fn'], x) == -x + b for x in (b - 1, b)) and all(fn_value(curves[1]['fn'], x) == 2 * x + intercept for x in (b, b + 1))
@@ -532,10 +581,11 @@ def graph_choice(public):
             return True
         # There is no tolerance: equality at enough exact samples establishes these low-degree rational identities.
         return choose(public, matches)
-    found = re.search(r'y=(-?\d+)\\(sin|cos)\(([^)]+)\)\+' + TERM, prompt)
+    found = re.search(r'y=(-?\d*)\\(sin|cos)\(([^)]+)\)' + SIGNED + r'\?', prompt)
     require(found is not None, 'Unreadable sinusoid')
-    a, trig, argument = int(found[1]), found[2], found[3]
-    k = term_value(found[4], found[5])
+    a, trig, argument = leading(found[1]), found[2], found[3]
+    k = signed_value(found[4])
+    described_waves(public, option_graph)
     argument = compact(argument)
     pi_factor = re.fullmatch(r'\\pix(?:/(\d+))?', argument)
     numeric_factor = re.fullmatch(r'(\d*)x', argument)

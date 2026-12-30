@@ -199,11 +199,14 @@ export function simulatePlacement(options: {
  * random numbers), so the per-learner differences after − before measure the
  * change.
  * Bounds come from those differences' own standard error, never from a
- * hand-set constant, so the comparisons stay meaningful as the catalog grows. */
+ * hand-set constant, so the comparisons stay meaningful as the catalog grows.
+ * `bound` is how many standard errors `noWorse` allows: 2 for one comparison
+ * read alone; a test that reads several together passes a wider one. */
 export function paired(
   before: readonly Run[],
   after: readonly Run[],
   pick: (run: Run) => number | null,
+  bound = 2,
 ) {
   const differences: number[] = [];
   before.forEach((run, i) => {
@@ -221,8 +224,9 @@ export function paired(
     n,
     mean: round(mean),
     se: round(se),
-    /** One-sided, about 98%: the change is not detectably worse. */
-    noWorse: mean <= 2 * se,
+    /** One-sided, about 98% at the default bound: the change is not
+     * detectably worse. */
+    noWorse: mean <= bound * se,
     /** One-sided, about 98%: the change is detectably better. */
     better: mean + 2 * se < 0,
   };

@@ -1,0 +1,313 @@
+{
+  "id": "fd-proof-repair--micro",
+  "title": "When must a box reach 4?",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.3, -1.0, 7.5, 7.15],
+        "points": {
+          "A0": [0, 6.0],
+          "SA": [0, 5.4],
+          "UB": [0, 2.4],
+          "SB": [0, 1.8],
+          "LA0": [-0.3, 5.4],
+          "LA1": [6.3, 5.4],
+          "LB0": [-0.3, 1.8],
+          "LB1": [6.3, 1.8],
+          "N": [3, -0.1],
+          "X0": [0.5, 6.65],
+          "X1": [5.5, 6.65],
+          "G0": [0.5, 3.0],
+          "G1": [5.5, 3.0],
+          "F": [6.3, 2.1]
+        },
+        "parts": [
+          { "id": "all", "grid": [6, 10], "at": "A0", "size": [1, 0.6], "fill": "none", "ink": "paper", "w": 0.1, "start": true },
+          { "id": "uA", "grid": [6, 1], "at": "A0", "size": [1, 0.6], "fill": "warm-fill", "ink": "muted", "w": 1, "start": true },
+          { "id": "sA", "grid": [6, 3], "at": "SA", "size": [1, 0.6], "ink": "muted", "w": 1.5, "start": true },
+          { "id": "uB", "grid": [6, 1], "at": "UB", "size": [1, 0.6], "fill": "warm-fill", "ink": "muted", "w": 1, "start": true },
+          { "id": "sB", "grid": [6, 3], "at": "SB", "size": [1, 0.6], "ink": "muted", "w": 1.5, "start": true },
+          { "id": "lineA", "seg": ["LA0", "LA1"], "ink": "warm", "w": 6, "start": true, "group": "lines" },
+          { "id": "lineB", "seg": ["LB0", "LB1"], "ink": "warm", "w": 6, "start": true, "group": "lines" },
+          { "id": "l3a", "label": "3", "at": "LA0", "dir": "w", "size": "l", "ink": "warm", "start": true, "group": "lines" },
+          { "id": "l3b", "label": "3", "at": "LB0", "dir": "w", "size": "l", "ink": "warm", "start": true, "group": "lines" },
+          { "id": "cnt", "label": "@n \\text{ cards}", "of": "all", "at": "N", "dir": "s", "size": "l", "start": true },
+          { "id": "a", "counters": "all", "n": 2, "from": 19, "shape": "square", "ink": "accent", "start": true },
+          { "id": "b", "counters": "all", "n": 2, "from": 22, "shape": "square", "ink": "accent", "start": true },
+          { "id": "c", "counters": "all", "n": 1, "from": 13, "shape": "square", "ink": "accent", "start": true },
+          { "id": "d", "counters": "all", "n": 2, "from": 16, "shape": "square", "ink": "accent", "start": true },
+          { "id": "e", "counters": "all", "n": 1, "from": 7, "shape": "square", "ink": "accent", "start": true },
+          { "id": "f", "counters": "all", "n": 1, "from": 11, "shape": "square", "ink": "accent", "start": true },
+          { "id": "g", "counters": "all", "n": 3, "from": 55, "shape": "square", "ink": "accent", "start": true },
+          { "id": "h", "counters": "all", "n": 2, "from": 59, "shape": "square", "ink": "accent", "start": true },
+          { "id": "i", "counters": "all", "n": 2, "from": 50, "shape": "square", "ink": "accent", "start": true },
+          { "id": "j", "counters": "all", "n": 1, "from": 54, "shape": "square", "ink": "accent", "start": true },
+          { "id": "k", "counters": "all", "n": 1, "from": 44, "shape": "square", "ink": "accent", "start": true },
+          { "id": "m", "counters": "all", "n": 1, "from": 21, "shape": "square", "ink": "violet" },
+          { "id": "n", "counters": "all", "n": 1, "from": 24, "shape": "square", "ink": "violet" },
+          { "id": "o", "counters": "all", "n": 1, "from": 58, "shape": "square", "ink": "violet" },
+          { "id": "p", "counters": "all", "n": 2, "from": 14, "shape": "square", "ink": "violet" },
+          { "id": "q", "counters": "all", "n": 1, "from": 18, "shape": "square", "ink": "violet" },
+          { "id": "r", "counters": "all", "n": 1, "from": 49, "shape": "square", "ink": "violet" },
+          { "id": "t", "counters": "all", "n": 2, "from": 52, "shape": "square", "ink": "violet" },
+          { "id": "v", "counters": "all", "n": 3, "from": 8, "shape": "square", "ink": "violet" },
+          { "id": "w", "counters": "all", "n": 1, "from": 12, "shape": "square", "ink": "violet" },
+          { "id": "y", "counters": "all", "n": 1, "from": 43, "shape": "square", "ink": "violet" },
+          { "id": "z", "counters": "all", "n": 4, "from": 45, "shape": "square", "ink": "violet" },
+          { "id": "x", "counters": "all", "n": 1, "from": 42, "shape": "square", "ink": "warm" },
+          { "id": "l4", "label": "4", "at": "F", "dir": "e", "size": "l", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Cards go into twelve boxes. What is the smallest total that forces some box to hold four? A draft proof has one broken step.",
+          "do": [
+            { "do": "problem", "text": "Cards go into 12 boxes. What is the smallest total that forces a box to reach 4? A draft proof says: “If no box reaches 4, every box holds exactly 3.” Repair that step." },
+            { "do": "highlight", "target": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"], "at": "Cards", "until": "twelve", "ink": "own" },
+            { "do": "highlight", "target": ["sA", "sB"], "at": "twelve", "until": "What" },
+            { "do": "highlight", "target": ["uA", "uB"], "at": "four", "until": "draft", "ink": "warm" },
+            { "do": "highlight", "target": "lines", "at": "broken" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each column is a box: six on top, six below. Each square is a card. A fourth card would go in the shaded row, above the orange line.",
+          "do": [
+            { "do": "highlight", "target": "sA.col.1", "at": "column", "until": "six" },
+            { "do": "highlight", "target": "sA", "at": "top", "until": "below", "ink": "own" },
+            { "do": "highlight", "target": "sB", "at": "below", "until": "Each", "untilNth": 2, "ink": "own" },
+            { "do": "highlight", "target": "e1", "at": "square", "until": "fourth" },
+            { "do": "highlight", "target": ["uA", "uB"], "at": "fourth", "until": "orange", "ink": "warm" },
+            { "do": "highlight", "target": "lines", "at": "orange" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The proof supposes no box reaches four, then shows that is impossible. The draft says this means every box holds exactly three. Is that right?",
+          "do": [
+            { "do": "text", "text": "Suppose no box reaches 4." },
+            { "do": "highlight", "target": ["uA", "uB"], "at": "supposes", "until": "draft", "ink": "warm" },
+            { "do": "text", "id": "draft", "text": "Draft: “every box holds exactly 3”", "at": "draft" },
+            { "do": "highlight", "target": "lines", "at": "exactly" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at these eighteen cards. Some boxes have three, some two, some one, some none. Does any box reach four? No. So this is allowed, and not three in every box.",
+          "do": [
+            { "do": "highlight", "target": "cnt", "at": "eighteen", "until": "Some" },
+            { "do": "highlight", "target": ["sA.col.1", "sA.col.5", "sB.col.2"], "at": "three", "until": "two" },
+            { "do": "highlight", "target": ["sA.col.4", "sB.col.3", "sB.col.6"], "at": "two", "until": "one" },
+            { "do": "highlight", "target": ["sA.col.2", "sB.col.1", "sB.col.5"], "at": "one", "until": "none" },
+            { "do": "highlight", "target": ["sA.col.3", "sA.col.6", "sB.col.4"], "at": "none", "until": "Does" },
+            { "do": "highlight", "target": ["uA", "uB"], "at": "Does", "until": "allowed", "ink": "warm" },
+            { "do": "strike", "target": "draft", "at": "not" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "No box reaching four does not mean three in every box. It means at most three in each: three, or fewer, even zero. That is the repair.",
+          "do": [
+            { "do": "text", "text": "Repair: at most 3 per box.", "at": "means" },
+            { "do": "highlight", "target": "lines", "at": "most", "until": "fewer" },
+            { "do": "highlight", "target": ["sA.col.2", "sB.col.1"], "at": "fewer", "until": "zero" },
+            { "do": "highlight", "target": ["sA.col.3", "sB.col.4"], "at": "zero", "until": "repair" }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many cards can hide, at most three per box? Fill every gap under the line.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "At most 3 per box", "label": "Suppose no box reaches 4" },
+            { "do": "highlight", "target": "lines", "at": "gap" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fill the gaps in the bottom rows, and the count is twenty-one. Fill the middle rows: twenty-seven. Fill the top rows: thirty-six.",
+          "do": [
+            { "do": "show", "target": ["m", "n", "o"], "at": "bottom" },
+            { "do": "highlight", "target": "cnt", "at": "twenty-one", "until": "middle" },
+            { "do": "show", "target": ["p", "q", "r", "t"], "at": "middle" },
+            { "do": "highlight", "target": "cnt", "at": "twenty-seven", "until": "top" },
+            { "do": "show", "target": ["v", "w", "y", "z"], "at": "top" },
+            { "do": "highlight", "target": "cnt", "at": "thirty-six" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every box is full to the line. Twelve boxes of three is thirty-six: the most that can hide.",
+          "do": [
+            { "do": "highlight", "target": "lines", "at": "full", "until": "Twelve" },
+            { "do": "write", "tex": "12 \\times 3 = 36", "at": "Twelve" },
+            { "do": "highlight", "target": "cnt", "at": "most" }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now card thirty-seven comes. Can it hide too?",
+          "do": [
+            { "do": "move", "points": { "x1": "X0" }, "dur": 0.05 },
+            { "do": "show", "target": "x", "at": "card" }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "It slides along. Full. Full. Full. Every box is full to the line.",
+          "do": [
+            { "do": "move", "points": { "x1": "X1" }, "at": "slides", "dur": 2.6 },
+            { "do": "move", "points": { "x1": "G0" }, "at": "Full", "dur": 0.8 },
+            { "do": "move", "points": { "x1": "G1" }, "at": "Full", "nth": 2, "dur": 2.4 },
+            { "do": "highlight", "target": "lines", "at": "Every" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Wherever it lands, that box has four.",
+          "do": [
+            { "do": "move", "points": { "x1": { "cell": ["all", 42] } }, "at": "lands", "dur": 0.9 },
+            { "do": "show", "target": "l4", "at": "four" },
+            { "do": "highlight", "target": ["sB.col.6", "x"], "at": "four", "ink": "warm" }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "We have thirty-seven cards, but at most thirty-six can hide. So no box reaching four is impossible: a contradiction. Some box reaches four.",
+          "do": [
+            { "do": "highlight", "target": "lines", "at": "hide", "until": "impossible" },
+            { "do": "highlight", "target": ["uA", "uB"], "at": "impossible", "until": "contradiction", "ink": "warm" },
+            { "do": "text", "text": "$37 > 36$, so some box reaches 4.", "at": "thirty-seven" },
+            { "do": "highlight", "target": ["sB.col.6", "x"], "at": "Some", "ink": "warm" }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-six can dodge; thirty-seven cannot. So the smallest total that forces a four is thirty-six plus one: thirty-seven.",
+          "do": [
+            { "do": "highlight", "target": "cnt", "at": "Thirty-six", "until": "thirty-seven" },
+            { "do": "highlight", "target": "x", "at": "thirty-seven", "until": "plus", "ink": "warm" },
+            { "do": "write", "tex": "36 + 1 = 37", "fresh": true, "at": "plus" },
+            { "do": "answer", "tex": "37 \\text{ cards}", "at": "thirty-seven", "nth": 2 }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": { "O": [0, 0] },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 10,
+            "h": 8,
+            "upright": true,
+            "max": 18,
+            "totals": true,
+            "rows": [
+              { "id": "b1", "name": "Box 1", "pieces": [{ "id": "c", "n": 17, "tex": "{}", "start": false }, { "id": "x", "n": 1, "ink": "warm", "tex": "{}", "start": false }] },
+              { "id": "b2", "name": "Box 2", "pieces": [{ "id": "c", "n": 17, "tex": "{}", "start": false }, { "id": "x", "n": 1, "ink": "warm", "tex": "{}", "start": false }] },
+              { "id": "b3", "name": "Box 3", "pieces": [{ "id": "c", "n": 17, "tex": "{}", "start": false }, { "id": "x", "n": 1, "ink": "warm", "tex": "{}", "start": false }] },
+              { "id": "b4", "name": "Box 4", "pieces": [{ "id": "c", "n": 17, "tex": "{}", "start": false }, { "id": "x", "n": 1, "ink": "warm", "tex": "{}", "start": false }] },
+              { "id": "b5", "name": "Box 5", "pieces": [{ "id": "c", "n": 17, "tex": "{}", "start": false }, { "id": "x", "n": 1, "ink": "warm", "tex": "{}", "start": false }] }
+            ],
+            "limits": [{ "id": "cap", "n": 17, "ink": "warm" }]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the other way round. Five boxes, and no box reaches eighteen. What is the largest possible total? Each bar is a box; its height counts its cards.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Cards go into 5 boxes. If no box reaches 18, what is the largest possible total?", "at": "other" },
+            { "do": "show", "target": "m", "at": "Five" },
+            { "do": "highlight", "target": "m.b1", "at": "bar" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "No box reaching eighteen means at most seventeen each. Draw the line at seventeen and fill all five boxes to it.",
+          "do": [
+            { "do": "text", "text": "Each box holds at most 17.", "at": "most" },
+            { "do": "show", "target": "m.cap", "at": "Draw" },
+            { "do": "show", "target": ["m.b1.c", "m.b2.c"], "at": "fill" },
+            { "do": "show", "target": ["m.b3.c", "m.b4.c", "m.b5.c"], "at": "five" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five times seventeen is eighty-five: the most that can hide. We want the largest safe total, so no extra card goes in. The answer is eighty-five.",
+          "do": [
+            { "do": "write", "tex": "5 \\times 17 = 85", "at": "Five" },
+            { "do": "highlight", "target": "m.cap", "at": "largest" },
+            { "do": "answer", "tex": "85 \\text{ cards}", "at": "answer" }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "One more card, eighty-six, would push some box to eighteen.",
+          "do": [
+            { "do": "write", "tex": "85 + 1 = 86", "fresh": true, "at": "eighty-six" },
+            { "do": "show", "target": "m.b5.x", "at": "eighty-six" },
+            { "do": "highlight", "target": "m.b5", "at": "eighteen" }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The whole idea: the target is the number a box must reach. Fill every box to one below it: the most that can hide.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "When must a box reach the target?" },
+            { "do": "text", "text": "Most that can hide: boxes × (target − 1)", "at": "Fill" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The smallest total that forces the target is that plus one. The largest that never reaches it is that number itself.",
+          "do": [
+            { "do": "text", "text": "Smallest total that forces it: that + 1", "at": "smallest" },
+            { "do": "text", "text": "Largest total that never reaches it: that", "at": "largest" }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cards are pigeons, boxes are holes. Too many pigeons, and some hole is overfull: the pigeonhole principle.",
+          "do": [
+            { "do": "text", "text": "Cards are pigeons, boxes are holes.", "at": "Cards" },
+            { "do": "text", "text": "Too many pigeons: some hole is overfull.", "at": "Too" },
+            { "do": "text", "text": "The pigeonhole principle", "tone": "muted", "at": "pigeonhole" }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

@@ -28,14 +28,4 @@ export const family = {
     ],
     "share-remainder-percent": ["percent.of"],
   },
-  connections: [
-    {
-      from: "fraction-multiplication",
-      to: "percentages",
-      kind: "related",
-      explanation:
-        "A fraction of a whole and a percent of a whole both pick a part of the same total. A percent is a fraction with denominator 100, and the rest of the whole is found by subtraction either way.",
-      templateIds: ["share-remainder-fractions", "share-remainder-percent"],
-    },
-  ],
 } satisfies ContentFamily;

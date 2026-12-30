@@ -117,8 +117,33 @@ test(
     const editions = manifest.json().editions;
     assert.deepEqual(
       editions.map((e: { id: string }) => e.id),
-      [edition, "eureka-squared-2027", "im-k12-2021", "amp-upper-math"],
+      [
+        edition,
+        "eureka-squared-2027",
+        "im-k12-2021",
+        "amp-upper-math",
+        "saxon-math",
+      ],
     );
+    // Saxon Math is offered with every book, in the runs the picker names.
+    const books: { id: string; group?: string }[] = editions.at(-1).courses;
+    assert.equal(books.length, 21);
+    assert.deepEqual(
+      [...new Set(books.map((c) => c.group))],
+      [
+        "Homeschool · K to 3",
+        "Homeschool · Math 5/4 to Algebra 1/2",
+        "Homeschool · Algebra 1 and up",
+        "School editions",
+      ],
+    );
+    for (const { id } of books)
+      assert.equal(
+        (await app.inject("/api/v1/curricula/saxon-math/courses/" + id))
+          .statusCode,
+        200,
+        id,
+      );
     assert(
       editions.every(
         (e: { id: string; preview: boolean }) =>

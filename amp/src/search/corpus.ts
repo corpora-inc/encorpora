@@ -47,7 +47,7 @@ export type SearchDoc = {
   codes: string[];
   /** Curriculum band (`K`, `3`, `algebra-1`), empty when it has none. */
   band: string;
-  /** Math area (BirthYearPrompt `strandNames`), empty for glossary terms. */
+  /** Math area (curriculum-names `strandNames`), empty for glossary terms. */
   strand: string;
   /** What else the embedding reads besides the title and snippet: a skill's
    * strand, area and problem types. Empty for other kinds. */
@@ -55,7 +55,7 @@ export type SearchDoc = {
 };
 
 /**
- * Each engine strand in the words people search it by (BirthYearPrompt's
+ * Each engine strand in the words people search it by (the web's
  * `strandNames`, with "Reasoning" as the proof and justification it is).
  */
 export const strandWords: Readonly<Record<string, string>> = {

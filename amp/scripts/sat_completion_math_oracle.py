@@ -187,10 +187,26 @@ def solve(public):
         def identity(s): require(s in known,'Unknown spread comparison'); return s
         return only(public,identity,target)
     if kind == 'sample-size-margin':
-        m = match(r'Survey A samples (\d+) people; survey B samples (\d+) people',p)
+        # The margin varies as the inverse square root of the sample size.
+        def root(ratio):
+            top,bottom = math.isqrt(ratio.numerator),math.isqrt(ratio.denominator)
+            require(top*top==ratio.numerator and bottom*bottom==ratio.denominator,'Sample ratio is not a perfect square')
+            return Q(top,bottom)
+        def points(s): return Q(match(r'^'+N+r' percentage points?$',s)[1])
+        if 'new simple random sample' in p:
+            require('same large population' in p and 'same confidence level' in p,'Missing comparability assumptions')
+            m = match(r'sample of (\d+) people gives a margin of error of about '+N+r' percentage points?\..* down to about '+N+r' percentage points?\?',p)
+            size,now,wanted = Q(m[1]),Q(m[2]),Q(m[3]); require(0<wanted<now,'A smaller positive margin required')
+            return only(public,lambda s:Q(match(r'^(\d+) people$',s)[1]),size*(now/wanted)**2)
         require(all(w in p for w in ['simple random samples','same large population','confidence level','comparable sample proportions']), 'Missing comparability assumptions')
-        a,b = map(int,m.groups()); require(a>0 and b>0 and a!=b,'Unequal positive samples required')
-        return only(public,lambda s:s,'Survey '+('A' if a>b else 'B')+' generally has a smaller margin of error.')
+        if 'About what is the margin of error of survey B' in p:
+            m = match(r'Survey A samples (\d+) people and has a margin of error of about '+N+r' percentage points?\. Survey B samples (\d+) people',p)
+            a,margin,b = Q(m[1]),Q(m[2]),Q(m[3]); require(a>0 and b>0 and margin>0,'Positive samples and margin required')
+            return only(public,points,margin*root(a/b))
+        m = match(r'Survey A samples (\d+) people; survey B samples (\d+) people',p)
+        a,b = map(int,m.groups()); require(a>0 and b>0,'Positive samples required')
+        target = 'The two surveys have about the same margin of error.' if a==b else 'Survey '+('A' if a>b else 'B')+' generally has a smaller margin of error.'
+        return only(public,lambda s:s,target)
     if kind == 'compound-unit-conversion':
         if 'per second squared' in p or 'per hour squared' in p:
             # Both given factors are read from the prompt; the time factor applies twice.
@@ -232,6 +248,10 @@ def solve(public):
         if 'surface area' in p:
             # Surface area scales by the square of the length factor, volume by its cube.
             small_area = Q(match(r'smaller solid has surface area '+N+r' square centimeters',p)[1]); small_volume = Q(match(r'and volume '+N+r' cubic centimeters',p)[1])
+            # A sphere has the least surface area for its volume: S^3 >= 36 pi V^2.
+            # Version 1 drew the two apart; its saved problems still replay.
+            if public.get('templateVersion',1) >= 2:
+                require(float(small_area)**3 >= 36*math.pi*float(small_volume)**2, 'No solid has this surface area and volume')
             if "larger solid's volume" in p:
                 large_area = Q(match(r'larger solid has surface area '+N+r' square centimeters',p)[1])
                 scale = math.isqrt((large_area/small_area).numerator); require(Q(scale)**2==large_area/small_area and large_area>small_area>0, 'Expected exact squared scale')
@@ -527,6 +547,16 @@ def self_test():
     cases.append(item('quadratic-parameter-root',r'For which value of $c$ does $-x^2+6x+c=0$ have exactly one distinct real solution?',answer='-9'))
     cases.append(item('compound-unit-conversion','A train speeds up at 246240 kilometers per hour squared. Given 1 kilometer = 1000 meters and 1 hour = 3600 seconds, what is its acceleration in meters per second squared?',answer='19'))
     cases.append(item('compound-unit-conversion','A cart speeds up at 3 meters per second squared. Given 1 kilometer = 1000 meters and 1 hour = 3600 seconds, what is its acceleration in kilometers per hour squared?',answer='38880'))
+    comparable='Two surveys use independent simple random samples from the same large population, the same question and confidence level, and comparable sample proportions. '
+    surveys=['The two surveys have about the same margin of error.','Survey A generally has a smaller margin of error.','Survey B generally has a smaller margin of error.','Survey A is guaranteed to have an estimate equal to the population proportion.']
+    # New fixtures go in front of the last two, which are mutated by position.
+    cases[-2:-2]=[
+        item('sample-size-margin',comparable+'Survey A samples 300 people; survey B samples 300 people. Which statement is justified?',surveys),
+        item('sample-size-margin',comparable+'Survey A samples 900 people; survey B samples 300 people. Which statement is justified?',[surveys[1],surveys[0],*surveys[2:]]),
+        item('sample-size-margin',comparable+'Survey A samples 100 people and has a margin of error of about 10 percentage points. Survey B samples 400 people. About what is the margin of error of survey B?',['5 percentage points','2.5 percentage points','20 percentage points','10 percentage points']),
+        item('sample-size-margin','A simple random sample of 100 people gives a margin of error of about 10 percentage points. About how many people should a new simple random sample from the same large population have, at the same confidence level, to bring the margin of error down to about 5 percentage points?',['400 people','200 people','104 people','100 people']),
+        item('standard-deviation-compare','Data set A is 5, 5, 10, 15, 15. Data set B is 5, 10, 10, 10, 15. Which statement compares their standard deviations?',['Data set A has the larger standard deviation.','The standard deviations are equal.','Data set B has the larger standard deviation.','Standard deviation cannot be compared unless the means are equal.']),
+    ]
     count=0
     def reject(bad):
         nonlocal count

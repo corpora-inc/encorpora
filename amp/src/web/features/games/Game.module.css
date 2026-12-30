@@ -20,7 +20,8 @@
 }
 /* The bar and the stage: one screen, turned whole. AMP's own sheets over
    the game (a spend's question) open inside it; practice's problem opens
-   over the page, upright. */
+   over the page, upright, and so do the public arcade's asks to the
+   grown-up (features/public-arcade/Ask.tsx). */
 .screen {
   position: absolute;
   inset: 0;
@@ -148,6 +149,12 @@ button.control:disabled {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+/* The question itself (the house's dialog, ui/house.ts): as wide as a
+   question with two answers, not as a form. Written twice over, to outweigh
+   the house's own width whichever sheet loads first. */
+.spend.spend {
+  --ui-dialog-wide: 22rem;
 }
 
 /* Read by the page (`safeArea` in GameScreen.tsx), inside the screen: the

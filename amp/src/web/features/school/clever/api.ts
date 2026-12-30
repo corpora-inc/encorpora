@@ -2,7 +2,6 @@ import { jsonOrNull } from "../../../lib/report-error";
 import { requestFetch } from "../../../lib/request-transport";
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
-import { AGREEMENT_VERSION } from "../../../../schools/agreement";
 import { plainName, timezone } from "../../../../schools/contracts";
 import { AppError } from "../../../lib/AppError";
 import { qk } from "../../../lib/keys";
@@ -50,6 +49,15 @@ export const connectionStatusSchema = z.object({
       syncAvailableAt: z.iso.datetime({ offset: true }).nullable().optional(),
     })
     .nullable(),
+  /** The district's agreement in force, for its administrator. */
+  agreement: z
+    .object({
+      version: z.string(),
+      signerName: z.string(),
+      acceptedAt: z.string(),
+    })
+    .nullable()
+    .default(null),
   requests: z.array(
     z.object({
       id: z.uuid(),
@@ -62,7 +70,7 @@ export const connectionStatusSchema = z.object({
 export type ConnectionStatus = z.infer<typeof connectionStatusSchema>;
 export const connectInstitutionSchema = z.strictObject({
   signerName: plainName,
-  agreementVersion: z.literal(AGREEMENT_VERSION),
+  agreementVersion: z.string().max(40),
   authorized: z.literal(true),
   timezone,
   importNow: z.boolean().optional(),
@@ -87,6 +95,8 @@ const messages: Record<string, string> = {
   clever_admin_required: "Only an AMP admin of the district can sync Clever.",
   clever_institution_agreement_required:
     "A district admin accepts the student data agreement first.",
+  agreement_changed:
+    "The agreement was just updated. Reload, read the new version, then accept it.",
   confirm_email: "Confirm your AMP email address first.",
   request_origin_invalid: "Open AMP in a new tab and try again.",
 };

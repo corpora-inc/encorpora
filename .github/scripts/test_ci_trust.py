@@ -1,17 +1,21 @@
 """Security controls for trust activation, host selection and daemon isolation."""
 import contextlib
+from email.message import Message
+import http.client
 import importlib.util
 import io
 import json
 import os
 from pathlib import Path
 import re
+import ssl
 import stat
 import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+import urllib.error
 
 SPEC = importlib.util.spec_from_file_location('ci_trust', Path(__file__).with_name('ci_trust.py'))
 trust = importlib.util.module_from_spec(SPEC)
@@ -415,6 +419,252 @@ class DockerRetryTests(unittest.TestCase):
             self.assertEqual(trust.failure_report(failure), {'ok': False, 'error': 'CalledProcessError'})
 
 
+def http_error(code, reason='Backend.max_conn reached', retry_after=None):
+    headers = Message()
+    if retry_after is not None:
+        headers['Retry-After'] = retry_after
+    return urllib.error.HTTPError(trust.CA_URL, code, reason, headers, io.BytesIO(b'::error::remote body'))
+
+
+class DownloadRetryTests(unittest.TestCase):
+    """Drive the whole bootstrap, so verification and activation are exercised."""
+    setUp = BootstrapTests.setUp
+
+    def invoke(self, *outcomes, elapsed=0):
+        """Each outcome is an exception to raise or the bytes to serve."""
+        self.requests, self.sleeps, clock = [], [], [0.0]
+        remaining = list(outcomes)
+        def open_(request, timeout):
+            url = request.full_url
+            self.requests.append((url, timeout))
+            self.sent.append(request)
+            clock[0] += elapsed
+            outcome = remaining.pop(0)
+            if isinstance(outcome, BaseException):
+                raise outcome
+            response = outcome if hasattr(outcome, 'read') else io.BytesIO(outcome)
+            response.url = getattr(response, 'url', url)
+            return response
+        self.sent = []
+        def sleep(seconds):
+            self.sleeps.append(seconds)
+            clock[0] += seconds
+        self.log = io.StringIO()
+        with patch.dict(os.environ, self.environment, clear=True), \
+             patch.object(trust.sys, 'platform', 'darwin'), \
+             patch.object(trust.time, 'sleep', sleep), \
+             patch.object(trust.time, 'monotonic', lambda: clock[0]), \
+             patch.object(trust.urllib.request, 'build_opener', return_value=SimpleNamespace(open=open_)), \
+             contextlib.redirect_stderr(self.log):
+            return trust.bootstrap()
+
+    def assert_nothing_activated(self):
+        self.assertEqual(self.output.read_text(), 'PREEXISTING=preserved\n')
+        self.assertFalse((self.root / 'corpora-ci-trust-v1/ca-certificates.pem').exists())
+
+    def reset(self):
+        trust.shutil.rmtree(self.root / 'corpora-ci-trust-v1', ignore_errors=True)
+        self.output.write_text('PREEXISTING=preserved\n')
+
+    def test_503_then_success_passes_from_the_same_address(self):
+        result = self.invoke(http_error(503), CA)
+        self.assertEqual(Path(result['selected_bundle']).read_bytes(), CA)
+        self.assertEqual(self.requests, [(trust.CA_URL, 30)] * 2)
+        self.assertEqual(self.log.getvalue(), 'CI trust download attempt 1 failed: HTTP 503 (raw.githubusercontent.com)\n')
+
+    def test_both_addresses_unavailable_fail_within_their_bounds(self):
+        with self.assertRaisesRegex(RuntimeError, 'no address answered'):
+            self.invoke(*[http_error(503) for _ in range(9)], CA)
+        self.assertEqual([url for url, _ in self.requests], [trust.CA_URL] * 6 + [trust.CA_SECOND_URL] * 3)
+        self.assertEqual(len(self.sleeps), 7)
+        self.assertTrue(120 <= sum(self.sleeps[:5]) <= 180)
+        for slept, delay in zip(self.sleeps, (5, 15, 30, 60, 60, 5, 15)):
+            self.assertTrue(delay <= slept < delay + 1)
+        self.assert_nothing_activated()
+
+    def test_second_address_serves_the_same_verified_bytes(self):
+        result = self.invoke(*[http_error(503) for _ in range(6)], CA)
+        self.assertEqual(Path(result['selected_bundle']).read_bytes(), CA)
+        self.assertEqual(self.requests[-1], (trust.CA_SECOND_URL, 30))
+        self.assertIn('attempt 6 failed: HTTP 503 (raw.githubusercontent.com)', self.log.getvalue())
+
+    def test_second_address_names_the_same_file_and_commit(self):
+        first = re.fullmatch(r'https://raw\.githubusercontent\.com/([^/]+/[^/]+)/([0-9a-f]{40})/(.+)', trust.CA_URL)
+        second = re.fullmatch(r'https://api\.github\.com/repos/([^/]+/[^/]+)/contents/(.+)\?ref=([0-9a-f]{40})',
+                              trust.CA_SECOND_URL)
+        self.assertEqual(first.group(1, 2, 3), second.group(1, 3, 2))
+
+    def test_wrong_bytes_from_the_second_address_are_final(self):
+        with self.assertRaisesRegex(RuntimeError, 'checksum'):
+            self.invoke(*[http_error(503) for _ in range(6)], CA + b' ', CA)
+        self.assertEqual(len(self.requests), 7)
+        self.assert_nothing_activated()
+
+    def test_final_failures_never_reach_or_leave_the_second_address(self):
+        redirected = io.BytesIO(CA)
+        redirected.url = 'https://example.invalid/'
+        for failure in (http_error(404), http_error(403), http_error(429), ssl.SSLCertVerificationError(1, 'x'), redirected):
+            for before in (0, 6):
+                with self.subTest(failure=repr(failure), before=before):
+                    self.reset()
+                    with self.assertRaises(RuntimeError):
+                        self.invoke(*[http_error(503) for _ in range(before)], failure, CA)
+                    self.assertEqual(len(self.requests), before + 1)
+                    self.assert_nothing_activated()
+
+    def test_no_credential_is_ever_sent(self):
+        # The trust store is not repaired yet, so an available token must stay unused.
+        self.environment['GITHUB_TOKEN'] = 'ghs_' + 'a1' * 18
+        self.invoke(*[http_error(503) for _ in range(8)], CA)
+        self.assertEqual({request.host for request in self.sent}, {'raw.githubusercontent.com', 'api.github.com'})
+        for request in self.sent:
+            headers = {**request.headers, **request.unredirected_hdrs}
+            self.assertLessEqual(set(headers), {'Accept'})
+            self.assertNotIn('ghs_', repr(headers) + request.full_url)
+
+    def test_success_on_the_sixth_attempt_passes(self):
+        self.invoke(*[http_error(503) for _ in range(5)], CA)
+        self.assertEqual(self.requests, [(trust.CA_URL, 30)] * 6)
+
+    def test_retry_after_only_lengthens_a_wait_up_to_the_longest(self):
+        for value, low in (('20', 20), ('60', 60), ('86400', 60), ('1', 5), ('0', 5), ('-9', 5), ('1e9', 5),
+                           ('9' * 5000, 5), ('\u0663\u0660', 5), ('Fri, 25 Dec 2026 12:00:00 GMT', 5), ('', 5)):
+            with self.subTest(value=value[:40]):
+                self.reset()
+                self.invoke(http_error(503, retry_after=value), CA)
+                self.assertTrue(low <= self.sleeps[0] < low + 1, self.sleeps)
+        self.reset()
+        with self.assertRaisesRegex(RuntimeError, 'HTTP 429'):
+            self.invoke(http_error(429, retry_after='1'), CA)
+        self.assertEqual(self.sleeps, [])
+
+    def test_retry_after_cannot_extend_the_window(self):
+        with self.assertRaisesRegex(RuntimeError, 'no address answered'):
+            self.invoke(*[http_error(503, retry_after='60') for _ in range(9)])
+        self.assertEqual([url for url, _ in self.requests], [trust.CA_URL] * 4 + [trust.CA_SECOND_URL])
+        self.assertLessEqual(sum(self.sleeps), trust.DOWNLOAD_RETRY_WINDOW)
+
+    def test_timeouts_and_dropped_connections_are_retried(self):
+        class Dropped(io.BytesIO):
+            def read(self, size=-1):
+                raise ConnectionResetError
+        for failure in (urllib.error.URLError(TimeoutError('timed out')), TimeoutError('read timed out'),
+                        urllib.error.URLError(ConnectionResetError()), ConnectionResetError(),
+                        http.client.RemoteDisconnected('closed'), ConnectionAbortedError(),
+                        BrokenPipeError(), Dropped(), http_error(500), http_error(599)):
+            with self.subTest(failure=repr(failure)):
+                self.reset()
+                self.invoke(failure, CA)
+                self.assertEqual(len(self.requests), 2)
+
+    def test_final_failures_are_never_retried(self):
+        certificate = ssl.SSLCertVerificationError(1, 'certificate verify failed')
+        for failure in (http_error(404), http_error(400), http_error(429), http_error(403), http_error(302),
+                        http_error(600), urllib.error.URLError(certificate), certificate,
+                        urllib.error.URLError(ssl.SSLError(1, 'handshake failure')),
+                        urllib.error.URLError(ssl.SSLEOFError(8, 'EOF occurred')),
+                        urllib.error.URLError(OSError('name resolution')), urllib.error.URLError('text'),
+                        http.client.BadStatusLine('garbage')):
+            with self.subTest(failure=repr(failure)):
+                self.reset()
+                with self.assertRaisesRegex(RuntimeError, 'download failed'):
+                    self.invoke(failure, CA)
+                self.assertEqual(len(self.requests), 1)
+                self.assertEqual(self.sleeps, [])
+                self.assert_nothing_activated()
+
+    def test_checksum_mismatch_is_final_even_after_a_retry(self):
+        for before in ((), (http_error(503),)):
+            with self.subTest(retries=len(before)):
+                self.reset()
+                with self.assertRaisesRegex(RuntimeError, 'checksum'):
+                    self.invoke(*before, CA + b' ', CA)
+                self.assertEqual(len(self.requests), len(before) + 1)
+                self.assert_nothing_activated()
+
+    def test_redirect_is_final(self):
+        response = io.BytesIO(CA)
+        response.url = trust.CA_URL + '/elsewhere'
+        with self.assertRaisesRegex(RuntimeError, 'redirect'):
+            self.invoke(response, CA)
+        self.assertEqual(len(self.requests), 1)
+        self.assert_nothing_activated()
+
+    def test_real_opener_refuses_a_redirect_that_would_end_in_a_503(self):
+        from email.message import Message
+        from urllib.response import addinfourl
+        requests = []
+        class Redirecting(trust.urllib.request.HTTPSHandler):
+            def https_open(inner, request):
+                requests.append(request.full_url)
+                headers = Message()
+                headers['Location'] = 'http://example.invalid/'
+                response = addinfourl(io.BytesIO(b''), headers, request.full_url, 302)
+                response.msg = 'Found'
+                return response
+        class Unavailable(trust.urllib.request.HTTPHandler):
+            def http_open(inner, request):
+                requests.append(request.full_url)
+                raise http_error(503)
+        with patch.dict(os.environ, self.environment, clear=True), \
+             patch.object(trust.urllib.request, 'HTTPSHandler', Redirecting), \
+             patch.object(trust.urllib.request, 'HTTPHandler', Unavailable), \
+             patch.object(trust.time, 'sleep') as sleep:
+            with self.assertRaisesRegex(RuntimeError, 'redirect'):
+                trust.bootstrap()
+        self.assertEqual(requests, [trust.CA_URL])
+        sleep.assert_not_called()
+        self.assert_nothing_activated()
+
+    def test_malformed_chunk_text_never_reaches_the_final_error(self):
+        import traceback
+        class Socket:
+            def makefile(self, mode):
+                return io.BytesIO(b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n##[warning]REMOTE\r\n')
+        def response():
+            value = http.client.HTTPResponse(Socket())
+            value.begin()
+            value.url = trust.CA_URL
+            return value
+        with self.assertRaisesRegex(RuntimeError, 'IncompleteRead') as caught:
+            self.invoke(response(), CA)
+        self.assertEqual(len(self.requests), 1)
+        printed = ''.join(traceback.format_exception(caught.exception))
+        self.assertNotIn('REMOTE', printed + self.log.getvalue())
+        self.assert_nothing_activated()
+
+    def test_certificate_failure_inside_a_chunked_read_is_final(self):
+        class Body(io.BytesIO):
+            def readline(self, size=-1):
+                line = super().readline(size)
+                if not line:
+                    raise ssl.SSLCertVerificationError(1, 'certificate verify failed')
+                return line
+        body = Body(b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n')
+        response = http.client.HTTPResponse(SimpleNamespace(makefile=lambda mode: body))
+        response.begin()
+        response.url = trust.CA_URL
+        with self.assertRaisesRegex(RuntimeError, 'download failed'):
+            self.invoke(response, CA)
+        self.assertEqual(len(self.requests), 1)
+        self.assert_nothing_activated()
+
+    def test_slow_timeouts_stop_at_the_retry_window(self):
+        with self.assertRaisesRegex(RuntimeError, 'no address answered'):
+            self.invoke(*[TimeoutError() for _ in range(9)], elapsed=30)
+        self.assertEqual([url for url, _ in self.requests], [trust.CA_URL] * 4 + [trust.CA_SECOND_URL])
+
+    def test_log_never_carries_remote_text(self):
+        hostile = 'x\n::error::y\r##[command]z' + 'a' * 400
+        with self.assertRaises(RuntimeError) as caught:
+            self.invoke(http_error(404, hostile))
+        self.assertEqual(str(caught.exception), 'CI trust download failed: HTTP 404')
+        self.assertEqual(self.log.getvalue(), 'CI trust download attempt 1 failed: HTTP 404 (raw.githubusercontent.com)\n')
+        self.reset()
+        self.invoke(ConnectionResetError(hostile), CA)
+        self.assertEqual(self.log.getvalue(), 'CI trust download attempt 1 failed: ConnectionResetError (raw.githubusercontent.com)\n')
+
+
 class DistributionPermissionsTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -503,12 +753,15 @@ class WindowsAssetLoaderTests(unittest.TestCase):
         self.assets = {name: (Path(__file__).parent / name).read_bytes()
                        for name in trust.WINDOWS_ASSETS}
 
-    def invoke(self, fault=None, replace_file=False):
-        events = []
+    def invoke(self, fault=None, replace_file=False, failures=()):
+        events, failures = [], list(failures)
         self.events = events
-        def download(url, **kwargs):
+        def download(request, **kwargs):
+            url = request.full_url
             self.assertIn('/' + self.commit + '/.github/scripts/', url)
             name = url.rsplit('/', 1)[-1]
+            if failures:
+                raise failures.pop(0)
             events.append('download:' + name)
             data = self.assets[name]
             if fault == 'checksum' and name.endswith('.json'):
@@ -534,6 +787,8 @@ class WindowsAssetLoaderTests(unittest.TestCase):
                 namespace['repair'] = repaired
         opener = SimpleNamespace(open=download)
         with patch.object(trust.urllib.request, 'build_opener', return_value=opener) as build, \
+             patch.object(trust.time, 'sleep') as self.sleep, \
+             contextlib.redirect_stderr(io.StringIO()), \
              patch.object(trust, 'exec', side_effect=execute, create=True):
             result = trust.repair_windows_store(self.commit, self.root, self.bundle, self.empty)
         handlers = build.call_args.args
@@ -554,6 +809,14 @@ class WindowsAssetLoaderTests(unittest.TestCase):
 
     def test_all_assets_are_verified_before_native_module_execution(self):
         self.assertTrue(self.invoke()['idempotent'])
+
+    def test_asset_download_retries_a_503_and_nothing_final(self):
+        self.assertTrue(self.invoke(failures=[http_error(503)])['idempotent'])
+        self.assertEqual(self.sleep.call_count, 1)
+        with self.assertRaisesRegex(RuntimeError, 'HTTP 404'):
+            self.invoke(failures=[http_error(404)])
+        self.assertEqual(self.events, [])
+        self.sleep.assert_not_called()
 
     def test_replaced_disk_file_cannot_replace_verified_in_memory_execution(self):
         self.assertTrue(self.invoke(replace_file=True)['available'])

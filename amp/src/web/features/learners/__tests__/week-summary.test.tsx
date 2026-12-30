@@ -58,16 +58,16 @@ test("the week's figures, then each day's minutes with its detail", () => {
   // Today is the one marked.
   expect(days[2]!.getAttribute("aria-label")).toBe("Today: no practice");
   // A day still ahead keeps its slot but offers nothing: no tip on hover or
-  // tap, no focus stop, nothing for a screen reader.
+  // tap, nothing for a screen reader.
   for (const ahead of [...days].slice(3)) {
     expect(ahead.getAttribute("data-tip")).toBeNull();
-    expect(ahead.getAttribute("tabindex")).toBeNull();
     expect(ahead.getAttribute("aria-hidden")).toBe("true");
   }
-  for (const past of [...days].slice(0, 3)) {
+  // The chart is the one focus stop and the one target; a day is no stop.
+  expect(days[0]!.parentElement!.getAttribute("tabindex")).toBe("0");
+  for (const day of days) expect(day.getAttribute("tabindex")).toBeNull();
+  for (const past of [...days].slice(0, 3))
     expect(past.getAttribute("data-tip")).toBeTruthy();
-    expect(past.getAttribute("tabindex")).toBe("0");
-  }
 });
 
 test("without days, the figures alone; a spread the caller draws", () => {

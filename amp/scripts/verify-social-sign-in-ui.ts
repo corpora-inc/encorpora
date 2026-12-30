@@ -327,7 +327,7 @@ try {
       assert.equal(await page.getByRole("checkbox").count(), 0);
       assert.match(
         await page.locator("[data-signup-email-notice]").innerText(),
-        /^We’ll email you about AMP\. Unsubscribe anytime\. Privacy$/,
+        /^We’ll email you about AMP\. Unsubscribe anytime\.$/,
       );
       assert.ok(
         (await page.locator("[data-free-parent-signup]").innerText()).includes(

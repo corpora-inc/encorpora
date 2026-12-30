@@ -8,7 +8,10 @@ import { areaOf } from "../../curriculum/areas.js";
 import { skills } from "../../curriculum/catalog.js";
 import { FamilyRepository } from "../../family/repository.js";
 import { reportFrontier } from "../../learning/frontier-report.js";
-import type { PracticePolicy } from "../../learning/practice-policy.js";
+import {
+  visitPolicy,
+  type PracticePolicy,
+} from "../../learning/practice-policy.js";
 import {
   visitStarts,
   VISIT_ANSWERS,
@@ -85,6 +88,20 @@ const visitSchema = z.strictObject({
   entries: z.array(sentEntry).max(VISIT_ANSWERS),
 });
 const sealedProblem = z.string().min(1).max(400_000);
+/** The problem planned after a visit's last answer, sealed at its place
+ * there: the result names its skill, and the kept learner's practice opens
+ * on it. */
+const nextProblem = sealedProblem.optional();
+const capabilities = {
+  responseCapabilities: z
+    .array(z.enum(responseCapabilities))
+    .max(responseCapabilities.length)
+    .default([]),
+  figureCapabilities: z
+    .array(z.enum(figureCapabilities))
+    .max(figureCapabilities.length)
+    .default([]),
+};
 /** An outcome as signed: what the grader recorded, never more. */
 const recordSchema = z
   .object({
@@ -170,14 +187,7 @@ export async function registerVisitRoutes(
           start: z.enum(visitStarts),
           nonce: z.string().max(64).optional(),
           entries: z.array(sentEntry).max(VISIT_ANSWERS).default([]),
-          responseCapabilities: z
-            .array(z.enum(responseCapabilities))
-            .max(responseCapabilities.length)
-            .default([]),
-          figureCapabilities: z
-            .array(z.enum(figureCapabilities))
-            .max(figureCapabilities.length)
-            .default([]),
+          ...capabilities,
         })
         .parse(request.body ?? {});
       const visit = {
@@ -199,7 +209,7 @@ export async function registerVisitRoutes(
           responseCapabilities: input.responseCapabilities,
           figureCapabilities: input.figureCapabilities,
         },
-        { practicePolicy: options.practicePolicy },
+        { practicePolicy: visitPolicy(visit.start, options.practicePolicy) },
       ).catch(visitEnded);
       const served = tx.served[0];
       if (!served) throw new ApiError(500, "No problem was served");
@@ -326,16 +336,26 @@ export async function registerVisitRoutes(
   );
 
   /** The visit's result: the level by area as a learner's first result
-   * reads it, and what comes next. */
+   * reads it, and what comes next: the problem planned when the result was
+   * first read, sent back, or one planned now. */
   app.post(
     "/api/v1/visit/result",
-    routeOptions(96 * 1024),
+    routeOptions(512 * 1024),
     async (request, reply) => {
       const keys = available();
       if (limited(request, reply)) return reply;
-      const visit = visitSchema.parse(request.body);
+      const { next, responseCapabilities, figureCapabilities, ...visit } =
+        visitSchema
+          .extend({ next: nextProblem, ...capabilities })
+          .parse(request.body);
       const outcomes = checked(keys, visit);
-      return visitResult(visit.start, visit.nonce, outcomes, options);
+      return visitResult(
+        keys,
+        visit,
+        outcomes,
+        { next, responseCapabilities, figureCapabilities },
+        options,
+      );
     },
   );
 
@@ -374,6 +394,7 @@ export async function registerVisitRoutes(
             start: z.enum(visitStarts),
             nonce: z.string().max(64),
             entries: z.array(keptEntry).min(1).max(VISIT_ANSWERS),
+            next: nextProblem,
           }),
         })
         .parse(request.body);
@@ -394,6 +415,7 @@ export async function registerVisitRoutes(
           throw new ApiError(400, "visit_invalid");
         return problem;
       });
+      const next = openedNext(keys, visit, outcomes.length, visit.next);
       // The visit's name never leaves this request; its hash names it.
       const digest = digestOf(`amp-visit\n${visit.nonce}`);
       const made = await options.pool.query<{
@@ -453,6 +475,7 @@ export async function registerVisitRoutes(
             digest,
             problems,
             outcomes,
+            next,
           });
         },
       );
@@ -461,36 +484,72 @@ export async function registerVisitRoutes(
         learnerId: kept,
         home: home ?? null,
         answered: outcomes.length,
+        /** The problem practice opens on: the one the result named. */
+        next: next?.public.id ?? null,
       };
     },
   );
 }
 
-/** A visit's level and what comes next, as its result shows them. */
-export async function visitResult(
-  start: VisitStart,
-  nonce: string,
+/** The problem planned after `answered` answers, opened; null when none was
+ * sent, or when it no longer opens here (a retired key): one is planned
+ * then, as for any learner. */
+function openedNext(
+  keys: VisitKeys,
+  visit: { start: VisitStart; nonce: string },
+  answered: number,
+  sealed: string | undefined,
+) {
+  if (!sealed) return null;
+  const place = { nonce: visit.nonce, start: visit.start, index: answered };
+  const problem = unseal<SavedProblem>(keys, place, sealed);
+  if (!problem) console.warn("A visit's next problem didn't open here");
+  return problem;
+}
+
+/** A visit's level and what comes next, as its result shows them. The next
+ * problem is planned once: it goes back sealed, the browser returns it with
+ * each later read and when the visit is kept, and practice opens on it, so
+ * what the result named is what the learner gets. */
+async function visitResult(
+  keys: VisitKeys,
+  visit: { start: VisitStart; nonce: string },
   outcomes: readonly Outcome[],
+  ask: {
+    next: string | undefined;
+    responseCapabilities: (typeof responseCapabilities)[number][];
+    figureCapabilities: (typeof figureCapabilities)[number][];
+  },
   options: Pick<VisitRouteOptions, "practicePolicy">,
 ) {
+  const { start, nonce } = visit;
   const tx = new VisitTransaction(start, outcomes);
   const frontier = reportFrontier(await tx.frontier());
-  // What comes next: the problem the planner would serve now.
-  const next = new VisitTransaction(start, outcomes, null, { preview: true });
-  const batch = await serveBatch(
-    next,
-    nonce,
-    { count: 1, responseCapabilities: [], figureCapabilities: [] },
-    { practicePolicy: options.practicePolicy },
-  ).catch((error: unknown) => {
-    console.warn("A visit's next problem wasn't planned", error);
-    return null;
-  });
-  const upNext = skills.find(
-    (skill) => skill.id === batch?.problems[0]?.skillId,
-  );
+  let next = openedNext(keys, visit, outcomes.length, ask.next);
+  let sealed = next ? ask.next! : null;
+  if (!next) {
+    const plan = new VisitTransaction(start, outcomes, null, { preview: true });
+    await serveBatch(
+      plan,
+      nonce,
+      {
+        count: 1,
+        responseCapabilities: ask.responseCapabilities,
+        figureCapabilities: ask.figureCapabilities,
+      },
+      { practicePolicy: visitPolicy(start, options.practicePolicy) },
+    ).catch((error: unknown) => {
+      console.warn("A visit's next problem wasn't planned", error);
+    });
+    next = plan.served[0] ?? null;
+    if (next)
+      sealed = seal(keys, { nonce, start, index: outcomes.length }, next);
+  }
+  const upNext = skills.find((skill) => skill.id === next?.public.skillId);
   return {
     frontier,
+    /** The planned problem, for this browser to send back. */
+    next: sealed,
     upNext: upNext?.title ?? null,
     /** The area the next problem is in, so the result shows it there. */
     upNextArea: upNext ? areaOf(upNext) : null,

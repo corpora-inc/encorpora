@@ -103,7 +103,7 @@ test("tide cosine", () => {
     const [f] = fnsOf(p.public.figure);
     for (const o of options(p)) {
       const m = o.label.match(
-        /y = (-?)(\d+)\\(cos|sin)\\left\(\\frac\{(\\pi|2\\pi)\}\{(\d+)\}x\\right\) \+ (\d+)/,
+        /y = (-?)(\d+)\\(cos|sin)\\left\(\\frac\{(\\pi|2\\pi)\}\{(\d+)\}t\\right\) \+ (\d+)/,
       )!;
       const amp = (m[1] ? -1 : 1) * Number(m[2]);
       const trig = m[3] === "cos" ? Math.cos : Math.sin;

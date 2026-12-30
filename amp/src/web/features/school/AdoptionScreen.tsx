@@ -2,7 +2,7 @@ import { reportError } from "../../lib/report-error";
 import { useSession } from "../../lib/session";
 import { useQuery } from "@tanstack/react-query";
 import { Disclosure } from "../../ui/Disclosure";
-import { CopyButton } from "./parts";
+import { CopyButton } from "../../ui/CopyButton";
 import { StatRow, StatTile } from "../../ui/StatTile";
 import {
   Link,

@@ -2,7 +2,7 @@ import { withArticle } from "./agreement";
 import { createHash } from "node:crypto";
 import type { TemplateMetadata } from "./contracts";
 import type { Scene } from "./scene/spec";
-import { generatingVersion } from "./variation/axes";
+import { generatingVersion, wordingSince } from "./variation/axes";
 import {
   angleSumFigure,
   bisectorFigure,
@@ -642,6 +642,17 @@ const flawed: [string, string][] = [
     '"At most" includes the interior, so this defines a disk. A circle uses points exactly the given distance away.',
   ],
 ];
+/** From version 2 on: faulty versions of the terms that were never faulted. */
+const flawedSince2: [string, string][] = [
+  [
+    "Two lines are perpendicular when they intersect.",
+    "It omits the right angle. Two lines can cross at any angle, and only a right angle makes them perpendicular.",
+  ],
+  [
+    "A line segment is a part of a line.",
+    "It does not say which part. A ray is also a part of a line. A segment needs its two endpoints and every point between them.",
+  ],
+];
 const definitionsFamily: Family = {
   meta: {
     id: "precise-geometric-definitions",
@@ -724,7 +735,10 @@ const definitionsFamily: Family = {
       ],
     }),
     (r) => {
-      const [bad, why] = pick(r, flawed);
+      const [bad, why] = pick(
+        r,
+        wordingSince(2) ? [...flawed, ...flawedSince2] : flawed,
+      );
       const pool = Object.values(precise).filter((d) => d !== bad);
       const good = shuffle(r, pool).slice(0, 3);
       return {
@@ -750,6 +764,79 @@ const definitionsFamily: Family = {
         ],
       };
     },
+    // Version 2 adds the three below; version 1 draws from the first four.
+    () => ({
+      tag: "define-perpendicular",
+      label: "Definition",
+      prompt: "Which is the precise definition of perpendicular lines?",
+      correct: precise.perpendicular,
+      wrong: [
+        [flawedSince2[0]![0], flawedSince2[0]![1]],
+        [
+          "Two lines in a plane are perpendicular when they do not intersect.",
+          "That describes parallel lines. Perpendicular lines meet.",
+        ],
+        [
+          "Two lines are perpendicular when one is horizontal and the other is vertical.",
+          "Such lines are perpendicular, but so are many slanted pairs. The definition must cover every pair that meets at a right angle.",
+        ],
+      ],
+      hint: "A definition must cover every pair of perpendicular lines and no other pair. Ask what angle the lines make, and whether it matters which way they point.",
+      explanation: [
+        "A precise definition includes every condition the object needs and shuts out every other object.",
+        "Two lines that cross can make any angle, so crossing is not enough. Perpendicular lines make a right angle, $90^\\circ$.",
+        "Turning a pair of perpendicular lines keeps the right angle. So the definition cannot ask for a horizontal and a vertical line.",
+        `The precise definition is: ${precise.perpendicular}`,
+      ],
+    }),
+    () => ({
+      tag: "define-segment",
+      label: "Definition",
+      prompt: "Which is the precise definition of a line segment?",
+      correct: precise.segment,
+      wrong: [
+        [flawedSince2[1]![0], flawedSince2[1]![1]],
+        [
+          "A line segment is the part of a line that starts at one point and extends without end in one direction.",
+          "That describes a ray. A segment stops at both ends.",
+        ],
+        [
+          "A line segment is the distance between two points.",
+          "A distance is a number, the segment's length. The segment itself is a set of points.",
+        ],
+      ],
+      hint: "A segment has two ends. Check which choice names both ends and says which other points belong.",
+      explanation: [
+        "A precise definition includes every condition the object needs and shuts out every other object.",
+        "A line goes on without end in both directions. A segment is a piece of it that stops at two points, its endpoints.",
+        "The endpoints belong to the segment, and so does every point between them. Nothing else does.",
+        `So the precise definition is: ${precise.segment}`,
+      ],
+    }),
+    () => ({
+      tag: "define-ray",
+      label: "Definition",
+      prompt: "Which is the precise definition of a ray?",
+      correct: precise.ray,
+      wrong: [
+        [flawed[3]![0], flawed[3]![1]],
+        [
+          "A ray is a line that extends without end in both directions.",
+          "Every line extends without end in both directions. A ray has one endpoint.",
+        ],
+        [
+          "A ray is a part of a line.",
+          "It does not say which part. A segment is also a part of a line.",
+        ],
+      ],
+      hint: "A ray has one end. Check which choice says where it starts and how far it goes.",
+      explanation: [
+        "A precise definition includes every condition the object needs and shuts out every other object.",
+        "A ray starts at one point, its endpoint. So it is not a whole line.",
+        "From there it goes on without end in one direction. So it is not a segment, which stops at a second point.",
+        `So the precise definition is: ${precise.ray}`,
+      ],
+    }),
   ],
 };
 
@@ -2783,13 +2870,17 @@ const OPENERS: Record<string, string> = {
     "A formula is justified when each part of it comes from a fact already known, such as a shape cut into simpler pieces.",
 };
 
+/** Families at version 2 that still reprint version 1. */
+const secondVersion = new Set([
+  "measurement-formula-justifications",
+  // 2: perpendicular lines, segments and rays are asked too.
+  "precise-geometric-definitions",
+]);
 export const proofConstructionTemplates: readonly TemplateMetadata[] =
   families.map((f) => ({
     ...f.meta,
-    version: f.meta.id === "measurement-formula-justifications" ? 2 : 1,
-    ...(f.meta.id === "measurement-formula-justifications"
-      ? { reprintsFrom: 1 }
-      : {}),
+    version: secondVersion.has(f.meta.id) ? 2 : 1,
+    ...(secondVersion.has(f.meta.id) ? { reprintsFrom: 1 } : {}),
     gradeBand: "9–12" as const,
     requiredResponseCapability: "single-choice-v1" as const,
   }));
@@ -2804,6 +2895,8 @@ export function proofConstructionCase(id: string, seed: string) {
     throw new Error("Seed must contain 1–128 characters");
   const r = seeded(id, seed);
   let pool = family.variants;
+  if (id === "precise-geometric-definitions" && !wordingSince(2))
+    pool = family.variants.slice(0, 4);
   let stamp: number | null = null;
   if (id === "measurement-formula-justifications") {
     const since = 2;

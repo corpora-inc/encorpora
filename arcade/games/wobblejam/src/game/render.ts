@@ -6,11 +6,14 @@
 import type { Arena } from "../sim/arenas.ts"
 import { dashRange, type Intent } from "../sim/bots.ts"
 import { RIVALS } from "../sim/cast.ts"
-import { BASE_SPEED, CHARGE_FULL, type Critter, GOLD, hopping, inPlay, JAM_R, JAM_TICKS, type Piece, STAR, score, type State, standings, windy } from "../sim/sim.ts"
-import { colorsOf, drawCritter, drawTopper, JellySprites, type Layer, layerHeight, layerWidth, type Look, type Pose, shadow, star, towerLayers } from "./art.ts"
+import { BASE_SPEED, CHARGE_FULL, type Critter, GOLD, hopping, inPlay, JAM_R, JAM_TICKS, OUT_TICKS, type Piece, PUFF_R, STAR, score, type State, standings, windy } from "../sim/sim.ts"
+import { colorsOf, drawCritter, drawTopper, JellySprites, layerWidth, type Look, type Pose, restPose, shadow, star } from "./art.ts"
 import { Crowd } from "./crowd.ts"
 import type { Fx } from "./fx.ts"
 import { drawFloor, type Floor, makeFloor, outline } from "./scenery.ts"
+import { words } from "./lines.ts"
+import type { Box } from "./place.ts"
+import { layerHeights, type Tall, tallFor, towerLayers } from "./tall.ts"
 import { ellipseAt } from "./theme.ts"
 import { project, TILT, toAxes, type View } from "./view.ts"
 
@@ -34,6 +37,9 @@ type Vis = {
   /** A big jelly just set from ten, or cracked back into ten (counts down). */
   set: number
   tens: number
+  /** How far off the floor it is in a winner's hop, on screen, and the most it will be. */
+  hop: number
+  leap: number
   /** Where the tower's top and its number were drawn this frame. */
   topX: number
   topY: number
@@ -63,6 +69,8 @@ export type Scene = {
   readonly calm: boolean
   /** The zoom the floor is painted at (the camera's closest). */
   readonly floorScale: number
+  /** The bonk button's box, which no name may go under. */
+  readonly button: Box | null
   /** Fewer fans and no night glow on a slow device. */
   readonly lean: boolean
 }
@@ -79,6 +87,14 @@ export class Renderer {
   private dents: { x: number; y: number; t: number }[] = []
   private fx: Fx | null = null
   ratio = 1
+  /** From the bell on: who has the round, and when it rang (`Scene.time`). */
+  over: { readonly winners: ReadonlySet<number>; readonly at: number } | null = null
+  /** The numbers no call may cover, as last drawn, crowns and all, in CSS pixels: the child's own, and after the bell the winners'. */
+  badges: Box[] = []
+  /** This frame's height for a score: one for every tower in it. */
+  private tall: Tall = () => 0
+  /** Where the child's "You" is in the count-in. */
+  label: Box | null = null
 
   reset(): void {
     this.vis = []
@@ -173,8 +189,9 @@ export class Renderer {
   draw(g: CanvasRenderingContext2D, scene: Scene, fx: Fx): void {
     const { state, view, arena } = scene
     this.fx = fx
+    this.tall = tallFor(view.scale, view.height - scene.ceiling)
     while (this.vis.length < state.cs.length)
-      this.vis.push({ step: 0, wob: 0, squash: 0, oof: 0, proud: 0, blink: 2 + this.vis.length * 0.7, pop: 0, lastN: 0, bend: 0, bendV: 0, kx: 0, kt: 0, hold: 0, set: 0, tens: 0, topX: 0, topY: 0, topZ: 1, badgeX: 0, badgeY: 0 })
+      this.vis.push({ step: 0, wob: 0, squash: 0, oof: 0, proud: 0, blink: 2 + this.vis.length * 0.7, pop: 0, lastN: 0, bend: 0, bendV: 0, kx: 0, kt: 0, hold: 0, set: 0, tens: 0, hop: 0, leap: 0, topX: 0, topY: 0, topZ: 1, badgeX: 0, badgeY: 0 })
     for (const c of state.cs) this.animate(c, scene)
     if (!this.crowd || this.crowd.arena !== arena) this.crowd = new Crowd(arena, !scene.lean)
     const crowd = this.crowd
@@ -198,11 +215,13 @@ export class Renderer {
     for (const [i, o] of arena.obstacles.entries()) items.push({ depth: depth(o.x, o.y), draw: () => this.obstacle(g, scene, o, this.bumped.get(i) ?? 0) })
     for (const p of state.ps) if (p.wash === 0) items.push({ depth: depth(p.x, p.y), draw: () => this.piece(g, scene, p) })
     for (const c of state.cs) if (inPlay(c)) items.push({ depth: depth(c.x, c.y) + 0.01, draw: () => this.critter(g, scene, c) })
+    for (const c of state.cs) if (c.gone && c.ghost && state.tick - c.goneAt >= OUT_TICKS) items.push({ depth: depth(c.x, c.y) + 2, draw: () => this.bubble(g, scene, c) })
     for (const f of this.fallers) items.push({ depth: depth(f.x + f.nx * 2, f.y + f.ny * 2), draw: () => this.faller(g, scene, f) })
     crowd.items(view, scene.time, scene.calm, (d, draw) => items.push({ depth: d, draw }))
     items.sort((a, b) => a.depth - b.depth)
     for (const it of items) it.draw()
 
+    this.showThrough(g, scene)
     if (arena.spoon > 0) this.spoon(g, view, state, arena)
     crowd.air(view, scene.time, scene.calm)
     this.starBeam(g, scene)
@@ -212,9 +231,10 @@ export class Renderer {
       crowd.darkness(view, lights, scene.time, scene.calm, this.ratio)
     }
     this.drawFlyers(g, scene)
+    // The faces at the edge go under the names and numbers: a number is never covered.
+    if (scene.hasChild) this.pointers(g, scene, leader?.id ?? -1)
     this.overheads(g, scene)
     fx.drawAir(g, view)
-    if (scene.hasChild) this.pointers(g, scene, leader?.id ?? -1)
   }
 
   /** How high a critter's tower stood last frame, in metres: where to put a word over it. */
@@ -240,7 +260,7 @@ export class Renderer {
     const v = this.vis[c.id] as Vis
     const dt = scene.dt
     const speed = Math.hypot(c.vx, c.vy)
-    v.step += speed * dt * 2.6
+    if (!this.over) v.step += speed * dt * 2.6
     v.wob = Math.max(0, v.wob - dt * 1.6)
     v.squash = Math.max(0, v.squash - dt * 1.8)
     v.oof = Math.max(0, v.oof - dt)
@@ -546,6 +566,64 @@ export class Renderer {
     g.fill()
   }
 
+  /** In a crowd, the child's critter shows faintly through whoever stands in front of it: it is never lost. */
+  private showThrough(g: CanvasRenderingContext2D, scene: Scene): void {
+    const { state, view } = scene
+    const me = scene.hasChild ? state.cs[scene.child] : undefined
+    if (!me || !inPlay(me)) return
+    const [mx, my] = project(view, me.x, me.y)
+    const r = me.r * view.scale
+    const hidden = state.cs.some((c) => {
+      if (c === me || !inPlay(c)) return false
+      const [px, py] = project(view, c.x, c.y)
+      const tall = (2.4 * c.r + c.stack.length * 0.12) * view.scale
+      return py > my && Math.abs(px - mx) < r + c.r * view.scale * 0.6 && py - tall < my - r * 0.4
+    })
+    if (!hidden) return
+    g.save()
+    g.globalAlpha = 0.5
+    const look = scene.looks[me.id] as Look
+    drawCritter(g, look, { ...restPose(scene.time), mood: me.dizzy > 0 ? "dizzy" : me.charge > 0 ? "fierce" : "happy", face: toAxes(view.turned, me.fx, me.fy)[0], charge: Math.min(1, me.charge / CHARGE_FULL) }, mx, my, r)
+    g.restore()
+  }
+
+  /** The child, out of Splash Out: afloat in a bubble, swelling as it draws breath. */
+  private bubble(g: CanvasRenderingContext2D, scene: Scene, c: Critter): void {
+    const { view, time } = scene
+    const s = view.scale
+    const bob = scene.calm ? 0 : Math.sin(time * 2.4) * 0.12
+    const [px, py] = project(view, c.x, c.y, 1.3 + bob)
+    const [sx, sy] = project(view, c.x, c.y)
+    const t = Math.min(1, c.charge / CHARGE_FULL)
+    const r = c.r * s
+    shadow(g, sx, sy, r * 0.9, 0.16)
+    g.save()
+    g.globalAlpha = 0.85
+    drawCritter(g, scene.looks[c.id] as Look, { ...restPose(time), mood: c.cool > 25 ? "proud" : "happy", squash: -t * 0.12, lookX: toAxes(view.turned, c.vx, c.vy)[0] / 6 }, px, py + r * 0.8, r * 0.8, false)
+    g.restore()
+    const rr = r * (1.35 + t * 0.3)
+    g.fillStyle = "rgba(200,238,255,0.22)"
+    ellipseAt(g, px, py, rr, rr * (scene.calm ? 1 : 1 + Math.sin(time * 5) * 0.03))
+    g.fill()
+    g.strokeStyle = "rgba(255,255,255,0.95)"
+    g.lineWidth = Math.max(2.5, s * 0.07)
+    g.stroke()
+    g.strokeStyle = "rgba(60,120,180,0.55)"
+    g.lineWidth = Math.max(1, s * 0.025)
+    ellipseAt(g, px, py, rr * 1.05, rr * 1.05)
+    g.stroke()
+    g.fillStyle = "rgba(255,255,255,0.8)"
+    ellipseAt(g, px - rr * 0.42, py - rr * 0.48, rr * 0.2, rr * 0.11, -0.7)
+    g.fill()
+    if (t > 0.15) {
+      // How far the puff will reach.
+      g.strokeStyle = `rgba(216,243,255,${0.4 + 0.5 * t})`
+      g.lineWidth = Math.max(2, s * 0.08)
+      ellipseAt(g, sx, sy, PUFF_R * s * t, PUFF_R * s * t * TILT)
+      g.stroke()
+    }
+  }
+
   // ─── Things that stand ─────────────────────────────────────────────────────
 
   private obstacle(g: CanvasRenderingContext2D, scene: Scene, o: Arena["obstacles"][number], bumped: number): void {
@@ -719,10 +797,17 @@ export class Renderer {
     const { view, state } = scene
     const v = this.vis[c.id] as Vis
     const s = view.scale
-    const [px, py] = project(view, c.x, c.y)
+    const [px, floor] = project(view, c.x, c.y)
     const pop = v.pop > 0 ? 1 - Math.sin((v.pop / 0.35) * Math.PI) * 0.3 : 1
     const r = c.r * s * pop
-    shadow(g, px, py, r * 1.1, 0.3)
+    shadow(g, px, floor, r * 1.1, 0.3)
+    // After the bell the winners hop and the rest sit, whoever they are.
+    const over = this.over
+    const won = over?.winners.has(c.id) ?? false
+    const since = over ? scene.time - over.at : 0
+    v.leap = won && !scene.calm ? r * 0.75 : 0
+    v.hop = Math.abs(Math.sin(since * 6.5)) * v.leap
+    const py = floor - v.hop
     const look = scene.looks[c.id] as Look
     const intent = scene.intents[c.id]
     const [fa, fb] = toAxes(view.turned, c.fx, c.fy)
@@ -739,10 +824,10 @@ export class Renderer {
     }
     const angry = c.boss && state.angry
     const mood: Pose["mood"] =
-      c.dizzy > 0 ? "dizzy" : v.oof > 0 ? "oof" : angry || c.charge > 0 || c.dash > 0 ? "fierce" : intent?.kind === "flee" ? "scared" : v.proud > 0 ? "proud" : intent?.kind === "hunt" ? "fierce" : "happy"
-    const speed = Math.hypot(c.vx, c.vy)
+      over ? (won ? "proud" : "happy") : c.dizzy > 0 ? "dizzy" : v.oof > 0 ? "oof" : angry || c.charge > 0 || c.dash > 0 ? "fierce" : intent?.kind === "flee" ? "scared" : v.proud > 0 ? "proud" : intent?.kind === "hunt" ? "fierce" : "happy"
+    const speed = over ? 0 : Math.hypot(c.vx, c.vy)
     const pose: Pose = {
-      squash: v.squash - (c.dash > 0 ? 0.12 : 0),
+      squash: v.squash - (c.dash > 0 ? 0.12 : 0) + (over && !won ? 0.3 * Math.min(1, since * 5) : 0),
       face: Math.max(-1, Math.min(1, fa)),
       lookX,
       lookY,
@@ -817,7 +902,7 @@ export class Renderer {
       g.fill()
       g.globalAlpha = 1
     }
-    if (c.dizzy > 0) {
+    if (c.dizzy > 0 && !over) {
       g.fillStyle = "#ffe14a"
       for (let i = 0; i < 3; i++) {
         const a = scene.time * 7 + (i * Math.PI * 2) / 3
@@ -830,36 +915,30 @@ export class Renderer {
   /**
    * The tower: big jellies set from tens at the bottom, small ones on top,
    * bending with the lean, whipping after a knock, jiggling after a grab.
-   * Never taller than the room above it: a tower that would leave the screen
-   * is pressed down to fit (its number says how tall it really is).
+   * How high it stands is its score's alone (tall.ts), the same for all: none
+   * is ever pressed to fit, or a taller one could stand lower.
    */
   private tower(g: CanvasRenderingContext2D, scene: Scene, c: Critter, v: Vis, x: number, y: number, r: number, sx: number, sy: number, knock: number): void {
     const s = scene.view.scale
-    const all = towerLayers(c.stack)
-    // Jellies still flying over to this tower are not on it yet.
-    const cut = c.stack.length - v.hold
-    const layers: Layer[] = all.filter((l) => l.from < cut)
+    // As high as its score from the tick it changes: jellies still flying over are counted, and only land on it.
+    const layers = towerLayers(c.stack, GOLD)
     const w = Math.max(10, r * 1.45)
-    const heights = layers.map((l, j) => layerHeight(j, s, l.tier))
-    let total = heights.reduce((a, b) => a + b, 0)
-    // Room above the tray, below the HUD, for the tower and its number (and the leader's crown).
+    const heights = layerHeights(layers, this.tall)
+    const total = heights.reduce((a, b) => a + b, 0)
     const size = Math.max(11, Math.min(20, s * 0.42))
-    const room = sy + y - (scene.ceiling + size * 3.2)
-    const fit = total > room && room > 0 ? Math.max(0.25, room / total) : 1
-    total *= fit
     const [la] = toAxes(scene.view.turned, c.lx, c.ly)
     const bend = Math.max(-1.5, Math.min(1.5, la * 1.5 + v.bend * 0.12))
     let h = 0
     let topX = x
     for (let j = 0; j < layers.length; j++) {
-      const l = layers[j] as Layer
+      const l = layers[j] as (typeof layers)[number]
       const t = total > 0 ? h / total : 0
       const off = bend * total * t * t
       const jig = scene.calm ? 0 : v.wob * Math.sin(scene.time * 17 - j * 0.55) * 0.12
       // The newest big one pops as it sets.
       const set = l.tier > 0 && j === layers.findLastIndex((q) => q.tier > 0) && v.set > 0 ? 1 + Math.sin((v.set / 0.45) * Math.PI) * 0.18 : 1
-      this.sprites.draw(g, l.k, x + off, y - h + 2, layerWidth(l.tier, w) * set, this.ratio, 1 + jig, (1 - jig * 0.6) * fit * set, l.tier)
-      h += (heights[j] as number) * fit
+      this.sprites.layer(g, l.k, x + off, y - h + 1, w, layerWidth(l.tier, w), heights[j] as number, this.ratio, (1 + jig) * set, 1 - jig * 0.6, l.tier)
+      h += heights[j] as number
       topX = x + bend * total * (h / Math.max(1, total)) ** 2
     }
     const look = scene.looks[c.id] as Look
@@ -946,10 +1025,10 @@ export class Renderer {
           fx.burst("drop", ex, ey, 0.2, 30, ["#bfe6ff", "#ffffff", "#5fb6ff"], 4.5, 7.5)
           fx.ring(ex, ey, 0.4, 5, "#ffffff", 0.7, 3)
           fx.ring(ex, ey, 0.2, 3, "#bfe6ff", 1, 2)
-          fx.word("SPLASH!", ex, ey, 1.8, "#ffffff", true, 1.1)
+          fx.word(words.draw("splash"), ex, ey, 1.8, "#ffffff", true, 1.1)
         } else {
           fx.burst("dust", ex, ey, -0.5, 16, ["#ffffff", "#e6eeff"], 3, 1)
-          fx.word("WHOOSH!", ex, ey, 1.2, "#ffffff", true, 1)
+          fx.word(words.draw("fall"), ex, ey, 1.2, "#ffffff", true, 1)
         }
       }
       this.crowd?.react(ex, ey, 1, 10)
@@ -1060,6 +1139,8 @@ export class Renderer {
     const lead = top && score(top) > 0 && state.cs.filter((c) => score(c) === score(top)).length === 1 ? top.id : -1
     g.textAlign = "center"
     g.textBaseline = "middle"
+    this.badges = []
+    this.label = null
     for (const c of state.cs) {
       if (!inPlay(c)) continue
       const [px, py] = project(view, c.x, c.y)
@@ -1067,11 +1148,11 @@ export class Renderer {
       const v = this.vis[c.id] as Vis
       const n = score(c)
       const mine = c.id === scene.child && scene.hasChild
-      const leading = c.id === lead
+      const leading = this.over ? this.over.winners.has(c.id) : c.id === lead
       const size = Math.max(11, Math.min(20, s * 0.42)) * (mine ? 1.15 : 1) * (leading ? 1.12 : 1)
       const bx = v.badgeX
       const by = v.badgeY
-      if (n > 0 || mine) {
+      if (n > 0 || mine || leading) {
         const text = String(n)
         g.font = `900 ${size}px system-ui, sans-serif`
         const tw = g.measureText(text).width + size * 0.8
@@ -1085,25 +1166,14 @@ export class Renderer {
         g.fillStyle = "#2a1f3d"
         g.fillText(text, bx, by + 1)
         if (leading) {
-          // The crown floats over the leader.
-          const cy = by - size * 1.35 + (scene.calm ? 0 : Math.sin(scene.time * 4) * 2)
-          const cw = size * 1.6
-          g.fillStyle = "#ffd22e"
-          g.beginPath()
-          g.moveTo(bx - cw / 2, cy + cw * 0.25)
-          g.lineTo(bx - cw / 2, cy - cw * 0.15)
-          g.lineTo(bx - cw / 4, cy + cw * 0.05)
-          g.lineTo(bx, cy - cw * 0.3)
-          g.lineTo(bx + cw / 4, cy + cw * 0.05)
-          g.lineTo(bx + cw / 2, cy - cw * 0.15)
-          g.lineTo(bx + cw / 2, cy + cw * 0.25)
-          g.closePath()
-          g.fill()
-          g.strokeStyle = "#a87800"
-          g.lineWidth = 1.5
-          g.stroke()
+          // The crown floats over the leader; after the bell it is the winner's, and grows.
+          const cw = size * (this.over ? 2.3 : 1.6)
+          const cy = by - size * (this.over ? 1.55 : 1.35) + (scene.calm ? 0 : Math.sin(scene.time * 4) * 2)
+          this.crown(g, bx, cy, cw)
         }
+        if (mine || (this.over && leading)) this.badges.push({ left: bx - tw / 2 - 2, right: bx + tw / 2 + 2, top: by - size * (leading ? (this.over ? 2.4 : 1.95) : 0.8) - 2 + v.hop - v.leap, bottom: by + size * 0.8 + v.hop })
       }
+      if (this.over) continue
       // A bot that has just picked its target says so.
       const intent = scene.intents[c.id]
       if (intent?.fresh && intent.kind === "hunt" && !scene.calm) {
@@ -1117,7 +1187,8 @@ export class Renderer {
         g.font = `900 ${size2}px system-ui, sans-serif`
         g.fillText("!", ex, ey + 1)
       }
-      if (scene.names && c.cast !== "you") {
+      // One under the strip or out of view is named by its face at the edge (`pointers`), not twice.
+      if (scene.names && c.cast !== "you" && py > scene.ceiling) {
         const name = RIVALS[c.cast as keyof typeof RIVALS]?.name ?? ""
         const size3 = Math.max(12, Math.min(17, s * 0.42))
         g.font = `800 ${size3}px system-ui, sans-serif`
@@ -1135,26 +1206,57 @@ export class Renderer {
         g.font = `900 ${size3}px system-ui, sans-serif`
         const ny = py + r * 0.55 + size3 * 0.7
         const tw = g.measureText("You").width + size3
+        const b = scene.button
+        const under = b !== null && px + tw / 2 + 4 > b.left && px - tw / 2 < b.right && ny + size3 > b.top
+        const nx = under ? b.left - tw / 2 - 4 : px
+        this.label = { left: nx - tw / 2, right: nx + tw / 2, top: ny - size3 * 0.65, bottom: ny + size3 * 0.65 }
         g.fillStyle = "#ffd22e"
         g.beginPath()
-        g.roundRect(px - tw / 2, ny - size3 * 0.65, tw, size3 * 1.3, size3 * 0.65)
+        g.roundRect(nx - tw / 2, ny - size3 * 0.65, tw, size3 * 1.3, size3 * 0.65)
         g.fill()
         g.fillStyle = "#3a2600"
-        g.fillText("You", px, ny + 1)
+        g.fillText("You", nx, ny + 1)
       }
     }
+  }
+
+  private crown(g: CanvasRenderingContext2D, bx: number, cy: number, cw: number): void {
+    g.fillStyle = "#ffd22e"
+    g.beginPath()
+    g.moveTo(bx - cw / 2, cy + cw * 0.25)
+    g.lineTo(bx - cw / 2, cy - cw * 0.15)
+    g.lineTo(bx - cw / 4, cy + cw * 0.05)
+    g.lineTo(bx, cy - cw * 0.3)
+    g.lineTo(bx + cw / 4, cy + cw * 0.05)
+    g.lineTo(bx + cw / 2, cy - cw * 0.15)
+    g.lineTo(bx + cw / 2, cy + cw * 0.25)
+    g.closePath()
+    g.fill()
+    g.strokeStyle = "#a87800"
+    g.lineWidth = 1.5
+    g.stroke()
   }
 
   /** Faces at the screen's edge for critters out of view, pointing the way; the leader's wears its crown. */
   private pointers(g: CanvasRenderingContext2D, scene: Scene, lead: number): void {
     const { state, view } = scene
     const pad = 24
+    const put: [number, number][] = []
     for (const c of state.cs) {
       if (!inPlay(c) || c.id === scene.child) continue
       const [px, py] = project(view, c.x, c.y, 0.6)
-      if (px > 0 && px < view.width && py > scene.ceiling && py < view.height) continue
-      const x = Math.max(pad, Math.min(view.width - pad, px))
-      const y = Math.max(scene.ceiling + pad + 6, Math.min(view.height - pad, py))
+      // Its feet in view (its name and number with them): no need to point at it.
+      const feet = project(view, c.x, c.y)[1]
+      if (px > 0 && px < view.width && feet > scene.ceiling && py < view.height) continue
+      let x = Math.max(pad, Math.min(view.width - pad, px))
+      let y = Math.max(scene.ceiling + pad + 6, Math.min(view.height - pad, py))
+      // Two the same way stand side by side, along the edge they are on.
+      const side = x <= pad || x >= view.width - pad
+      for (let tries = 0; tries < 6 && put.some(([qx, qy]) => Math.hypot(qx - x, qy - y) < 29); tries++) {
+        if (side) y = y > view.height / 2 ? y - 15 : y + 15
+        else x = x > view.width / 2 ? x - 15 : x + 15
+      }
+      put.push([x, y])
       const ang = Math.atan2(py - y, px - x)
       const col = colorsOf(scene.looks[c.id] as Look)
       const r = 13
@@ -1180,6 +1282,21 @@ export class Renderer {
         g.fillStyle = "#ffd22e"
         star(g, x, y - r - 3, 7, 3.5, 5)
         g.fill()
+      }
+      if (scene.names && c.cast !== "you") {
+        // The count-in is where names are told: one out of view has it by its face.
+        const name = RIVALS[c.cast].name
+        g.font = "800 12px system-ui, sans-serif"
+        g.textAlign = "center"
+        g.textBaseline = "middle"
+        const tw = g.measureText(name).width + 12
+        const nx = Math.max(tw / 2 + 4, Math.min(view.width - tw / 2 - 4, x))
+        g.fillStyle = "rgba(30,20,50,0.75)"
+        g.beginPath()
+        g.roundRect(nx - tw / 2, y + r + 4, tw, 16, 8)
+        g.fill()
+        g.fillStyle = "#ffffff"
+        g.fillText(name, nx, y + r + 12.5)
       }
     }
   }

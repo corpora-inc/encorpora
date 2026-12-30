@@ -159,3 +159,21 @@ test("nothing is solid to a ghost", () => {
   const near = nearOf([ob("wall", 1, 5)])
   while (r.z < 10) assert.equal(step(r, near, TICK, V0, true).crash, null)
 })
+
+test("a jump pressed a moment after running off a roof still takes, and later does not", () => {
+  const r = newRunner(0)
+  r.y = 1.65
+  const none = () => [] as const
+  step(r, none, TICK, 12)
+  assert.equal(r.grounded, false, "it ran off")
+  for (let i = 0; i < 9; i++) step(r, none, TICK, 12)
+  assert.equal(act({ ...r }, "jump", 12), true)
+  for (let i = 0; i < 10; i++) step(r, none, TICK, 12)
+  assert.equal(act({ ...r }, "jump", 12), false)
+})
+
+test("ease: a gentler start and a slower climb, and the same top", () => {
+  assert.ok(speedAt(0, 1) < speedAt(0))
+  assert.ok(speedAt(1000, 1) < speedAt(1000, 0.5) && speedAt(1000, 0.5) < speedAt(1000))
+  assert.ok(speedAt(40_000, 1) > 23)
+})

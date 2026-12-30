@@ -25,6 +25,7 @@ import {
 import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
+import { testBothStarts, turnStarts } from "./helpers/rewards-start.js";
 
 /* The time bank (docs/rewards.md): off by default, a class's teacher or a
    family's parent turns it on, a right answer adds seconds once, the server
@@ -32,14 +33,18 @@ import { ApiError, PostgresRepository } from "../src/server/repository.js";
    and atomic under the learner's lock, and every row names the values that
    wrote it. Every name here is made up. */
 
+/** Off until turned on, whatever the product's start is
+ * (rewards/settings.ts): tests/rewards-own.integration.ts holds the starts. */
+const rewardsStart = { own: false, family: false, school: false };
+
 // Games the server meters, for these tests: no real game is needed.
 listMeteredGame("test-sums", "math");
 listMeteredGame("test-balloons", "fun");
 
-test(
+testBothStarts(
   "rewards: the time bank, its meter, controls and privacy",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
-  async (t) => {
+  async (t, starts) => {
     const url = process.env.AMP_TEST_DATABASE_URL!;
     const schema = `amp_rewards_${randomUUID().replaceAll("-", "")}`;
     const admin = new Pool({ connectionString: url, max: 1 });
@@ -47,6 +52,7 @@ test(
     scoped.searchParams.set("options", `-c search_path=${schema}`);
     await admin.query(`CREATE SCHEMA ${schema}`);
     await migrate(scoped.href);
+    await turnStarts(admin, starts, schema);
     const authenticate = refuseStudentTokens(async (request) => {
       const header = request.headers.authorization;
       if (header?.startsWith("Bearer amp|")) return header.slice(7);
@@ -70,14 +76,25 @@ test(
     const servers: { close(): Promise<void> }[] = [];
     const server = async (rewards: RewardsAvailability | undefined) => {
       const learning = new PostgresRepository(scoped.href, {
-        ...(rewards ? { rewards } : {}),
+        ...(rewards ? { rewards, rewardsStart } : {}),
+      });
+      /** The queries this server has asked, counted. */
+      const asked = { queries: 0 };
+      learning.pool.on("connect", (client: PoolClient) => {
+        const query = client.query.bind(client) as (
+          ...args: unknown[]
+        ) => unknown;
+        client.query = ((...args: unknown[]) => {
+          asked.queries++;
+          return query(...args);
+        }) as typeof client.query;
       });
       const app = buildApp({ repository: learning, authenticate });
       const services: SchoolServices = {
         secret,
         origin,
         mail,
-        ...(rewards ? { rewards } : {}),
+        ...(rewards ? { rewards, rewardsStart } : {}),
       };
       await registerFamilyRoutes(app, {
         pool: learning.pool,
@@ -93,7 +110,7 @@ test(
         pool: learning.pool,
         authenticate,
         signer,
-        ...(rewards ? { rewards } : {}),
+        ...(rewards ? { rewards, rewardsStart } : {}),
       });
       await app.ready();
       servers.push({
@@ -102,7 +119,7 @@ test(
           await learning.close();
         },
       });
-      return { app, learning, services };
+      return { app, learning, services, asked };
     };
     const secret = randomUUID();
     const origin = "https://amp.example.test";
@@ -307,7 +324,7 @@ test(
     const sessionPath = (learnerId: string) => `${rewards(learnerId)}/session`;
     /** Each tab counts its check-ins; one count serves every tab here. */
     let said = 0;
-    const start = (
+    const open = (
       learnerId: string,
       credential: string,
       activity?: string,
@@ -332,6 +349,18 @@ test(
         tab,
         seq,
       });
+    /** The market opened and on screen: its page checks in as it mounts. */
+    const start = async (
+      learnerId: string,
+      credential: string,
+      activity?: string,
+      tab?: string,
+    ) => {
+      const opened = await open(learnerId, credential, activity, tab);
+      if (opened.statusCode === 200 && opened.json().session)
+        await checkIn(learnerId, credential, activity ?? "hub", true, tab);
+      return opened;
+    };
     const save = (learnerId: string, credential: string) =>
       post(`${sessionPath(learnerId)}/end`, credential);
     /** The server's clock moves on `seconds`: every time the learner's
@@ -406,6 +435,27 @@ test(
       return made;
     };
 
+    await t.test(
+      "any answer is practice in the report: a wrong one, too quick to make a minute",
+      async () => {
+        const { parent, learnerId, classId } = await onFamily(
+          "Quick Fixture",
+          "Quinn",
+        );
+        const read = async () =>
+          (await get(`${settings(classId)}/students?${recent}`, parent)).json()
+            .students[0];
+        assert.equal((await read()).practiceMinutes, 0);
+        await answer(parent, learnerId, { correct: false });
+        const row = await read();
+        assert.equal(row.earnedSeconds, 0);
+        assert.equal(row.practiceMinutes, 0.1);
+        // The share of time playing is of measured time, as it always was:
+        // the least practice said above is in no share. None measured yet.
+        assert.equal(row.rewardShare, null);
+      },
+    );
+
     const maya = await family("Marisol Fixture", "Maya");
     const kai = await family("Kofi Fixture", "Kai");
 
@@ -457,6 +507,60 @@ test(
             ]),
           [["Maya", false]],
         );
+      },
+    );
+
+    await t.test(
+      "AMP_REWARDS=all costs a learner with rewards off no query in practice",
+      async () => {
+        const unset = await server(undefined);
+        const all = await server("all");
+        /** The queries a request makes, the pool's own setup aside. */
+        const counted = async (
+          via: typeof all,
+          run: () => Promise<unknown>,
+        ) => {
+          await run();
+          const before = via.asked.queries;
+          await run();
+          return via.asked.queries - before;
+        };
+        const read = (via: typeof all) =>
+          counted(via, async () => {
+            const response = await get(
+              `/api/v1/learners/${maya.learnerId}/practice-state`,
+              maya.parent,
+              via.app,
+            );
+            assert.equal(response.statusCode, 200, response.body);
+            assert.equal("rewards" in response.json(), false, response.body);
+          });
+        const without = await read(unset);
+        assert.ok(without > 0);
+        assert.equal(await read(all), without, "the practice-state read");
+        const right = async (via: typeof all) => {
+          const problems = [
+            await serve(maya.parent, maya.learnerId),
+            await serve(maya.parent, maya.learnerId),
+          ];
+          return counted(via, async () => {
+            const problem = problems.shift()!;
+            const response = await post(
+              `/api/v1/learners/${maya.learnerId}/attempts`,
+              maya.parent,
+              {
+                problemId: problem.public.id,
+                requestId: randomUUID(),
+                response: problem.answer,
+              },
+              via.app,
+            );
+            assert.equal(response.statusCode, 200, response.body);
+          });
+        };
+        // The learner's first answers write what later ones only read.
+        await right(unset);
+        assert.equal(await right(all), await right(unset), "an answer");
       },
     );
 
@@ -1070,6 +1174,117 @@ test(
           (await sessions(fay.learnerId)).at(-1)!.end_reason,
           "midnight",
         );
+      },
+    );
+
+    await t.test(
+      "a visit begun and never checked in spends nothing, begun anew or gone on with",
+      async () => {
+        const una = await onFamily("Ugo Fixture", "Una");
+        await seed(una.learnerId, 1000);
+        const balance = async () =>
+          (await state(una.learnerId, una.parent)).balance as number;
+        const begin = (activity?: string, tab?: string) =>
+          open(una.learnerId, una.parent, activity, tab);
+        // Begun, and left before the market was on screen: no page ever said
+        // the learner was there.
+        for (const activity of ["hub", "game:test-sums"]) {
+          const begun = await begin(activity);
+          assert.equal(begun.statusCode, 200, begun.body);
+          // The page that opens counts from its first frame, as before.
+          assert.equal(begun.json().session.active, true);
+          assert.equal(begun.json().session.activity, activity);
+          await ago(una.learnerId, 600);
+          assert.equal(await balance(), 1000, activity);
+          assert.deepEqual((await sessions(una.learnerId)).at(-1), {
+            end_reason: "lapsed",
+            charged: 0,
+            day: (await sessions(una.learnerId)).at(-1)!.day,
+            // Nobody was ever in the game.
+            activity: "hub",
+            ledger: null,
+          });
+        }
+        // Gone on with, by the tab that left it and by a page that never
+        // said another word: only the time it was there is spent.
+        assert.equal((await begin("hub")).statusCode, 200);
+        await checkIn(una.learnerId, una.parent, "hub");
+        await ago(una.learnerId, 40);
+        await checkIn(una.learnerId, una.parent, "hub", false);
+        for (const tab of ["tab-a", "tab-b"]) {
+          await ago(una.learnerId, 60);
+          const again = await begin("hub", tab);
+          assert.equal(again.statusCode, 200, again.body);
+          assert.equal(again.json().session.active, true);
+        }
+        await ago(una.learnerId, 600);
+        assert.equal(await balance(), 990);
+        // A page that is there keeps paying through a second start of its own.
+        assert.equal((await begin("hub")).statusCode, 200);
+        await checkIn(una.learnerId, una.parent, "hub");
+        assert.equal((await begin("hub")).statusCode, 200);
+        await ago(una.learnerId, 40);
+        await checkIn(una.learnerId, una.parent, "hub", false);
+        await ago(una.learnerId, 600);
+        assert.equal(await balance(), 980);
+      },
+    );
+
+    await t.test(
+      "a game opened and never on screen takes neither the bank nor the day's away time, however much of that is left",
+      async () => {
+        const ida = await onFamily("Igor Fixture", "Ida");
+        await seed(ida.learnerId, 1500);
+        const game = "game:test-sums";
+        const balance = async () =>
+          (await state(ida.learnerId, ida.parent)).balance as number;
+        const away = async () =>
+          (
+            await db.query(
+              "SELECT COALESCE(sum(away_seconds),0)::int AS away FROM amp_reward_sessions WHERE learner_id=$1",
+              [ida.learnerId],
+            )
+          ).rows[0].away as number;
+        const begin = () => open(ida.learnerId, ida.parent, game);
+        const never = async (what: string) => {
+          const [bank, used] = [await balance(), await away()];
+          assert.equal((await begin()).statusCode, 200);
+          await ago(ida.learnerId, 600);
+          assert.equal(await balance(), bank, `${what}: the bank`);
+          assert.equal(await away(), used, `${what}: the away time`);
+        };
+        await never("a fresh day");
+        // Ordinary pauses, each past a word that the child is there, until
+        // the day's free away time (600 s) is gone.
+        assert.equal(
+          (await start(ida.learnerId, ida.parent, game)).statusCode,
+          200,
+        );
+        for (let pause = 0; pause < 7; pause++) {
+          await checkIn(ida.learnerId, ida.parent, game, false);
+          await ago(ida.learnerId, 100);
+          await checkIn(ida.learnerId, ida.parent, game);
+        }
+        assert.equal(await away(), 600);
+        // The game's screen goes; its visit lapses. Then "Open the market",
+        // and gone before the answer.
+        await checkIn(ida.learnerId, ida.parent, "hub", false);
+        await ago(ida.learnerId, 600);
+        await never("no away time left");
+        // Gone on with, while the visit is still open: the same.
+        assert.equal(
+          (await start(ida.learnerId, ida.parent, game)).statusCode,
+          200,
+        );
+        await checkIn(ida.learnerId, ida.parent, "hub", false);
+        await never("gone on with");
+        // On screen, and paused past the free time: play, as before.
+        const bank = await balance();
+        await begin();
+        await checkIn(ida.learnerId, ida.parent, game, false);
+        await ago(ida.learnerId, 40);
+        await checkIn(ida.learnerId, ida.parent, "hub", false);
+        assert.ok((await balance()) < bank, "a paused game past its free time");
       },
     );
 
@@ -1979,6 +2194,33 @@ test(
         client.release();
       }
     };
+    /** Four answers a day for two years, copied from one the learner gave,
+     * and the planner's statistics on them: inside `recording`'s transaction,
+     * so its rollback takes the rows and the column statistics back. A bulk
+     * writer numbers its own answers and skips the rollups (0113). */
+    const yearsOfAnswers = async (
+      client: PoolClient,
+      learnerId: string,
+      attemptId: string,
+    ) => {
+      await client.query("SET LOCAL amp.bulk_answers='deferred'");
+      await client.query(
+        `INSERT INTO amp_instances(id,learner_id,content,created_at)
+         SELECT 'past-'||n||'-'||i.id,i.learner_id,i.content,i.created_at-n*interval '6 hours'
+         FROM amp_attempts a JOIN amp_instances i ON i.id=a.problem_id,generate_series(1,2920) n
+         WHERE a.id=$1 AND a.learner_id=$2`,
+        [attemptId, learnerId],
+      );
+      const { rowCount } = await client.query(
+        `INSERT INTO amp_attempts(id,learner_id,problem_id,request_id,outcome,created_at,evidence_sequence)
+         SELECT 'past-'||n||'-'||id,learner_id,'past-'||n||'-'||problem_id,'past-'||n||'-'||request_id,
+           outcome,created_at-n*interval '6 hours',nextval('amp_attempt_evidence_sequence')
+         FROM amp_attempts,generate_series(1,2920) n WHERE id=$1 AND learner_id=$2`,
+        [attemptId, learnerId],
+      );
+      assert.equal(rowCount, 2920);
+      await client.query("ANALYZE amp_instances,amp_attempts");
+    };
     const afterPractice = (classId: string, answers: number) =>
       db.query(
         "UPDATE amp_reward_class_settings SET market_opens='after-practice',practice_answers=$2 WHERE class_id=$1",
@@ -2011,9 +2253,11 @@ test(
               correct: true,
               source: "app",
             });
-            // A small table: say what the plan is with an index, as a
-            // learner with years of answers gets.
-            await client.query("SET LOCAL enable_seqscan=off");
+            // Plan as for a learner with years of answers. With the test's
+            // few, every index that starts with the learner costs the same,
+            // and the planner's pick changes once autovacuum has analyzed
+            // the table.
+            await yearsOfAnswers(client, ro.learnerId, attempt.id);
             const out: { text: string; plan: unknown }[] = [];
             for (const { text, values } of seen)
               if (text.includes("FROM amp_attempts"))

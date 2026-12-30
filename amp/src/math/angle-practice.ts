@@ -11,7 +11,7 @@ import { centroid, place, type Pt } from "./shape-figures.js";
 import { angle, protractor, scene } from "./scene/author.js";
 import type { Element } from "./scene/spec.js";
 import { pick, random, shuffle, type Rand } from "./shape-practice.js";
-import { chooseAxes, defineAxis } from "./variation/axes.js";
+import { chooseAxes, defineAxis, generatingVersion } from "./variation/axes.js";
 import { classifyPrompt } from "./story-kit/geometry.js";
 
 const definitions: [string, string, string, string, boolean][] = [
@@ -106,14 +106,20 @@ function spreadAngleKind(seed: string): (typeof ANGLE_KINDS)[number] {
   ]!;
 }
 
+/** Types whose drawing changed once: version 1 still reprints as saved. */
+const secondVersion = new Set([
+  "angle-classify",
+  "symmetry-line-count",
+  "symmetry-line-check",
+]);
 export const angleTemplates: readonly TemplateMetadata[] = definitions.map(
   ([id, title, skillId, description, choice]) => ({
     id,
     title,
     skillId,
     description,
-    version: id === "angle-classify" ? 2 : 1,
-    ...(id === "angle-classify" ? { reprintsFrom: 1 } : {}),
+    version: secondVersion.has(id) ? 2 : 1,
+    ...(secondVersion.has(id) ? { reprintsFrom: 1 } : {}),
     gradeBand: "3–5",
     requiredFigureCapability: "scenes-v1",
     ...(choice
@@ -300,11 +306,21 @@ function symmetric(r: Rand): {
     case "scalene":
       return {
         name: "triangle with three different sides",
-        points: [
-          [0, 0],
-          [3, 0],
-          [0.8, 1.9],
-        ],
+        // Sides 4 : 3 : 2, so no two look alike. Version 1 drew two sides
+        // within 3% of each other (3 and 2.91): it read as isosceles, and 1
+        // was a fair answer where 0 was wanted.
+        points:
+          (generatingVersion() ?? 2) >= 2
+            ? [
+                [0, 0],
+                [3.4, 0],
+                [1.17, 1.23],
+              ]
+            : [
+                [0, 0],
+                [3, 0],
+                [0.8, 1.9],
+              ],
         axes: 0,
         axis: 90,
       };
@@ -399,15 +415,38 @@ function mirrors(points: Pt[], c: Pt, t: number) {
  * right end of a level line), so parallel lines' letters sit side by side,
  * unless another letter is already close there. Returns the end and the
  * outward unit direction. */
-function labelEnds(lines: { a: Pt; b: Pt }[]) {
+function labelEnds(lines: { a: Pt; b: Pt }[], spread: boolean) {
+  const apart = (p: Pt, q: Pt) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const isUpper = ({ a, b }: { a: Pt; b: Pt }) =>
+    b[1] - a[1] > 1e-6 || (Math.abs(b[1] - a[1]) <= 1e-6 && b[0] > a[0]);
+  // From version 2 the letters take the ends that keep them farthest apart,
+  // upper ends where that is a tie. Four lines through one shape have their
+  // upper ends side by side, and four letters there could not be matched to
+  // four lines (the answer's letter floated above another line's).
+  let flipped: boolean[] | undefined;
+  if (spread) {
+    let best = -1;
+    for (let mask = 0; mask < 1 << lines.length; mask++) {
+      const ends = lines.map((l, i) =>
+        isUpper(l) !== Boolean(mask & (1 << i)) ? l.b : l.a,
+      );
+      let closest = Infinity;
+      for (let i = 0; i < ends.length; i++)
+        for (let j = i + 1; j < ends.length; j++)
+          closest = Math.min(closest, apart(ends[i]!, ends[j]!));
+      // Masks run from "all upper" on, so a tie keeps more upper ends.
+      if (closest > best + 1e-9) {
+        best = closest;
+        flipped = lines.map((_, i) => Boolean(mask & (1 << i)));
+      }
+    }
+  }
   const chosen: Pt[] = [];
-  return lines.map(({ a, b }) => {
-    const upper =
-      b[1] - a[1] > 1e-6 || (Math.abs(b[1] - a[1]) <= 1e-6 && b[0] > a[0]);
-    let [end, from] = upper ? [b, a] : [a, b];
-    const crowded = (p: Pt) =>
-      chosen.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.35);
-    if (crowded(end)) [end, from] = [from, end];
+  return lines.map((line, index) => {
+    const { a, b } = line;
+    let [end, from] = isUpper(line) ? [b, a] : [a, b];
+    const crowded = (p: Pt) => chosen.some((q) => apart(p, q) < 0.35);
+    if (flipped ? flipped[index] : crowded(end)) [end, from] = [from, end];
     chosen.push(end);
     const len = Math.hypot(end[0] - from[0], end[1] - from[1]);
     return [
@@ -1232,6 +1271,17 @@ export function generateAngleProblem(
       ].slice(0, 4);
       const order = shuffle(r, candidates);
       const labels = ["A", "B", "C", "D"] as const;
+      // From version 2 each line stops short at one end and its letter
+      // stands there, in line with it, the letters as far apart as the ends
+      // allow. Version 1 set every letter past its line's upper end; the
+      // layout then moved them beside the ends, four letters side by side
+      // that could not be matched to four lines.
+      const inLine = (generatingVersion() ?? 2) >= 2;
+      const ends = labelEnds(order, inLine);
+      const back = (end: Pt, out: Pt, by: number): Pt => [
+        end[0] - out[0] * by,
+        end[1] - out[1] * by,
+      ];
       figure = sceneFigure(
         {
           type: "polygon",
@@ -1241,36 +1291,44 @@ export function generateAngleProblem(
           stroke: "ink",
           width: 2.5,
         },
-        ...order.flatMap((l, i) => [
-          {
-            type: "segment" as const,
-            id: `line${labels[i]}`,
-            from: l.a,
-            to: l.b,
-            stroke: "warm" as const,
-            width: 2.5,
-            dash: "dash" as const,
-          },
-        ]),
-        ...labelEnds(order).map(([end, out], i) => ({
+        ...order.flatMap((l, i) => {
+          const [end, out] = ends[i]!;
+          const cut = inLine ? back(end, out, 0.45) : end;
+          return [
+            {
+              type: "segment" as const,
+              id: `line${labels[i]}`,
+              from: inLine && end === l.a ? cut : l.a,
+              to: inLine && end === l.b ? cut : l.b,
+              stroke: "warm" as const,
+              width: 2.5,
+              dash: "dash" as const,
+            },
+          ];
+        }),
+        ...ends.map(([end, out], i) => ({
           type: "text" as const,
           id: `name${labels[i]}`,
-          at: end,
+          at: inLine ? back(end, out, 0.15) : end,
           text: labels[i]!,
           bold: true,
           color: "warm" as const,
           halo: true,
-          // Beyond the end of the line, then to either side of it.
-          place: [
-            [
-              out[0] * 14,
-              -out[1] * 14,
-              -Math.sign(Math.round(out[0] * 2)) as -1 | 0 | 1,
-              Math.sign(Math.round(out[1] * 2)) as -1 | 0 | 1,
-            ],
-            [out[1] * 14, out[0] * 14, 0, 0],
-            [-out[1] * 14, -out[0] * 14, 0, 0],
-          ] as [number, number, -1 | 0 | 1, -1 | 0 | 1][],
+          // In line with its line, where the line stops (version 2: the
+          // one place, so the layout cannot trade it for a smaller figure);
+          // else beyond the end of the line, then to either side of it.
+          place: (inLine
+            ? [[0, 0, 0, 0]]
+            : [
+                [
+                  out[0] * 14,
+                  -out[1] * 14,
+                  -Math.sign(Math.round(out[0] * 2)) as -1 | 0 | 1,
+                  Math.sign(Math.round(out[1] * 2)) as -1 | 0 | 1,
+                ],
+                [out[1] * 14, out[0] * 14, 0, 0],
+                [-out[1] * 14, -out[0] * 14, 0, 0],
+              ]) as [number, number, -1 | 0 | 1, -1 | 0 | 1][],
         })),
       );
       const right = labels[order.findIndex((l) => l.ok)]!;

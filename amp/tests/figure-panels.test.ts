@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { generateProblem } from "../src/math/engine";
 import { panelChoice } from "../src/math/figure-panels";
 import type { PublicProblem } from "../src/math/contracts";
+import { compileScene } from "../src/math/scene/layout";
 
 /** The single choices whose options are the lettered panels of their own
  * figure, so the screen lets the learner tap the panels (FigurePanelChoice).
@@ -23,6 +24,7 @@ const panelTemplates = {
   "find-equal-thirds": "Shape",
   "correct-unit-measure": "Picture",
   "inequality-number-line-choice": "Number line",
+  "shape-positions": "Shape",
 } as const;
 
 test("lettered figure panels are the choices, one to one", () => {
@@ -84,4 +86,22 @@ test("other choices keep their list", () => {
     const p = generateProblem("probability-on-number-line", `panels-${i}`);
     assert.equal(panelChoice(p.public), null);
   }
+});
+
+test("a scene drawn as boxes with letters marks each box for the screen", () => {
+  let found = 0;
+  for (let i = 0; i < 40; i++) {
+    const p = generateProblem("shape-positions", `panels-${i}`).public;
+    const choice = panelChoice(p);
+    if (!choice || p.figure?.kind !== "scene") continue;
+    found++;
+    const frames = compileScene(p.figure.scene, {
+      s: 40,
+      reveal: false,
+    }).flatMap((prim) =>
+      prim.data?.["panel-frame"] ? [String(prim.data["panel-frame"])] : [],
+    );
+    assert.deepEqual(frames, ["A", "B", "C", "D"]);
+  }
+  assert.ok(found > 0);
 });

@@ -53,14 +53,22 @@ test("all reference families are deterministic and independently solve from disp
             expected = Number(settled?.[1]) - 1;
           else if (p.prompt.startsWith("Ana counted")) {
             const labels = /Her labels are ([0-9, ]+)\./.exec(p.prompt);
-            expected = labels?.[1]?.split(",").filter((part) => part.trim()).length ?? NaN;
+            expected =
+              labels?.[1]?.split(",").filter((part) => part.trim()).length ??
+              NaN;
           } else {
             assert.match(p.prompt, /^How many \S+ are shown\?$/);
             expected = 0;
-            for (const element of fig?.kind === "scene" ? fig.scene.elements : []) {
-              if (element.type === "array") expected += element.rows * element.columns;
+            for (const element of fig?.kind === "scene"
+              ? fig.scene.elements
+              : []) {
+              if (element.type === "array")
+                expected += element.rows * element.columns;
               if (element.type === "tenFrame")
-                expected += element.groups.reduce((sum, group) => sum + group.count, 0);
+                expected += element.groups.reduce(
+                  (sum, group) => sum + group.count,
+                  0,
+                );
             }
           }
           break;
@@ -76,7 +84,10 @@ test("all reference families are deterministic and independently solve from disp
             const total = Number(found[2]) + Number(found[3]);
             assert.ok(total <= 20, p.prompt);
             const response = p.response as {
-              blanks: { id: string; options: { id: string; label: string }[] }[];
+              blanks: {
+                id: string;
+                options: { id: string; label: string }[];
+              }[];
             };
             const key = JSON.parse(problem.answer) as Record<string, string>;
             const chosen = (id: string) =>
@@ -111,7 +122,10 @@ test("all reference families are deterministic and independently solve from disp
         case "add-fractions": {
           if (p.prompt.startsWith("Rename over the common denominator")) {
             const response = p.response as {
-              blanks: { id: string; options: { id: string; label: string }[] }[];
+              blanks: {
+                id: string;
+                options: { id: string; label: string }[];
+              }[];
               sentence?: ({ text: string } | { blank: string })[];
             };
             const text = (response.sentence ?? [])
@@ -128,7 +142,9 @@ test("all reference families are deterministic and independently solve from disp
             const renamedA = ((whole * denA + topA) * denominator) / denA;
             const renamedC = (topC * denominator) / denC;
             const difference = text.includes("−");
-            const total = difference ? renamedA - renamedC : renamedA + renamedC;
+            const total = difference
+              ? renamedA - renamedC
+              : renamedA + renamedC;
             const key = JSON.parse(problem.answer) as Record<string, string>;
             const chosen = (id: string) =>
               Number(
@@ -183,10 +199,20 @@ test("all reference families are deterministic and independently solve from disp
           break;
         }
         case "quadratic-vertex": {
-          const [a, h, k] = numbers;
-          expected = k!;
+          // The rule is read as arithmetic and scanned for its extreme output.
+          const source = /f\(x\) = ([^$]+)\$/
+            .exec(p.prompt)![1]!
+            .replace(/(\d)([x(])/g, "$1*$2")
+            .replace(/-(?=[x(])/g, "-1*")
+            .replaceAll("^2", "**2");
+          const f = new Function("x", `return ${source}`) as (
+            x: number,
+          ) => number;
+          const sign = /(minimum|maximum)/.exec(p.prompt)![1] === "minimum";
+          let at = -20;
           for (let x = -20; x <= 20; x++)
-            assert.ok(a! * (x - h!) ** 2 + k! >= expected);
+            if (sign ? f(x) < f(at) : f(x) > f(at)) at = x;
+          expected = p.prompt.includes("at which value") ? at : f(at);
           break;
         }
         case "geometric-sequence": {

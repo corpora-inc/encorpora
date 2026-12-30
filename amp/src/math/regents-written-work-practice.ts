@@ -1,8 +1,10 @@
+import { rateTable } from "./scene/measurement-walkthroughs";
+import { eventRegions } from "./scene/chance-walkthroughs";
 import type { TemplateMetadata } from "./contracts";
 import { chainFamily, decimalText, dispatch, money, pick } from "./chain-kit";
 import { workModeAxisNoOrder } from "./structured-work-kit";
 import { rowsWork, workSurface, type RowSpec } from "./structured-work-rows";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 
 /**
  * Two-credit constructed responses whose rating guides credit the shown
@@ -61,7 +63,8 @@ export const regentsWrittenWorkTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "budget-items-steps",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Show the work: how many items fit a budget or reach a goal",
     skillId: "linear-inequalities",
     gradeBand: "9–12",
@@ -317,6 +320,15 @@ const addition = chainFamily({
     const built = rowsWork(rows, axes.mode, r, "Your work");
     const tail = g.tail ? ` ${g.tail}` : "";
     return workSurface(built, {
+      walkthrough: eventRegions(
+        100,
+        m.a,
+        m.b,
+        m.both,
+        m.ask,
+        [m.group.a, m.group.b],
+        "percent",
+      ),
       prompt: `In a survey of ${g.whole}, ${m.a}% ${g.verb} ${g.a}${tail}, ${m.b}% ${g.verb} ${g.b}${tail}, and ${m.both}% ${g.verb} both. Find the percent who ${g.verb} ${m.ask === "either" ? `${g.a} or ${g.b}` : "neither"}. ${task(axes.mode)}`,
       hint: `The ${m.both}% who ${g.verb} both are counted in the ${m.a}% and again in the ${m.b}%. Add the two percents, then take that overlap away once.`,
       explanation: [
@@ -409,6 +421,13 @@ const rate = chainFamily({
     const built = rowsWork(rows, axes.mode, r, "Your work");
     const table = m.values.map((v, i) => `${year(i)}: ${group(v)}`).join("; ");
     return workSurface(built, {
+      walkthrough: rateTable(
+        year(m.from),
+        year(m.to),
+        m.values[m.from]!,
+        m.values[m.to]!,
+        ["Year", m.place.unit],
+      ),
       prompt: `${m.place.noun} ${m.place.be} recorded every ${m.step} years (${table}). Find the average rate of change of the ${m.place.what} per year between ${year(m.from)} and ${year(m.to)}, rounded to the nearest integer. ${task(axes.mode)}`,
       hint: `The average rate of change is the change in the ${m.place.what} divided by the change in years. Use only the values for ${year(m.from)} and ${year(m.to)}, and subtract the earlier from the later.`,
       explanation: [
@@ -484,11 +503,14 @@ const budget = chainFamily({
     const n = m.goal ? Math.ceil(left / m.cost) : Math.floor(left / m.cost);
     const rel = m.goal ? "\\ge" : "\\le";
     const inequality = `${dollarText(m.fee)}+${dollarText(m.cost)}n${m.goal ? ">=" : "<="}${dollarText(m.limit)}`;
+    // This step sets the problem up; the next one takes the first solving
+    // step, so the label says to stop before it.
+    const form = wordingSince(2) ? ", not simplified yet" : "";
     const rows: RowSpec[] = [
       {
         label: m.goal
-          ? `Inequality for $n$ ${m.item}: the total is at least the goal`
-          : `Inequality for $n$ ${m.item}: the total is at most the budget`,
+          ? `Inequality for $n$ ${m.item}${form}: the total is at least the goal`
+          : `Inequality for $n$ ${m.item}${form}: the total is at most the budget`,
         fields: [
           {
             caption: "Inequality",

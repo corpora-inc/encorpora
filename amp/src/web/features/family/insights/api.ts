@@ -6,6 +6,7 @@ import {
   type InsightAnswer,
   type InsightAsk,
   type InsightPart,
+  type InsightQuestion,
 } from "../../../../ai/insights/contracts";
 import type { AuthSession } from "../../../auth";
 import { request } from "../../../lib/api";
@@ -58,8 +59,19 @@ export async function loadInsights(session: AuthSession, family: string) {
   }
 }
 
+/** A question AMP wrote: the words on the screen, and what is sent for them
+ * (which question, and ids), never the words. */
+export type Prepared = { words: string; ask: Exclude<InsightQuestion, string> };
+/** Typed words, or one AMP wrote. */
+export type Question = string | Prepared;
+export const wordsOf = (question: Question) =>
+  typeof question === "string" ? question : question.words;
+
 export type InsightExchange = {
+  /** As the reader sees it. */
   question: string;
+  /** As it is sent, now or when it is tried again. */
+  ask: InsightQuestion;
   state: "waiting" | "failed" | "done";
   answer: InsightAnswer | null;
   /** What has been written so far, while waiting. */
@@ -86,14 +98,16 @@ export const useInsightThreads = create<Store>()((set) => ({
 export async function askInsight(
   session: AuthSession,
   place: InsightPlace,
-  question: string,
+  asked: Question,
 ) {
+  const question = wordsOf(asked);
+  const ask = typeof asked === "string" ? asked : asked.ask;
   const { id, path } = place;
   const { threads, set } = useInsightThreads.getState();
   const before = threads[id] ?? [];
   // A question tried again takes its own place.
   const kept = before.at(-1)?.state === "failed" ? before.slice(0, -1) : before;
-  set(id, () => [...kept, { question, state: "waiting", answer: null }]);
+  set(id, () => [...kept, { question, ask, state: "waiting", answer: null }]);
   const settle = (exchange: InsightExchange) =>
     set(id, (now) => [...now.slice(0, -1), exchange]);
   try {
@@ -102,15 +116,15 @@ export async function askInsight(
       headers: { Accept: "text/event-stream" },
       read: (response) =>
         readAnswer(response, (part: InsightPart) =>
-          settle({ question, state: "waiting", answer: null, part }),
+          settle({ question, ask, state: "waiting", answer: null, part }),
         ),
       body: {
-        question,
+        question: ask,
         earlier: kept.flatMap((e) =>
           e.answer?.reply
             ? [
                 {
-                  question: e.question,
+                  question: e.answer.asked ?? e.question,
                   reply: e.answer.reply,
                   people: e.answer.people,
                 },
@@ -119,13 +133,13 @@ export async function askInsight(
         ),
       } satisfies InsightAsk,
     });
-    settle({ question, state: "done", answer });
+    settle({ question, ask, state: "done", answer });
     queryClient.setQueryData(insightStatusOptions(session, place).queryKey, {
       left: answer.left,
       none: answer.none,
     });
   } catch (failure) {
     console.error("The question wasn’t answered", failure);
-    settle({ question, state: "failed", answer: null });
+    settle({ question, ask, state: "failed", answer: null });
   }
 }

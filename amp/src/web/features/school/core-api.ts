@@ -5,7 +5,6 @@ import {
   orgResource,
   schoolActions,
 } from "../../../schools/contracts";
-import { pilotStateSchema } from "../../../schools/pilot-contracts";
 import type { AuthSession } from "../../auth";
 import { AppError, keepRefusal } from "../../lib/AppError";
 import { request } from "../../lib/api";
@@ -164,6 +163,8 @@ export const classYearResource = z.object({
   orgId: z.uuid().optional(),
   path: z.array(z.uuid()).optional(),
   name: z.string().nullable().optional(),
+  /** The school year it belongs to ("2025–26"). */
+  yearName: z.string().nullable().optional(),
   can: z.array(z.enum(schoolActions)).optional(),
   /** Whether the class's students can practice, for anyone who reads the
    * class (SPEC R14): its sign-in tools follow this, whatever the role. */
@@ -205,8 +206,15 @@ export const classYearOptions = (session: AuthSession, classId: string) => {
 export const pilotOptions = (session: AuthSession, classId: string) =>
   queryOptions({
     queryKey: keyFor(session, "class", classId, "pilot"),
-    queryFn: ({ signal }) =>
-      call(`/classes/${classId}/pilot`, pilotStateSchema, session, { signal }),
+    // Its schema comes with the read: only a class asks, and this file is in
+    // the app's entry.
+    queryFn: async ({ signal }) => {
+      const { pilotStateSchema } =
+        await import("../../../schools/pilot-contracts");
+      return call(`/classes/${classId}/pilot`, pilotStateSchema, session, {
+        signal,
+      });
+    },
     // A failed read is asked again by Try again or a change, never by each
     // screen that mounts: a wait that holds a screen would ask forever.
     retryOnMount: false,

@@ -8,8 +8,8 @@ play loads the movie. Captions and a readable transcript accompany narration.
 During practice the server omits a video whose worked answer would answer the
 active problem. Existing assistance tracking applies when the lesson is opened.
 
-The first binding is `add-fractions`: a 69-second explanation of two thirds plus
-one fourth. It uses Madeline Brousseaux, voice ID `XescS24CsOySAkKrLAO3`.
+These are standalone videos. The films drawn live beside most lessons are made
+with the [lesson-film kit](../film/README.md).
 
 ## Make the film
 
@@ -68,12 +68,11 @@ records its video ID for reuse. Copy `docs/youtube-release-plan.example.json` to
 it from the actual brief and Studio review. The release plan follows the
 [shared YouTube policy](../../docs/youtube-publishing.md) and records the intended
 audience, disclosure decision, pinned CTA, and browser-verified Studio settings.
-Once processing and review are complete, rerun with `--schedule`. It chooses a
-four-hour America/New_York slot near upload +24 hours, checks the channel's
-existing public/scheduled releases, enforces a 12-hour minimum hold, four-hour
-spacing, and at most six releases per rolling 24 hours, and reads back the schedule.
-`publishAt` in the plan can request a specific compliant slot. Immediate-public
-upload is not supported. An existing public video is never returned to private.
+Once processing and review are complete, rerun with `--schedule`. It picks the
+next slot that `scripts/youtube_policy.py` allows, checks it against the channel's
+existing public and scheduled releases, and reads the schedule back.
+`publishAt` in the plan can request a specific slot. An existing public video is
+never returned to private.
 
 The uploader queues the prepared pinned-comment action in its local receipt;
 it does not execute a future browser action on its own. A release worker must

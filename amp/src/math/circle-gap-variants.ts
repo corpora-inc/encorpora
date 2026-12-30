@@ -1,6 +1,11 @@
 import { term as grouped } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
-import { chooseAxes, defineAxis, wordingSince } from "./variation/axes";
+import {
+  chooseAxes,
+  defineAxis,
+  wordingSince,
+  type AxisRevision,
+} from "./variation/axes";
 import { forcingLegacySurfaces } from "./number-domain-axes";
 import {
   choice,
@@ -28,13 +33,29 @@ export type CircleCoordinateTask = (typeof circleCoordinateTasks)[number];
 
 /** A separate task axis preserves the earlier clause axis and its hash stream.
  * `since` is that axis and the stored problem id. `wording` counts later
- * catalog revisions that only change learner text. Absent means none. */
+ * catalog revisions, which keep that id. Absent means none. `revised` gives
+ * the draw weights of the legacy surface and each task from a later version
+ * on, and names the tasks that version `added`. */
 export const circleGapEntries: Record<
   string,
-  { since: number; tasks: readonly string[]; wording?: number }
+  {
+    since: number;
+    tasks: readonly string[];
+    wording?: number;
+    revised?: AxisRevision & { added: readonly string[] };
+  }
 > = {
-  // 4: "1 unit", not "1 units".
-  "circle-equation": { since: 3, tasks: circleCoordinateTasks, wording: 1 },
+  // 4: "1 unit", not "1 units". 5: the whole equation from center and point.
+  "circle-equation": {
+    since: 3,
+    tasks: [...circleCoordinateTasks, "center-point-equation"],
+    wording: 2,
+    revised: {
+      since: 5,
+      added: ["center-point-equation"],
+      weights: [7, 1, 1, 1, 1, 1, 1, 1, 2],
+    },
+  },
   // 3: a positive term prints bare.
   "coordinate-distance-exact": {
     since: 2,
@@ -46,7 +67,18 @@ export const circleGapEntries: Record<
     tasks: ["point-membership"],
     wording: 1,
   },
-  "circle-angles": { since: 3, tasks: ["arc-to-central"] },
+  // 4: fewer arc readings, none of which repeats the printed number, and the
+  // right inscribed angle whose chord is a diameter.
+  "circle-angles": {
+    since: 3,
+    tasks: ["arc-to-central", "right-angle-diameter"],
+    wording: 1,
+    revised: {
+      since: 4,
+      added: ["right-angle-diameter"],
+      weights: [17, 1, 2],
+    },
+  },
   "mcas-circle-radius-distance": { since: 2, tasks: ["identify-segment"] },
 };
 
@@ -830,6 +862,141 @@ export function drawnRadiusItem(
   };
 }
 
+/** The whole equation of a circle from its center and one point on it. */
+export function centerPointEquationItem(r: Rng): Item {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const h = r(-9, 9),
+      k = r(-9, 9),
+      dx = pick(r, [-1, 1]) * r(1, 9),
+      dy = pick(r, [-1, 1]) * r(1, 9);
+    if (!h && !k) continue;
+    const P: Point = [h + dx, k + dy],
+      R = dx * dx + dy * dy,
+      sum = Math.abs(dx) + Math.abs(dy);
+    const target = { h, k, R };
+    const others: WrongCircle[] = [
+      {
+        circle: { h: P[0], k: P[1], R },
+        feedback:
+          "This circle is centered at $P$. The parentheses hold the coordinates of the center $C$.",
+      },
+      {
+        circle: { h, k, R: sum * sum },
+        feedback:
+          "This adds the two changes before squaring. Square each change first, then add.",
+      },
+      {
+        circle: { h, k, R: sum },
+        feedback:
+          "The right side is the radius squared: the sum of the squares of the two changes, not of the changes themselves.",
+      },
+    ];
+    // The signs of the center are always tested.
+    const options = equations(r, target, [
+      {
+        circle: { h: -h, k: -k, R },
+        feedback:
+          "The equation subtracts the center's coordinates, so each sign inside the parentheses is the opposite of the center's.",
+      },
+      ...shuffled(r, others).slice(0, 2),
+    ]);
+    if (!options) continue;
+    const change = (from: number, to: number) =>
+      `${to}-${grouped(from)}=${to - from}`;
+    return {
+      prompt: `A circle has center $C${pair([h, k])}$ and passes through $P${pair(P)}$. Which equation describes the circle?`,
+      ...options,
+      hint: `The radius is the distance from $C${pair([h, k])}$ to $P${pair(P)}$. Find the change in $x$ and the change in $y$ first.`,
+      explanation: [
+        "A circle with center $(h,k)$ and radius $r$ has equation $(x-h)^2+(y-k)^2=r^2$: every point on it is $r$ from the center.",
+        `From $C$ to $P$, $x$ changes by $${change(h, P[0])}$ and $y$ changes by $${change(k, P[1])}$.`,
+        `By the Pythagorean theorem, $r^2=${grouped(dx)}^2+${grouped(dy)}^2=${dx * dx}+${dy * dy}=${R}$. The equation uses $r^2$, so there is no square root to take.`,
+        `Subtract the center's coordinates from $x$ and $y$: $${circleEquation(target)}$.`,
+      ],
+    };
+  }
+  throw new Error("Cannot construct distinct center-and-point equations");
+}
+
+/** The converse of the angle in a semicircle: a right inscribed angle opens
+ * onto half the circle, so its chord is a diameter. */
+export function rightAngleDiameterItem(r: Rng): Item {
+  const [A, B, C] = shuffled(r, ["A", "B", "C", "D", "E", "F"]).slice(0, 3) as [
+    string,
+    string,
+    string,
+  ];
+  // The angle at A, opposite chord BC. The angles at A and B total 90 degrees.
+  const alpha = pick(
+      r,
+      Array.from({ length: 51 }, (_, i) => i + 20).filter((n) => n !== 45),
+    ),
+    beta = 90 - alpha;
+  const marked = r(0, 1) === 0;
+  const rotation = r(0, 23) * 15;
+  const chord = (p: string, q: string) => `$\\overline{${p}${q}}$`;
+  const angle = `$\\angle ${C}$`;
+  const longerLeg = alpha > beta ? [B, C] : [A, C];
+  return {
+    prompt: `Triangle $${A}${B}${C}$ has all three vertices on a circle. ${marked ? `$\\angle ${C}=90^\\circ$.` : `$\\angle ${A}=${alpha}^\\circ$ and $\\angle ${B}=${beta}^\\circ$.`} Which statement about the circle is true, for the reason given?`,
+    ...choice(
+      r,
+      `${chord(A, B)} is a diameter, because ${angle} is half of an arc of $180^\\circ$.`,
+      [
+        {
+          label: `${chord(A, B)} is a diameter, because the longest side of a triangle inscribed in a circle is always a diameter.`,
+          feedback: `Every triangle fits in a circle, and most have no side through its center. The size of ${angle} is what matters here.`,
+        },
+        {
+          label: `${chord(A, B)} is not a diameter, because ${angle} opens onto an arc of $90^\\circ$.`,
+          feedback:
+            "An inscribed angle is half of its arc, not equal to it. Double the angle to get the arc.",
+        },
+        {
+          label: `${chord(longerLeg[0]!, longerLeg[1]!)} is a diameter, because it is a side of ${angle}.`,
+          feedback: `${chord(longerLeg[0]!, longerLeg[1]!)} is a leg of the right triangle. Look at the chord across from ${angle}.`,
+        },
+      ],
+    ),
+    figure: {
+      kind: "scene",
+      // No center is drawn: whether a side passes through it is the question.
+      scene: circleDiagram({
+        id: "circle",
+        points: [
+          { name: A, at: rotation },
+          { name: B, at: rotation + 180 },
+          { name: C, at: rotation + 180 + 2 * alpha },
+        ],
+        segments: [
+          { from: A, to: B },
+          { from: B, to: C },
+          { from: C, to: A },
+        ],
+        angles: marked
+          ? [{ at: C, from: A, to: B, mark: "right" }]
+          : [
+              { at: A, from: B, to: C, label: `${alpha}°` },
+              { at: B, from: C, to: A, label: `${beta}°`, color: "accent" },
+            ],
+      }).scene({ width: 340, maxHeight: 320 }),
+    },
+    hint: marked
+      ? `${angle} is an inscribed angle of $90^\\circ$. How large is the arc it opens onto?`
+      : `Use $${alpha}^\\circ$ and $${beta}^\\circ$ to find ${angle} first. Then ask how large an arc it opens onto.`,
+    explanation: [
+      ...(marked
+        ? []
+        : [
+            `The angles of a triangle add to $180^\\circ$, so ${angle} measures $180-${alpha}-${beta}=90^\\circ$.`,
+          ]),
+      `${angle} is an inscribed angle: its vertex is on the circle. An inscribed angle is half of the arc it opens onto.`,
+      `So the arc across from ${angle}, from $${A}$ to $${B}$, measures $2\\times90=180^\\circ$. That is half of the circle.`,
+      `A chord that cuts off half of the circle passes through the center, so ${chord(A, B)} is a diameter.`,
+    ],
+  };
+}
+
 export function circleGapProblem(
   meta: TemplateMetadata,
   seed: string,
@@ -838,6 +1005,7 @@ export function circleGapProblem(
   const e = circleGapEntries[meta.id];
   if (!e || forcingLegacySurfaces() || (force && !e.tasks.includes(force)))
     return null;
+  const added = e.revised?.added ?? [];
   const task =
     force ??
     chooseAxes(meta.id, seed, {
@@ -845,7 +1013,11 @@ export function circleGapProblem(
         legacy: "legacy",
         silentLegacy: true,
         since: e.since,
-        weights: [e.tasks.length, ...e.tasks.map(() => 1)],
+        weights: [
+          e.tasks.length - added.length,
+          ...e.tasks.map((t) => (added.includes(t) ? 0 : 1)),
+        ],
+        ...(e.revised ? { revised: e.revised } : {}),
         needs: Object.fromEntries(
           e.tasks.map((t) => [t, "scenes-v1" as const]),
         ),
@@ -856,7 +1028,10 @@ export function circleGapProblem(
   const arcAxes =
     task === "arc-to-central"
       ? chooseAxes(meta.id, seed, {
-          "arc-given": defineAxis("arc-given", ["minor", "major"]),
+          // A marked minor arc prints the answer, so version 4 stops drawing it.
+          "arc-given": defineAxis("arc-given", ["minor", "major"], {
+            revised: { since: 4, weights: [0, 1] },
+          }),
           "answer-format": defineAxis("answer-format", ["number", "choice"]),
         })
       : undefined;
@@ -867,12 +1042,16 @@ export function circleGapProblem(
         ? tangentPointItem(r)
         : task === "identify-segment"
           ? drawnRadiusItem(r)
-          : arcAxes
-            ? arcCentralItem(r, {
-                arcGiven: arcAxes["arc-given"],
-                format: arcAxes["answer-format"],
-              })
-            : circleCoordinateItem(r, task as CircleCoordinateTask);
+          : task === "right-angle-diameter"
+            ? rightAngleDiameterItem(r)
+            : task === "center-point-equation"
+              ? centerPointEquationItem(r)
+              : arcAxes
+                ? arcCentralItem(r, {
+                    arcGiven: arcAxes["arc-given"],
+                    format: arcAxes["answer-format"],
+                  })
+                : circleCoordinateItem(r, task as CircleCoordinateTask);
   const problem = finish({ ...meta, version: e.since }, seed, task, item);
   return {
     ...problem,

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict"
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { test } from "node:test"
 
-import { checkSource } from "./rules.ts"
+import { checkManifest, checkSource } from "./rules.ts"
 
 const rules = (source: string, file = "x.ts") => checkSource(file, source).map((finding) => finding.rule)
 
@@ -41,4 +44,19 @@ test("reading env(safe-area-inset-*) is refused, in code and in styles, but not 
 test("a finding names its line", () => {
   const [finding] = checkSource("x.ts", "const a = 1\n\nalert(a)\n")
   assert.equal(finding?.line, 3)
+})
+
+test("a game.json the host would refuse is refused by the lint, with every reason; a directory with none is not", () => {
+  const starter = join(import.meta.dirname, "..", "..", "games", "hello")
+  assert.deepEqual(checkManifest(starter), [])
+  assert.deepEqual(checkManifest(import.meta.dirname), [])
+  const dir = mkdtempSync(join(tmpdir(), "arcade-rules-"))
+  try {
+    const manifest = JSON.parse(readFileSync(join(starter, "game.json"), "utf8")) as { pitch: { child: string } }
+    manifest.pitch.child = "x".repeat(91)
+    writeFileSync(join(dir, "game.json"), JSON.stringify(manifest))
+    assert.deepEqual(checkManifest(dir).map((finding) => `${finding.rule} ${finding.message}`), ["manifest pitch.child must be one line for a child, at most 80 characters"])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

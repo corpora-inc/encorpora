@@ -99,6 +99,18 @@ export async function isSchoolStaff(pool: Pool, userId: string) {
   return !!found.rowCount;
 }
 
+/** SQL: this account is a school's, not a family's: it holds, or held, a
+ * staff role in a real school (as `isSchoolStaff`; a demo school is anyone's
+ * to explore) and has no child of its own. A teacher who is also a parent
+ * has a family account. */
+export const schoolStaffOnlySql = (account: string) =>
+  `(EXISTS(SELECT 1 FROM amp_people staff_p
+      JOIN amp_org_roles staff_r ON staff_r.person_id=staff_p.id AND staff_r.role<>'student'
+      JOIN amp_orgs staff_o ON staff_o.id=staff_r.org_id AND staff_o.kind<>'family' AND NOT staff_o.demo
+      WHERE staff_p.account_id=${account})
+    AND NOT EXISTS(SELECT 1 FROM amp_learners staff_l
+      WHERE staff_l.account_id=${account} AND staff_l.deleted_at IS NULL AND NOT staff_l.adult AND NOT staff_l.simulation))`;
+
 /** This address is invited as a family's second parent: a parent, whose
  * mail never calls their account a school's. */
 export async function isFamilyInvitee(pool: Pool, email: string) {

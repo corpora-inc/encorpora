@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { skills } from "../curriculum/catalog.js";
 import { templates } from "../math/engine.js";
+import { visitStarts, type VisitStart } from "./visit-start.js";
 import {
   selectionObjectives,
   objectiveExposureWeights,
@@ -71,6 +72,16 @@ const lessonFocusSchema = z
     "Review and extension exceed one draw",
   );
 
+/** How a learner's first answers open below their estimate (`warmup`). */
+const warmupSchema = z
+  .object({
+    answers: z.number().int().min(0).max(20),
+    levelOffset: z.number().finite().min(-6).max(0),
+    uncertaintyWeight: z.number().finite().min(-3).max(0),
+    missStep: z.number().finite().min(0).max(6),
+  })
+  .strict();
+
 /** JSON-compatible experiment inputs. Unknown fields fail instead of silently
  * running the wrong hypothesis. Evidence's retained history is five outcomes. */
 export const practicePolicySchema = z
@@ -125,20 +136,27 @@ export const practicePolicySchema = z
      * likely know and then climb. After a miss in the warm-up the next warm
      * problem sits at least `missStep` grades below the easiest one missed.
      * Absent, as in policies saved before it, it is off. */
-    warmup: z
-      .object({
-        answers: z.number().int().min(0).max(20),
-        levelOffset: z.number().finite().min(-6).max(0),
-        uncertaintyWeight: z.number().finite().min(-3).max(0),
-        missStep: z.number().finite().min(0).max(6),
+    warmup: warmupSchema.default({
+      answers: 0,
+      levelOffset: 0,
+      uncertaintyWeight: 0,
+      missStep: 0,
+    }),
+    /** The warm start of a visit, before an account (`visitPolicy`), whose
+     * start is a band the visitor just chose. A learner with an account
+     * never reads it. Absent, as in policies saved before it, a visit opens
+     * as `warmup` says. */
+    visitWarmup: warmupSchema
+      .extend({
+        /** A chosen start's own `levelOffset`, where the shared one opens
+         * too hard for the band's easy end. */
+        startOffsets: z.partialRecord(
+          z.enum(visitStarts),
+          z.number().finite().min(-6).max(0),
+        ),
       })
       .strict()
-      .default({
-        answers: 0,
-        levelOffset: 0,
-        uncertaintyWeight: 0,
-        missStep: 0,
-      }),
+      .optional(),
     /** Climbing from a grade start by coverage (learning/coverage.ts).
      * Absent, as in policies saved before it, it is off. */
     coverage: z
@@ -437,9 +455,51 @@ export const GRADE_COVERAGE_PRACTICE_POLICY = createPracticePolicy(
  * production. Measured in `scripts/simulate-warm-start.ts`. */
 export const DEFAULT_PRACTICE_POLICY = createPracticePolicy({
   ...gradeCoverageParameters,
-  version: "pathways-budget-v6-warm-start",
+  version: "pathways-budget-v7-visit-start",
   warmup: { answers: 5, levelOffset: -1, uncertaintyWeight: -0.5, missStep: 1 },
+  visitWarmup: {
+    answers: 5,
+    // The band's easy end: one below its middle, whatever the uncertainty.
+    levelOffset: -1,
+    uncertaintyWeight: 0,
+    missStep: 1,
+    // "K to 2nd grade" opens on kindergarten work alone. Geometry opens as a
+    // new learner would: a nearer first problem left its level less sure
+    // after eight answers.
+    startOffsets: { "k-2": -1.5, geometry: -2 },
+  },
 } satisfies PracticeParameters);
+
+const visitPolicies = new WeakMap<
+  PracticePolicy,
+  Map<VisitStart, PracticePolicy>
+>();
+/** The policy a visit is planned with: this one, its warm start replaced by
+ * `visitWarmup`. Its label and fingerprint are its own, so a visit's draws
+ * are told apart from a learner's. */
+export function visitPolicy(
+  start: VisitStart,
+  policy: PracticePolicy = DEFAULT_PRACTICE_POLICY,
+): PracticePolicy {
+  if (!policy.visitWarmup) return policy;
+  let byStart = visitPolicies.get(policy);
+  if (!byStart) visitPolicies.set(policy, (byStart = new Map()));
+  let visit = byStart.get(start);
+  if (!visit) {
+    const { visitWarmup, ...parameters } = practiceParameters(policy);
+    const { startOffsets, ...warmup } = visitWarmup!;
+    visit = createPracticePolicy({
+      ...parameters,
+      version: `${parameters.version}:visit`,
+      warmup: {
+        ...warmup,
+        levelOffset: startOffsets[start] ?? warmup.levelOffset,
+      },
+    });
+    byStart.set(start, visit);
+  }
+  return visit;
+}
 
 /** A serializable mutable copy for deriving another experiment. */
 export function practiceParameters(

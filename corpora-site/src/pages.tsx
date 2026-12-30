@@ -1,4 +1,4 @@
-import { resources, resourceByPath } from "./resources/catalog.js";
+import { levelGuide, levels, resources, resourceByPath, skillsFor } from "./resources/catalog.js";
 import { ResourcePage, resourceStructuredData } from "./resources/page.js";
 import { PlansPage, plansMeta } from "./resources/plans-page.js";
 import { articleByPath, libraryRoutes } from "./library/catalog.js";
@@ -17,6 +17,12 @@ import {
 import { pageCopy } from "./page-copy.js";
 import { cardHeight, cardWidth } from "./social-card.js";
 import { Contact, Legal, legalTitles, type LegalPage } from "./legal.js";
+import { CommandPage, commandCopy, commandOrder, commandOrderLabel, commandPath } from "./command.js";
+import { companyRoute, companyTheme } from "./company-theme.js";
+import { Home, homeDescription } from "./home.js";
+import { figures } from "./figures.js";
+import { Corpan, Products } from "./company-pages.js";
+import { Research } from "./research.js";
 import { formatPrice, reviewExpired, type SiteConfig } from "./config.js";
 import {
   FundingPage,
@@ -25,21 +31,31 @@ import {
   fundingPath,
   fundingStructuredData,
 } from "./funding.js";
-import { darkSurface, lightSurface, siteStructuredData } from "./icons.js";
-export function RedirectPage({ destination, config }: { destination: string; config: SiteConfig }) {
+import { fromGamesScript } from "./from-games.js";
+import { ampSite, redirectScript } from "./retired.js";
+import { siteStructuredData } from "./icons.js";
+/** What an old address answers with: the new address as the canonical link, an
+ * instant refresh for a reader or crawler without JavaScript, and a link to
+ * follow. Indexable, so a search engine reads the move; never in the sitemap. */
+export function RedirectPage({ destination, label, config }: { destination: string; label: string; config: SiteConfig }) {
+  const here = destination.startsWith("/");
+  const canonical = here ? config.siteUrl && new URL(destination, config.siteUrl).href : destination;
   return <html lang="en"><head>
     <meta charSet="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>How AMP works · Corpora</title>
+    <title>{`${label} · ${here ? "Corpora" : "AMP Mathematics"}`}</title>
     {config.mode === "preview" && <meta name="robots" content="noindex, nofollow" />}
-    {config.siteUrl && <link rel="canonical" href={new URL(destination, config.siteUrl).href} />}
-    <script dangerouslySetInnerHTML={{ __html: `location.replace(${JSON.stringify(destination)} + location.search + location.hash);` }} />
+    {canonical && <link rel="canonical" href={canonical.split("#")[0]} />}
+    <script dangerouslySetInnerHTML={{ __html: redirectScript(destination) }} />
     <meta httpEquiv="refresh" content={`0;url=${destination}`} />
     <link rel="stylesheet" href="/assets/site.css" />
-  </head><body><main id="main"><div className="page-intro"><h1>How AMP works</h1><p><a href={destination}>Continue to the AMP guide →</a></p></div></main></body></html>;
+  </head><body><main id="main"><div className="page-intro"><h1>This page has moved.</h1><p><a href={destination}>{label}</a></p></div></main></body></html>;
 }
 export const routes = [
   "/",
   "/amp/",
+  "/corpan/",
+  "/apps/",
+  "/research/",
   "/esa/",
   "/parents/",
   "/schools/",
@@ -53,37 +69,49 @@ export const routes = [
 ];
 export const routesFor = (config: SiteConfig) => [
   ...routes,
+  ...(config.command ? [commandPath] : []),
   ...config.funding.flatMap((r) => (r.page ? [fundingPath(r.page.slug)] : [])),
 ];
 const titles: Record<string, string> = {
-  "/404/": "Page not found · AMP Mathematics",
-  "/": "Corpora · AMP Mathematics",
+  "/404/": "Page not found · Corpora",
+  "/": "Corpora · Any body of knowledge, any way of learning it",
   "/amp/": "AMP Mathematics · A complete math curriculum",
+  "/corpan/": "Corpán · Every way into a language, in one app",
+  "/apps/": "Products · Corpora",
+  "/research/": "Research · Corpora",
   "/esa/": "Pay with education funds · Corpora",
   "/parents/": "Parents’ questions · AMP Mathematics",
   "/schools/": "Mathematics curriculum for schools and districts · Corpora",
   "/support/": "Support · Corpora",
   "/try/": "Try AMP Mathematics",
   "/samples/": "AMP · Printable practice sample",
+  [commandPath]: commandCopy.title,
 };
 /** What a search result says about each page, in the page's own words. */
 const descriptions: Record<string, string> = {
-  "/404/": "Find AMP’s math curriculum, free lessons and printable workbooks.",
-  "/": "A complete math curriculum, from counting to precalculus. AMP finds your child’s level and chooses each next problem, with lessons and printable workbooks.",
+  "/404/": "Find Corpora’s products, AMP Mathematics and free printable workbooks.",
+  "/": homeDescription,
   "/amp/":
     "AMP moves at your child’s pace, from counting to precalculus: ahead as fast as they’re ready, back to fill every gap. Thirty minutes a day, nothing to plan.",
+  "/corpan/":
+    `Corpán is Corpora’s language lab: more than ${figures.phrases} phrases across more than ${figures.languages} languages, a 3D reader, a turntable, a tutor that runs on your device. For iPhone, iPad and Android.`,
+  "/apps/":
+    "Everything Corpora makes: AMP, Corpora Command, Corpán, Atlas, games, lesson films, workbooks, books and apps, and where to get each one.",
+  "/research/":
+    "How Corpora studies what helps people learn: each study registered before it starts and published whatever the result. The AMP report, the planned studies, and data for researchers.",
   "/esa/":
     "Education savings accounts (ESAs), scholarships and family savings can pay for AMP. See each program’s route and rules.",
   "/parents/":
-    "What the free assessment involves, what AMP covers, how problems are chosen, education funds, cancellation and refunds, and the devices you need.",
+    "What the free assessment involves, what AMP covers, how problems are chosen, education funds, cancellation and refunds.",
   "/schools/":
-    "Review AMP Mathematics for your school or district: a complete math curriculum, from counting to precalculus, with adaptive practice, lessons and printable worksheets.",
+    "AMP Mathematics for schools and districts: every student at their own level, from counting to precalculus. Start a class with a free 30-day pilot.",
   "/support/":
-    "Get help with AMP: access, billing, a problem in the mathematics, or an accessibility barrier.",
+    "Get help with a Corpora product: access, billing, a mistake in the content, or an accessibility barrier.",
   "/try/":
-    "Create your free parent account, choose your child’s birth year and begin. Free assessment, adaptive practice and printable workbooks. No credit card.",
+    "Answer a few AMP problems before you sign up. Free assessment, adaptive practice and printable workbooks. No credit card.",
   "/samples/":
     "Three AMP practice problems to print and work on paper, with a separate solution key.",
+  [commandPath]: commandCopy.description,
   "/legal/terms/": "The terms of use for AMP and Corpora.",
   "/legal/privacy/": "How Corpora handles privacy and children’s data in AMP.",
   "/legal/refund/":
@@ -119,7 +147,7 @@ const tryFreeNote =
   "Free assessment, adaptive practice and printable workbooks. No credit card.";
 function Try({
   config,
-  label = "Try free",
+  label = "Try AMP free",
 }: {
   config: SiteConfig;
   label?: string;
@@ -127,7 +155,6 @@ function Try({
   return (
     <a className="button" href={tryUrl(config)}>
       {label}
-      <span aria-hidden="true">↗</span>
     </a>
   );
 }
@@ -156,8 +183,8 @@ function Steps() {
         <div>
           <h3>Find your child’s level.</h3>
           <p>
-            A short assessment adapts to every answer and places your child
-            separately in each area of math, so a strength never hides a gap.
+            Start with a few problems. AMP keeps a separate level in each area
+            of math: ahead in one, catching up in another.
           </p>
         </div>
       </li>
@@ -166,8 +193,8 @@ function Steps() {
         <div>
           <h3>Work at the edge of understanding.</h3>
           <p>
-            AMP builds each next problem from what your child knows now, and
-            brings earlier ideas back until they stick.
+            Each answer shapes the next problem. Earlier ideas come back until
+            they stick.
           </p>
         </div>
       </li>
@@ -177,7 +204,7 @@ function Steps() {
           <h3>See why it works.</h3>
           <p>
             Every problem has a hint, a lesson and a step-by-step explanation.
-            Print a workbook made from where your child is.
+            Print a workbook made at your child’s level.
           </p>
         </div>
       </li>
@@ -188,11 +215,9 @@ function Plans({ config }: { config: SiteConfig }) {
   return (
     <section className="section" id="plans">
       <div className="section-heading">
-        <p className="eyebrow">One learner, connected practice</p>
-        <h2>App. Explanations. Printables.</h2>
+        <h2>Plans</h2>
         <p>
-          Choose your plan in the parent account. Checkout confirms taxes,
-          renewal and the full amount before you pay.
+          Checkout confirms taxes, renewal and the full amount before you pay.
         </p>
       </div>
       <div className="plans">
@@ -200,7 +225,7 @@ function Plans({ config }: { config: SiteConfig }) {
           config.plans.map((plan) => (
             <article className="plan" key={plan.interval}>
               <h3>
-                {plan.interval === "year" ? "Annual license" : "Monthly plan"}
+                {plan.interval === "year" ? "Annual access" : "Monthly access"}
               </h3>
               <p className="price">
                 {formatPrice(plan)}
@@ -214,7 +239,7 @@ function Plans({ config }: { config: SiteConfig }) {
                   ? `Renews each ${plan.interval} until cancelled.`
                   : `One ${plan.interval} of access. Does not automatically renew.`}
               </p>
-              <Try config={config} label="Start with free practice" />
+              <Try config={config} />
             </article>
           ))
         ) : (
@@ -237,138 +262,105 @@ function Plans({ config }: { config: SiteConfig }) {
             through the original payment route.
           </p>
           <a href="/legal/refund/">
-            {config.legalReviewed ? "Read the policy" : "Read the draft policy"}{" "}
-            ↗
+            {config.legalReviewed ? "Read the policy" : "Read the draft policy"}
           </a>
           <p>Using education funds?</p>
-          <a href="/esa/">Check your route ↗</a>
+          <a href="/esa/">Check your route</a>
         </aside>
       </div>
     </section>
   );
 }
-const count = (value: number) => value.toLocaleString("en-US");
 function Coverage() {
   return (
     <section className="section" id="coverage">
       <div className="section-heading">
-        <p className="eyebrow">The full curriculum</p>
-        <h2>See everything your child can learn.</h2>
-        <p>
-          AMP runs from first counting through fractions, algebra, geometry,
-          statistics and precalculus. Open a grade band to see every problem
-          type.
-        </p>
+        <h2>The full curriculum.</h2>
+        <p>Open a level to see what it covers, a sample workbook and its lesson films.</p>
       </div>
       <div className="coverage-summary">
         <div>
-          <strong>{count(product.summary.templatesPresent)}</strong>
-          <span>problem types</span>
-        </div>
-        <div>
-          <strong>{count(product.skillsWithProblems)}</strong>
+          <strong><small>more than</small> {figures.skills}</strong>
           <span>skills</span>
         </div>
         <div>
-          <strong>{count(product.summary.lessonsPresent)}</strong>
-          <span>lessons</span>
+          <strong><small>more than</small> {figures.problemTypes}</strong>
+          <span>problem types</span>
         </div>
       </div>
-      <div className="coverage-list">
-        {product.bands.map((group) => (
-          <details key={group.band}>
-            <summary>
-              Grades {group.band}
-              <span>{count(group.templates.length)} problem types</span>
-            </summary>
-            <ul>
-              {group.templates.map((t) => (
-                <li key={t.id}>
-                  <strong>{t.title}.</strong> {t.description}
-                </li>
-              ))}
-            </ul>
-          </details>
+      <ul className="coverage-levels">
+        {levels.map((level) => (
+          <li key={level.slug}>
+            <a href={levelGuide(level)}>{level.label}</a>
+          </li>
         ))}
-      </div>
+      </ul>
       <p>
-        <a href="/coverage.json">Open the coverage data ↗</a>
+        <a href="/coverage.json">Every problem type, as data</a>
       </p>
     </section>
   );
 }
-function Home({ config }: { config: SiteConfig }) {
+function Amp({ config }: { config: SiteConfig }) {
   return (
     <>
-      <section className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow">
-            <span className="dot" /> {pageCopy["/"].label}
-          </p>
-          <h1>
-            {pageCopy["/"].heading}
-            <br />
-            <em>{pageCopy["/"].emphasis}</em>
-          </h1>
+      {/* The same picture of AMP as on the home page, so the two read as one. */}
+      <div className="intro-row">
+        <Intro
+          label={pageCopy["/amp/"].label}
+          heading={pageCopy["/amp/"].heading}
+        >
           <p className="lead">
-            AMP is a complete math curriculum, from counting to precalculus,
-            that chooses the next problem, brings lessons within reach and keeps
-            earlier learning in practice. Fresh problems and personalized
-            workbooks, without the daily planning.
+            A complete math curriculum, from counting to precalculus. AMP chooses
+            each next problem, explains it, and makes infinite, personalized
+            workbooks.
           </p>
-          <div className="actions">
-            <Try config={config} />
-            <a className="text-link" href="/amp/">
-              Explore AMP <span aria-hidden="true">→</span>
-            </a>
-          </div>
+          <Try config={config} />
           <p className="fine">{tryFreeNote}</p>
-        </div>
-        <div className="hero-demo">
-          <div className="demo-top">
-            <span className="amp-wordmark">
-              AMP
-              <span className="dot" />
-            </span>
-            <span>Mathematics, made visible</span>
-          </div>
-          <Sample heading="h2" />
-          <p className="demo-caption">
-            An actual AMP problem. Open the reasoning to look inside.
-          </p>
-        </div>
-      </section>
+        </Intro>
+        <img
+          className="intro-picture"
+          src="/home/amp/practice.webp"
+          alt="An AMP problem for grade 8: find the slope of the line through two points on a graph, with a number pad for the answer"
+          width="1600"
+          height="900"
+        />
+      </div>
       <section className="section split">
         <div className="section-heading">
-          <p className="eyebrow">The learning loop</p>
           <h2>
-            Understanding sets
+            It starts where
             <br />
-            the pace.
+            your child is.
           </h2>
           <p>
-            Your child presses Next. AMP builds the best next problem every
-            time, with the lesson and the paper work attached.
+            Children, adults, tutors and classes use the same curriculum.
           </p>
-          <a href="/amp/how-it-works/">How AMP works ↗</a>
+          <a href="/amp/how-it-works/">How AMP works</a>
         </div>
         <Steps />
       </section>
-      <section className="section split paper-section">
+      <section className="section" id="examples">
         <div className="section-heading">
-          <p className="eyebrow">From screen to paper</p>
-          <h2>
-            The same mathematics.
-            <br />
-            Room to work.
-          </h2>
+          <h2>Look at the mathematics.</h2>
+          <p>Three real AMP problems. Open the reasoning on any of them.</p>
+        </div>
+        <div className="sample-grid">
+          {samples.map((_, index) => (
+            <Sample index={index} key={index} />
+          ))}
+        </div>
+        <p>
+          <a href="/samples/">Print these examples</a>
+        </p>
+      </section>
+      <section className="section split">
+        <div className="section-heading">
+          <h2>Every problem type has a lesson.</h2>
           <p>
-            Preview a short lesson, then open a printable sample with a separate
-            solution key.
+            <a href={`${ampSite}/pathways`}>Read and watch more lessons</a>, or{" "}
+            <a href="/workbooks/">print a free workbook</a>.
           </p>
-          <a className="button secondary" href="/samples/">
-            Open printable sample <span aria-hidden="true">↗</span>
-          </a>
         </div>
         <div className="lesson-excerpt" id="sample-lesson">
           <p className="eyebrow">Lesson excerpt · {sampleLesson.title}</p>
@@ -378,71 +370,7 @@ function Home({ config }: { config: SiteConfig }) {
               <Math text={p} />
             </p>
           ))}
-          <a href="/amp/#examples">See more problems ↗</a>
         </div>
-      </section>
-      <section className="section closing">
-        <p className="eyebrow">Free assessment</p>
-        <h2>
-          Find your child’s level
-          <br />
-          in every area of math.
-        </h2>
-        <p>A short adaptive assessment, then practice from exactly there.</p>
-        <Try config={config} />
-        <a href="/amp/#coverage">See the full curriculum</a>
-      </section>
-    </>
-  );
-}
-function Amp({ config }: { config: SiteConfig }) {
-  return (
-    <>
-      <Intro
-        label={pageCopy["/amp/"].label}
-        heading={pageCopy["/amp/"].heading}
-      >
-        <p className="lead">
-          A complete math curriculum, from counting to precalculus. AMP chooses
-          the next problem, keeps explanations close and brings earlier ideas
-          back for review. Infinite fresh practice and personalized workbooks,
-          with the daily planning taken care of.
-        </p>
-        <Try config={config} />
-        <p className="fine">{tryFreeNote}</p>
-      </Intro>
-      <section className="section split">
-        <div className="section-heading">
-          <h2>
-            It starts where
-            <br />
-            your child is.
-          </h2>
-          <p>
-            A short assessment finds your child’s level in each area of math.
-            Every answer after that sharpens the picture, so practice keeps up
-            as they grow.
-          </p>
-        </div>
-        <Steps />
-      </section>
-      <section className="section" id="examples">
-        <div className="section-heading">
-          <p className="eyebrow">Inside the product</p>
-          <h2>Look at the mathematics.</h2>
-          <p>
-            These are real AMP problems, with the same figures and step-by-step
-            explanations your child will see. Open the reasoning on any of them.
-          </p>
-        </div>
-        <div className="sample-grid">
-          {samples.map((_, index) => (
-            <Sample index={index} key={index} />
-          ))}
-        </div>
-        <p>
-          <a href="/samples/">Open these examples as a printable ↗</a>
-        </p>
       </section>
       <Coverage />
       <Plans config={config} />
@@ -461,11 +389,8 @@ function Esa({ config }: { config: SiteConfig }) {
       >
         <p className="lead">
           Education savings accounts (ESAs), scholarships and family savings can
-          pay for AMP. Each program sets its own route and rules.
-        </p>
-        <p>
-          Find your program below for the purchase steps, the documents to keep
-          and AMP’s status with that program.
+          pay for AMP. Find your program for its purchase steps, the documents to
+          keep and AMP’s status.
         </p>
       </Intro>
       <section className="section">
@@ -484,10 +409,9 @@ function Esa({ config }: { config: SiteConfig }) {
               ))}
             </nav>
             <p className="directory-count">
-              <strong>{config.funding.filter((r) => r.page).length} parent guides</strong>
-              {states.length > 0 && <>{" · "}{states.length} {states.length === 1 ? "state" : "states"}</>}
-              {groups.includes("US") && <> · Nationwide savings guidance</>}
-              <span>Each guide shows the purchase route and AMP’s status with that program.</span>
+              <strong>Parent guides</strong>
+              {states.length > 0 && <> by state</>}
+              {groups.includes("US") && <>. Nationwide savings guidance.</>}
             </p>
             {orderedGroups.map((state) => (
               <section className="state" id={`state-${state}`} key={state}>
@@ -507,17 +431,17 @@ function Esa({ config }: { config: SiteConfig }) {
                           route.program
                         )}
                       </h4>
-                      <p>{route.page?.summary ?? route.instructions}</p>
+                      {!route.page && <p>{route.instructions}</p>}
                       {route.page && <div className="program-card-status"><strong>AMP purchase status</strong><p>{route.page.ampStatus}</p></div>}
                       {route.page && (
                         <p>
                           <a href={fundingPath(route.page.slug)}>
-                            Purchase steps and receipt checklist ↗
+                            Purchase steps and documents
                           </a>
                         </p>
                       )}
                       <a href={route.sourceUrl}>
-                        Official program requirements ↗
+                        Official program requirements
                       </a>
                       {/* Eligibility line stays: administrators, not vendors,
                           approve each purchase (amp/docs/funded-purchases.md). */}
@@ -549,11 +473,11 @@ function Esa({ config }: { config: SiteConfig }) {
           <p>
             Save the itemized receipt, service dates, and the program’s purchase
             instructions. Use the purchaser and student details your program
-            requires. Submit documents through the program’s own secure channel.
+            requires. Send them through the program’s own secure channel.
           </p>
         </div>
         <a href={tryUrl(config)}>
-          Open AMP to review available purchasing routes ↗
+          Open AMP to review available purchasing routes
         </a>
       </section>
     </>
@@ -562,23 +486,19 @@ function Esa({ config }: { config: SiteConfig }) {
 const faq = [
   [
     "What happens in the free assessment?",
-    "Your child answers a short adaptive sequence, and AMP finds their level in each area of math. You create a free parent account to begin. No credit card.",
+    "Your child answers a few problems and AMP shows where practice starts. You can do that before you sign up. A free parent account keeps the answers and refines a level in each area of math. No credit card.",
   ],
   [
     "What does AMP cover?",
-    "AMP is a complete math curriculum, from counting to precalculus, with practice, lessons, step-by-step explanations and printable workbooks throughout. Ready children can cover years of material. The curriculum list on the AMP page shows every problem type by grade.",
+    "AMP is a complete math curriculum, from counting to precalculus. The AMP page links to every level and its skills.",
   ],
   [
     "How are the next problems chosen?",
-    "AMP tracks your child’s level in every area of math, builds each problem at the edge of what they can do, and brings earlier ideas back. Mastery takes more than one right answer, so ideas return until they stick.",
-  ],
-  [
-    "Do we have to read a book first?",
-    "No. Your child starts practicing right away. Every problem has a hint, a lesson and a step-by-step explanation attached. Printable workbooks are there for work on paper.",
+    "From your child’s answers. AMP keeps a level in each area of math, works at the edge of what they can do, and brings earlier ideas back until they stick.",
   ],
   [
     "Who manages the account?",
-    "A parent or guardian signs in, manages learner profiles and purchases, and completes the applicable consent process. Use a nickname for the learner.",
+    "A parent or guardian signs in, adds children by first name or nickname, manages purchases and gives any consent the law requires.",
   ],
   // Program review stays: administrators, not vendors, approve each purchase
   // (amp/docs/funded-purchases.md).
@@ -594,7 +514,7 @@ const faq = [
   ],
   [
     "What device do we need?",
-    "Any current web browser with internet access, on a phone, tablet or computer. A printer is optional; your child can do everything in the app.",
+    "A phone, tablet or computer with a current web browser and internet access. A printer is optional.",
   ],
 ];
 function Parents({ config }: { config: SiteConfig }) {
@@ -636,9 +556,9 @@ function Schools({ config }: { config: SiteConfig }) {
         heading={pageCopy["/schools/"].heading}
       >
         <p className="lead">
-          A complete math curriculum, from counting to precalculus, built around
-          adaptive mixed practice, with lessons and printable worksheets.
-          Explore the materials, then tell us the licenses your learners need.
+          A complete math curriculum, from counting to precalculus. Every
+          student works at their own level, and teachers see who needs help and
+          decide every grade.
         </p>
         <div className="actions">
           {config.supportEmail ? (
@@ -646,81 +566,41 @@ function Schools({ config }: { config: SiteConfig }) {
               className="button"
               href={`mailto:${config.supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
             >
-              Ask about school licenses <span aria-hidden="true">↗</span>
+              Ask about school licenses
             </a>
           ) : (
             <p>
               School inquiries will open when contact details are published.
             </p>
           )}
-          <a className="text-link" href="/samples/">
-            View printable samples →
-          </a>
+          {config.appUrl && (
+            <a className="text-link" href={new URL("/schools", config.appUrl).href}>
+              See AMP for schools
+            </a>
+          )}
         </div>
       </Intro>
-      <section className="section">
-        <div className="section-heading">
-          <p className="eyebrow">Curriculum review</p>
-          <h2>Start with the mathematics.</h2>
-        </div>
-        <ol className="steps">
-          <li>
-            <span className="step-number">01</span>
-            <div>
-              <h3>Match your learning goals.</h3>
-              <p>
-                Compare the <a href="/amp/#coverage">full curriculum</a> with
-                your grade range and requirements. Share the skills you want
-                students to develop.
-              </p>
-            </div>
-          </li>
-          <li>
-            <span className="step-number">02</span>
-            <div>
-              <h3>Examine the instruction.</h3>
-              <p>
-                Explore <a href="/amp/">worked problems and lesson examples</a>,
-                then print a{" "}
-                <a href="/samples/">worksheet with its solution key</a>. Review
-                how the explanations and practice fit your teaching.
-              </p>
-            </div>
-          </li>
-          <li>
-            <span className="step-number">03</span>
-            <div>
-              <h3>Define the purchase.</h3>
-              <p>
-                Tell us your approximate learner count, desired start date and
-                purchasing process. Confirm license scope, pricing, access and
-                support in a written proposal before placing an order.
-              </p>
-            </div>
-          </li>
-        </ol>
-      </section>
-      <section className="section prose">
-        <h2>Bring your review requirements.</h2>
+      <section className="prose">
+        <h2>Start with one class.</h2>
         <p>
-          Share curriculum criteria, accessibility questions, data-agreement
-          requirements and vendor forms. Include any required account-management
-          or integration capabilities so their availability can be confirmed.
+          A teacher can set up a class with a free 30-day pilot. Import a
+          roster, or connect through Clever. Students sign in with a class code
+          or a printed card.
         </p>
+        <h2>Review the curriculum.</h2>
         <p>
-          Read our <a href="/legal/privacy/">privacy notice</a>,{" "}
+          See the <a href="/amp/#coverage">skills at every level</a>,{" "}
+          <a href={`${ampSite}/pathways`}>sample lessons</a> and a{" "}
+          <a href="/samples/">worksheet with its solution key</a>. For
+          procurement, read the <a href="/legal/privacy/">privacy notice</a>,{" "}
           <a href="/legal/accessibility/">accessibility statement</a>,{" "}
           <a href="/legal/terms/">terms</a> and{" "}
-          <a href="/legal/refund/">refund policy</a> as part of your review.
-          Your school or district determines its purchasing and funding
-          requirements.
+          <a href="/legal/refund/">refund policy</a>.
         </p>
-        <h2>Tell us about your school.</h2>
+        <h2>Ask for a quote.</h2>
         <p>
-          Include your school or district, your role, grade range, approximate
-          seat count and desired start date. Use your work contact details;
-          student names, records and login credentials are not needed for an
-          inquiry.
+          Send your school or district, grade range, number of learners, start
+          date and any vendor forms. Leave out student names and records.
         </p>
         <Contact config={config} />
       </section>
@@ -804,16 +684,20 @@ export function Page({
     resource?.description ?? (route===plansMeta.path?plansMeta.description:undefined) ?? article?.description ?? funding?.page?.summary ?? descriptions[route] ?? descriptions["/"]!;
   let content: ReactNode;
   if (route === "/404/") content = <>
-    <Intro label="Page not found" heading="Find your next math resource." />
-    <div className="prose"><p>This address does not lead to a page. Explore AMP’s curriculum, free lessons and printable workbooks below.</p><ul>
-      <li><a href="/grades/">Math by grade and course</a></li><li><a href="/workbooks/">Free printable workbooks</a></li><li><a href="/lessons/">Video and written lessons</a></li><li><a href="/compare/">Compare math programs</a></li><li><a href="/support/">Contact Corpora</a></li>
+    <Intro label="Page not found" heading="This page isn’t here." />
+    <div className="prose"><p>These may help.</p><ul>
+      <li><a href="/">Corpora’s products</a></li><li><a href="/amp/">AMP Mathematics</a></li><li><a href="/workbooks/">Free printable workbooks</a></li><li><a href="/esa/">Pay with education funds</a></li><li><a href="/support/">Contact Corpora</a></li>
     </ul></div>
   </>;
   else if (resource) content = <ResourcePage page={resource} config={config}/>;
   else if (route===plansMeta.path) content = <PlansPage config={config}/>;
   else if (article) content = <ArticlePage article={article} config={config} />;
+  else if (route === commandPath) content = <CommandPage config={config} />;
   else if (route === "/") content = <Home config={config} />;
   else if (route === "/amp/") content = <Amp config={config} />;
+  else if (route === "/corpan/") content = <Corpan />;
+  else if (route === "/apps/") content = <Products config={config} />;
+  else if (route === "/research/") content = <Research config={config} />;
   else if (route === "/esa/") content = <Esa config={config} />;
   else if (funding) content = <FundingPage funding={funding} supportEmail={config.supportEmail} appUrl={config.appUrl} plans={config.plans} />;
   else if (route === "/parents/") content = <Parents config={config} />;
@@ -823,23 +707,19 @@ export function Page({
       <>
         <Intro label={pageCopy["/support/"].label} heading={pageCopy["/support/"].heading}>
           <p className="lead">
-            For access, billing, a problem in the mathematics, or an
-            accessibility barrier: <Contact config={config} />
+            Write to <Contact config={config} />
           </p>
         </Intro>
         <div className="prose">
-          <h2>Tell us about your experience</h2>
-          <p>What’s working well? What would make AMP better for your family? Share your thoughts with <Contact config={config} />. We use your feedback to improve the lessons, practice and purchase experience.</p>
-          <h2>Help us find the issue</h2>
           <p>
-            Include the page or feature, what happened, and what you expected.
-            For billing, include an order or receipt reference. Do not send
-            passwords, full card numbers, or a child’s full name.
+            Name the product and page, what happened, and what you expected. For
+            billing, include an order or receipt reference. Do not send
+            passwords, full card numbers or a child’s full name.
           </p>
           <h2>Common requests</h2>
           <ul>
             <li>
-              <a href="/parents/">Product and account questions</a>
+              <a href="/parents/">AMP questions from parents</a>
             </li>
             <li>
               <a href="/legal/refund/">Request a refund</a>
@@ -863,8 +743,8 @@ export function Page({
       <>
         <Intro label={pageCopy["/try/"].label} heading={pageCopy["/try/"].heading}>
           <p className="lead">
-            Create your free parent account, choose your child’s birth year and
-            begin. {tryFreeNote}
+            Answer a few problems before you sign up. A free account keeps your
+            place. {tryFreeNote}
           </p>
           {config.appUrl ? (
             <Try config={config} label="Open AMP" />
@@ -876,8 +756,8 @@ export function Page({
           )}
         </Intro>
         <div className="actions">
-          <a href="/amp/#examples">Explore examples ↗</a>
-          <a href="/samples/">Printable sample ↗</a>
+          <a href="/amp/#examples">See examples</a>
+          <a href="/samples/">Print a sample</a>
         </div>
       </>
     );
@@ -891,6 +771,30 @@ export function Page({
       </>
     );
   }
+  // Every page wears one look. Only the header's action fits the page.
+  const onCommand = route === commandPath;
+  const order = onCommand ? commandOrder(config) : undefined;
+  const onCompany = companyRoute(route);
+  const surface = companyTheme["--color-surface"];
+  const actions = {
+    order: commandOrderLabel,
+    company: "Work with us",
+    product: "Try AMP free",
+  };
+  const action: [string, string] = order
+    ? [order, actions.order]
+    : onCompany
+      ? ["/#work-with-us", actions.company]
+      : [tryUrl(config), actions.product];
+  const widestAction = Object.values(actions)
+    .filter((label) => config.command || label !== actions.order)
+    .reduce((widest, label) => (label.length > widest.length ? label : widest));
+  const links: [string, string][] = [
+    ["/amp/", "AMP"],
+    ...(config.command ? [[commandPath, "Corpora Command"] as [string, string]] : []),
+    ["/apps/", "Products"],
+    ["/research/", "Research"],
+  ];
   return (
     <html lang="en">
       <head>
@@ -901,12 +805,12 @@ export function Page({
         <meta
           name="theme-color"
           media="(prefers-color-scheme: light)"
-          content={lightSurface}
+          content={surface}
         />
         <meta
           name="theme-color"
           media="(prefers-color-scheme: dark)"
-          content={darkSurface}
+          content={surface}
         />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         <meta name="robots" content={config.mode === "preview" ? "noindex, nofollow" : route === "/404/" ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
@@ -955,15 +859,20 @@ export function Page({
             }}
           />
         )}
+        {/* Before every measurement script below: each asks it first. */}
+        {config.mode === "production" && config.appUrl && <script dangerouslySetInnerHTML={{ __html: fromGamesScript }} />}
         {config.mode === "production" && config.appUrl && <script src="/assets/engagement.js" data-engagement-endpoint={new URL("/api/v1/site-events", config.appUrl).href} defer />}
         <link rel="icon" href="/favicon.ico" sizes="48x48" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
+        <link rel="preload" href="/assets/fonts/encode-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="stylesheet" href="/assets/site.css" />
-        <link rel="stylesheet" href="/assets/library.css" />
-        <link rel="stylesheet" href="/assets/resources.css" />
-        <link rel="stylesheet" href="/assets/katex.min.css" />
+        {route === "/" && <link rel="stylesheet" href="/assets/home.css" />}
+        {/* The home page has its own sheet and no article, guide or mathematics. */}
+        {route !== "/" && <link rel="stylesheet" href="/assets/library.css" />}
+        {route !== "/" && <link rel="stylesheet" href="/assets/resources.css" />}
+        {route !== "/" && <link rel="stylesheet" href="/assets/katex.min.css" />}
         {fundingForPath(route, config)?.page?.presentation?.invoiceForm && <script src="/assets/invoice.js" defer />}
         {route === "/samples/" && <script src="/assets/print.js" defer />}
         {config.mode === "production" && config.appUrl && ["/esa/arkansas-efa/", "/esa/arizona-esa/", "/esa/new-hampshire-efa/"].includes(route) && (
@@ -985,52 +894,57 @@ export function Page({
             corpora<span aria-hidden="true">.</span>
           </a>
           <nav aria-label="Main navigation">
-            <a
-              href="/amp/"
-              aria-current={route === "/amp/" ? "page" : undefined}
-            >
-              AMP
-            </a>
-            <a className="nav-secondary" href="/esa/">
-              Education funds
-            </a>
-            <details className="site-menu"><summary>Explore</summary><div className="site-menu-links">
-              <a href="/amp/how-it-works/">How AMP works</a><a href="/science/">The science</a>
-              <a href="/philosophy/spiraling/">Spiraling &amp; mastery</a><a href="/philosophy/guided-discovery/">Guided discovery</a>
-              <a href="/grades/">Math by grade</a><a href="/resources/">Free resources</a>
-              <a href="/workbooks/">Printable workbooks</a><a href="/compare/">Compare programs</a>
-              <a href="/tutors/">For tutors</a><a href="/adult-learners/">For adult learners</a>
-              <a href="/plans/">Plans and access</a><a href="/parents/">Parents’ questions</a><a href="/schools/">Schools</a>
+            {links.map(([href, label]) => (
+              <a className="nav-secondary" key={href} href={href} aria-current={route === href ? "page" : undefined}>{label}</a>
+            ))}
+            <details className="site-menu"><summary>Menu</summary><div className="site-menu-links">
+              {links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+              <a href="/esa/">Education funds</a>
+              <a href="/support/">Support</a>
             </div></details>
-            <Try config={config} />
+            {/* The action holds the width of the longest label any page gives
+                it, so the links beside it sit in one place on every page. */}
+            <a className="button" href={action[0]} data-reserve={widestAction}>
+              <span>{action[1]}</span>
+            </a>
           </nav>
         </header>
-        <main id="main">{content}</main>
+        <main id="main" className={route === "/" ? "home" : onCommand ? "command" : undefined}>{content}</main>
         <footer>
           <div className="footer-lead">
             <a className="brand" href="/">
               corpora.
             </a>
-            <p>Mathematics, with understanding.</p>
+            {config.supportEmail && <p><a href={`mailto:${config.supportEmail}`}>{config.supportEmail}</a></p>}
           </div>
           <nav aria-label="Footer navigation">
-            <a href="/amp/">AMP Mathematics</a>
-            <a href="/amp/how-it-works/">How AMP works</a>
-            <a href="/science/">Learning science</a>
-            <a href="/grades/">Math by grade</a><a href="/resources/">Free resources</a>
-            <a href="/lessons/">Math lessons</a><a href="/workbooks/">Free workbooks</a>
-            <a href="/personalized-workbooks/">Personalized workbooks</a><a href="/compare/">Compare programs</a>
-            <a href="/tutors/">Tutors</a><a href="/adult-learners/">Adult learners</a><a href="/plans/">Plans and access</a>
-            <a href="/esa/">Education funds</a>
-            <a href="/parents/">Parents FAQ</a>
-            <a href="/schools/">Schools & districts</a>
-            <a href="/support/">Support</a>
-            {config.supportEmail && <a href={`mailto:${config.supportEmail}`}>{config.supportEmail}</a>}
-            {Object.entries(legalTitles).map(([slug, label]) => (
-              <a key={slug} href={`/legal/${slug}/`}>
-                {label}
-              </a>
-            ))}
+            <div>
+              <h2>Products</h2>
+              <a href="/amp/">AMP Mathematics</a>
+              {config.command && <a href={commandPath}>Corpora Command</a>}
+              <a href="/corpan/">Corpán</a>
+              <a href="https://ap-world-history-modern.corpora.inc/">Atlas</a>
+              <a href="/apps/">Everything we make</a>
+            </div>
+            <div>
+              <h2>AMP</h2>
+              <a href="/amp/how-it-works/">How AMP works</a>
+              <a href="/plans/">Plans</a>
+              <a href="/esa/">Education funds</a>
+              <a href="/workbooks/">Free workbooks</a>
+              <a href="/schools/">Schools</a>
+            </div>
+            <div>
+              <h2>Company</h2>
+              <a href="/research/">Research</a>
+              <a href="/#work-with-us">Work with us</a>
+              <a href="/support/">Support</a>
+              {Object.entries(legalTitles).map(([slug, label]) => (
+                <a key={slug} href={`/legal/${slug}/`}>
+                  {label}
+                </a>
+              ))}
+            </div>
           </nav>
           <p className="fine">
             © {new Date().getUTCFullYear()}{" "}

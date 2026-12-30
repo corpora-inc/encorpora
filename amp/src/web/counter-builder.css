@@ -269,8 +269,10 @@
 .practice-surface:has(.counter-builder) .problem-stage {
   scrollbar-gutter: stable;
 }
+/* Its foot is the sheet's own (feedback-sheet.css), above the home indicator. */
 .practice-surface[data-counter-compact] .feedback {
-  padding: var(--space-3);
+  padding-top: var(--space-3);
+  padding-inline: var(--space-3);
   gap: var(--space-2);
 }
 .practice-surface[data-counter-compact] .feedback .feedback-head {

@@ -54,7 +54,7 @@ export default defineConfig({
 
 Then: `npm run dev:corpan`, copy the printed manifest URL
 (`http://<lan-ip>:<port>/packs/<id>/manifest.json`), and paste it into
-corpan-app's dev pack field (Settings → tap "Corpan" 7× → Packs). The host
+corpan-app's dev pack field (Settings → bottom → tap **Developer Packs** seven times). The host
 polls `manifest.devRevision` and auto-reloads on each rebuild.
 
 ## Why a separate server at all (vs corpan-app's `:1421` `/packs` middleware)
@@ -100,6 +100,9 @@ run with the pack's env var.
 | 8993 | beatlounge | `BEATLOUNGE_DEV_PORT` |
 | 8994 | kronopan | `KRONOPAN_DEV_PORT` |
 | 8995+ | _next pack_ | `<PACK>_DEV_PORT` |
+
+Packs that do not use the harness yet have a server of their own, most of them on
+8989 (`lingo-hero` on 8990), so only one of those can run at a time.
 
 `serve-pack.mjs` exits with a clear message on `EADDRINUSE` — if you see it,
 either a stale `dev:corpan` is still running on that port (an orphaned server

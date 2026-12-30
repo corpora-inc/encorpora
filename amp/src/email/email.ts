@@ -9,8 +9,10 @@
  * styles, one `<style>` block that only enhances (dark mode, phone padding),
  * no external CSS, no script, no web fonts, and no images: the AMP mark is a
  * table cell with a wave character in it, so opening a mail fetches nothing.
- * Nothing in it measures the reader: no tracking pixel, no redirecting links,
- * no analytics parameters.
+ * The one exception is AMP Weekly's lead picture (`image`), the same file for
+ * every reader. Nothing in a mail measures the reader: no tracking pixel, no
+ * redirecting links, no analytics parameters. (The weekly's links name the
+ * issue, `utm_campaign`, never the reader.)
  */
 import { brand, brandTitle } from "../brand.js";
 import type { AreaId } from "../curriculum/areas.js";
@@ -39,7 +41,11 @@ export interface EmailLink {
  *   title.
  * - `rows` is a list of named links ("More about AMP"): a bold label, one
  *   line and the link's label. In plain text, "Label: line" and the URL. A
- *   row may have no link.
+ *   row may have no link, or its label may be the link (`url`).
+ * - `image` is one hosted picture across the column, linked where it says.
+ *   Its `alt` stands in for it with images off. In plain text, the alt text
+ *   and the link.
+ * - `links` is one quiet line of links. In plain text, each on its own line.
  * - `stats` is a strip of large numbers, each with a small label and an
  *   optional second line. In plain text, a list of each one's `text`.
  * - `levels` is the level by area as a picture (`EmailLevels`): one bar per
@@ -55,6 +61,8 @@ export type EmailBlock =
   | { list: readonly string[] }
   | { section: { kicker: string; title?: string } }
   | { rows: readonly EmailRow[] }
+  | { image: EmailImage }
+  | { links: readonly EmailLink[]; lead?: string }
   | { stats: readonly EmailStat[] }
   | { levels: EmailLevels };
 
@@ -103,6 +111,15 @@ export interface EmailRow {
   label: string;
   line: string;
   link?: EmailLink;
+  /** The label itself goes here, in place of a link after the line. */
+  url?: string;
+}
+
+/** One hosted picture (`src`, https), and where a click on it goes. */
+export interface EmailImage {
+  src: string;
+  alt: string;
+  url: string;
 }
 
 /**
@@ -340,10 +357,16 @@ function textOf(block: EmailBlock): string {
   if ("rows" in block)
     return block.rows
       .map(
-        ({ label, line, link }) =>
-          `${label}: ${line}${link ? `\n${link.url}` : ""}`,
+        ({ label, line, link, url }) =>
+          `${label}: ${line}${(url ?? link?.url) ? `\n${url ?? link!.url}` : ""}`,
       )
       .join("\n\n");
+  if ("image" in block) return `${block.image.alt}\n${block.image.url}`;
+  if ("links" in block)
+    return [
+      ...(block.lead ? [block.lead] : []),
+      ...block.links.map(({ label, url }) => `${label}: ${url}`),
+    ].join("\n");
   if ("stats" in block)
     return block.stats.map(({ text }) => `- ${text}`).join("\n\n");
   if ("levels" in block)
@@ -426,11 +449,29 @@ function htmlOf(block: EmailBlock, small: boolean, first = false): string {
     return `${first ? "" : `<div class="amp-rule" style="height:0;margin:8px 0 24px;border-top:1px solid ${c.border};font-size:0;line-height:0;">&nbsp;</div>\n`}<p class="amp-link" style="${KICKER}color:${c.link};${block.section.title ? "" : "margin-bottom:12px;"}">${escape(block.section.kicker)}</p>${block.section.title ? `\n<h2 class="amp-ink" style="margin:0 0 12px;font-family:${SERIF};font-size:22px;line-height:1.3;font-weight:600;color:${c.ink};">${escape(block.section.title)}</h2>` : ""}`;
   if ("rows" in block)
     return block.rows
-      .map(
-        ({ label, line, link }) =>
-          `<p class="amp-ink" style="margin:0 0 14px;font-family:${SANS};font-size:15px;line-height:1.55;color:${c.ink};"><strong>${escape(label)}</strong> &middot; ${escape(line)}${link ? ` <a href="${escape(safeUrl(link.url))}" class="amp-link" style="color:${c.link};font-weight:600;text-decoration:underline;white-space:nowrap;">${escape(link.label)}</a>` : ""}</p>`,
+      .map(({ label, line, link, url }) =>
+        url
+          ? `<p class="amp-ink" style="margin:0 0 14px;font-family:${SANS};font-size:15px;line-height:1.55;color:${c.ink};"><a href="${escape(safeUrl(url))}" class="amp-link" style="color:${c.link};font-weight:600;text-decoration:underline;">${escape(label)}</a><br>${escape(line)}</p>`
+          : `<p class="amp-ink" style="margin:0 0 14px;font-family:${SANS};font-size:15px;line-height:1.55;color:${c.ink};"><strong>${escape(label)}</strong> &middot; ${escape(line)}${link ? ` <a href="${escape(safeUrl(link.url))}" class="amp-link" style="color:${c.link};font-weight:600;text-decoration:underline;white-space:nowrap;">${escape(link.label)}</a>` : ""}</p>`,
       )
       .join("\n");
+  if ("image" in block) {
+    const { src, alt, url } = block.image;
+    if (new URL(src).protocol !== "https:")
+      throw new Error("An email's image must be https");
+    // Its size in the column (600 less the card's padding and border); the
+    // file itself is twice that or more, for sharp screens.
+    return `<p style="margin:0 0 24px;font-family:${SANS};font-size:16px;line-height:1.5;"><a href="${escape(safeUrl(url))}" class="amp-link" style="color:${c.link};font-weight:600;"><img src="${escape(src)}" width="534" alt="${escape(alt)}" style="display:block;width:100%;max-width:534px;height:auto;border:0;border-radius:12px;"></a></p>`;
+  }
+  if ("links" in block)
+    return p(
+      `${block.lead ? `${rich(block.lead, c.link)}<br>` : ""}${block.links
+        .map(
+          ({ label, url }) =>
+            `<a href="${escape(safeUrl(url))}" class="amp-link" style="color:${c.link};font-weight:600;text-decoration:underline;white-space:nowrap;">${escape(label)}</a>`,
+        )
+        .join(" &nbsp; ")}`,
+    );
   if ("stats" in block) return statsHtml(block.stats);
   if ("levels" in block) return levelsHtml(block.levels);
   return `<ul class="${ink}" style="margin:0 0 16px;padding:0 0 0 22px;font-family:${SANS};font-size:${small ? 13 : 16}px;line-height:1.6;color:${color};">${block.list

@@ -1,8 +1,8 @@
 # Voice Clone Reference Files
 
-These WAV files are reference audio for Chatterbox TTS voice cloning.
-Backed up to `s3://corpan-prod/sources/voices/data/`. Rehydrate locally
-via `corpan/infra/hydrate-voices.sh`.
+The WAV files kept here are reference audio for Chatterbox TTS voice cloning.
+They are not in git: they are backed up to `s3://corpan-prod/sources/voices/data/`. Fetch them
+with `corpan/infra/hydrate-voices.sh`.
 
 ## `samples/` — per-narrator language evaluation samples
 

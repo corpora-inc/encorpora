@@ -120,7 +120,7 @@ def _plot_answer(public):
         r"The graphs of \$([^$]+)\$ and \$([^$]+)\$ are shown on the grid from \$x=-8\$ to \$8\$ and \$y=-10\$ to \$10\$\. "
         r"Plot every solution of the system\. (.+)",
         prompt,
-    )
+    ) or re.fullmatch(r"Find every solution of the system \$([^$]+)\$ and \$([^$]+)\$\. (.+)", prompt)
     require(match is not None, "Unrecognized plot prompt")
     points = _intersections(match[1], match[2])
     require(points, "Nothing to plot")
@@ -329,7 +329,7 @@ def solve_nonlinear_system(public):
         return _read_pair_answer(public)
     if 'where $k$ is' in public['prompt']:
         return _tangent_answer(public['prompt'])
-    if public["prompt"].startswith("The graphs of "):
+    if public["prompt"].startswith(("The graphs of ", "Find every solution of the system ")):
         return _plot_answer(public)
     answer, points, quadratic, line = details(public)
     if public['templateId'] == 'nonlinear-system-read':

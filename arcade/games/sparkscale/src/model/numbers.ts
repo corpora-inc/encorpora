@@ -2,8 +2,9 @@
 // number is always short and never in scientific notation: 1.2K, 34M, 5.6B,
 // 7T, and past the trillions words a child can say and put in order, each a
 // thousand times the last: Pond, Lake, Sea, Ocean, World, Sun, Galaxy,
-// Universe, and round again with a "+": Pond+ is a thousand Universes. The
-// Dragon Book shows the ladder.
+// Universe, and round again with a star and which round it is: Pond ★1 is a
+// thousand Universes, Pond ★2 a thousand Universe ★1. More stars is more, at
+// a glance, and with as many the word says which. The Dragon Book shows the ladder.
 
 /** Each step up is a thousand times the last. `short` is what a number shows; `long` is the word for the ladder. */
 export const NAMES: readonly { readonly short: string; readonly long: string }[] = [
@@ -28,22 +29,22 @@ export function stepOf(n: number): number {
   return Math.floor(Math.log10(n) / 3 + 1e-9)
 }
 
-/** The words that come round again past Universe, each round with one more "+": Pond+ is a thousand Universes. */
+/** The words that come round again past Universe, each round with a star more: Pond ★1 is a thousand Universes. */
 const ROUND = NAMES.slice(5)
 
-/** The name of a step: K, M, B, T, Pond … Universe, then Pond+ … Universe+, Pond++ and on. */
+/** The name of a step: K, M, B, T, Pond … Universe, then Pond ★1 … Universe ★1, Pond ★2 and on. */
 export function nameAt(step: number): { readonly short: string; readonly long: string } {
   const named = NAMES[step]
   if (named) return named
   const k = step - 5
   const word = ROUND[k % ROUND.length] as { long: string }
-  const plus = "+".repeat(Math.floor(k / ROUND.length))
-  return { short: ` ${word.long}${plus}`, long: `${word.long}${plus}` }
+  const stars = `\u00a0★${Math.floor(k / ROUND.length)}`
+  return { short: ` ${word.long}${stars}`, long: `${word.long}${stars}` }
 }
 
 /**
  * A number short: three digits at most before the name (999, 1.2K, 34.5M,
- * 120 Lake). Below 10, one decimal when asked for (a rate of 0.6 a second).
+ * 120 Lake, 408 Pond ★6). Below 10, one decimal when asked for (a rate of 0.6 a second).
  */
 export function short(n: number, decimals = false): string {
   if (!Number.isFinite(n)) return n > 0 ? "lots" : "0"

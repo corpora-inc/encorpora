@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { levelAndRange } from "../learning/level-check.js";
+import {
+  gradeSize,
+  levelAndRange,
+  SAID_CHANGE_SD,
+} from "../learning/level-check.js";
+import { proseGrade } from "../learning/range-words.js";
 import type { Allocation, GradeCurve } from "./grade-curve.js";
 
 /**
@@ -480,8 +485,8 @@ function growthScore(input: GradeInput, policy: GradePolicy) {
   const yearDays = daysIn(input.year) || growth.fallbackYearDays;
   const days = daysIn(input.enrolled);
   const expected = Math.max(0.001, (growth.gradesPerYear * days) / yearDays);
-  // Shown as it is, either sign; a level lower than at the start scores as no
-  // gain, never below it, since two estimates a term apart carry noise.
+  // A level lower than at the start scores as no gain, never below it, since
+  // two estimates a term apart carry noise.
   const levelsGained =
     input.termGrowth !== undefined
       ? (input.termGrowth?.mu ?? null)
@@ -503,7 +508,27 @@ function growthScore(input: GradeInput, policy: GradePolicy) {
           growth.onPaceScore +
             ((100 - growth.onPaceScore) * (pace - 1)) / (growth.fullAtPace - 1),
         );
-  return { score, levelsGained };
+  return score;
+}
+
+/** The change a sentence may call "than at the start": from the first settled
+ * level to the latest one, and only where the two differ by more than their
+ * own uncertainty. The growth figure the score reads is a pace fitted through
+ * every settled day and drawn out over the term, not that difference: it can
+ * fall for a student who ends above where they started. Where the two point
+ * different ways, or the pace is a guess (settled days too close together to
+ * speak for the term), nothing is said. Null: too early. */
+function saidChange({ start, end, termGrowth }: GradeInput): number | null {
+  if (!start || !end || termGrowth === null) return null;
+  const change = end.overall.level - start.overall.level;
+  if (Math.abs(change) <= Math.hypot(start.overall.sd, end.overall.sd))
+    return null;
+  if (
+    termGrowth &&
+    (termGrowth.sd > SAID_CHANGE_SD || termGrowth.mu * change <= 0)
+  )
+    return null;
+  return round1(change);
 }
 
 function practiceScore(input: GradeInput, policy: GradePolicy) {
@@ -741,7 +766,7 @@ export function suggestGrade(
   const activity = input.activity;
   const practice = practiceScore(input, policy);
   const retention = retentionScore(input, policy);
-  const { score: growthRaw, levelsGained } = growthScore(input, policy);
+  const growthRaw = growthScore(input, policy);
   const inputs: GradeSuggestion["inputs"] = {
     year: input.year,
     enrolled: input.enrolled,
@@ -777,7 +802,7 @@ export function suggestGrade(
       weight: weights.growth,
       score: shown(growthRaw),
       objectivesGained: input.objectivesGained,
-      levelsGained: levelsGained === null ? null : round1(levelsGained),
+      levelsGained: saidChange(input),
     },
     {
       id: "practice",
@@ -866,11 +891,6 @@ export function rangeLetters(
   return letterLow === letterHigh ? letterLow : `${letterLow} to ${letterHigh}`;
 }
 
-/** A level in a teacher's words. */
-function levelWords(level: number): string {
-  if (level < 1) return "kindergarten level";
-  return level < 9 ? `grade ${level.toFixed(1)}` : `level ${level.toFixed(1)}`;
-}
 const plural = (count: number, one: string, many = `${one}s`) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 /** A count of problems is a fact worth stating only once it isn't a small one. */
@@ -885,12 +905,13 @@ export function skillsShownWords(
 ): string {
   return `${plural(count, "skill")} shown ${timesWords(policy.growth.demonstratedSuccesses)} on ${count === 1 ? "its" : "their"} own`;
 }
-/** A signed change of level: "0.3 grades gained", "0.2 grades lower". */
+/** A change of level over the term, in grade words (`gradeSize`): "a level
+ * about half a grade higher than at the start". */
 export function levelChangeWords(change: number): string {
-  const size = Math.abs(change).toFixed(1);
-  return change <= -0.05
-    ? `a level ${size} grades lower than at the start`
-    : `${size} grades gained`;
+  const size = gradeSize(change);
+  return size
+    ? `a level about ${size} ${change < 0 ? "lower" : "higher"} than at the start`
+    : "a level about the same as at the start";
 }
 
 /** Each component in one sentence, for the evidence sheet and report cards. */
@@ -900,13 +921,17 @@ export function componentSentence(component: GradeComponent): string {
   switch (component.id) {
     case "course": {
       const { workingLevel, expectedLevel: expected, ownGrade } = component;
-      return `Working around ${levelWords(workingLevel!)}, against ${levelWords(expected!)} for this point in ${ownGrade ? "their own grade" : "the course"}.`;
+      const [now, due] = [proseGrade(workingLevel!), proseGrade(expected!)];
+      const point = `this point in ${ownGrade ? "their own grade" : "the course"}`;
+      return now === due
+        ? `Working around ${now}, the grade expected at ${point}.`
+        : `Working around ${now}, against ${due} for ${point}.`;
     }
     case "growth": {
       const { objectivesGained, levelsGained } = component;
       const objectives = skillsShownWords(objectivesGained);
       return levelsGained === null
-        ? `${objectives} this term. The level has not settled yet.`
+        ? `${objectives} this term. It’s too early to say how far the level has moved.`
         : `${objectives}, and ${levelChangeWords(levelsGained)}, this term.`;
     }
     case "practice": {

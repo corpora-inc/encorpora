@@ -1,0 +1,1325 @@
+{
+  "id": "fa-continuous--micro",
+  "title": "What is it worth today?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.0,
+          -1.6,
+          8.0,
+          8.6
+        ],
+        "points": {
+          "V0": [
+            1.3,
+            -0.55
+          ],
+          "V1": [
+            4.7,
+            -0.55
+          ],
+          "Vm": [
+            3,
+            -0.55
+          ],
+          "F0": [
+            -1.6,
+            0
+          ],
+          "F1": [
+            7.6,
+            0
+          ],
+          "T0": [
+            0,
+            0
+          ],
+          "T8": [
+            6,
+            0
+          ],
+          "Q": [
+            0,
+            0.2
+          ],
+          "G0": [
+            5,
+            0
+          ],
+          "G1": [
+            7,
+            0
+          ],
+          "G2": [
+            7,
+            7.459
+          ],
+          "G3": [
+            5,
+            7.459
+          ],
+          "gTop": [
+            6,
+            7.459
+          ],
+          "tTop": [
+            0,
+            5
+          ],
+          "gL0": [
+            -1,
+            0
+          ],
+          "gR0": [
+            1,
+            0
+          ],
+          "gL1": [
+            -1,
+            1
+          ],
+          "gR1": [
+            1,
+            1
+          ],
+          "gL2": [
+            5,
+            2.9836
+          ],
+          "gR2": [
+            7,
+            2.9836
+          ],
+          "gL3": [
+            5,
+            4.4754
+          ],
+          "gR3": [
+            7,
+            4.4754
+          ],
+          "gL4": [
+            5,
+            5.9672
+          ],
+          "gR4": [
+            7,
+            5.9672
+          ],
+          "gL5": [
+            5,
+            7.459
+          ],
+          "gR5": [
+            7,
+            7.459
+          ],
+          "c1": [
+            0,
+            0.5
+          ],
+          "c2": [
+            6,
+            2.2377
+          ],
+          "c3": [
+            6,
+            3.7295
+          ],
+          "c4": [
+            6,
+            5.2213
+          ],
+          "c5": [
+            6,
+            6.7131
+          ],
+          "A1": [
+            1,
+            0.5
+          ],
+          "A2": [
+            5,
+            0.7459
+          ],
+          "k0": [
+            0,
+            1
+          ],
+          "k1": [
+            1.5,
+            1.1052
+          ],
+          "k2": [
+            3,
+            1.2214
+          ],
+          "k3": [
+            4.5,
+            1.3499
+          ],
+          "k4": [
+            6,
+            1.4918
+          ],
+          "m0": [
+            0,
+            5
+          ],
+          "m1": [
+            1.5,
+            5.5259
+          ],
+          "m2": [
+            3,
+            6.107
+          ],
+          "m3": [
+            4.5,
+            6.7493
+          ],
+          "m4": [
+            6,
+            7.459
+          ]
+        },
+        "parts": [
+          {
+            "id": "cv1",
+            "curve": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4"
+            ],
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "cv5",
+            "curve": [
+              "m0",
+              "m1",
+              "m2",
+              "m3",
+              "m4"
+            ],
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "floor",
+            "seg": [
+              "F0",
+              "F1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "tickAt": [
+              0.337,
+              0.4185,
+              0.5,
+              0.5815,
+              0.663
+            ],
+            "start": true
+          },
+          {
+            "id": "today",
+            "label": "\\text{Today}",
+            "at": "T0",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "year8",
+            "label": "\\text{Year }8",
+            "at": "T8",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "fwd",
+            "vector": [
+              "V0",
+              "V1"
+            ],
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "lbFwd",
+            "label": "\\times1.4918",
+            "at": "Vm",
+            "dir": "s",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "back",
+            "vector": [
+              "V1",
+              "V0"
+            ],
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "lbBack",
+            "label": "\\div1.4918",
+            "at": "Vm",
+            "dir": "s",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "goal",
+            "poly": [
+              "G0",
+              "G1",
+              "G2",
+              "G3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "lbGoal",
+            "label": "\\$7{,}459",
+            "at": "gTop",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "ask",
+            "label": "?",
+            "at": "Q",
+            "dir": "n",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "b1",
+            "poly": [
+              "gL0",
+              "gR0",
+              "gR1",
+              "gL1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "bands"
+          },
+          {
+            "id": "b2",
+            "poly": [
+              "gL1",
+              "gR1",
+              "gR2",
+              "gL2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "bands"
+          },
+          {
+            "id": "b3",
+            "poly": [
+              "gL2",
+              "gR2",
+              "gR3",
+              "gL3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "bands"
+          },
+          {
+            "id": "b4",
+            "poly": [
+              "gL3",
+              "gR3",
+              "gR4",
+              "gL4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "bands"
+          },
+          {
+            "id": "b5",
+            "poly": [
+              "gL4",
+              "gR4",
+              "gR5",
+              "gL5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "bands"
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "c1",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "flies": true,
+            "group": "counts"
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "c2",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "flies": true,
+            "group": "counts"
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "c3",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "flies": true,
+            "group": "counts"
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "c4",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "flies": true,
+            "group": "counts"
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "c5",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "flies": true,
+            "group": "counts"
+          },
+          {
+            "id": "lb1000",
+            "label": "\\$1{,}000",
+            "at": "A1",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "lbGrown",
+            "label": "\\$1{,}491.80",
+            "at": "A2",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "lb5000",
+            "label": "\\$5{,}000",
+            "at": "tTop",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A savings model compounds continuously at five percent per year for eight years. For the whole term, use the rounded growth factor one point four nine one eight exactly. What deposit today reaches seven thousand, four hundred fifty-nine dollars?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "problem",
+              "text": "A savings model compounds continuously at 5% per year for 8 years. For the whole term, use the rounded growth factor 1.4918 exactly. What deposit today reaches 7,459 dollars?"
+            },
+            {
+              "do": "highlight",
+              "target": "floor",
+              "at": "eight",
+              "until": "whole"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "fwd",
+                "lbFwd"
+              ],
+              "at": "growth"
+            },
+            {
+              "do": "show",
+              "target": "ask",
+              "at": "deposit"
+            },
+            {
+              "do": "show",
+              "target": [
+                "goal",
+                "lbGoal"
+              ],
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Continuously means interest is added at every moment, and that interest earns interest too. The whole term is all eight years together.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Today: }?\\qquad\\text{Year 8: }\\$7{,}459",
+              "label": "Factor for all 8 years: 1.4918",
+              "at": "Continuously"
+            },
+            {
+              "do": "term",
+              "word": "Continuously",
+              "meaning": "interest is added every moment, and earns interest too",
+              "at": "means"
+            },
+            {
+              "do": "highlight",
+              "target": "fwd",
+              "at": "moment",
+              "until": "whole"
+            },
+            {
+              "do": "term",
+              "word": "Whole term",
+              "meaning": "all 8 years together",
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": "floor",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That deposit is called the present value: what the future money is worth today.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "term",
+              "word": "Present value",
+              "meaning": "what future money is worth today",
+              "at": "present"
+            },
+            {
+              "do": "highlight",
+              "target": "ask",
+              "at": "today"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, what does the factor mean? Put one thousand dollars in today.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "\\$1{,}000\\times1.4918",
+              "at": "Put"
+            },
+            {
+              "do": "hide",
+              "target": "ask",
+              "at": "Put"
+            },
+            {
+              "do": "draw",
+              "target": "b1",
+              "at": "thousand"
+            },
+            {
+              "do": "show",
+              "target": "lb1000",
+              "at": "thousand"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Over eight years it grows, and arrives as one thousand, four hundred ninety-one dollars and eighty cents.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "lb1000",
+              "at": "Over"
+            },
+            {
+              "do": "draw",
+              "target": "cv1",
+              "at": "Over"
+            },
+            {
+              "do": "move",
+              "points": {
+                "gL0": [
+                  5,
+                  0
+                ],
+                "gR0": [
+                  7,
+                  0
+                ],
+                "gL1": [
+                  5,
+                  1.4918
+                ],
+                "gR1": [
+                  7,
+                  1.4918
+                ],
+                "c1": [
+                  6,
+                  0.7459
+                ]
+              },
+              "at": "grows",
+              "dur": 2.6
+            },
+            {
+              "do": "show",
+              "target": "lbGrown",
+              "at": "arrives"
+            },
+            {
+              "do": "write",
+              "tex": "=\\$1{,}491.80",
+              "at": "arrives"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So every single dollar becomes one point four nine one eight dollars. That one number covers all eight years.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Every dollar today becomes $1.4918$ dollars at year 8.",
+              "at": "every"
+            },
+            {
+              "do": "highlight",
+              "target": "cv1",
+              "at": "covers"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the goal. How many grown blocks make it up?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Now"
+            },
+            {
+              "do": "text",
+              "text": "How many grown blocks make 7,459 dollars?",
+              "at": "How"
+            },
+            {
+              "do": "highlight",
+              "target": "goal",
+              "at": "goal",
+              "until": "How"
+            },
+            {
+              "do": "highlight",
+              "target": "b1",
+              "at": "grown"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One, two, three, four, five. Exactly five.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "One"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "b2",
+                "n2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "b3",
+                "n3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "b4",
+                "n4"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "b5",
+                "n5"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "5\\text{ blocks}",
+              "at": "Exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each one began as one thousand dollars. Walk the column back to today, and every block shrinks to one thousand.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lbGrown",
+                "fwd",
+                "lbFwd"
+              ],
+              "at": "Walk"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "back",
+                "lbBack"
+              ],
+              "at": "Walk"
+            },
+            {
+              "do": "draw",
+              "target": "cv5",
+              "at": "Each"
+            },
+            {
+              "do": "move",
+              "points": {
+                "gL0": [
+                  -1,
+                  0
+                ],
+                "gR0": [
+                  1,
+                  0
+                ],
+                "gL1": [
+                  -1,
+                  1
+                ],
+                "gR1": [
+                  1,
+                  1
+                ],
+                "gL2": [
+                  -1,
+                  2
+                ],
+                "gR2": [
+                  1,
+                  2
+                ],
+                "gL3": [
+                  -1,
+                  3
+                ],
+                "gR3": [
+                  1,
+                  3
+                ],
+                "gL4": [
+                  -1,
+                  4
+                ],
+                "gR4": [
+                  1,
+                  4
+                ],
+                "gL5": [
+                  -1,
+                  5
+                ],
+                "gR5": [
+                  1,
+                  5
+                ],
+                "c1": [
+                  0,
+                  0.5
+                ],
+                "c2": [
+                  0,
+                  1.5
+                ],
+                "c3": [
+                  0,
+                  2.5
+                ],
+                "c4": [
+                  0,
+                  3.5
+                ],
+                "c5": [
+                  0,
+                  4.5
+                ]
+              },
+              "at": "Walk",
+              "dur": 3.2
+            },
+            {
+              "do": "show",
+              "target": "lb1000",
+              "at": "thousand",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five blocks of one thousand: five thousand dollars today.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "lb5000",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "5\\times\\$1{,}000=\\$5{,}000",
+              "at": "Five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That count was a division. Seven thousand, four hundred fifty-nine divided by one point four nine one eight is five thousand: it counts the grown dollars in the goal.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Seven"
+            },
+            {
+              "do": "write",
+              "tex": "7459\\div1.4918",
+              "at": "Seven"
+            },
+            {
+              "do": "write",
+              "tex": "=5000",
+              "at": "is"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$5{,}000\\text{ today}",
+              "at": "counts"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it forward: five thousand times one point four nine one eight is seven thousand, four hundred fifty-nine. Today's amount is smaller, as it must be: it has eight years left to grow.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5000\\times1.4918=7459",
+              "fresh": true,
+              "at": "Check"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "back",
+                "lbBack"
+              ],
+              "at": "Check"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "fwd",
+                "lbFwd"
+              ],
+              "at": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": "goal",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "bands",
+              "at": "smaller"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.0,
+          -1.6,
+          8.0,
+          6.6
+        ],
+        "points": {
+          "V0": [
+            1.3,
+            -0.55
+          ],
+          "V1": [
+            4.7,
+            -0.55
+          ],
+          "Vm": [
+            3,
+            -0.55
+          ],
+          "F0": [
+            -1.6,
+            0
+          ],
+          "F1": [
+            7.6,
+            0
+          ],
+          "T0": [
+            0,
+            0
+          ],
+          "T8": [
+            6,
+            0
+          ],
+          "P0": [
+            -1,
+            0
+          ],
+          "P1": [
+            1,
+            0
+          ],
+          "P2": [
+            1,
+            3
+          ],
+          "P3": [
+            -1,
+            3
+          ],
+          "hL0": [
+            -1,
+            0
+          ],
+          "hR0": [
+            1,
+            0
+          ],
+          "hR1": [
+            1,
+            3
+          ],
+          "hL1": [
+            -1,
+            3
+          ],
+          "hTop": [
+            0,
+            3
+          ],
+          "eTop": [
+            6,
+            5.4663
+          ],
+          "k0": [
+            0,
+            3
+          ],
+          "k1": [
+            1.5,
+            3.4855
+          ],
+          "k2": [
+            3,
+            4.0496
+          ],
+          "k3": [
+            4.5,
+            4.7048
+          ],
+          "k4": [
+            6,
+            5.4663
+          ]
+        },
+        "parts": [
+          {
+            "id": "cv",
+            "curve": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4"
+            ],
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "floor",
+            "seg": [
+              "F0",
+              "F1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "tickAt": [
+              0.337,
+              0.3913,
+              0.4457,
+              0.5,
+              0.5543,
+              0.6087,
+              0.663
+            ],
+            "start": true
+          },
+          {
+            "id": "today",
+            "label": "\\text{Today}",
+            "at": "T0",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "year12",
+            "label": "\\text{Year }12",
+            "at": "T8",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "fwd",
+            "vector": [
+              "V0",
+              "V1"
+            ],
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "lbFwd",
+            "label": "\\times1.8221",
+            "at": "Vm",
+            "dir": "s",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "ghost",
+            "poly": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ],
+            "fill": "paper",
+            "ink": "muted"
+          },
+          {
+            "id": "col",
+            "poly": [
+              "hL0",
+              "hR0",
+              "hR1",
+              "hL1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "lbStart",
+            "label": "\\$150{,}000",
+            "at": "hTop",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lbEnd",
+            "label": "\\$273{,}315",
+            "at": "eTop",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the other direction. One hundred fifty thousand dollars today, compounding continuously at five percent per year for twelve years. The growth factor for the whole term is one point eight two two one. What is the future balance?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A savings model compounds continuously at 5% per year for 12 years. For the whole term, use the rounded growth factor 1.8221 exactly. What future balance comes from 150,000 dollars today?"
+            },
+            {
+              "do": "highlight",
+              "target": "floor",
+              "at": "twelve",
+              "until": "whole"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "fwd",
+                "lbFwd"
+              ],
+              "at": "growth"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "col",
+                "lbStart"
+              ],
+              "at": "hundred",
+              "until": "compounding"
+            },
+            {
+              "do": "highlight",
+              "target": "today",
+              "at": "today",
+              "until": "percent"
+            },
+            {
+              "do": "highlight",
+              "target": "lbFwd",
+              "at": "factor",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": "year12",
+              "at": "future"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This time, today is known. Every dollar becomes one point eight two two one dollars, so going forward, multiply.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "Every"
+            },
+            {
+              "do": "draw",
+              "target": "cv",
+              "at": "Every"
+            },
+            {
+              "do": "move",
+              "points": {
+                "hL0": [
+                  5,
+                  0
+                ],
+                "hR0": [
+                  7,
+                  0
+                ],
+                "hR1": [
+                  7,
+                  5.4663
+                ],
+                "hL1": [
+                  5,
+                  5.4663
+                ]
+              },
+              "at": "Every",
+              "dur": 2.8
+            },
+            {
+              "do": "write",
+              "tex": "150{,}000\\times1.8221",
+              "at": "multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred fifty thousand times one point eight two two one is two hundred seventy-three thousand, three hundred fifteen dollars.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=273{,}315",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "lbEnd",
+              "at": "two"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$273{,}315",
+              "at": "dollars"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Use the factor once. It is *e* to the rate times the years, *e* to the zero point six: the twelve years are already inside. Raising it to the twelfth power counts them twelve times: a hundred forty-four years.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "It"
+            },
+            {
+              "do": "write",
+              "tex": "1.8221\\approx e^{0.05\\times12}",
+              "at": "It"
+            },
+            {
+              "do": "write",
+              "tex": "=e^{0.6}",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "lbFwd",
+              "at": "Use",
+              "until": "It"
+            },
+            {
+              "do": "watch",
+              "text": "Use it once. $1.8221^{12}$ would be 144 years of growth.",
+              "at": "Raising"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "floor",
+                "year12"
+              ],
+              "at": "twelve",
+              "until": "Raising"
+            },
+            {
+              "do": "text",
+              "text": "The 12 years are already inside it.",
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "lbFwd",
+              "at": "Raising"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The factor is one dollar's whole trip. Forward to the future, multiply. Back to today, divide.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Forward"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Future}=\\text{Today}\\times\\text{factor}",
+              "at": "Forward"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Today}=\\text{Future}\\div\\text{factor}",
+              "fresh": true,
+              "at": "Back"
+            },
+            {
+              "do": "highlight",
+              "target": "cv",
+              "at": "trip",
+              "until": "Forward"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

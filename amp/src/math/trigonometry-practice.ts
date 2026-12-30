@@ -1,3 +1,10 @@
+import {
+  areaHeight,
+  circleReading,
+  solutionsOnCircle,
+  wave,
+} from "./trig-walkthroughs";
+import { piPlain } from "./unit-circle-extension-kit";
 import type {
   GeneratedProblem,
   SemanticFigure,
@@ -401,6 +408,7 @@ export function specialAngleCase(seed: string) {
   const r2 = random(id, seed);
   void r2;
   const problem = assemble(trigonometryTemplates[0]!, seed, r, {
+    walkthrough: circleReading(deg2rad(deg)),
     prompt,
     answer: "",
     hint,
@@ -567,6 +575,9 @@ export function symmetryCase(seed: string) {
   ];
   const choices = choicesFrom(correct, cands);
   const problem = assemble(trigonometryTemplates[1]!, seed, r, {
+    walkthrough: circleReading(sigma * Math.atan2(sinT, cosT) + k * Math.PI, {
+      original: Math.atan2(sinT, cosT),
+    }),
     prompt,
     answer: "",
     hint,
@@ -634,6 +645,9 @@ export function sinusoidCase(seed: string) {
     | { kind: "scene"; scene: ReturnType<ReturnType<typeof graph>["scene"]> }
     | undefined;
   let periodTex = "";
+  let freqN = bn,
+    freqD = bd;
+  let midline = k;
   const amp = Math.abs(A);
 
   if (variant === 0) {
@@ -736,6 +750,7 @@ export function sinusoidCase(seed: string) {
     ];
   } else if (variant === 2) {
     const kk = k === 0 ? 3 : k;
+    midline = kk;
     const eq = `y=${lead(A)}\\sin\\left(${B}x\\right)${signedTerm(kk)}`;
     correct = math(`y=${kk}`);
     cands = [
@@ -818,6 +833,8 @@ export function sinusoidCase(seed: string) {
   } else if (variant === 4) {
     // Unfactored y = A sin(Bx − c): shift c/B.
     const bInt = pick(r, [2, 3, 4]);
+    freqN = bInt;
+    freqD = 1;
     const c = piTex(bInt * hn, hd);
     const cPos = hSign > 0;
     const eq = `y=${lead(A)}\\sin\\left(${bInt}x${cPos ? "-" : "+"}${c}\\right)${signedTerm(k)}`;
@@ -922,6 +939,7 @@ export function sinusoidCase(seed: string) {
     ];
   } else {
     const kk = k === 0 ? -2 : k;
+    midline = kk;
     const which = r(0, 1) ? "maximum" : "minimum";
     const eq = `y=${lead(A)}\\sin\\left(${B}x\\right)${signedTerm(kk)}`;
     const value = which === "maximum" ? kk + amp : kk - amp;
@@ -962,7 +980,19 @@ export function sinusoidCase(seed: string) {
     ];
   }
   const choices = choicesFrom(correct, cands);
+  const offset = variant === 3 || variant === 4 ? hSign * hn : 0;
   const problem = assemble(trigonometryTemplates[2]!, seed, r, {
+    ...(figure
+      ? {}
+      : {
+          walkthrough: wave(
+            A,
+            midline,
+            "sin",
+            piPlain(offset, hd),
+            piPlain(offset * freqN + 2 * freqD * hd, hd * freqN),
+          ),
+        }),
     prompt,
     answer: "",
     hint,
@@ -1265,6 +1295,9 @@ export function inverseTrigCase(seed: string) {
   }
   const choices = choicesFrom(correct, cands);
   const problem = assemble(trigonometryTemplates[3]!, seed, r, {
+    walkthrough: circleReading((answerRadians * Math.PI) / 12, {
+      inverse: inv,
+    }),
     prompt,
     answer: "",
     hint,
@@ -1451,12 +1484,15 @@ export function trigEquationCase(seed: string) {
     });
     solutions = found;
     // tan(2x) = ±1 has roots at odd multiples of π/8, between the π/12 steps.
-    const count = Array.from({ length: 48 }, (_, i) => i).filter((i) => {
-      const v = g((i * Math.PI) / 24);
-      return (
-        Number.isFinite(v) && Math.abs(v) < 1e8 && Math.abs(v - target) < 1e-9
-      );
-    }).length;
+    const solutionIndices = Array.from({ length: 48 }, (_, i) => i).filter(
+      (i) => {
+        const v = g((i * Math.PI) / 24);
+        return (
+          Number.isFinite(v) && Math.abs(v) < 1e8 && Math.abs(v - target) < 1e-9
+        );
+      },
+    );
+    const count = solutionIndices.length;
     const offGrid = count !== found.length;
     const labels = ["0", "1", "2", "4"];
     correct = `${count}`;
@@ -1514,6 +1550,9 @@ export function trigEquationCase(seed: string) {
         : { label: l, feedback: cands.find((c) => c.label === l)!.feedback },
     );
     const problem = assemble(trigonometryTemplates[4]!, seed, r, {
+      walkthrough: solutionsOnCircle(
+        solutionIndices.map((i) => (i * Math.PI) / 24),
+      ),
       prompt,
       answer: "",
       hint,
@@ -1524,6 +1563,7 @@ export function trigEquationCase(seed: string) {
   }
   const choices = choicesFrom(correct, cands);
   const problem = assemble(trigonometryTemplates[4]!, seed, r, {
+    walkthrough: solutionsOnCircle(solutions.map((i) => (i * Math.PI) / 12)),
     prompt,
     answer: "",
     hint,
@@ -2201,6 +2241,7 @@ export function trigAreaCase(seed: string) {
   let cands: Cand[] = [];
   let explanation: string[] = [];
   let area = 0;
+  let walkthrough: GeneratedProblem["walkthrough"];
   const sinD = (d: number) => Math.sin(deg2rad(d));
   if (variant === 0) {
     const C = pick(r, [30, 45, 60, 90, 120, 135, 150]);
@@ -2208,6 +2249,7 @@ export function trigAreaCase(seed: string) {
     const b = r(3, 14);
     const [m, rad] = sinForm[C]!;
     area = 0.5 * a * b * sinD(C);
+    walkthrough = areaHeight(a, b, C);
     const areaTex = (ab: number) => radTex(ab * m, 4, rad);
     const lab = (cn: number) => math(radTex(cn * m, 4, rad));
     correct = math(areaTex(a * b));
@@ -2265,6 +2307,7 @@ export function trigAreaCase(seed: string) {
         0.5 * a * b * Math.sin(C),
       ];
       area = val;
+      walkthrough = areaHeight(a, b, C);
       correct = math(tenth(val));
       cands = [
         {
@@ -2307,6 +2350,7 @@ export function trigAreaCase(seed: string) {
     const [m, rad] = sinForm[C]!;
     const areaTexLabel = radTex(a * b * m, 4, rad);
     area = 0.5 * a * b * sinD(C);
+    walkthrough = areaHeight(a, b, C);
     const lenLabel = (cn: number, cd: number, rd: number) =>
       math(radTex(cn, cd, rd));
     correct = math(`${a}`);
@@ -2400,6 +2444,7 @@ export function trigAreaCase(seed: string) {
       c.label === correct ? { label: c.label, correct: true } : c,
     );
     const problem = assemble(trigonometryTemplates[7]!, seed, r, {
+      walkthrough: areaHeight(a, b, C1, C2),
       prompt,
       answer: "",
       hint,
@@ -2410,6 +2455,7 @@ export function trigAreaCase(seed: string) {
   }
   const choices = choicesFrom(correct, cands);
   const problem = assemble(trigonometryTemplates[7]!, seed, r, {
+    walkthrough,
     prompt,
     answer: "",
     hint,
@@ -2442,10 +2488,12 @@ export function periodicModelCase(seed: string) {
   let explanation: string[] = [];
   let expected: { A: number; B: number; k: number; form: string } | null = null;
   const context = r(0, 1);
+  let walkthrough: NonNullable<GeneratedProblem["walkthrough"]>;
 
   if (variant <= 2) {
     const form: "sin" | "cos" = variant === 2 ? "sin" : "cos";
     const lead0 = variant === 1 ? -A : A;
+    walkthrough = wave(lead0, k, form, "0", String(P));
     expected = { A: lead0, B: (2 * Math.PI) / P, k, form };
     correct = math(model(lead0, bTex, k, form));
     const opposite = form === "cos" ? "sin" : "cos";
@@ -2527,6 +2575,10 @@ export function periodicModelCase(seed: string) {
   } else if (variant === 3) {
     // One parameter.
     const which = pick(r, ["amplitude", "midline", "B"] as const);
+    walkthrough =
+      which === "B"
+        ? wave(1, 0, "sin", "0", String(P), undefined, false)
+        : wave(A, k, "cos", "Start", "One cycle");
     if (which === "amplitude") {
       correct = math(`${A}`);
       cands = [
@@ -2641,6 +2693,7 @@ export function periodicModelCase(seed: string) {
       { frac: P / 6, cos: 0.5, label: "sixth" },
     ]);
     const val = kk + form * AA * timing.cos;
+    walkthrough = wave(form * AA, kk, "cos", "0", String(P), timing.frac / P);
     correct = math(`${val}`);
     const wrongs = [
       kk - form * AA * timing.cos,
@@ -2691,6 +2744,7 @@ export function periodicModelCase(seed: string) {
   }
   const choices = choicesFrom(correct, cands);
   const problem = assemble(trigonometryTemplates[8]!, seed, r, {
+    walkthrough: walkthrough,
     prompt,
     answer: "",
     hint,

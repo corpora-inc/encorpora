@@ -313,13 +313,15 @@ button:disabled {
   box-sizing: border-box;
   box-shadow: 8px 0 0 -3px transparent;
 }
-.flame {
+.sun-mark {
   display: inline-block;
   width: 13px;
-  height: 17px;
+  height: 13px;
+  margin: 2px;
   flex: none;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: radial-gradient(circle at 50% 70%, #fff3a8 0 3px, #ffb347 5px, #ff5f3d);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fff6c8, var(--gold) 60%, var(--gold-deep));
+  box-shadow: 0 0 0 2px rgba(255, 207, 74, 0.4);
 }
 .trophy {
   display: inline-block;
@@ -404,6 +406,30 @@ button:disabled {
 }
 .twist-icon.bouncy {
   background: radial-gradient(circle at 35% 35%, #fff, var(--pink));
+}
+.twist-icon.heavy {
+  background: radial-gradient(circle at 35% 35%, #c9c2dc, #5b4a7c);
+}
+.twist-icon.slippery {
+  background: linear-gradient(135deg, #ffffff 30%, #9be6ff 31% 60%, #ffffff 61%);
+}
+.twist-icon.pairs {
+  width: 22px;
+  border-radius: 3px;
+  background: radial-gradient(circle at 25% 50%, var(--mint) 0 5px, transparent 6px), radial-gradient(circle at 75% 50%, var(--mint) 0 5px, transparent 6px);
+}
+.twist-icon.rainbow {
+  background: conic-gradient(#ff5f6d, #ffe45c, #5fe08a, #4cc3ff, #9b6bff, #ff5f6d);
+}
+.twist-icon.egg {
+  width: 13px;
+  height: 17px;
+  border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%;
+  background: linear-gradient(#fff6dc, #e8c070);
+}
+.twist-icon.crowd {
+  border-radius: 3px;
+  background: radial-gradient(circle at 25% 70%, var(--sky) 0 3px, transparent 4px), radial-gradient(circle at 70% 70%, var(--mint) 0 3px, transparent 4px), radial-gradient(circle at 48% 28%, var(--sky) 0 3px, transparent 4px);
 }
 .twist-icon.plain {
   background: radial-gradient(circle at 35% 35%, #fff, #8a8aa8);
@@ -562,8 +588,63 @@ button:disabled {
   background: var(--pink);
   box-shadow: 0 0 8px var(--pink);
 }
+/* Today's jar has not been played: its sun is up, whatever else is waiting. */
+.tile.due {
+  background: linear-gradient(rgba(120, 70, 30, 0.9), rgba(52, 22, 60, 0.9));
+  box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px rgba(255, 207, 74, 0.5), 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+.tile.due .sun-icon {
+  animation: bob 1.8s ease-in-out infinite;
+}
 .tile-text {
   white-space: nowrap;
+}
+
+/* Room beside the jar: two tiles on each side of it, none over it. */
+@media (min-width: 900px) and (min-height: 461px) {
+  /* The name stands over the jar's mouth, clear of the dragon in it. */
+  .logo {
+    position: relative;
+    top: -8vh;
+  }
+  .home-row {
+    width: min(100%, 900px);
+  }
+  .home-row .tile:nth-child(2) {
+    margin-right: auto;
+  }
+}
+/* Play was pressed, and the save is on its way. */
+.screen[data-waiting] .play {
+  animation: waiting 900ms ease-in-out infinite;
+}
+@keyframes waiting {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+}
+/* A jar the child left, waiting. */
+.home-jar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+.kept {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(18, 8, 34, 0.7);
+  box-shadow: 0 0 0 1px var(--gold) inset;
+  color: var(--gold);
+  text-shadow: none;
 }
 
 /* Narrow phones upright: the four tiles in two rows, each one wide. */
@@ -668,7 +749,10 @@ button:disabled {
   text-align: center;
   font-weight: 900;
   font-size: 22px;
-  white-space: nowrap;
+  line-height: 1.1;
+  min-width: 0;
+  /* A long name takes two lines before it pushes Close out of its corner. */
+  text-wrap: balance;
 }
 .bar .tabs {
   flex: 1;
@@ -752,6 +836,8 @@ button:disabled {
   overflow: hidden;
 }
 .jar-card .jar-art {
+  --pic-w: 92px;
+  --pic-h: 100px;
   flex: 0 1 auto;
   min-height: 0;
   max-width: 100%;
@@ -779,6 +865,17 @@ button:disabled {
 .jar-best {
   color: var(--gold);
 }
+/* The room at its sides is what a wider font grows into: a long number goes to a second line before it meets the card's edge. */
+.jar-once {
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-inline: 6px;
+  color: var(--soft);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: center;
+}
 .lock-need {
   color: var(--soft);
 }
@@ -790,6 +887,135 @@ button:disabled {
   .jar-name {
     font-size: 13px;
   }
+}
+
+.jar-stars {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.sets {
+  display: inline-flex;
+  gap: 3px;
+}
+.sets i {
+  width: 11px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.sets i.on {
+  background: var(--gold);
+}
+/* Left in the middle of a run: it glows softly until the child comes back. */
+.jar-card.waiting {
+  box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px rgba(255, 207, 74, 0.45), 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+@media (min-aspect-ratio: 4/3) {
+  .jar-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 1080px;
+  }
+}
+@media (min-aspect-ratio: 4/3) and (max-width: 900px) {
+  .jar-grid {
+    gap: 6px;
+  }
+  .jar-card {
+    padding: 6px 2px;
+  }
+  .jar-card .jar-art {
+    --pic-w: auto;
+  }
+  .jar-meta {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .jar-meta.lock-need {
+    flex-direction: row;
+  }
+}
+@media (max-width: 560px) and (max-height: 700px) {
+  .jar-card .jar-art {
+    --pic-h: clamp(54px, 13vh, 100px);
+    --pic-w: auto;
+  }
+  .jar-card {
+    padding: 5px 4px;
+  }
+}
+
+/* Every screen has a little life: its pictures breathe, each in its own time. */
+.jar-card:not(.locked) .jar-art,
+.page:not(.unknown) .page-art,
+.daily-card .jar-art,
+.wardrobe-preview,
+.swatch.on .swatch-art {
+  animation: breathe 3.2s ease-in-out infinite;
+}
+.jar-card:nth-child(2n) .jar-art,
+.page:nth-child(3n) .page-art {
+  animation-delay: -1.1s;
+}
+.jar-card:nth-child(3n) .jar-art,
+.page:nth-child(2n) .page-art {
+  animation-delay: -2s;
+}
+.page:nth-child(5n) .page-art {
+  animation-delay: -2.7s;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(1px) scale(0.985);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.015);
+  }
+}
+
+/* A dragon at home. */
+.roost-card {
+  flex: 0 1 auto;
+}
+.roost-art {
+  flex: none;
+}
+.roost-pet {
+  flex: none;
+  padding: 0;
+  border-radius: 28px;
+  background: none;
+  line-height: 0;
+}
+.roost-pet:active {
+  transform: scale(0.96);
+}
+.age {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: stretch;
+  font-weight: 900;
+  font-size: 20px;
+  white-space: nowrap;
+}
+.chip.trick {
+  padding-left: 6px;
+  font-size: 14px;
+}
+.trick-art {
+  flex: none;
+}
+button.page {
+  font: inherit;
+  color: inherit;
+  min-height: 60px;
+}
+button.page.along {
+  background: linear-gradient(#54358a, #2b1650);
+  box-shadow: 0 0 0 3px var(--mint) inset, 0 0 18px rgba(111, 240, 194, 0.5);
 }
 
 /* Today's jar. */
@@ -872,25 +1098,41 @@ button:disabled {
   background: var(--panel);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14) inset;
 }
+.page .page-art {
+  --pic-w: 56px;
+  --pic-h: 56px;
+}
 .page.dragon:not(.unknown) {
   box-shadow: 0 0 0 2px var(--gold) inset, 0 0 16px rgba(255, 207, 74, 0.45);
 }
 .page-name {
   font-weight: 800;
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
   max-width: 100%;
 }
 .page.unknown .page-name {
   color: var(--soft);
 }
+/* How many, under the creature's name and never on the creature. */
 .page-count {
-  position: absolute;
-  right: 6px;
-  top: 4px;
   font-weight: 800;
-  font-size: 11px;
+  font-size: 13px;
+  line-height: 1;
   color: var(--gold);
+}
+@media (max-width: 380px) {
+  .book-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .page {
+    padding: 5px 2px;
+  }
+  .page .page-name {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
 }
 @media (max-height: 460px) {
   .book-grid {
@@ -901,7 +1143,16 @@ button:disabled {
     --pic-h: 40px;
   }
   .page-name {
-    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
+}
+@media (max-height: 360px) {
+  .page {
+    padding: 3px 2px;
+  }
+  .page .page-art {
+    --pic-w: 32px;
+    --pic-h: 32px;
   }
 }
 @media (max-height: 300px) {
@@ -914,6 +1165,120 @@ button:disabled {
   }
   .page-count {
     display: none;
+  }
+}
+
+@media (max-height: 300px) {
+  .jar-name {
+    /* Two short lines before one that touches the card's edge. */
+    max-width: 68px;
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* An upright tablet: room for everything to be big. */
+@media (min-width: 700px) and (min-height: 900px) {
+  .jar-grid {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    align-content: stretch;
+    gap: 16px;
+  }
+  .jar-card {
+    gap: 8px;
+  }
+  .jar-card .jar-art {
+    --pic-h: 178px;
+    --pic-w: 164px;
+  }
+  .book-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    align-content: stretch;
+    gap: 14px;
+  }
+  .page {
+    justify-content: center;
+    gap: 8px;
+  }
+  .page .page-art {
+    --pic-w: 128px;
+    --pic-h: 128px;
+  }
+  .wardrobe-hero canvas {
+    --pic-w: 300px;
+    --pic-h: 317px;
+  }
+  .wardrobe-body .shelf-side .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .shelf-side .shelf .swatch {
+    min-height: 170px;
+    font-size: 17px;
+  }
+  .shelf-side .swatch .swatch-art {
+    --pic-w: 112px;
+    --pic-h: 112px;
+  }
+  .shelf-side .swatch .earn {
+    font-size: 16px;
+    padding: 3px 10px;
+  }
+}
+
+/* A tablet or a laptop on its side: the jars in two rows, the Book in three, as big as the screen allows. */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 1/1) {
+  .jar-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
+    max-width: 1080px;
+  }
+  .jar-card .jar-art {
+    --pic-h: clamp(110px, 21vh, 200px);
+    --pic-w: auto;
+  }
+  .book-grid {
+    /* Ten creatures in two rows of five, and the six dragons in a row of their own. */
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    align-content: stretch;
+    max-width: 1080px;
+    gap: 12px;
+  }
+  .page {
+    grid-column: span 6;
+  }
+  .page.dragon {
+    grid-column: span 5;
+  }
+  .page {
+    justify-content: center;
+    gap: 6px;
+  }
+  .page .page-art {
+    --pic-w: clamp(80px, 14vh, 128px);
+    --pic-h: clamp(80px, 14vh, 128px);
+  }
+}
+/* Big cards, big words. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .jar-name {
+    font-size: 21px;
+  }
+  .jar-meta {
+    font-size: 18px;
+    gap: 10px;
+  }
+  .jar-once {
+    font-size: 16px;
+  }
+  .page-name {
+    font-size: 17px;
+  }
+  .page-count {
+    font-size: 15px;
   }
 }
 
@@ -976,7 +1341,7 @@ button:disabled {
   border-radius: 999px;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.08);
-  font-size: 12px;
+  font-size: 13px;
 }
 .earn-bar {
   position: absolute;
@@ -998,6 +1363,93 @@ button:disabled {
 .swatch .earn .book-mark {
   width: 11px;
   height: 13px;
+}
+.shelf-side {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.shelf-side .shelf {
+  flex: 0 1 auto;
+}
+@media (max-width: 380px) and (max-height: 640px) {
+  .wardrobe-hero canvas {
+    --pic-w: auto;
+    --pic-h: 118px;
+  }
+}
+.swatch .price,
+.swatch .earn {
+  flex: none;
+}
+.turns {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.turn {
+  position: relative;
+  width: 52px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3) inset;
+}
+.turn:disabled {
+  opacity: 0.3;
+}
+.turn::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 15px;
+  width: 11px;
+  height: 11px;
+  border: solid var(--cream);
+  border-width: 4px 4px 0 0;
+  box-sizing: border-box;
+  transform: translateX(-2px) rotate(45deg);
+}
+.turn.back::before {
+  transform: translateX(2px) rotate(-135deg);
+}
+.dots {
+  display: inline-flex;
+  gap: 6px;
+}
+.dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+.dots i.on {
+  background: var(--gold);
+}
+@media (max-height: 460px) {
+  .shelf-side {
+    flex-direction: row;
+  }
+  .shelf-side .shelf {
+    flex: 1;
+  }
+  .turns {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dots {
+    flex-direction: column;
+  }
+  .turn {
+    width: 48px;
+  }
+  .turn::before {
+    left: 19px;
+  }
 }
 @media (max-height: 460px) {
   .wardrobe-body {
@@ -1029,8 +1481,9 @@ button:disabled {
     min-height: 60px;
   }
   .swatch .swatch-art {
-    --pic-w: 34px;
-    --pic-h: 34px;
+    --pic-w: 50px;
+    --pic-h: 50px;
+    margin: -3px 0;
   }
 }
 
@@ -1117,6 +1570,14 @@ button:disabled {
 }
 .goal-row.done {
   color: var(--cream);
+}
+/* Won on another day: still the child's, a gold star like the rest, only quieter than one this run won. Never fainter than a star still to win. */
+.goal-row.before {
+  color: var(--cream);
+}
+.star.was {
+  background: var(--gold);
+  opacity: 0.62;
 }
 .goal-row.fresh .star {
   animation: pop 520ms ease-out both;
@@ -1295,6 +1756,26 @@ button:disabled {
   }
 }
 
+.reward.news {
+  padding: 2px 14px 2px 6px;
+}
+.news-art {
+  flex: none;
+}
+@media (max-height: 460px) {
+  .result-side .reward.news ~ .reward.news {
+    display: none;
+  }
+}
+/* A card that came up in the middle of play: its buttons sleep until the taps stop. */
+.result-card button {
+  transition: opacity 160ms ease-out, transform 90ms ease-out;
+}
+.screen[data-waking] .result-card button:not(.offer),
+.screen[data-offer-waking] .offer {
+  opacity: 0.45;
+}
+
 /* A problem came back: what it meant, a moment, a tap to skip. */
 .moment-card {
   display: flex;
@@ -1365,21 +1846,31 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 66px 34px 28px;
+  padding: 28px 34px;
   border-radius: 26px;
   background: var(--panel);
   box-shadow: 0 0 0 2px var(--panel-edge) inset;
   animation: rise 200ms ease-out both;
 }
-.menu-card .close-x {
-  position: absolute;
-  right: 10px;
-  top: 10px;
+.menu-row {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
 }
 @media (max-height: 460px) {
   .menu-card {
     flex-direction: row;
-    padding: 20px 76px 20px 24px;
+    padding: 20px 24px;
+  }
+  .menu-row {
+    gap: 10px;
+  }
+}
+@media (max-width: 600px) and (max-height: 460px) {
+  .menu-card .primary,
+  .menu-card .secondary:not(.round) {
+    font-size: 17px;
+    padding: 8px 16px;
   }
 }
 
@@ -1393,6 +1884,11 @@ button:disabled {
 .hud > * {
   position: absolute;
   box-sizing: border-box;
+  /* `scale` enlarges each about its own corner (hud.ts, `place`). */
+  transform-origin: 0 0;
+}
+.hud > .hud-call {
+  transform-origin: 50% 50%;
 }
 .hud-menu {
   pointer-events: auto;
@@ -1488,8 +1984,34 @@ button:disabled {
   background: rgba(18, 8, 34, 0.5);
 }
 .hud-goals .stars .star {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
+}
+.hud-goals .stars {
+  gap: 6px;
+}
+.goal-mini {
+  position: relative;
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+}
+.goal-mini .goal-art {
+  margin: 0;
+}
+.goal-mini b {
+  position: absolute;
+  right: -5px;
+  bottom: -6px;
+  min-width: 14px;
+  padding: 0 2px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  background: #2a1448;
+  color: #fff4d0;
+  font-size: 13px;
+  line-height: 17px;
+  text-align: center;
 }
 .hud-next {
   border-radius: 50%;
@@ -1516,6 +2038,43 @@ button:disabled {
   box-shadow: 0 0 0 3px var(--gold) inset, 0 0 22px rgba(255, 207, 74, 0.7);
   animation: bob 1.6s ease-in-out infinite;
 }
+/* It cannot help just now. */
+.power-button.no {
+  animation: no 320ms ease-in-out;
+}
+@keyframes no {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25%,
+  75% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+/* On a keyboard, its key. */
+:root[data-keys] .hud-power .power-button::after {
+  content: "X";
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+}
+.power-button {
+  position: relative;
+}
 .power-button.armed {
   animation: none;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6) inset;
@@ -1539,14 +2098,36 @@ button:disabled {
   align-items: center;
   justify-content: center;
   font-weight: 900;
-  font-size: clamp(22px, 5.5vmin, 36px);
+  font-size: clamp(22px, 5.5vmin, 52px);
   color: #fff4d0;
   text-shadow: 0 0 14px rgba(255, 170, 90, 0.95), 0 3px 0 rgba(90, 30, 70, 0.85);
   white-space: nowrap;
   opacity: 0;
 }
+/* Read on any sky: a dark plate behind the words. */
+.call-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 16px 5px;
+  border-radius: 999px;
+  background: rgba(28, 10, 48, 0.66);
+}
+.call-plate.two {
+  border-radius: 20px;
+  line-height: 1.24;
+  gap: 2px;
+}
+/* It was aimed, and it paid: gold, like the points and the glow. */
+.call-plate.gold {
+  color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px rgba(255, 207, 74, 0.5);
+}
+.call-more {
+  font-size: clamp(15px, 3.2vmin, 26px);
+}
 .hud-call.big {
-  font-size: clamp(26px, 7vmin, 48px);
+  font-size: clamp(24px, 6.4vmin, 60px);
 }
 .hud-banner {
   display: flex;
@@ -1599,6 +2180,16 @@ button:disabled {
 .coach[data-what="aim"] .coach-dot {
   animation: slide 2.4s ease-in-out infinite;
 }
+/* Round the power, never over it: the child must see what it won. */
+.coach[data-what="power"] .coach-dot {
+  display: none;
+}
+.coach[data-what="power"] .coach-ring {
+  left: -40px;
+  top: -40px;
+  width: 80px;
+  height: 80px;
+}
 .coach[data-what="power"] .coach-ring {
   animation: press 1s ease-in-out infinite;
 }
@@ -1631,7 +2222,7 @@ button:disabled {
 
 /* An upright phone: tabs take a row of their own. */
 @media (max-width: 560px) {
-  .bar {
+  .bar:has(.tabs) {
     flex-wrap: wrap;
     justify-content: space-between;
   }
@@ -1640,9 +2231,14 @@ button:disabled {
     flex: 1 0 100%;
   }
   .bar .tab {
-    flex: 1 1 0;
+    /* As wide as its word asks: four fit the narrowest phone. */
+    flex: 1 1 auto;
     min-width: 0;
-    padding: 4px 8px;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+  .bar .tabs {
+    gap: 4px;
   }
 }
 
@@ -1669,4 +2265,27 @@ button:disabled {
 :root[data-calm] *::after {
   animation-duration: 1ms !important;
   animation-iteration-count: 1 !important;
+}
+
+/* ─── A tablet ──────────────────────────────────────────────────────────── */
+
+/* Held further away than a phone: what is read and touched is larger. The HUD grows by itself (layout.ts, `sizeFor`). */
+@media (min-width: 700px) and (min-height: 700px) {
+  .result-card,
+  .menu-card,
+  .moment-card {
+    scale: 1.25;
+  }
+  .tile {
+    width: 132px;
+    height: 94px;
+    font-size: 17px;
+    gap: 10px;
+  }
+  .tile > :first-child {
+    scale: 1.3;
+  }
+  .home-jar {
+    font-size: 20px;
+  }
 }

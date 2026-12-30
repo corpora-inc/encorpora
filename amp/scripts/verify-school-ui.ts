@@ -121,6 +121,8 @@ const vite = await createServer({
   cacheDir: process.env.AMP_VITE_CACHE_DIR ?? "artifacts/vite-school-launch",
   optimizeDeps: { include: ["pdf-lib"] },
   server: {
+    // Edits elsewhere in the tree never reload a page mid-check.
+    hmr: false,
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,
@@ -360,6 +362,7 @@ async function journey(browser: Browser, engine: string, width: number) {
     await head.goto(`${origin}/school/${orgId}/staff`);
     await heading(head, "Staff");
     const teacherEmail = `teacher-${tag}@linden.example`;
+    await head.getByRole("button", { name: "Invite someone" }).click();
     await head.getByLabel("Email").fill(teacherEmail);
     await head.getByRole("radio", { name: "Teacher" }).click();
     await head.getByLabel("Grade 5 Math").check();
@@ -670,9 +673,13 @@ async function journey(browser: Browser, engine: string, width: number) {
     );
     check(`${label} the seat is free`, gone.seats === 0, gone.seats);
     check(`${label} the answers are gone`, gone.attempts === 0, gone.attempts);
-    // The license lives in Settings: its old address opens that section.
+    // The license is a view of Settings, at its own address.
     await head.goto(`${origin}/school/${orgId}/license`);
-    await head.getByRole("heading", { name: "License", level: 2 }).waitFor();
+    await heading(head, "License");
+    await head
+      .getByRole("navigation", { name: "In this section" })
+      .locator('[aria-current="page"]', { hasText: "License" })
+      .waitFor();
     await head.getByText("in use").first().waitFor();
     const license = await head.locator("main").innerText();
     check(

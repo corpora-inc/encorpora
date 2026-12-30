@@ -1,7 +1,7 @@
 import { useParams, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isBurnRate, type Insets } from "../../../arcade-kit/contract";
+import { isBurnRate } from "../../../arcade-kit/contract";
 import {
   createSession,
   mountGame,
@@ -10,7 +10,7 @@ import {
 import type { GameManifest } from "../../../arcade-kit/manifest";
 import { useSession } from "../../lib/session";
 import { Button } from "../../ui/Button";
-import { Dialog } from "../../ui/Dialog";
+import { Dialog } from "../../ui/house";
 import { Loading } from "../../ui/Loading";
 import { invalidateRewards, putSession, type RewardsOn } from "../market/api";
 import { arcadePath } from "../market/paths";
@@ -28,9 +28,19 @@ import {
   type PracticeOverlayOutcome,
 } from "../practice-overlay";
 import { gameCalls, shelvedGameOptions, type ShelvedGame } from "./api";
+import { bringSave } from "./brought";
 import { logAhead } from "../../lib/ahead";
 import { hereInGame, hostServices, showWhenLoaded, visitStop } from "./host";
+import {
+  CloseGlyph,
+  MutedGlyph,
+  PauseGlyph,
+  PlayGlyph,
+  safeArea,
+  SoundGlyph,
+} from "./chrome";
 import { useGameSound } from "./sound";
+import { GameNotStarted, GIVE_UP_MS, useGameStart } from "./start";
 import { scrimRef } from "../../ui/scrim";
 import styles from "./Game.module.css";
 
@@ -74,14 +84,12 @@ export function GameScreen() {
   // The loader read it, and found it on this learner's shelf.
   const game = useQuery(shelvedGameOptions(session, learnerId, gameId)).data;
   if (!game) return null;
-  return <GameStage learnerId={learnerId} game={game} />;
+  return <GameStage key={game.id} learnerId={learnerId} game={game} />;
 }
-
-type Phase = "loading" | "playing" | "failed";
 
 function GameStage({
   learnerId,
-  game,
+  game: first,
 }: {
   learnerId: string;
   game: ShelvedGame;
@@ -89,8 +97,11 @@ function GameStage({
   const router = useRouter();
   const session = useSession();
   const client = useQueryClient();
+  const start = useGameStart(first.id, first, () =>
+    client.fetchQuery(shelvedGameOptions(session, learnerId, first.id)),
+  );
+  const { game, phase, turn } = start;
   const manifest = game.manifest as unknown as GameManifest;
-  const [phase, setPhase] = useState<Phase>("loading");
   const [held, setHeld] = useState(false);
   const [problem, setProblem] = useState<{
     sessionId: string;
@@ -143,13 +154,27 @@ function GameStage({
     [router, learnerId],
   );
 
-  // The game's frame and session, once per game page.
+  // AMP's own bar lies under the game's page, which covers it
+  // (Game.module.css): while a game is up it is out of reach of Tab and of
+  // a screen reader, as it is out of sight. The game's bar is the way out.
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>("header[data-app-bar]");
+    if (!bar) return;
+    bar.inert = true;
+    return () => {
+      bar.inert = false;
+    };
+  }, []);
+
+  // The game's frame and session: once for each try at starting it, so once
+  // for the whole of play.
   useEffect(() => {
     const container = frame.current;
     if (!container) return;
     const on = latest.current.view.on;
+    let connected = false;
     const services = hostServices({
-      calls: gameCalls(session, learnerId, game.id),
+      calls: bringSave(gameCalls(session, learnerId, game.id), game.id),
       points,
       // Practice's problem over the paused game. Its code is preloaded
       // as the game connects; one that cannot load is no problem to
@@ -207,16 +232,15 @@ function GameStage({
       onChange: () => {
         if (!mounted.connected()) return;
         setIdle(kitSession.state().paused.includes("idle"));
-        setPhase((was) => {
-          if (was !== "loading") return was;
-          // A game that may ask for a problem: its code is on its way now,
-          // so the first ask opens at once.
-          if (manifest.problems.length > 0 && game.problems.enabled)
-            void preloadPracticeProblemOverlay().catch((error: unknown) =>
-              logAhead("The practice problem's code did not preload", error),
-            );
-          return "playing";
-        });
+        if (connected) return;
+        connected = true;
+        start.connected();
+        // A game that may ask for a problem: its code is on its way now, so
+        // the first ask opens at once.
+        if (manifest.problems.length > 0 && game.problems.enabled)
+          void preloadPracticeProblemOverlay().catch((error: unknown) =>
+            logAhead("The practice problem's code did not preload", error),
+          );
       },
     });
     const mounted = mountGame({
@@ -224,11 +248,10 @@ function GameStage({
       src: game.entry,
       title: manifest.title,
       session: kitSession,
-      onError: (reason) => {
-        console.error(`[arcade] ${game.id} did not start: ${reason}`);
-        setPhase("failed");
-      },
+      onError: start.silent,
+      handshakeMs: GIVE_UP_MS,
     });
+    const unwatch = start.watch(mounted.frame);
     kit.current = kitSession;
     // A turned or resized screen moves the notch: the game is told.
     const measure = () =>
@@ -243,11 +266,12 @@ function GameStage({
       services.flushSave();
       flushSave.current = null;
       kit.current = null;
+      unwatch();
       mounted.dispose();
     };
-    // One session per game page: the values it starts with are read from
-    // `latest`, and every later change goes to it below.
-  }, [game.id]);
+    // The values a session starts with are read from `latest`; every later
+    // change goes to it below, and how things stand to each new session.
+  }, [game.id, turn]);
 
   // The server's meter, each time it answers: the time left and the bank.
   const on = view.on;
@@ -261,7 +285,7 @@ function GameStage({
     if (open && open.problemHoldSeconds === null)
       current.setRemaining(open.rate === 0 ? null : bankLeft(on));
     current.setBalance(points(on.balance));
-  }, [on, open, points]);
+  }, [on, open, points, turn]);
 
   // The visit is no longer open under the game. Time up (after the round's
   // grace): play ends now. Any other end: paused and silent under the
@@ -280,7 +304,7 @@ function GameStage({
       current.setSettings({ sound: latest.current.sound });
       current.resume("closed");
     }
-  }, [stop]);
+  }, [stop, turn]);
 
   // Paused: the bar's button, or the page hidden.
   useEffect(() => {
@@ -296,7 +320,7 @@ function GameStage({
     if (visible) current.resume("hidden");
     else current.pause("hidden");
     if (!visible) flushSave.current?.();
-  }, [visible]);
+  }, [visible, turn]);
   useEffect(() => {
     // Closed under the game, it stays silent until the visit opens again.
     if (kit.current?.state().paused.includes("closed")) return;
@@ -376,12 +400,11 @@ function GameStage({
             </div>
           ) : null}
           {phase === "failed" ? (
-            <div className={styles.cover} data-game-failed>
-              <p className={styles.coverLine}>This game didn’t start.</p>
-              <Button variant="primary" onClick={toArcade}>
-                Arcade
-              </Button>
-            </div>
+            <GameNotStarted
+              onAgain={start.again}
+              out="Arcade"
+              onOut={toArcade}
+            />
           ) : null}
           {held && phase === "playing" ? (
             <div
@@ -422,18 +445,38 @@ function GameStage({
             // away too long, rewards off): the market's own line, with what
             // opens it again or the way back to practice.
             <div className={styles.cover} data-game-closed={stop}>
-              <div className={styles.status}>
-                <ClosedVisit view={view} />
-              </div>
+              {view.refused && view.open ? (
+                // An adult turned the game off, and the visit went on
+                // elsewhere: the way on is the rest of the arcade.
+                <>
+                  <p className={styles.coverLine}>
+                    That game isn’t in the arcade.
+                  </p>
+                  <Button variant="primary" onClick={toArcade}>
+                    Arcade
+                  </Button>
+                </>
+              ) : (
+                <div className={styles.status}>
+                  <ClosedVisit view={view} />
+                </div>
+              )}
             </div>
           ) : null}
         </div>
         <Dialog
           open={!!asking}
-          onOpenChange={() => answerSpend(false)}
+          // Escape, or a touch outside it: not now.
+          onClose={() => answerSpend(false)}
           title={`Spend ${display ? shownWords(price, display) : ""}?`}
-          // Asked inside the game's screen: turned with it.
+          // Its two buttons are its ways out.
+          close={null}
+          // Asked inside the game's screen: turned with it. The house's
+          // dialog is placed by no transform of its own, so it stands in
+          // the middle of that screen whichever way up the screen is.
           container={screen}
+          scrimRef={scrimRef}
+          className={styles.spend}
         >
           <div className={styles.ask}>
             <Button variant="primary" onClick={() => answerSpend(true)}>
@@ -467,50 +510,3 @@ function bankLeft(on: RewardsOn): number {
   const limit = on.session?.limitLeftSeconds ?? null;
   return limit === null ? on.balance : Math.min(on.balance, limit);
 }
-
-/** The device's notch and home bar, where they reach the game's frame:
- * the frame runs to the screen's sides and bottom, under AMP's bar. A
- * framed game reads zero for `env(safe-area-inset-*)`; these are the real
- * numbers, at the screen's own sides (turned with it: the notch of an
- * upright phone is a turned screen's left). */
-function safeArea(frame: HTMLElement): Insets {
-  const probe = document.createElement("div");
-  probe.className = styles.insets!;
-  frame.append(probe);
-  const style = getComputedStyle(probe);
-  const px = (value: string) => Math.max(0, Number.parseFloat(value) || 0);
-  const insets = {
-    top: 0,
-    right: px(style.paddingRight),
-    bottom: px(style.paddingBottom),
-    left: px(style.paddingLeft),
-  };
-  probe.remove();
-  return insets;
-}
-
-const PauseGlyph = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M8 5v14M16 5v14" />
-  </svg>
-);
-const PlayGlyph = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M7 5l12 7-12 7z" />
-  </svg>
-);
-const SoundGlyph = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
-  </svg>
-);
-const MutedGlyph = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M4 10v4h4l5 4V6L8 10zM16 9.5l5 5M21 9.5l-5 5" />
-  </svg>
-);
-const CloseGlyph = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="m6 6 12 12M18 6 6 18" />
-  </svg>
-);

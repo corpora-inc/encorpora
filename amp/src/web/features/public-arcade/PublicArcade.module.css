@@ -1,0 +1,241 @@
+/* The public arcade's player (GamePlayer.tsx, AvatarMaker.tsx, Ask.tsx).
+   The bar, the frame and the turned screen are the child's arcade's own
+   (features/games/Game.module.css); the stage and the shelf the studio's
+   (features/avatar/Studio.module.css). */
+
+/* An ask's layer (Ask.tsx): over the whole player, the bar too, and beside
+   the screen that a landscape game's page turns on an upright phone
+   (Game.module.css), never inside it. So an ask reads the way the device is
+   held, and its box is the device's: inside the device's own insets, not
+   the turned screen's. */
+/* The ask is the house's dialog (ui/house.ts), opened in the player: its
+   scrim, its frame and the dialog are placed by the house's styles, and
+   these classes are AMP's look and fit. Each is written more than once so
+   that it outweighs the house's rule for the same part, whichever sheet
+   loads first (the frame's four times: the house's rules for a frame with
+   no keyboard up, and in a low window, are said from the root). */
+.over.over {
+  --scrim-blur: 8px;
+}
+/* What the device keeps for itself, and a little air: the ask fits a phone
+   held sideways (360 px tall), and a small one upright. */
+.askFrame.askFrame.askFrame.askFrame {
+  padding: calc(env(safe-area-inset-top) + var(--space-3))
+    calc(env(safe-area-inset-right) + var(--space-4))
+    calc(env(safe-area-inset-bottom) + var(--space-3))
+    calc(env(safe-area-inset-left) + var(--space-4));
+}
+.ask.ask {
+  --ui-dialog-wide: var(--page-narrow);
+  gap: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+  box-shadow: none;
+}
+/* The title's row is as high as its words: it holds no closing button. */
+.ask .askHead {
+  min-height: 0;
+}
+.ask h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-3);
+  line-height: 1.2;
+  /* Two lines, where it takes two, share the words: no last word alone. */
+  text-wrap: balance;
+}
+.ask p {
+  margin: var(--space-2) 0 0;
+  line-height: 1.45;
+}
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.ways > * {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* A page's own link color (library.css `.library a`) is for its text: a
+   button that is a link keeps the button's. */
+.ways .join {
+  color: var(--color-on-primary);
+  text-decoration: none;
+}
+.ways .joinLater {
+  color: var(--button-on-secondary);
+  text-decoration: none;
+}
+/* The last screen's other ways, two and two. */
+.more {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.more li {
+  margin: 0;
+}
+.more a {
+  display: grid;
+  place-items: center;
+  min-height: var(--target-min);
+  text-align: center;
+}
+/* A phone upright: less at the ask's sides, and each column of the other
+   ways as wide as its own words, so none takes two lines at 360 px. */
+@media (max-width: 400px) {
+  .ask.ask {
+    padding-inline: var(--space-4);
+  }
+  .more {
+    grid-template-columns: repeat(2, auto);
+    justify-content: space-between;
+    column-gap: var(--space-2);
+  }
+}
+/* The shortest phone held sideways (320 px tall): closer to the screen's
+   edges and its own, so the last screen is whole without scrolling. */
+@media (max-height: 340px) {
+  .askFrame.askFrame.askFrame.askFrame {
+    padding-block: calc(env(safe-area-inset-top) + var(--space-2))
+      calc(env(safe-area-inset-bottom) + var(--space-2));
+  }
+  .ask.ask {
+    padding-block: var(--space-3);
+  }
+  .ways {
+    margin-top: var(--space-3);
+  }
+}
+
+/* A game's bar with its line to the grown-up. On a phone the line has a row
+   of its own under the bar's; wider, or on a turned screen, it sits between
+   the time and the controls. Its box is the same size with and without a
+   line, so nothing moves. The screen is the container (Game.module.css). */
+.askingBar.askingBar {
+  display: grid;
+  grid-template: "time controls" auto "ask ask" 56px / minmax(0, 1fr) auto;
+  row-gap: 0;
+}
+.askingBar > :first-child {
+  grid-area: time;
+}
+.askingBar > :last-child {
+  grid-area: controls;
+}
+.barAsk {
+  grid-area: ask;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 48px;
+  margin-top: var(--space-2);
+  /* On a phone, a rule between the bar's two rows. */
+  border-top: 1px solid var(--color-border);
+}
+.barLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: 100%;
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  line-height: 1.2;
+}
+.barLine a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+/* One row from 540 px: a small phone held sideways, or a landscape game turned
+   on it, has no height to give a second. */
+@container (min-width: 540px) {
+  .askingBar.askingBar {
+    grid-template: "time ask controls" auto / auto minmax(0, 1fr) auto;
+  }
+  .barAsk {
+    margin-top: 0;
+    border-top: 0;
+  }
+  .barLine {
+    justify-content: center;
+    font-size: 12px;
+  }
+}
+@container (min-width: 700px) {
+  .barLine {
+    gap: var(--space-4);
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .barLine > span {
+    animation: line-in 500ms ease-out;
+  }
+  @keyframes line-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+}
+/* The studio's layout, its own scroll under the bar: on a phone the stage
+   stays put and the shelf scrolls; wider, only the shelf does. */
+.maker {
+  --shell-bar: 0px;
+  position: absolute;
+  inset: 0;
+  /* Its pinned stage stays under an ask. */
+  z-index: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-surface);
+  padding-inline: calc(var(--page-gutter) + var(--game-inset-left))
+    calc(var(--page-gutter) + var(--game-inset-right));
+  padding-bottom: calc(var(--space-4) + var(--game-inset-bottom));
+}
+@media (min-width: 700px) {
+  .maker {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--space-5);
+  }
+  .makerLayout {
+    flex: 1 1 auto;
+    max-width: var(--page-wide);
+    min-height: 420px;
+  }
+}
+.slot {
+  cursor: pointer;
+  font-family: inherit;
+}
+.slot[aria-pressed="true"] {
+  border-color: var(--color-selected);
+  background: var(--color-selected);
+  color: var(--color-on-selected);
+}

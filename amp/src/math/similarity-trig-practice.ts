@@ -5,6 +5,7 @@ import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { act, graph, scene, step, triangle } from "./scene/author";
 import type { Point, Scene } from "./scene/spec";
 import type { Action } from "./scene/timeline";
+import { wordingSince } from "./variation/axes";
 
 /** Geometry similarity and right-triangle trigonometry (G-SRT): dilations,
  * similar triangles, special right triangles, trigonometric ratios and
@@ -35,7 +36,9 @@ export const similarityTrigTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "similar-triangle-side",
-    version: 1,
+    // 2: a perimeter is always more than twice the side it goes with.
+    version: 2,
+    reprintsFrom: 1,
     title: "Similar triangles: a missing side",
     skillId: "similarity-proofs",
     gradeBand: "9–12",
@@ -429,7 +432,11 @@ function similarCase(r: Random): Case {
   const small = r(2, 9),
     big = small + r(1, 8);
   const areaKind = r(0, 1) === 1;
-  const known = r(2, 12) * (areaKind ? small * small : small);
+  // Two sides of a triangle total more than the third, so a perimeter is more
+  // than twice any side.
+  const known =
+    r(!areaKind && wordingSince(2) ? 3 : 2, 12) *
+    (areaKind ? small * small : small);
   const k = q(big, small);
   const answer = areaKind ? mul(q(known), mul(k, k)) : mul(q(known), k);
   return {

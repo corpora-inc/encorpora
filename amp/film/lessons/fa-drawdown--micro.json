@@ -1,0 +1,1091 @@
+{
+  "id": "fa-drawdown--micro",
+  "title": "Good year first, or bad year first?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -3.6,
+          18.4,
+          22.2
+        ],
+        "points": {
+          "S": [
+            0,
+            10
+          ],
+          "U1": [
+            6,
+            20
+          ],
+          "D1": [
+            6,
+            5
+          ],
+          "M": [
+            12,
+            14
+          ],
+          "U1w": [
+            6,
+            15
+          ],
+          "D1w": [
+            6,
+            0
+          ],
+          "U2": [
+            11.5,
+            9.5
+          ],
+          "U2w": [
+            11.5,
+            4.5
+          ],
+          "D2": [
+            13.9,
+            8
+          ],
+          "D2w": [
+            13.9,
+            3
+          ],
+          "G1": [
+            14.8,
+            4.5
+          ],
+          "G2": [
+            14.8,
+            3
+          ],
+          "Y0": [
+            0,
+            -2.6
+          ],
+          "Y1": [
+            6,
+            -2.6
+          ],
+          "Y2": [
+            12,
+            -2.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "y0",
+            "label": "\\text{start}",
+            "at": "Y0",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "y1",
+            "label": "\\text{year 1}",
+            "at": "Y1",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "y2",
+            "label": "\\text{year 2}",
+            "at": "Y2",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "a2",
+            "seg": [
+              "U1",
+              "M"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "b2",
+            "seg": [
+              "D1",
+              "M"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "a1",
+            "seg": [
+              "S",
+              "U1"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "b1",
+            "seg": [
+              "S",
+              "D1"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "a3",
+            "seg": [
+              "U1w",
+              "U2"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "b3",
+            "seg": [
+              "D1w",
+              "D2"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "wA1",
+            "vector": [
+              "U1",
+              "U1w"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "wA2",
+            "vector": [
+              "U2",
+              "U2w"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "wB1",
+            "vector": [
+              "D1",
+              "D1w"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "wB2",
+            "vector": [
+              "D2",
+              "D2w"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "dS",
+            "dot": "S",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dU1",
+            "dot": "U1",
+            "ink": "accent"
+          },
+          {
+            "id": "dD1",
+            "dot": "D1",
+            "ink": "warm"
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "ink": "ink"
+          },
+          {
+            "id": "dU1w",
+            "dot": "U1w",
+            "ink": "accent"
+          },
+          {
+            "id": "dU2",
+            "dot": "U2",
+            "ink": "accent"
+          },
+          {
+            "id": "dU2w",
+            "dot": "U2w",
+            "ink": "accent"
+          },
+          {
+            "id": "dD1w",
+            "dot": "D1w",
+            "ink": "warm"
+          },
+          {
+            "id": "dD2",
+            "dot": "D2",
+            "ink": "warm"
+          },
+          {
+            "id": "dD2w",
+            "dot": "D2w",
+            "ink": "warm"
+          },
+          {
+            "id": "lS",
+            "label": "100{,}000",
+            "at": "S",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lU1",
+            "label": "120{,}000",
+            "at": "U1",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lD1",
+            "label": "90{,}000",
+            "at": "D1",
+            "dir": "sw",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lM",
+            "label": "108{,}000",
+            "at": "M",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "lU1w",
+            "label": "110{,}000",
+            "at": "U1w",
+            "dir": "e",
+            "size": "m",
+            "halo": true,
+            "ink": "accent"
+          },
+          {
+            "id": "lD1w",
+            "label": "80{,}000",
+            "at": "D1w",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lU2",
+            "label": "99{,}000",
+            "at": "U2",
+            "dir": "sw",
+            "size": "m",
+            "halo": true,
+            "ink": "accent"
+          },
+          {
+            "id": "lU2w",
+            "label": "89{,}000",
+            "at": "U2w",
+            "dir": "s",
+            "size": "m",
+            "halo": true,
+            "ink": "accent"
+          },
+          {
+            "id": "lD2",
+            "label": "96{,}000",
+            "at": "D2",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lD2w",
+            "label": "86{,}000",
+            "at": "D2w",
+            "dir": "s",
+            "size": "m",
+            "halo": true,
+            "ink": "warm"
+          },
+          {
+            "id": "gap",
+            "dim": [
+              "G1",
+              "G2"
+            ],
+            "side": "e",
+            "tex": "3{,}000",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A retirement account starts with one hundred thousand dollars, gains twenty percent in year one, then loses ten percent in year two. After each year's return, its gain or loss, the saver takes out ten thousand. What is left? Would swapping the years change it?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "problem",
+              "text": "A retirement account starts with 100,000 dollars. It gains 20% in year one, then loses 10% in year two. After each year's return, the saver withdraws, which means takes out, 10,000 dollars. What is left after the second withdrawal? Would swapping the two years change it?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dS",
+                "lS"
+              ],
+              "at": "starts",
+              "until": "gains"
+            },
+            {
+              "do": "highlight",
+              "target": "y1",
+              "at": "gains",
+              "until": "then"
+            },
+            {
+              "do": "highlight",
+              "target": "y2",
+              "at": "loses",
+              "until": "After"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "y1",
+                "y2"
+              ],
+              "at": "After",
+              "until": "takes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dS",
+                "lS"
+              ],
+              "at": "takes",
+              "until": "swapping"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "y1",
+                "y2"
+              ],
+              "at": "swapping"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Up twenty percent: times one point two. Down ten percent keeps ninety percent: times zero point nine.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "$\\text{\\textdollar}100{,}000$; $+20\\%$, then $-10\\%$; $\\text{\\textdollar}10{,}000$ out each year",
+              "label": "Problem"
+            },
+            {
+              "do": "term",
+              "word": "return",
+              "meaning": "the year's percent gain or loss",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{up }20\\%:\\ \\times1.2",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{down }10\\%:\\ \\times0.9",
+              "at": "Down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No withdrawals first. Good year first: up to one hundred twenty thousand, then down to one hundred eight thousand.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "First, no withdrawals:",
+              "at": "No"
+            },
+            {
+              "do": "draw",
+              "target": "a1",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dU1",
+                "lU1"
+              ],
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "100{,}000\\times1.2=120{,}000",
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": "a2",
+              "at": "down"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dM",
+                "lM"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "120{,}000\\times0.9=108{,}000",
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bad year first: down to ninety thousand, then up to the same one hundred eight thousand.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "b1",
+              "at": "down"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dD1",
+                "lD1"
+              ],
+              "at": "ninety"
+            },
+            {
+              "do": "write",
+              "tex": "100{,}000\\times0.9=90{,}000",
+              "at": "down"
+            },
+            {
+              "do": "draw",
+              "target": "b2",
+              "at": "up"
+            },
+            {
+              "do": "write",
+              "tex": "90{,}000\\times1.2=108{,}000",
+              "at": "up"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Times one point two then zero point nine equals the reverse. With nothing taken out, the paths meet: order does not matter.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "1.2\\times0.9=0.9\\times1.2",
+              "fresh": true,
+              "at": "Times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2",
+                "b1",
+                "b2"
+              ],
+              "ink": "own",
+              "at": "paths",
+              "until": "meet"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dM",
+                "lM"
+              ],
+              "at": "meet"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now take out ten thousand each year. Good year first: one hundred twenty thousand drops to one hundred ten thousand.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Take out $10{,}000$ after each year:",
+              "at": "Now"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "a2",
+                "b2"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dU1",
+                "lU1"
+              ],
+              "at": "Good",
+              "until": "drops"
+            },
+            {
+              "do": "draw",
+              "target": "wA1",
+              "at": "drops"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dU1w",
+                "lU1w"
+              ],
+              "at": "ten",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "120{,}000-10{,}000=110{,}000",
+              "at": "drops"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Times zero point nine works on that new balance: ninety-nine thousand.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "a3",
+              "at": "Times"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dU2",
+                "lU2"
+              ],
+              "at": "ninety-nine"
+            },
+            {
+              "do": "write",
+              "tex": "110{,}000\\times0.9=99{,}000",
+              "at": "Times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take out ten thousand again: eighty-nine thousand dollars.",
+          "pause": 2.24,
+          "do": [
+            {
+              "do": "draw",
+              "target": "wA2",
+              "at": "Take"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dU2w",
+                "lU2w"
+              ],
+              "at": "eighty-nine"
+            },
+            {
+              "do": "write",
+              "tex": "99{,}000-10{,}000=89{,}000",
+              "at": "Take"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$89{,}000",
+              "at": "dollars"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now swap the two years. Same answer?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Swapped: bad year first",
+              "at": "swap"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "dD1",
+                "lD1"
+              ],
+              "ink": "own",
+              "at": "swap"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ninety thousand drops to eighty, grows to ninety-six, then drops to eighty-six thousand.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "wB1",
+              "at": "drops"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dD1w",
+                "lD1w"
+              ],
+              "at": "eighty"
+            },
+            {
+              "do": "write",
+              "tex": "90{,}000-10{,}000=80{,}000",
+              "at": "drops"
+            },
+            {
+              "do": "draw",
+              "target": "b3",
+              "at": "grows"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dD2",
+                "lD2"
+              ],
+              "at": "ninety-six"
+            },
+            {
+              "do": "write",
+              "tex": "80{,}000\\times1.2=96{,}000",
+              "at": "grows"
+            },
+            {
+              "do": "draw",
+              "target": "wB2",
+              "at": "drops",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dD2w",
+                "lD2w"
+              ],
+              "at": "eighty-six"
+            },
+            {
+              "do": "write",
+              "tex": "96{,}000-10{,}000=86{,}000",
+              "at": "drops",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No. The paths no longer meet: good year first ends three thousand dollars higher.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "meet"
+            },
+            {
+              "do": "write",
+              "tex": "89{,}000-86{,}000=3{,}000",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why? Good year first, the first ten thousand left before the loss. Kept, it would have shrunk to nine thousand.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The first $10{,}000$ out, had it stayed:",
+              "at": "Why"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wA1",
+                "a3"
+              ],
+              "ink": "own",
+              "at": "first",
+              "nth": 2,
+              "until": "Kept"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{10{,}000\\times0.9=9{,}000}",
+              "at": "shrunk"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bad year first, it left before the gain. Kept, it would have grown to twelve thousand.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wB1",
+                "b3"
+              ],
+              "ink": "own",
+              "at": "Bad",
+              "until": "Kept"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{10{,}000\\times1.2=12{,}000}",
+              "at": "grown"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So each path is one hundred eight thousand, minus what that withdrawal would have become, minus ten thousand.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dM",
+                "lM"
+              ],
+              "at": "eight",
+              "until": "minus"
+            },
+            {
+              "do": "text",
+              "text": "In thousands of dollars:",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{108-9-10=89}",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{108-12-10=86}",
+              "fresh": true,
+              "at": "minus",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The last withdrawal comes after the last return, so it costs ten thousand on both. The gap is twelve thousand minus nine thousand: three thousand.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wA2",
+                "wB2"
+              ],
+              "ink": "own",
+              "at": "last",
+              "until": "gap"
+            },
+            {
+              "do": "write",
+              "tex": "12-9=3",
+              "fresh": true,
+              "at": "gap"
+            },
+            {
+              "do": "highlight",
+              "target": "gap",
+              "at": "three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "b",
+            "tape": "O",
+            "w": 16,
+            "upright": true,
+            "unit": "$",
+            "totals": true,
+            "start": true,
+            "rows": [
+              {
+                "id": "now",
+                "name": "start",
+                "pieces": [
+                  {
+                    "id": "all",
+                    "n": 290000
+                  }
+                ]
+              },
+              {
+                "id": "one",
+                "name": "yr 1",
+                "pieces": []
+              },
+              {
+                "id": "two",
+                "name": "yr 2",
+                "pieces": []
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Same steps, new numbers. Up eleven percent: times one point one one. Down two percent: times zero point nine eight.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "$\\text{\\textdollar}290{,}000$; $+11\\%$, then $-2\\%$; $\\text{\\textdollar}3{,}500$ out each year",
+              "label": "Problem",
+              "at": "Same"
+            },
+            {
+              "do": "text",
+              "text": "Each year: return, then withdrawal.",
+              "at": "steps"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{up }11\\%:\\ \\times1.11",
+              "at": "Up"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{down }2\\%:\\ \\times0.98",
+              "at": "Down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Year one: times one point one one, minus the withdrawal: three hundred eighteen thousand four hundred.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "copy",
+              "target": "b.now",
+              "to": "b.one",
+              "at": "Year"
+            },
+            {
+              "do": "grow",
+              "target": "b.one",
+              "times": 1.11,
+              "as": "gain",
+              "name": "gain",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "290{,}000\\times1.11=321{,}900",
+              "at": "times"
+            },
+            {
+              "do": "split",
+              "target": "b.one.gain",
+              "at": "minus",
+              "into": {
+                "net": {
+                  "n": 28400,
+                  "name": "net"
+                },
+                "out": {
+                  "n": 3500,
+                  "name": "out"
+                }
+              }
+            },
+            {
+              "do": "leave",
+              "target": "b.one.out",
+              "at": "withdrawal"
+            },
+            {
+              "do": "write",
+              "tex": "321{,}900-3{,}500=318{,}400",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Year two starts from that new balance, not the opening one: down two percent.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "copy",
+              "target": "b.one",
+              "to": "b.two",
+              "at": "Year"
+            },
+            {
+              "do": "write",
+              "tex": "318{,}400\\times0.98=312{,}032",
+              "at": "down"
+            },
+            {
+              "do": "highlight",
+              "target": "b.now",
+              "at": "opening",
+              "until": "down"
+            },
+            {
+              "do": "grow",
+              "target": "b.two",
+              "times": 0.98,
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take out the last withdrawal: three hundred eight thousand, five hundred thirty-two dollars.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "grow",
+              "target": "b.two",
+              "by": -3500,
+              "at": "Take"
+            },
+            {
+              "do": "write",
+              "tex": "312{,}032-3{,}500=308{,}532",
+              "at": "Take"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$308{,}532",
+              "at": "dollars"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Good year first, or bad? With nothing taken out, order does not matter. With withdrawals, good year first leaves more: money out before a loss escapes it; money out before a gain misses it. This is sequence-of-returns risk.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "nothing"
+            },
+            {
+              "do": "text",
+              "text": "No withdrawals: order does not matter.",
+              "at": "nothing"
+            },
+            {
+              "do": "text",
+              "text": "With withdrawals: good year first leaves more.",
+              "at": "withdrawals"
+            },
+            {
+              "do": "text",
+              "text": "Out before a loss escapes it; out before a gain misses it.",
+              "at": "money"
+            },
+            {
+              "do": "text",
+              "text": "This is sequence-of-returns risk.",
+              "at": "sequence-of-returns"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

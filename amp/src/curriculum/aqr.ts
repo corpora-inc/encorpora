@@ -17,11 +17,7 @@ export const newSkills: CourseSkill[] = [
       "Track corresponding entries under translations and use row products to calculate totals.",
     gradeBand: "algebra-2",
     strand: "algebra",
-    prerequisites: [
-      "matrix-data",
-      "signed-multiplication",
-      "coordinate-four-quadrants",
-    ],
+    prerequisites: ["matrix-data", "rigid-motions", "signed-addition"],
   },
   {
     id: "aq-event-diagrams",
@@ -48,7 +44,7 @@ export const newSkills: CourseSkill[] = [
       "Reconstruct a balance from later payments and compare equal deposits made on different dates.",
     gradeBand: "algebra-2",
     strand: "functions",
-    prerequisites: ["exponential-models", "two-step-equations"],
+    prerequisites: ["exponential-models", "two-step-equations", "fa-savings"],
   },
   {
     id: "aq-indirect-estimates",
@@ -93,7 +89,7 @@ export const newSkills: CourseSkill[] = [
       "Interpret an alert using base rates and compare expected costs against a guaranteed expense.",
     gradeBand: "algebra-2",
     strand: "probability",
-    prerequisites: ["expected-value"],
+    prerequisites: ["expected-value", "conditional-probability"],
   },
   {
     id: "aq-study-variables",

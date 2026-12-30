@@ -1,0 +1,800 @@
+{
+  "id": "matrix-equation-reading--micro",
+  "title": "Read a matrix equation",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "A",
+            "matrix": [
+              [
+                "0",
+                "5",
+                "-1"
+              ],
+              [
+                "5",
+                "1",
+                "6"
+              ],
+              [
+                "5",
+                "-2",
+                "4"
+              ]
+            ],
+            "name": "A",
+            "start": true
+          },
+          {
+            "id": "X",
+            "matrix": [
+              [
+                "x"
+              ],
+              [
+                "y"
+              ],
+              [
+                "z"
+              ]
+            ],
+            "name": "X",
+            "start": true
+          },
+          {
+            "id": "B",
+            "matrix": [
+              [
+                "-12"
+              ],
+              [
+                "10"
+              ],
+              [
+                "-14"
+              ]
+            ],
+            "name": "B",
+            "op": "=",
+            "start": true
+          },
+          {
+            "id": "P",
+            "matrix": {
+              "of": [
+                "A",
+                "X"
+              ]
+            },
+            "line": 2
+          },
+          {
+            "id": "Q",
+            "matrix": [
+              [
+                "-12"
+              ],
+              [
+                "10"
+              ],
+              [
+                "-14"
+              ]
+            ],
+            "op": "=",
+            "line": 2,
+            "later": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A matrix equation, *A* times *X* equals *B*, packs a whole system of equations into three matrices. A system is several equations that share the same letters.",
+          "do": [
+            {
+              "do": "header",
+              "text": "Which system does $AX=B$ stand for?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A",
+                "X",
+                "B"
+              ],
+              "at": "three",
+              "ink": "own",
+              "until": "system",
+              "untilNth": 2
+            },
+            {
+              "do": "term",
+              "word": "system",
+              "meaning": "several equations that share the same letters",
+              "at": "system",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A matrix is a grid of numbers or letters. A row goes across, and a column goes down. *A* holds the numbers, *X* holds the letters *x*, *y* and *z*, and *B* holds what each equation equals.",
+          "do": [
+            {
+              "do": "term",
+              "word": "matrix",
+              "meaning": "a grid of numbers or letters",
+              "at": "matrix"
+            },
+            {
+              "do": "highlight",
+              "target": "A.row.1",
+              "at": "across",
+              "ink": "warm",
+              "until": "column"
+            },
+            {
+              "do": "highlight",
+              "target": "X.col.1",
+              "at": "down",
+              "ink": "warm",
+              "until": "holds"
+            },
+            {
+              "do": "highlight",
+              "target": "A",
+              "at": "holds",
+              "until": "letters",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "X",
+              "at": "letters",
+              "nth": 2,
+              "until": "B"
+            },
+            {
+              "do": "highlight",
+              "target": "B",
+              "at": "B"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* times *X* multiplies each row of *A* by the column of letters: row times column. Each row gives one equation. Which system does this one stand for?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "A.row.1",
+              "at": "row",
+              "ink": "warm",
+              "until": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": "X.col.1",
+              "at": "column",
+              "ink": "warm",
+              "until": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": "A.row.2",
+              "at": "gives",
+              "ink": "warm",
+              "until": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": "A.row.3",
+              "at": "equation",
+              "ink": "warm",
+              "until": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Line the first row up with *x*, *y* and *z*, one number for each letter. Zero times *x*, five times *y*, negative one times *z*. Added up, that is five *y* minus *z*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "P",
+                "Q"
+              ],
+              "at": "Line"
+            },
+            {
+              "do": "multiply",
+              "target": [
+                "A.row.1",
+                "X.col.1"
+              ],
+              "into": "P.1.1",
+              "at": "Line",
+              "products": [
+                "Zero",
+                "five",
+                "negative"
+              ],
+              "sum": "Added"
+            },
+            {
+              "do": "clear",
+              "at": "letter"
+            },
+            {
+              "do": "write",
+              "tex": "0x + 5y + (-1)z",
+              "at": "letter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero x is nothing at all: this equation has no x. The zero holds x's place, so the five belongs to y.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "A.1.1",
+              "at": "Zero",
+              "ink": "warm",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "A.1.2",
+              "at": "five",
+              "ink": "blue"
+            },
+            {
+              "do": "write",
+              "tex": "5y - z",
+              "at": "nothing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first entry of B sits after the equals sign. Five y minus z equals negative twelve.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "Q.1.1",
+              "at": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": "B.1.1",
+              "at": "first",
+              "ink": "warm"
+            },
+            {
+              "do": "write",
+              "tex": "5y - z = -12",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Second row, the same way. Five x, plus y, plus six z. That equals ten.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "multiply",
+              "target": [
+                "A.row.2",
+                "X.col.1"
+              ],
+              "into": "P.2.1",
+              "at": "Second",
+              "products": [
+                "Five",
+                "plus",
+                "six"
+              ],
+              "sum": "That"
+            },
+            {
+              "do": "show",
+              "target": "Q.2.1",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "5x + y + 6z = 10",
+              "fresh": true,
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Third row. Five x, minus two y, plus four z. That equals negative fourteen.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "multiply",
+              "target": [
+                "A.row.3",
+                "X.col.1"
+              ],
+              "into": "P.3.1",
+              "at": "Third",
+              "products": [
+                "Five",
+                "minus",
+                "four"
+              ],
+              "sum": "That"
+            },
+            {
+              "do": "show",
+              "target": "Q.3.1",
+              "at": "fourteen"
+            },
+            {
+              "do": "write",
+              "tex": "5x - 2y + 4z = -14",
+              "fresh": true,
+              "at": "fourteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One row, one equation. Together, they are the system.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Together"
+            },
+            {
+              "do": "answer",
+              "tex": "\\begin{cases} 5y - z = -12 \\\\ 5x + y + 6z = 10 \\\\ 5x - 2y + 4z = -14 \\end{cases}",
+              "at": "Together"
+            },
+            {
+              "do": "highlight",
+              "target": "P",
+              "at": "One",
+              "ink": "own",
+              "until": "system"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "A",
+            "matrix": [
+              [
+                "4",
+                "-8"
+              ],
+              [
+                "-3",
+                "9"
+              ]
+            ],
+            "name": "A",
+            "start": true
+          },
+          {
+            "id": "X",
+            "matrix": [
+              [
+                "2"
+              ],
+              [
+                "0"
+              ]
+            ],
+            "name": "X",
+            "start": true
+          },
+          {
+            "id": "P",
+            "matrix": {
+              "of": [
+                "A",
+                "X"
+              ]
+            },
+            "name": "AX",
+            "op": "=",
+            "start": true
+          },
+          {
+            "id": "B",
+            "matrix": [
+              [
+                "8"
+              ],
+              [
+                "-9"
+              ]
+            ],
+            "name": "B",
+            "op": "\\overset{?}{=}",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now numbers take the letters' places. A solution makes every equation true, so every row of *A X* must match *B*. Is *x* equals two, *y* equals zero a solution?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Is $x=2,\\ y=0$ a solution of $AX=B$?"
+            },
+            {
+              "do": "text",
+              "text": "Every row of $AX$ must match $B$.",
+              "at": "solution"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P",
+                "B"
+              ],
+              "at": "every",
+              "nth": 2,
+              "until": "Is"
+            },
+            {
+              "do": "highlight",
+              "target": "X",
+              "at": "two",
+              "ink": "blue"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Row one: four times two, plus negative eight times zero. That makes eight, and B says eight. A match.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "multiply",
+              "target": [
+                "A.row.1",
+                "X.col.1"
+              ],
+              "into": "P.1.1",
+              "at": "Row",
+              "products": [
+                "four",
+                "negative"
+              ],
+              "sum": "makes"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "P.1.1",
+                "B.1.1"
+              ],
+              "fill": "accent-fill",
+              "at": "match"
+            },
+            {
+              "do": "write",
+              "tex": "4(2) + (-8)(0) = 8 \\;\\checkmark",
+              "at": "makes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Row two: negative three times two, plus nine times zero. That makes negative six, but B says negative nine.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "multiply",
+              "target": [
+                "A.row.2",
+                "X.col.1"
+              ],
+              "into": "P.2.1",
+              "at": "Row",
+              "products": [
+                "negative",
+                "nine"
+              ],
+              "sum": "makes"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "P.2.1",
+                "B.2.1"
+              ],
+              "fill": "warm-fill",
+              "at": "says"
+            },
+            {
+              "do": "write",
+              "tex": "-3(2) + 9(0) = -6",
+              "at": "makes"
+            },
+            {
+              "do": "write",
+              "tex": "-6 \\ne -9",
+              "fresh": true,
+              "at": "says"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One row fails, so this is not a solution.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{not a solution}",
+              "at": "not"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "S",
+            "matrix": [
+              [
+                "-3",
+                "-5",
+                "0"
+              ]
+            ],
+            "start": true
+          },
+          {
+            "id": "X",
+            "matrix": [
+              [
+                "x"
+              ],
+              [
+                "y"
+              ],
+              [
+                "z"
+              ]
+            ],
+            "start": true
+          },
+          {
+            "id": "B",
+            "matrix": [
+              [
+                "-12"
+              ]
+            ],
+            "op": "=",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, a student wrote negative three *x* minus five *z* equals negative twelve as this row. Can you find the slip?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A student's row for $-3x-5z=-12$"
+            },
+            {
+              "do": "text",
+              "text": "Find the slip.",
+              "at": "find"
+            },
+            {
+              "do": "highlight",
+              "target": "B",
+              "at": "twelve",
+              "ink": "warm",
+              "until": "row"
+            },
+            {
+              "do": "highlight",
+              "target": "S",
+              "at": "row",
+              "ink": "warm"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Line it up with *x*, *y*, *z*. Negative three *x*, then negative five *y*, then zero *z*. It says negative three *x* minus five *y*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "multiply",
+              "target": [
+                "S.row.1",
+                "X.col.1"
+              ],
+              "at": "Line",
+              "products": [
+                "Negative",
+                "then",
+                "zero"
+              ],
+              "sum": "says"
+            },
+            {
+              "do": "write",
+              "tex": "-3x - 5y = -12",
+              "at": "says",
+              "id": "wrong"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The numbers are in the right order, so the slip is easy to miss. But the negative five sits in *y*'s place. This equation has no *y*, so the middle place needs a zero.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "S.1.1",
+                "S.1.2"
+              ],
+              "at": "order",
+              "ink": "blue",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": "S.1.2",
+              "at": "sits",
+              "ink": "warm",
+              "until": "no"
+            },
+            {
+              "do": "highlight",
+              "target": "X.2.1",
+              "at": "no",
+              "ink": "warm"
+            },
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "But"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the negative five over to z, and the zero comes into the middle.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "swap",
+              "target": [
+                "S.1.2",
+                "S.1.3"
+              ],
+              "at": "Slide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read it again. Negative three x, then zero y, then negative five z. Now it says negative three x minus five z, as it should.",
+          "pause": 2.45,
+          "do": [
+            {
+              "do": "multiply",
+              "target": [
+                "S.row.1",
+                "X.col.1"
+              ],
+              "at": "Read",
+              "products": [
+                "Negative",
+                "then",
+                "negative"
+              ],
+              "sum": "says"
+            },
+            {
+              "do": "answer",
+              "tex": "\\begin{bmatrix} -3 & 0 & -5 \\end{bmatrix}",
+              "at": "should"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: each row, lined up with the letters, is one equation, and *B* holds what it equals. A zero holds the place of a missing letter. To remember it: read across each row, never down a column.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "header",
+              "text": "Read a matrix equation",
+              "at": "So"
+            },
+            {
+              "do": "hide",
+              "target": "S.work",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "S",
+                "X"
+              ],
+              "at": "row",
+              "ink": "own",
+              "until": "B"
+            },
+            {
+              "do": "highlight",
+              "target": "B",
+              "at": "B"
+            },
+            {
+              "do": "text",
+              "text": "Each row, lined up with the letters, is one equation; $B$ holds what it equals.",
+              "at": "letters"
+            },
+            {
+              "do": "text",
+              "text": "A $0$ holds a missing letter's place.",
+              "at": "zero"
+            },
+            {
+              "do": "watch",
+              "text": "Read across each row, never down a column.",
+              "at": "remember"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

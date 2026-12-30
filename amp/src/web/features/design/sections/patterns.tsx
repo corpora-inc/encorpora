@@ -15,11 +15,11 @@ import {
   GradeAxis,
   peakOf,
 } from "../../school/standing/CurvePlot";
-import { AxisEnds, CurveFacts } from "../../school/standing/parts";
+import { AxisEnds } from "../../school/standing/parts";
 import { curveOf } from "../../../../schools/standing-curve";
 import { gridFor, random } from "../../../../schools/standing-math";
+import { CopyButton } from "../../../ui/CopyButton";
 import {
-  CopyButton,
   FormNote,
   GradePicker as SchoolGradePicker,
   PageHead,
@@ -81,8 +81,20 @@ const standingSpecimens = (() => {
   const grid = gridFor([...fresh, ...settled]);
   return {
     grid,
-    fresh: curveOf(fresh, grades, 60, grid, "fresh"),
-    settled: curveOf(settled, grades, 4, grid, "settled"),
+    fresh: curveOf(
+      fresh,
+      grades,
+      grades.map(() => false),
+      grid,
+      "fresh",
+    ),
+    settled: curveOf(
+      settled,
+      grades,
+      grades.map((_, index) => index > 3),
+      grid,
+      "settled",
+    ),
   };
 })();
 function StandingSpecimen({ which }: { which: "fresh" | "settled" }) {
@@ -101,9 +113,6 @@ function StandingSpecimen({ which }: { which: "fresh" | "settled" }) {
       <GradeAxis grid={grid} />
       <AxisEnds />
       <CurveLegend />
-      <div style={{ marginTop: 16 }}>
-        <CurveFacts curve={curve} label="Specimen" />
-      </div>
     </figure>
   );
 }

@@ -74,6 +74,7 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_activation_milestones: "account",
   amp_first_runs: "account",
   amp_account_programs: "account",
+  amp_account_told: "account",
   amp_funded_pending_eligibility: "account",
   amp_account_classification_events: "sign-in",
   amp_account_classifications: "sign-in",
@@ -140,6 +141,7 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_consent_outbox: "consent-evidence",
   amp_consent_policy: "none",
   amp_course_placement: "none",
+  amp_rewards_start: "none",
   amp_consent_requests: "consent-evidence",
   amp_content_releases: "none",
   amp_data_agreements: "place",
@@ -165,6 +167,7 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_funding_invoice_reminders: "financial",
   amp_funding_requests: "financial",
   amp_funnel_aggregates: "none",
+  amp_public_arcade_counts: "none",
   amp_funnel_checkouts: "financial",
   amp_funnel_events: "none",
   amp_funnel_visitors: "none",
@@ -233,8 +236,13 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   // data-sharing choices go with the account.
   amp_research_applications: "account",
   amp_research_consents: "account",
-  // Study enrolment (migration 0156) goes with the learner, by cascade.
-  amp_research_participants: "learner",
+  // The place rule's stop and its lane's clock: about no one.
+  amp_study_place_holds: "none",
+  amp_study_place_lane: "none",
+  amp_study_place_notices: "account",
+  // Study enrolment (migration 0156): with the account, because a learner
+  // kept as a payment's tombstone doesn't cascade.
+  amp_research_participants: "account",
   // Rewards (migration 0188): a learner's points, items, visits and game
   // time go with the learner; a class's controls go with its place. A
   // policy is assigned to a learner or to a class: each row goes with its
@@ -246,6 +254,12 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_game_sessions: "learner",
   amp_reward_policy_assignments: "learner-or-place",
   amp_reward_class_settings: "place",
+  // Which games a class's adults chose (migration 0195), for the class or
+  // for one child in it: the class's, as its other controls are.
+  amp_reward_game_choices: "place",
+  // The controls of an account learning for itself (migration 0203): the
+  // account's own settings, kept while it is, as its family's are.
+  amp_reward_own_settings: "account",
   // The time bank (migration 0189): a learner's sessions; the terms rows
   // hold only a policy and its values, nothing about a person.
   amp_reward_sessions: "learner",
@@ -271,6 +285,8 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_trial_events: "account",
   amp_trials: "account",
   amp_visitor_journeys: "account",
+  // The stop for AMP Weekly: about no one.
+  amp_weekly_holds: "none",
   amp_workbooks: "learner",
 };
 
@@ -729,6 +745,13 @@ export async function deleteAccount(
           "DELETE FROM amp_school_connection_requests WHERE account_id=$1",
           [accountId],
         );
+        // Another administrator's request may be under this signer's agreement.
+        // One someone else signed names no agreement and stays theirs.
+        await client.query(
+          `UPDATE amp_school_connection_requests r SET signer_name='Removed' FROM amp_data_agreements a
+           WHERE a.id=r.agreement_id AND a.signer_account_id=$1`,
+          [accountId],
+        );
         await client.query(
           "UPDATE amp_data_agreements SET signer_account_id=NULL,signer_name='Removed',signer_title='Removed' WHERE signer_account_id=$1",
           [accountId],
@@ -781,6 +804,8 @@ export async function deleteAccount(
         "DELETE FROM amp_activation_milestones WHERE account_id=$1",
         "DELETE FROM amp_first_runs WHERE account_id=$1",
         "DELETE FROM amp_account_programs WHERE account_id=$1",
+        "DELETE FROM amp_account_told WHERE account_id=$1",
+        "DELETE FROM amp_reward_own_settings WHERE account_id=$1",
         "DELETE FROM amp_ad_click_journeys WHERE account_id=$1",
         "DELETE FROM amp_ad_collection_withdrawals WHERE account_id=$1",
         "DELETE FROM amp_ad_order_attribution WHERE account_id=$1",
@@ -816,6 +841,15 @@ export async function deleteAccount(
       );
       await client.query(
         "DELETE FROM amp_research_consents WHERE account_id=$1",
+        [accountId],
+      );
+      // What the place rule recorded of it (migration 0212).
+      await client.query(
+        "DELETE FROM amp_study_place_notices WHERE account_id=$1",
+        [accountId],
+      );
+      await client.query(
+        "DELETE FROM amp_research_participants WHERE account_id=$1",
         [accountId],
       );
       // A study application goes with the account that made it, and with

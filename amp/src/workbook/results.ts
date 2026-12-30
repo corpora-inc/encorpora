@@ -10,7 +10,7 @@ import {
   type Outcome,
   type SavedProblem,
 } from "../server/repository.js";
-import type { SectionKind } from "./compose.js";
+import { workbookSections, type SectionKind } from "./compose.js";
 import { resultLabel } from "./result-labels.js";
 import type { WorkbookRecord } from "./contracts.js";
 import { problemGuessChance } from "../math/guess-chance";
@@ -47,7 +47,7 @@ export const paperProblemId = (workbookId: string, n: number) =>
 
 function numbered(record: WorkbookRecord) {
   let n = 0;
-  return record.spec.sections.flatMap((section) =>
+  return workbookSections(record.spec).flatMap((section) =>
     section.items.map((item) => ({
       n: ++n,
       section: section.kind as SectionKind,
@@ -176,7 +176,13 @@ export async function recordPaperResults(
           entry.n,
           `Mark problem ${entry.n} right or not yet.`,
         );
-      if (!isValidResponse(found.problem.public, entry.answer))
+      if (
+        !isValidResponse(
+          found.problem.public,
+          entry.answer,
+          found.problem.entryPolicy,
+        )
+      )
         throw new PaperEntryError(
           entry.n,
           found.problem.public.response.kind === "choice"

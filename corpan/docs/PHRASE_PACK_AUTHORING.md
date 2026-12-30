@@ -1,15 +1,6 @@
-# Phrase-pack authoring & publishing — agent handoff
+# Phrase packs: write, build, publish
 
-This is a self-contained guide for an outside agent (you) to spin out
-Corpán **phrase packs** — modular text-only corpora that the app downloads
-and queries alongside its bundled corpus — and publish them to production.
-Phase A of the architecture (the schema, query layer, install plumbing) is
-already live in the app; your job is to author content against that
-contract and ship it.
-
-The architecture context is in
-`/Users/skyl/.claude/plans/now-let-s-thing-about-mighty-sifakis.md`. You
-do not need to read it. **Everything you need to ship is in this file.**
+A phrase pack adds phrases on one topic to the app's own. Paths below are relative to `corpan/`.
 
 ## What a phrase pack is
 
@@ -20,29 +11,8 @@ from S3 / CloudFront. Users install one or many; the app's query layer
 samples uniformly per entry across the user's active set, including the
 bundled base corpus if they leave it enabled.
 
-Each pack is **one topic** (Botany, Music, Rugby, Advanced Business, …)
-and ships free or behind an IAP. Aim for 10 strong free packs covering
-broad audiences first; then 990 niche packs, mostly $0.99 / pack.
-
-## The first 10 free packs
-
-Ship these in order. Target ~500 phrases each unless noted. Pack ids are
-the canonical immutable identifier — once published, never change them.
-
-1. `phrase-everyday-basics` — kitchen, bathroom, weather, errands. 800 phrases.
-2. `phrase-travel-essentials` — airports, hotels, asking for help, prices. 800 phrases.
-3. `phrase-food-and-dining` — ordering, cooking, ingredients, restaurants. 600 phrases.
-4. `phrase-family-and-relationships` — household, friends, feelings. 500 phrases.
-5. `phrase-health-and-body` — doctors, pain, pharmacy, exercise. 500 phrases.
-6. `phrase-work-and-office` — meetings, email, deadlines, colleagues. 500 phrases.
-7. `phrase-money-and-shopping` — prices, banking, bargaining, returns. 400 phrases.
-8. `phrase-tech-everyday` — phones, accounts, apps, troubleshooting. 400 phrases.
-9. `phrase-nature-outdoors` — weather, hiking, animals, seasons. 400 phrases.
-10. `phrase-stories-and-emotions` — narrative beats, internal life, opinions. 600 phrases.
-
-After these 10, the floor opens — Botany, Music, Math, Rugby, Geology,
-Chess, Beekeeping, etc. The world is your oyster (which would itself be a
-good `phrase-marine-biology` entry).
+Each pack is **one topic** and is free or behind a purchase. The packs that exist are the
+`phrase-*` directories in `tools/phrase-packs/`.
 
 ## Pack-id naming convention
 
@@ -83,10 +53,8 @@ phrase-<category-or-topic>-<sub-or-variant>
 5. **Sideload** to a dev iPad via the procedure below and confirm phrases
    surface in the main loop with the pack active.
 6. **Package** — `python3 tools/phrase-packs/publish.py <build-dir>`.
-7. **Upload** with `--upload` once the dev pass is clean.
-8. **Append to the catalog** — open a PR adding the new entry to
-   `web/data/packs.json` (or wherever the v3 phrase-pack catalog source
-   lives — see "Catalog" below).
+7. **Publish** with `--upload --update-catalog` once the dev pass is clean. The catalog
+   entry comes from the pack's manifest; there is no other file to edit.
 
 ## Corpus quality rule: no templated phrase generation
 
@@ -341,9 +309,8 @@ Botany Basics at 80 entries is 40 KB.
 Phrase packs ship through a **dedicated catalog** at
 `https://d38iwc9748jekz.cloudfront.net/corpan/phrase-packs/catalog.json`,
 written directly to S3 by `publish.py`. **No PR, no GitHub Actions, no
-app rebuild** — running apps pick up new packs within ~5 minutes (TTL),
-or immediately if you invalidate. This is the difference from the
-earlier v3-catalog-via-PR plan: you ship as fast as you can build.
+app rebuild**: running apps pick up new packs within about 5 minutes (TTL),
+or sooner if you invalidate.
 
 ### One-shot publish
 
@@ -351,7 +318,7 @@ earlier v3-catalog-via-PR plan: you ship as fast as you can build.
 python3 tools/phrase-packs/publish.py <pack>/build \
     --upload \
     --update-catalog \
-    --invalidate \
+    --invalidate --distribution-id E1RDNUCVE70SCI \
     --bucket corpan-prod \
     --prefix artifacts/corpan/phrase-packs \
     --profile corpora
@@ -372,9 +339,8 @@ What each flag does:
   refresh within 5 minutes.
 - `--invalidate` — optional CloudFront invalidation of
   `/corpan/phrase-packs/catalog.json` so users on a fresh-TTL cache see
-  the update in ~30–60 seconds instead of waiting up to 5 minutes. Cost
-  ~$0.005 per invalidation. **Recommended for the first 10 free packs
-  and for any urgent fix; skip for routine adds.**
+  the update in ~30–60 seconds instead of waiting up to 5 minutes. It needs
+  `--distribution-id`. Use it for urgent fixes; skip it for routine adds.
 
 Requires AWS credentials for the `corpora` profile (or your equivalent)
 with:
@@ -383,8 +349,6 @@ with:
 - `cloudfront:CreateInvalidation` on the distribution serving
   `d38iwc9748jekz.cloudfront.net` (only needed if you use
   `--invalidate`).
-
-Talk to Skylar if you don't have a profile / role.
 
 ### Pack zips are immutable
 
@@ -475,7 +439,7 @@ update the catalog top-level when you want to retune:
 ```bash
 python3 tools/phrase-packs/publish.py \
     --update-curation tools/phrase-packs/curation.json \
-    --invalidate \
+    --invalidate --distribution-id E1RDNUCVE70SCI \
     --bucket corpan-prod \
     --prefix artifacts/corpan/phrase-packs \
     --profile corpora
@@ -556,79 +520,7 @@ phrase packs" group.
 ```
 
 `version: 1` is the wire format version. Bump only on a breaking change
-(coordinate with Skylar — the app needs to know how to parse it).
-
-## Backend agent checklist — localization rollout
-
-Corpán-app 0.15.3+ parses `nameLocalized` / `descriptionLocalized` /
-`topicLocalized` (per pack) and `labelLocalized` /
-`descriptionLocalized` (per group) and renders them in the user's UI
-language. Older app versions ignore these fields gracefully — they
-read the bare-string base fields only — so this is **purely additive**
-on the wire.
-
-Per-pack `pack.json` additions (publisher input):
-
-- `name_localized` — `{ "<bcp-47>": "..." }` map keyed by the 54
-  canonical locale codes (see `corpan-app/src/store/settings.ts ::
-  ALL_LANGUAGES` and the canonical list earlier in this doc).
-- `description_localized` — same shape.
-- `topic_localized` — same shape.
-
-All three are optional and partial coverage is fine — the resolver
-falls back to base language, then Chinese-script siblings, then `en`,
-then the bare-string fields.
-
-Per-group `curation.json` additions (publisher input):
-
-- `label_localized` — `{ "<bcp-47>": "..." }` map.
-- `description_localized` — same shape.
-
-Tooling changes (`tools/phrase-packs/`):
-
-1. `build_phrase_pack.py` — extend the pack-meta forwarder that
-   writes `manifest.json` to copy `name_localized`,
-   `description_localized`, `topic_localized` from `pack.json` →
-   `manifest.json`. Emit them in **camelCase** keys (`nameLocalized`
-   etc.) inside the manifest to match the catalog wire format. The
-   app reads the manifest at install time and persists the maps in
-   the installed-pack registry — that's what powers offline
-   Stacks-tab localization.
-
-2. `publish.py :: _PASSTHROUGH_FIELDS` — add `nameLocalized`,
-   `descriptionLocalized`, `topicLocalized` to the passthrough list
-   so `derive_catalog_entry` mirrors them from the manifest into
-   the catalog entry. No other logic change — passthrough already
-   has the right shape.
-
-3. `publish.py --update-curation` — when reading `curation.json`,
-   pass `label_localized` / `description_localized` through to each
-   catalog group entry as camelCase `labelLocalized` /
-   `descriptionLocalized`.
-
-4. No changes needed for: per-pack SQLite (phrases are already
-   multi-language inside the pack DB), the S3 zip upload path, or
-   `Cache-Control` headers. Re-publish each pack to push the new
-   manifest + catalog entry.
-
-5. Translation generation is out of scope of this contract — use
-   whatever pipeline you prefer (LLM batch, professional, mix).
-   The canonical 54-locale list is mirrored in
-   `tools/phrase-packs/build_phrase_pack.py :: DEFAULT_LANGS`.
-
-Rollout order:
-
-1. App ships 0.15.3 (or 0.16) with the parser additions + hook
-   resolution. With no publisher changes, today's English-only
-   catalog still works — every `*Localized` is `undefined` and the
-   resolver returns the bare English field.
-2. Publisher backfills `nameLocalized` + `descriptionLocalized` for
-   the existing 24 packs + 8 groups. Pushes a new `catalog.json` to
-   S3 (and `--invalidate` if you don't want to wait the 5-minute
-   TTL). Users on 0.15.3+ see localized titles immediately on the
-   next catalog refresh.
-3. Going forward, every new pack ships with the localized maps from
-   day one.
+(the app must learn to parse it first).
 
 ## Validation rules
 
@@ -652,7 +544,7 @@ If a published pack is broken (translation errors, crashes, NSFW slip):
    ```bash
    python3 tools/phrase-packs/publish.py \
        --remove-from-catalog phrase-broken-pack-id \
-       --invalidate \
+       --invalidate --distribution-id E1RDNUCVE70SCI \
        --bucket corpan-prod \
        --prefix artifacts/corpan/phrase-packs \
        --profile corpora
@@ -667,17 +559,16 @@ If a published pack is broken (translation errors, crashes, NSFW slip):
    normal `--upload --update-catalog` flow. The fixed version supersedes
    the bad one in the catalog.
 
-## What this contract does NOT cover (yet)
+## What a phrase pack does not have
 
 - **Audio.** Phrase packs are text-only. TTS is generated on-device using
   the app's existing voice pipeline.
 - **Per-pack ordering of phrases.** The sampler is random across the
-  active set. There's no "lesson 1, lesson 2" structure yet.
+  active set. There is no lesson order.
 - **Custom UI per pack.** Phrase packs do not bundle JS; the app's main
   loop and any game pack consumes them through the same query layer.
 - **Schema additions** (etymology, audio refs, difficulty subscore,
-  per-language CEFR overrides). If you need a new field, raise it with
-  Skylar — it requires a `schema_version` bump app-side first.
+  per-language CEFR overrides). A new field needs a `schema_version` bump in the app first.
 
 ## Quick reference
 
@@ -693,4 +584,3 @@ If a published pack is broken (translation errors, crashes, NSFW slip):
 - **Catalog URL** — `https://d38iwc9748jekz.cloudfront.net/corpan/phrase-packs/catalog.json`
 - **Catalog format** — `version: 1`, `Cache-Control: public, max-age=300, must-revalidate`
 - **S3 key prefix** — `corpan-prod/artifacts/corpan/phrase-packs/`
-- **AWS profile (Skylar's local)** — `corpora`

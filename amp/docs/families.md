@@ -1,10 +1,10 @@
 # Families, classes and adult learners
 
-One model, from one child to a district. A family uses the same classes, sign-in and teacher screens as a school, at its own size. This is the plan; the [schools design](schools.md) covers the parts already built.
+One model, from one child to a district. A family uses the same classes, sign-in and teacher screens as a school, at its own size. The school side is in [AMP for Schools](schools.md).
 
 ## Two kinds of sign-in
 
-- **Adults** (parents, teachers, tutors, admins) have an account: email and password, a passkey, Google or Microsoft. One account can hold many places at once: a family, a school, a district, and the adult's own practice. The place switcher moves between them.
+- **Adults** (parents, teachers, tutors, admins) have an account: email and password, a passkey, Google, Apple, Microsoft or GitHub. One account can hold many places at once: a family, a school, a district, and the adult's own practice. The place switcher moves between them.
 - **Children** join a class: a class code, their name (or "Child 2") and three private sign-in pictures, or a printed card. They never use a parent's account or email. On a shared device, the session ends with the tab, and an idle device signs out.
 
 ## Every child learns in a class
@@ -54,7 +54,7 @@ Any adult who practices can practice as someone else: a parent trying their chil
 - **Who:** every teacher of the class (a teacher enrollment in force, while they hold a staff role along its path) with a live adult learner. That includes a parent who teaches a family class. Aides never appear. `classTeachers` in `src/schools/teacher-line.ts` is the one query.
 - **The class map:** each is a line of their own, by name with "Teacher" under it, sorted in place with the students. Your own line opens `/me`; a colleague's opens nothing. The strand columns and the scale are the students': a teacher far past the class rests at the scale's end ("8+"). `MapResponse.teachers`, apart from `students`.
 - **Standings:** on whatever board the class's setting opens, on its measure and term. A teacher's line never takes a rank and never moves one: students' ranks and the top-10 rule read students alone. A line whose value reaches the lowest listed value sits in the list in place, after any student it ties, with a mark instead of a number. Below it, or on a board that lists nobody, it shows after the student's own line. A teacher with nothing to show yet isn't on it. Off means off. `StandingsBoard.teachers`, apart from `top`.
-- **Show me in my class:** one switch per class on the Student experience tab, for a teacher of that class who practices, on by default. Off takes their line off that class's map and board. It's stored beside the settings as the class's `teachersHidden` list, logged as `standings.teacher_shown`, and only the teacher changes their own (`POST .../classes/$class/experience/me`).
+- **Show me in my class:** one switch per class in its Settings, under Student experience, for a teacher of that class who practices, on by default. Off takes their line off that class's map and board. It's stored beside the settings as the class's `teachersHidden` list, logged as `standings.teacher_shown`, and only the teacher changes their own (`POST .../classes/$class/experience/me`).
 - **Never counted:** grades and their class median, seats, rosters, Today, time, report cards, exports and school overviews read student enrollments, so a teacher's practice never reaches them. `tests/teacher-in-class.integration.ts` compares each before and after the teachers practice.
 
 ### How a family is a class
@@ -134,7 +134,7 @@ A child who signed in with an account of their own stays as they are; moving the
 
 ## Build order
 
-1. An admin takes a class and teaches it. **Done** in this change.
+1. An admin takes a class and teaches it. **Done.**
 2. Adult practice for any adult, and the adult's place in their class map and standings: **done**.
 3. Families as classes: buying for a child creates or joins the family class, the child gets join sign-in, and a parent can hand their own device to a child: **done**.
 4. Converting existing families: **done**. The parent's own practice is free since step 2; each additional child has its own price ([Stripe](stripe.md#each-additional-child)), sold once an environment's settings name it.

@@ -22,6 +22,7 @@ import {
   ChildWeekFacts,
   FamilyWeekSummary,
   FocusSheet,
+  LastProblems,
 } from "../Dashboard";
 
 beforeEach(() => {
@@ -59,7 +60,11 @@ const board = (
       independent: correct,
       lastPracticed,
     },
-    daily: daily.map(([day, minutes, problems]) => ({ day, minutes, problems })),
+    daily: daily.map(([day, minutes, problems]) => ({
+      day,
+      minutes,
+      problems,
+    })),
     level: null,
     areas: [],
     focus: { answered: 0, mix: [] },
@@ -76,6 +81,8 @@ const child = (lastPracticed: string | null) =>
     id: "pip",
     name: "Pip",
     week: { minutes: 0, problems: 0, lastPracticed },
+    capabilities: { practiceHere: true },
+    access: { canPractice: true },
   }) as unknown as FamilyChild;
 
 test("the family's week: every child's minutes each day, and the week's figures", () => {
@@ -83,7 +90,14 @@ test("the family's week: every child's minutes each day, and the week's figures"
     <FamilyWeekSummary
       objectives={3}
       dashboard={dashboard([
-        board("pip", [["2026-11-16", 10, 4], ["2026-11-17", 5, 2]], 4),
+        board(
+          "pip",
+          [
+            ["2026-11-16", 10, 4],
+            ["2026-11-17", 5, 2],
+          ],
+          4,
+        ),
         board("wren", [["2026-11-16", 20, 6]], 5),
       ])}
     />,
@@ -106,6 +120,32 @@ test("the family's week: every child's minutes each day, and the week's figures"
   expect(days[2]!.getAttribute("aria-label")).toBe("Today: no practice");
 });
 
+test("a level's caption says what it rests on, never where it started", () => {
+  // A child kept from a visit started from the grades chosen there, not from
+  // their birth year.
+  const level = { answered: 8, level: 6, low: 5, high: 7 };
+  render(
+    <RouterProvider
+      router={createRouter({
+        routeTree: createRootRoute({
+          component: () => (
+            <ChildDashboard
+              child={child(TODAY)}
+              board={
+                { ...board("pip", [], 0), level } as unknown as DashboardChild
+              }
+            />
+          ),
+        }),
+        history: createMemoryHistory(),
+      })}
+    />,
+  );
+  return screen.findByText("Levels from 8 answers.").then(() => {
+    expect(document.body.textContent).not.toMatch(/birth year/);
+  });
+});
+
 test("one day of practice is a fact, not a one-bar chart", () => {
   render(
     <FamilyWeekSummary
@@ -120,7 +160,10 @@ test("one day of practice is a fact, not a one-bar chart", () => {
 
 test("nothing before the week's first practice", () => {
   const { container } = render(
-    <FamilyWeekSummary objectives={0} dashboard={dashboard([board("pip", [], 0)])} />,
+    <FamilyWeekSummary
+      objectives={0}
+      dashboard={dashboard([board("pip", [], 0)])}
+    />,
   );
   expect(container.innerHTML).toBe("");
 });
@@ -129,7 +172,14 @@ test("a child's row figures: the week's dots, minutes, problems, percent right",
   render(
     <ChildWeekFacts
       child={child("2026-11-17")}
-      board={board("pip", [["2026-11-16", 10, 4], ["2026-11-17", 5, 4]], 6)}
+      board={board(
+        "pip",
+        [
+          ["2026-11-16", 10, 4],
+          ["2026-11-17", 5, 4],
+        ],
+        6,
+      )}
       today={TODAY}
       from={FROM}
     />,
@@ -152,7 +202,7 @@ test("a quiet week says when they last practiced; a new child, not started", () 
     />,
   );
   expect(document.querySelector("[data-week-quiet]")!.textContent).toBe(
-    "Last practiced Nov 12",
+    "Last practiced 6 days ago",
   );
   rerender(
     <ChildWeekFacts
@@ -191,7 +241,7 @@ async function onToday(body: React.ReactNode) {
   return router;
 }
 
-test("a child's last problems are one line; the skills behind them open in a sheet over Today, every one", async () => {
+test("a child's two skills each start their practice; every skill behind their last problems is a link away, in a sheet over Today", async () => {
   const skill = (id: string) => ({ id, title: `Skill ${id}` });
   const pip = {
     ...board("pip", [["2026-11-17", 12, 20]], 14),
@@ -211,18 +261,27 @@ test("a child's last problems are one line; the skills behind them open in a she
     },
   } as DashboardChild;
   const kid = child("2026-11-17");
+  const practice = vi.fn();
   const router = await onToday(
     <>
-      <ChildDashboard child={kid} board={pip} />
+      <ChildDashboard child={kid} board={pip} onPractice={practice} />
+      <LastProblems child={kid} answered={pip.focus.answered} />
       <FocusSheet dashboard={dashboard([pip])} children={[kid]} />
     </>,
   );
-  // On the page: the counts, and no skill's name.
-  const line = screen.getByRole("button", { name: /^Pip’s last 20 problems/ });
-  expect(line.textContent).toBe(
-    "Last 20 problemsCatching up 7Reviewing 11Checking earlier 0New ground 2",
+  // On the page: what they are catching up on, and what is new.
+  expect(
+    [...document.querySelectorAll("[data-focus-mix] [data-focus]")].map(
+      (row) => row.textContent,
+    ),
+  ).toEqual(["Catching up Skill a", "New Skill f"]);
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: "Catching up: practice Skill a with Pip",
+    }),
   );
-  expect(document.querySelector("main")!.textContent).not.toContain("Skill ");
+  expect(practice.mock.calls).toEqual([["pip", { skill: "a" }]]);
+  const line = screen.getByRole("button", { name: "Pip’s last 20 problems" });
   expect(screen.queryByRole("dialog")).toBeNull();
   await act(async () => {
     fireEvent.click(line);
@@ -240,7 +299,7 @@ test("a child's last problems are one line; the skills behind them open in a she
     within(sheet)
       .getAllByRole("heading", { level: 3 })
       .map((heading) => heading.textContent),
-  ).toEqual(["Catching up7", "Reviewing11", "New ground2"]);
+  ).toEqual(["Catching up7", "Reviewing11", "New2"]);
   expect(sheet.textContent).not.toMatch(/and \d+ more/);
   // The sheet is the history entry's: Back closes it to Today.
   expect(router.history.location.pathname).toBe("/family/f1");

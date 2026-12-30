@@ -27,7 +27,9 @@ print(json.dumps(review_circle_content()))
   const report = JSON.parse(checked.stdout);
   assert.equal(report.runtimeCases, 4096);
   assert.ok(report.approximateAreas >= 100);
+  // Back from a circumference or an area to a radius or diameter.
+  assert.ok(report.lengthsFromMeasures >= 300);
   assert.equal(report.worksheetEditions, 64);
   assert.equal(report.lessons, 4);
-  assert.ok(report.rejectedContentMutations >= 13);
+  assert.ok(report.rejectedContentMutations >= 16);
 });

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { rationalPrintCase } from "../math/rational-practice";
 import type { GeneratedProblem } from "../math/contracts";
+import { withTemplateVersion } from "../math/variation/axes";
 
 // Minimum counts per twelve-problem sheet; one problem may satisfy several.
 const quotas: Record<string, Record<string, number>> = {
@@ -59,9 +60,12 @@ export function rationalWorksheet(
   for (const size of [256, 512, 1024, 2048]) {
     while (pool.length < size)
       pool.push(
-        rationalPrintCase(
-          templateId,
-          `print:${lessonId}:${edition}:${pool.length}`,
+        // A printed edition keeps the exercises, and the version, it had.
+        withTemplateVersion(1, () =>
+          rationalPrintCase(
+            templateId,
+            `print:${lessonId}:${edition}:${pool.length}`,
+          ),
         ),
       );
     const chosen: typeof pool = [],

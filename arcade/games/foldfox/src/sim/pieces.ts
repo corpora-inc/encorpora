@@ -18,9 +18,8 @@
 //   t      stars along a block's top (on a block's cell)
 //   i      a power-up, if one is due
 //
-// `tests/pieces.test.ts` proves every piece can be run from every lane, at the
-// slowest and fastest speeds of its tiers, and `track.test.ts` proves whole
-// generated tracks over many seeds.
+// `track.test.ts` proves every piece can be run from every lane, at the slowest
+// and fastest speeds of its tiers, and whole generated tracks over many seeds.
 
 import type { Move } from "./physics.ts"
 
@@ -37,7 +36,8 @@ export type Piece = {
 export const TIERS = 5
 
 /** The tier at a distance: kind at the start, thrilling later. */
-export function tierAt(distance: number): number {
+export function tierAt(run: number, ease = 0): number {
+  const distance = run * (1 - 0.5 * ease)
   if (distance < 260) return 0
   if (distance < 720) return 1
   if (distance < 1400) return 2

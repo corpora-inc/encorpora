@@ -61,3 +61,30 @@ test("Recent work typesets the problem: fractions stacked, a mixed number whole"
   // In a list row, one run of text: never a displayed formula block.
   expect(container.querySelector(".katex-display")).toBeNull();
 });
+
+test("an answer marked from paper with nothing typed is never the answer key", () => {
+  const { container } = render(
+    <WorkList
+      work={[
+        { ...item(mixed), result: "missed", answer: "9:00", response: null },
+        {
+          ...item(mixed),
+          id: "w2",
+          result: "missed",
+          answer: "9:00",
+          response: "8:45",
+        },
+        { ...item(mixed), id: "w3", result: "paper", response: null },
+      ]}
+    />,
+  );
+  const lines = [...container.querySelectorAll("li")].map((row) =>
+    [...row.querySelectorAll("span")]
+      .map((line) => line.textContent ?? "")
+      .filter((text) => /^(Answered|Correct answer) /.test(text)),
+  );
+  const own = lines.map((texts) => [...new Set(texts)].slice(-2));
+  expect(own[0]!.at(-1)).toBe("Correct answer 9:00");
+  expect(own[1]).toEqual(["Answered 8:45", "Correct answer 9:00"]);
+  expect(own[2]!.at(-1)).toBe("Correct answer -15/2");
+});

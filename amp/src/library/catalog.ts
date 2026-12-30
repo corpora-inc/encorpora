@@ -6,7 +6,7 @@ import type { TemplateMetadata } from "../math/contracts";
 import { lessons, type Lesson } from "../content/lessons";
 import { gradeBandOrder } from "../content/lesson-text";
 import { bandLabel } from "../web/features/pathways/model";
-import { strandNames } from "../web/BirthYearPrompt";
+import { strandNames } from "../web/lib/curriculum-names";
 import { publicOrigin } from "../web/app/route-head";
 import { brand } from "../brand";
 import type { LibraryKind } from "./contract";

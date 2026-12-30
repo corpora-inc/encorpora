@@ -10,6 +10,7 @@ import type {
   LibraryEvent,
   LibraryEventProps,
 } from "../analytics/library-events";
+import { cleanArrival } from "../web/lib/clean-arrival";
 import { studentDevice } from "./device";
 import type { FilmReport } from "./watched";
 
@@ -19,8 +20,8 @@ import type { FilmReport } from "./watched";
  * (analytics/browser-identity.ts). Props are public catalog ids and fixed
  * words only: nothing a visitor types, no address, and from the query only
  * an ad's campaign labels in AMP's fixed vocabulary. Nothing is
- * sent under Global Privacy Control or from a student's device, as the app
- * does (web/lib/analytics.ts `analyticsAllowed`). No third party is loaded.
+ * sent under Global Privacy Control, from a student's device or in a tab
+ * that came from the children's games, as the app does (web/lib/analytics.ts `analyticsAllowed`). No third party is loaded.
  */
 
 type Queued = {
@@ -41,7 +42,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 export function measurementAllowed(): boolean {
   return (
     !(navigator as Navigator & { globalPrivacyControl?: boolean })
-      .globalPrivacyControl && !studentDevice()
+      .globalPrivacyControl && !studentDevice() && !cleanArrival()
   );
 }
 

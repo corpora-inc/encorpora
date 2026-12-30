@@ -87,6 +87,10 @@
 .shape-instruction {
   min-height: 2.8em;
 }
+.shape-instruction[data-notice] {
+  color: var(--color-on-surface);
+  font-weight: 600;
+}
 .shape-board {
   width: 100%;
   margin-inline: auto;

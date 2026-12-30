@@ -2,7 +2,7 @@
  * The family path on one page layout (ui/Page.tsx, ui/PageHeader.tsx), in a
  * real browser. A parent goes from "What brings you to AMP?" through setup,
  * the plan picker, Billing and education funds to the family's Today,
- * Progress and Settings and the account screens of its menu. At 390 and
+ * Games and Settings and the account screens of its menu. At 390 and
  * 1280 px, light and dark, every screen:
  *
  * - renders its `<main>` through Page (`main[data-page]`), at the width the
@@ -16,8 +16,11 @@
  * - holds still once painted: the title doesn't move between first paint
  *   and a settled page, and the page's layout shift stays under 0.01.
  *
- * Against a running, seeded design preview (scripts/design-preview.sh):
+ * By default the check starts its own stack, as CI would; or point it at a
+ * running, seeded design preview (scripts/design-preview.sh):
  *
+ *   AMP_TEST_DATABASE_URL=postgres://…/amp_test \
+ *     npx tsx scripts/verify-page-layout-ui.ts [--port 4944]
  *   npx tsx scripts/verify-page-layout-ui.ts --origin http://127.0.0.1:4840 \
  *     [--widths 390,1280] [--schemes light,dark] [--shots <dir>]
  *
@@ -38,14 +41,21 @@ import {
   personaEmail,
 } from "../src/web/features/dev/persona-list";
 import { stubAnalytics } from "./analytics-stub";
+import { startPersonaStack } from "./persona-stack";
 
 const argument = (name: string) => {
   const at = process.argv.indexOf(`--${name}`);
   return at > 0 ? process.argv[at + 1] : undefined;
 };
-const origin = argument("origin");
-if (!origin)
-  throw new Error("--origin <a running, seeded preview> is required");
+const stack = argument("origin")
+  ? null
+  : await startPersonaStack({
+      webPort: Number(argument("port") ?? 4944),
+      personas: ["signed-up", "parent-new", "parent-day1", "family"],
+      name: "layout_ui",
+      out: "artifacts/page-layout",
+    });
+const origin = argument("origin") ?? stack!.origin;
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))
   throw new Error(`Loopback previews only: ${origin}`);
 if (origin.endsWith(":4310")) throw new Error("4310 is the founder's preview");
@@ -127,9 +137,9 @@ const SCREENS: Screen[] = [
     width: "standard",
   },
   {
-    name: "family-progress",
+    name: "family-games",
     person: "family",
-    path: async (page) => `${await familyPath(page)}/map`,
+    path: async (page) => `${await familyPath(page)}/rewards`,
     width: "standard",
   },
   {
@@ -457,6 +467,7 @@ try {
   for (const context of contexts.values()) await context.close();
 } finally {
   await browser.close();
+  await stack?.stop();
 }
 
 // One column for every standard page: the same left edge, width and top, and

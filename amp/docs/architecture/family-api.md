@@ -307,8 +307,8 @@ type Level = { level: number; low: number; high: number; answered: number };
 ```
 
 Levels are numbers on the grade axis (K = 0 … Precalculus = 12): the best
-guess and the likely range (`levelRange`). Strings never name a grade; a screen
-shows grade numbers only when that child's `gradeLevelShown` is on.
+guess and the likely range (`levelRange`). Strings never name a grade. A
+grown-up's screen names grades; `gradeLevelShown` is about the child's own.
 
 - **Week.** `totals()` over Monday through today, the same rollups as Today:
   active days, minutes to a tenth, problems, right answers and right answers
@@ -407,7 +407,8 @@ The download path is `paths.progress + ".pdf"`.
 ## Individual time
 
 `GET /api/v1/families/:family/children/:learner/time?period=week|weeks|term&from=YYYY-MM-DD`
-returns one owned child's daily active time. Authorization is the same as individual
+returns one owned child's daily practice time (`src/learning/practice-time.ts`: time
+on problems and their help, never a game's or the market's). Authorization is the same as individual
 progress: the family's holder or active second parent, with live non-adult learner
 ownership checked on every read. Teaching the host class does not grant this access.
 Student sessions, co-teachers and unrelated families cannot read or export it.

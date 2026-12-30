@@ -96,4 +96,11 @@ export const family = {
       extent: "partial",
     },
   ],
+  archetypeLinks: {
+    "story-for-expression": [
+      "whole.expression-story",
+      "whole.multiplicative-stories",
+    ],
+    "story-both-interpretations": ["whole.expression-story"],
+  },
 } satisfies ContentFamily;

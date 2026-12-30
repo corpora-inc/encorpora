@@ -86,19 +86,21 @@ export function ellipseAt(g: CanvasRenderingContext2D, x: number, y: number, rx:
 }
 
 /** Names of things a child reads, in one place. */
-export const MODE_NAMES: Record<"first" | "scramble" | "buddies" | "boss" | "splash" | "daily", string> = {
+export const MODE_NAMES: Record<"first" | "scramble" | "buddies" | "boss" | "splash" | "daily" | "duel" | "cup", string> = {
   first: "First round",
   scramble: "Scramble",
   buddies: "Buddies",
   boss: "Big Wob",
   splash: "Splash Out",
   daily: "Daily",
+  duel: "Duel",
+  cup: "Jam Cup",
 }
 
 export const PERK_NAMES: Record<Perk, string> = {
   sticky: "Sticky tray",
   zoomies: "Zoomies",
-  bigbonk: "Big bonk",
+  bigbonk: "Mighty paws",
   magnet: "Magnet",
   quick: "Quick paws",
   bouncy: "Bouncy",
@@ -107,29 +109,31 @@ export const PERK_NAMES: Record<Perk, string> = {
 export const PERK_LINES: Record<Perk, string> = {
   sticky: "Spill less",
   zoomies: "Run faster",
-  bigbonk: "Bonk harder",
+  bigbonk: "Bop harder",
   magnet: "Pull jellies in",
-  quick: "Bonk again sooner",
+  quick: "Bop again sooner",
   bouncy: "Bounce back",
 }
 
 export const MODIFIER_NAMES: Record<Modifier, string> = {
-  gold: "Gold rain",
+  gold: "Falling gold",
   slick: "Slippery",
   giant: "Giants",
   rain: "Jelly storm",
-  quick: "Quick bonks",
+  quick: "Speedy bopping",
   steady: "Steady towers",
   breezy: "Breezy",
+  tiny: "Tiny",
+  moon: "Moon day",
 }
 
 /** Each rival's trick, at rank 3 (rounds 12 to 29), and how to answer it: the rivals book shows this once it is learned. */
 export const TRICK_LINES: Record<string, string> = {
-  gobbo: "Slurp: winds up and pulls loose jellies in. Bonk mid-slurp.",
-  fizz: "Hop: jumps over a bonk. Wait for the landing.",
-  bonko: "Again!: bonks twice. Dodge after the first.",
-  clank: "Shell: blocks bonks from the front. Go round the side.",
+  gobbo: "Slurp: winds up and pulls loose jellies in. Bop mid-slurp.",
+  fizz: "Hop: jumps clear when you bop. Wait for the landing.",
+  bonko: "Again!: bops twice. Dodge after the first.",
+  clank: "Shell: you can't bop it from the front. Go round the side.",
   zigzag: "Bank shot: bounces off walls. Stay off the wall it aims at.",
-  gloop: "Jam: big bonks leave sticky jam. Go round it.",
-  snoot: "Swipe: keeps every jelly it knocks off. Bonk first.",
+  gloop: "Jam: bops hard and leaves sticky jam. Go round it.",
+  snoot: "Swipe: keeps every jelly it knocks off. Bop first.",
 }

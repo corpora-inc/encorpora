@@ -58,6 +58,13 @@ abandonment. An invoice-form click is not an invoice, and an invoice is not a
 paid purchase. Page counters are stored separately from milestone events in
 `amp_engagement_pages`, avoiding heartbeat inflation in event funnels.
 
+`landing_view` marks a signed-out visitor's first public landing page in a tab:
+the pitch, the study's page (`/research/pilot`), a comparison (`/versus` and
+`/versus/<slug>`) or `/schools`. It is sent once per tab, so moving between
+these pages does not count again. The study's page, the comparisons and
+`/schools` began sending it in late December 2026, so landing counts before and
+after are not alike. Their engagement screen is still `other`.
+
 ## The acquisition flow
 
 `npm run report:flow -- --days 7` follows browsers that loaded the parent pitch at `/`: landed, stayed, how far they watched, what they chose and where they stopped, overall and by first-touch source and medium, device, mix and creative. `--since 2026-11-06T16:16:00Z` limits it to browsers that landed after a time, so a report can start at a change. `--json` prints the same data.
@@ -181,11 +188,21 @@ The persona is the first answer tapped on "What brings you to AMP?"
 Accounts from before the table existed were filled from the records they had
 already left. Milestones follow funnel analytics: kept 90 days, included in
 the family export, erased with learning data and with the account.
-For ad-attributed accounts, `learner_added` (and the first education-funds
-invoice) can also go to Google as observe-only conversions, each to its own
-configured action ([Google milestone conversions](signup-conversions.md#google-milestone-conversions)).
-The learning steps (`first_answer`, `answers_20`, `workbook_opened`, class
-answers) never do.
+Past the first run, a family's account also reaches `second_day` (its
+learners practiced on a second calendar date) and `learners_5` (five of them
+have answered), each with the time of the answer that completed it, counted
+for the 90 days after the account was made. A school's class never counts for
+either. A teacher's account reaches `class_made` when it makes its first class
+itself, at the class's creation
+([how they count](signup-conversions.md#google-milestone-conversions)).
+For ad-attributed accounts, `learner_added`, `first_answer`, `answers_20` and
+those three (and the first education-funds invoice) can also go to Google as
+conversions, each to its own configured action
+([Google milestone conversions](signup-conversions.md#google-milestone-conversions)).
+`workbook_opened` and the steps that read a school class (`class_created`,
+`student_joined`, `class_first_answer`, `class_answers_20`) never do: a
+school's student data is used for no advertising. Nor does any step of
+an account whose holder AMP knows to be under 18.
 
 The weekly funnel by persona, with step-to-step conversion, is one read-only
 `SELECT` that needs no application code (internal staff accounts excluded):
@@ -428,7 +445,7 @@ Learning measurement is separate from the engagement records above. It is each l
 | Answers per day and skill              | `amp_skill_days`: attempts, correct, independent, assisted, review, review independent, `with_hint`, `with_lesson`, `with_video`, `with_example`, `with_person`               | trigger `amp_update_skill_days`                                                     |
 | Active time per day, surface and skill | `amp_active_days`: `active_ms` on `practice`, `lesson`, `feedback`, `map`, `other`, `hint`, `video`, `example`                                                                | heartbeat (`recordHeartbeat`, `recordLearnerActivity` in `src/schools/evidence.ts`) |
 | Help opened                            | `amp_help_events` (lesson, hint by step, worked example, video, print), rolled into `amp_help_days`                                                                           | heartbeat; `recordPrint`                                                            |
-| A week                                 | `amp_learner_weeks`: active time by surface, answers, help counts, answers by help                                                                                            | triggers on the day rows                                                            |
+| A week                                 | `amp_learner_weeks`: practice time (`active_ms`) and its help surfaces' own, answers, help counts, answers by help                                                            | triggers on the day rows                                                            |
 | Level for a day                        | `amp_level_days`: the frontier and policy version                                                                                                                             | `saveLevelDay`, from a mixed batch or workbook results                              |
 | A video played, and played to its end  | `amp_help_events`/`amp_help_days` kinds `video_play` and `video_complete` (once per opening, beside `video`, the opening); `amp_learner_weeks.video_plays`, `video_completes` | heartbeat, from `LessonVideo` and the film player                                   |
 | An adult checking in                   | `amp_adult_checkins`: learner, `at`, `role` (`parent`, `teacher`, `aide`, `school_staff`), `kind` (`view`, `assign`, `score`)                                                 | `recordCheckin`, `recordStaffCheckin` (`src/learning/checkins.ts`)                  |
@@ -436,9 +453,11 @@ Learning measurement is separate from the engagement records above. It is each l
 
 A learner's calendar day comes from one function, `amp_learner_zone`: the class roster's zone, else the learner's own (an adult's), else the family's, else the account's adult's, else America/New_York. The rollups key on `amp_learners.id`, which every learner has.
 
-Active time and help ride on one heartbeat. A student session sends to `POST /api/v1/school/student/activity`, clocked by the session. Time and help are credited to whoever the tab is. A child's are sent only from the child's own sign-in, which a hand-over ("Practice" on a parent's device) also is. An adult's sign-in sends only the adult's own, their adult practice or a practice profile, to `POST /api/v1/learners/:learnerId/activity`, clocked by `amp_learner_activity`; a parent reading a child's page, Pathways, a lesson or a film with that child chosen adds nothing to the child's record. The server holds the same line: a heartbeat on an adult's sign-in that names one of the account's children is answered (204) and nothing is written, so an older client cannot write a child's record. Each heartbeat claims at most the time since the last plus five seconds, and never more than 90 seconds. Choosing another learner first sends the time so far to the learner it was counted for. A student token cannot use the account route, so one device never counts its time twice. `POST /api/v1/me/practice/activity` remains for older clients and credits the adult's own learner.
+Active time and help ride on one heartbeat. A student session sends to `POST /api/v1/school/student/activity`, clocked by the student: when this sign-in was last seen or, if later, when another of their sign-ins was last credited (`amp_student_sessions.credited_at`), so two devices at once never count the same minute twice, and a sign-in that is only open takes nothing from one at work. One student's heartbeats take turns, so two that arrive together cannot both read the clock before either moves it. Time and help are credited to whoever the tab is. A child's are sent only from the child's own sign-in, which a hand-over ("Practice" on a parent's device) also is. An adult's sign-in sends only the adult's own, their adult practice or a practice profile, to `POST /api/v1/learners/:learnerId/activity`, clocked by `amp_learner_activity`; a parent reading a child's page, Pathways, a lesson or a film with that child chosen adds nothing to the child's record. The server holds the same line: a heartbeat on an adult's sign-in that names one of the account's children is answered (204) and nothing is written, so an older client cannot write a child's record. Each heartbeat claims at most the time since the last plus five seconds, and never more than a stretch of thought and the half minute between heartbeats (`HEARTBEAT_MAX_MS`, five and a half minutes), in deltas of 90 seconds at most. Choosing another learner first sends the time so far to the learner it was counted for. A student token cannot use the account route, so one device never counts its time twice. `POST /api/v1/me/practice/activity` remains for older clients and credits the adult's own learner.
 
 An adult check-in is recorded when a parent reads a child's record (`/families/:family/children/:learner/progress`, its PDF, its time), when a teacher or a school's staff reads a student's record, its PDF, a skill, an answer, a term's evidence or a time sheet, when a school's parent link is opened, when a workbook is made for a child or a student, and when a parent scores a workbook or a teacher marks one. A row holds the role and nothing that names the adult or what they read. A view counts once per learner and role in 30 minutes: a screen refetching or a tab coming back into focus is the same look. A PDF counts only once it renders. In a family's class, its holder and second parent are parents; a tutor, or a school teacher whose own child is in their class, is a teacher. An adult's own learner and practice profiles are never checked in on, and a demo school's staff are not recorded. Class-wide screens (a class's map, standings, the workbook stack) are not counted as reading each student; the family's Today reads each child's week, so it is. On a family device the parent's sign-in is the child's too: a workbook made or scored under it is recorded as the parent's, and a practice change under it is `account`, which cannot say which of them made it.
+
+**Practice time** is defined once, in `src/learning/practice-time.ts`: a problem on screen or its help (`practice`, `feedback`, `hint`, `example`, `lesson`, `video`), the page in front, and the learner there. A touch counts the minute after it; with practice on screen, the quiet time before a touch that goes on with the work counts too, up to five minutes, so a slow thinker's minutes count and a child who walked away adds one. `map` and `other` (the arcade's games, the market, the avatar studio and every other screen) are kept in `amp_active_days` as time in the app and are never practice time: every report, chart, mail, grade, payment and weekly rollup reads the practice surfaces through `practiceSurfaceSql` (`tests/practice-time.test.ts` fails on a reader that does not). Weeks stored before migration 0202 held every surface; `scripts/recompute-practice-weeks.ts` recomputes them from the days (a dry run unless told to apply).
 
 Minutes watched are the `video` surface's active time: a video showing, counted while it plays or while it was touched within the minute.
 

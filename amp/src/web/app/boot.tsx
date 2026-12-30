@@ -53,6 +53,10 @@ function start() {
     .catch((error: unknown) =>
       console.error("Active time could not start", error),
     );
+  // Focus rings and copied math, on every screen.
+  void import("./document-input").catch((error: unknown) =>
+    console.error("Focus rings and math copy could not start", error),
+  );
   router.subscribe("onResolved", () => {
     engagement.navigate(router.state.location.pathname);
     for (const activity of activities)

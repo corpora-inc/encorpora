@@ -27,7 +27,7 @@ import { findItem, has, type Item, ITEMS, type Shelf } from "../model/wardrobe.t
 export type Offer = "chest" | "boost"
 
 /** The save is written at most this often while playing (ms), and on every purchase that matters. */
-export const STORE_EVERY_MS = 15_000
+export const STORE_EVERY_MS = 4_000
 
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
 
@@ -125,7 +125,9 @@ export class Seam {
 
   /** A new visit: away pearls from the save's time, fresh goals. */
   private startVisit(hadSave: boolean): void {
-    startSession(this.save.state)
+    // A clock may have been set back a little.
+    const gone = Math.abs(this.now() - this.save.w) / 1000
+    startSession(this.save.state, hadSave && this.save.w > 0 && gone < AWAY_MIN_SECONDS)
     this.away = null
     if (!hadSave || this.save.t <= 0) return
     const away = awayEarnings(this.save.state, this.save.t, this.now())
@@ -185,7 +187,7 @@ export class Seam {
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
         // Until the away pearls are taken the save keeps the time they are counted from.
-        const data = writeSave(this.save, this.away ? this.save.t : this.now())
+        const data = writeSave(this.save, this.away ? this.save.t : this.now(), this.now())
         const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
         if (result.ok) {
           this.revision = Math.max(this.revision, result.revision)
@@ -197,8 +199,8 @@ export class Seam {
         }
         // Another device saved first: keep the further place, with both collections.
         const merged = mergeSaves(this.save, readSave(result.save.data))
-        merged.state.goals = this.save.state.goals
-        merged.state.counts = this.save.state.counts
+        // Its goals come with it: one met there is met.
+        if (merged.state.goals.length === 0) startSession(merged.state)
         this.save = merged
         this.revision = Math.max(this.revision, result.save.revision)
       }

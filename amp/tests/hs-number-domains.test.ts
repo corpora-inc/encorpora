@@ -4,7 +4,10 @@ import { createHash } from "node:crypto";
 import { legacySurface } from "./fixtures/legacy-surface";
 import { readFileSync } from "node:fs";
 import { generatedProblemSchema } from "../src/math/contracts";
-import { generateProblem as generateVersionedProblem, templates } from "../src/math/engine";
+import {
+  generateProblem as generateVersionedProblem,
+  templates,
+} from "../src/math/engine";
 import { satCompletionAxes } from "../src/math/sat-completion-practice";
 import {
   quadraticSolutionAxes,
@@ -32,8 +35,11 @@ const seeds = Array.from({ length: 400 }, (_, i) => `hs:${i}`);
 // Version 2's period/rate clauses and version 2's advanced-algebra task on
 // exponential-model-value have separate independent sweeps.
 const version1 = new Set(["exponential-time-scale", "exponential-model-value"]);
-const generateProblem = (id: string, seed: string) =>
-  generateVersionedProblem(id, seed, version1.has(id) ? 1 : undefined);
+const generateProblem = (
+  id: string,
+  seed: string,
+  version = version1.has(id) ? 1 : undefined,
+) => generateVersionedProblem(id, seed, version);
 
 test("every varied family keeps its template, skill and exposure objective", () => {
   for (const id of ids) {
@@ -58,7 +64,13 @@ test("legacy axis values preserve pre-axis content apart from display punctuatio
   for (const [id, digests] of Object.entries(golden)) {
     let legacy = 0;
     digests.forEach((digest, i) => {
-      const problem = generateProblem(id, `legacy:${i}`);
+      // Version 2 of this family writes "x^2" for "1x^2"; the digest is of
+      // version 1, which still replays.
+      const problem = generateProblem(
+        id,
+        `legacy:${i}`,
+        id === "quadratic-parameter-root" ? 1 : undefined,
+      );
       const axes = problem.variant!.axes!;
       assert.deepEqual(
         Object.keys(axes).sort(),

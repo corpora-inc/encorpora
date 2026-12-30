@@ -1,5 +1,5 @@
 import type { TemplateMetadata } from "./contracts";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import {
   chainFamily,
   choiceSurface,
@@ -79,13 +79,19 @@ export const exponentialPointsStatementTemplate = meta(
   0.5,
   "Three graphed points at equal spacing show a quantity doubling. Choose the statement that gives the correct doubling time and the matching model, among a wrong time, a wrong base and a linear model; the figure shows the points.",
 );
-export const rationalAbsCountTemplate = meta(
-  "rational-abs-solution-count",
-  "Count the solutions of a rational expression equal to an absolute value",
-  "graphical-equation-solving",
-  0.6,
-  "Count the points where the graph of $\\frac{a}{x-h}+k$ meets the graph of $|x-p|+q$, found exactly from the two cases of the absolute value; the figure shows both graphs.",
-);
+export const rationalAbsCountTemplate: TemplateMetadata = {
+  ...meta(
+    "rational-abs-solution-count",
+    "Count the solutions of a rational expression equal to an absolute value",
+    "graphical-equation-solving",
+    0.6,
+    "Count the solutions, from 0 to 3, of $\\frac{a}{x-h}+k$ or $\\frac{a}{(x-h)^2}+k$ equal to $|x-p|+q$. In half the problems the figure shows both graphs, and in the rest only the equation is given.",
+  ),
+  // Version 2 is the logarithm and exponential pairs (pattern-function-clauses.ts),
+  // which add one to this number.
+  version: 2,
+  reprintsFrom: 1,
+};
 
 const sg = (v: number) => (v < 0 ? `-${-v}` : `${v}`);
 /** A linear term in TeX: 1x is x and −1x is -x. */
@@ -507,10 +513,157 @@ export function countRationalAbs(
   }
   return { count: roots.length, roots };
 }
+interface RationalAbsModel {
+  a: number;
+  h: number;
+  k: number;
+  p: number;
+  q: number;
+  count: number;
+  /** Version 3: the power of x − h under the fraction, the meeting points,
+   * and whether the graphs are drawn. */
+  power?: 1 | 2;
+  roots?: number[];
+  drawn?: boolean;
+}
+/** Where a/(x − h)^power + k meets |x − p| + q, or null when a crossing is too
+ * near another, a near miss or the edge of the drawn window to read. Beyond
+ * |x| = 12 the V is above every curve drawn here. */
+export function readableMeetings(
+  m: Pick<RationalAbsModel, "a" | "h" | "k" | "p" | "q">,
+  power: 1 | 2,
+): number[] | null {
+  const gap = (x: number) =>
+    m.a / (x - m.h) ** power + m.k - (Math.abs(x - m.p) + m.q);
+  const roots: number[] = [];
+  const step = 0.02;
+  for (const [lo, hi] of [
+    [-12, m.h],
+    [m.h, 12],
+  ] as const) {
+    // Offset by half a step, so no sample is the pole.
+    const xsOf = Array.from(
+      { length: Math.round((hi - lo) / step) },
+      (_, i) => lo + (i + 0.5) * step,
+    );
+    const d = xsOf.map(gap);
+    for (let i = 1; i < d.length; i++) {
+      if (d[i - 1]! * d[i]! <= 0) {
+        roots.push((xsOf[i - 1]! + xsOf[i]!) / 2);
+        continue;
+      }
+      const next = d[i + 1];
+      const near =
+        next !== undefined &&
+        Math.abs(d[i]!) <= Math.abs(d[i - 1]!) &&
+        Math.abs(d[i]!) <= Math.abs(next) &&
+        d[i]! * next > 0;
+      if (near && Math.abs(d[i]!) < 0.4) return null;
+    }
+  }
+  if (
+    roots.some(
+      (x, i) =>
+        Math.abs(x) > 6.5 ||
+        Math.abs(Math.abs(x - m.p) + m.q) > 6.5 ||
+        (i > 0 && x - roots[i - 1]! < 0.6),
+    )
+  )
+    return null;
+  return roots;
+}
+/** The answer is drawn first, so each of 0, 1, 2 and 3 is as likely. A simple
+ * pole gives an odd number of meetings with the V and a squared one an even
+ * number, so the power follows the answer. */
+function countedModel(r: R): RationalAbsModel {
+  const count = r(0, 3);
+  const drawn = r(0, 1) === 0;
+  const power = count % 2 ? 1 : 2;
+  for (let attempt = 0; attempt < 600; attempt++) {
+    const m = {
+      a: (r(0, 1) ? 1 : -1) * r(1, 6),
+      h: r(-3, 3),
+      k: r(-3, 3),
+      p: r(-3, 3),
+      q: r(-3, 3),
+    };
+    const roots = readableMeetings(m, power);
+    if (roots?.length === count) return { ...m, count, power, roots, drawn };
+  }
+  return fail();
+}
+function countedSurface(m: RationalAbsModel, r: R) {
+  const { a, h, k, p, q, count, power, roots, drawn } = m;
+  const constant = (v: number) =>
+    v === 0 ? "" : ` ${v < 0 ? "-" : "+"} ${Math.abs(v)}`;
+  const bottom =
+    power === 1 ? xs(-h) : h === 0 ? "x^2" : `\\left(${xs(-h)}\\right)^2`;
+  const left = `${a < 0 ? "-" : ""}\\frac{${Math.abs(a)}}{${bottom}}${constant(k)}`;
+  const right = `|${xs(-p)}|${constant(q)}`;
+  const times = (n: number) =>
+    n === 1 ? "once" : n === 2 ? "twice" : `${n} times`;
+  const at = (values: number[]) =>
+    values.length
+      ? `meet ${times(values.length)}, near ${values.map((x) => `$x = ${Number(x.toFixed(1))}$`).join(values.length > 2 ? ", " : " and ")}`
+      : "do not meet";
+  const before = roots!.filter((x) => x < h),
+    after = roots!.filter((x) => x > h);
+  const surface = choiceSurface(r, {
+    prompt: drawn
+      ? `The graphs of $y = ${left}$ and $y = ${right}$ are shown. How many solutions does the equation $${left} = ${right}$ have?`
+      : `How many real solutions does the equation $${left} = ${right}$ have?`,
+    label: "Choose the number of solutions",
+    options: [
+      { label: `${count}`, correct: true },
+      ...shuffle(
+        r,
+        [0, 1, 2, 3].filter((n) => n !== count),
+      ).map((n) => ({
+        label: `${n}`,
+        feedback:
+          n > count
+            ? `The two graphs ${count === 0 ? "never meet" : `meet at only ${count} point${count === 1 ? "" : "s"}`}. Branches that come close to each other are not solutions unless they meet.`
+            : `The two graphs meet at ${count} point${count === 1 ? "" : "s"}. Look on both sides of the asymptote $x = ${h}$, and on both sides of the corner of the V-shaped graph.`,
+      })),
+    ],
+    hint: `${drawn ? "Follow" : "Sketch"} the two graphs. The left side has a vertical asymptote at $x = ${h}$ and levels off near $y = ${k}$. The right side is V-shaped, with its corner at $(${p}, ${q})$. Count the points where they meet, first left of the asymptote and then right of it.`,
+    explanation: [
+      "A solution is a value of $x$ that gives both sides the same value. That is a point where the graphs of the two sides meet.",
+      `The left side has no value at $x = ${h}$, where its denominator is 0, so its graph has two branches. ${
+        power === 2
+          ? `The square is positive on both sides of ${h}, so both branches run ${a > 0 ? "up" : "down"} beside the asymptote.`
+          : `Beside the asymptote one branch runs up and the other runs down.`
+      }`,
+      `Left of $x = ${h}$ the graphs ${at(before)}. Right of it they ${at(after)}.`,
+      `To check with algebra, replace $|${xs(-p)}|$ by $${xs(-p)}$ for $x \\ge ${p}$ and by its opposite for $x < ${p}$. Multiply both sides by $${bottom}$, solve, and keep only the roots that belong to the case.`,
+      `The equation has ${count} solution${count === 1 ? "" : "s"}.`,
+    ],
+  });
+  if (!surface || !drawn) return surface;
+  const curve =
+    power === 1
+      ? fn.rational([k, a - k * h], [1, -h])
+      : fn.rational([k, -2 * k * h, a + k * h * h], [1, -2 * h, h * h]);
+  const g = graph({
+    x: [-8, 8],
+    y: [-8, 8],
+    grid: 1,
+    tick: 2,
+    aspect: 1,
+    axisNames: ["x", "y"],
+  })
+    .curve(curve, { color: "accent" })
+    .curve(fn.abs(1, p, q), { color: "warm" });
+  return {
+    ...surface,
+    figure: { kind: "scene" as const, scene: sceneOf(g).build(CARD) },
+  };
+}
 export const rationalAbsCount = chainFamily({
   template: rationalAbsCountTemplate,
   axes: {},
-  model: (r: R) => {
+  model: (r: R): RationalAbsModel => {
+    if (wordingSince(3)) return countedModel(r);
     const a = (r(0, 1) ? 1 : -1) * r(1, 6);
     const h = r(-3, 3);
     const k = r(-3, 3);
@@ -528,6 +681,7 @@ export const rationalAbsCount = chainFamily({
   },
   variant: (m) => `count-${m.count}`,
   render: (m, _ax, r) => {
+    if (m.power) return countedSurface(m, r);
     const { a, h, k, p, q, count } = m;
     const others = shuffle(
       r,

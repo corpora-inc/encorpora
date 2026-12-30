@@ -251,6 +251,13 @@ def solve_distribution(public):
         cuts = {q1: 25, med: 50, q3: 75}
         require(a in cuts, 'Comparison must name a quartile')
         return str(cuts[a] if m[1] == 'less than' else 100 - cuts[a])
+    listed = re.fullmatch(r'[^:]+: (\d+(?:, \d+)+)\. What is the (median|range)\?', prompt) if template == 'dot-plot-mean' else None
+    if listed:
+        require(public.get('figure') is None, 'A listed set has no figure')
+        data = sorted(Fraction(v) for v in listed[1].split(', '))
+        stated = re.search(r'\b(\d+) (?:games|students|plants|weeks)', prompt.split(':')[0])
+        require(stated is not None and int(stated[1]) == len(data), 'The stated count matches the list')
+        return _frac(data[-1] - data[0] if listed[2] == 'range' else _median(data))
     xs = _dot_values(public)
     n = len(xs)
     if template == 'dot-plot-mean':

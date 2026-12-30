@@ -22,4 +22,7 @@ export const family = {
   methods: slopeCriteriaProofMethods,
   principles: slopeCriteriaProofPrinciples,
   facetMappings: slopeCriteriaProofFacetMappings,
+  archetypeLinks: {
+    "slope-criteria-proof": ["proof.slope-criteria"],
+  },
 } satisfies ContentFamily;

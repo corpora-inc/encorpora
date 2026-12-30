@@ -279,41 +279,11 @@ nothing carries information on its own.
 - No ads, loot boxes, variable-ratio rewards, streak anxiety, scarcity or social
   pressure.
 
-## Motion control, and why it is not here
+## Motion control
 
-It was asked for — *"Volta could ask for motion control on a mobile device .. or
-the user could toggle it optionally"* — and the toggle is deliberately absent,
-because an opt-in that silently does nothing is worse than not offering one.
-
-`DeviceOrientationEvent` and `DeviceMotionEvent` are gated by the
-Permissions-Policy features `gyroscope`, `accelerometer` and `magnetometer`, whose
-default allowlist is `self`. A pack is mounted by `dynawalla-app`'s
-`packs/frame.ts` with `sandbox="allow-scripts"` — no `allow-same-origin`, so the
-pack's origin is *opaque* — and with `allow=""`, which disables every
-policy-controlled feature explicitly. So the events cannot reach a pack twice
-over: the default allowlist already excludes a cross-origin child, and the empty
-container policy would exclude it anyway. On iOS there is a third barrier:
-`DeviceOrientationEvent.requestPermission()` grants **per origin**, and an opaque
-origin is not an origin a grant can be remembered against.
-
-Nothing in the fleet uses either API — the grep across all 27 games, the shared
-modules and the app is empty — so there is no precedent to copy and no evidence
-this works anywhere in the product today.
-
-**What a host change would have to be.** Not `allow="gyroscope; accelerometer"`
-on the pack frame: that hands motion sensors to all 27 packs at once to serve one
-of them, and `frame.ts` says out loud what it is protecting — *"Nothing in the
-permissions policy: no camera, no microphone, no geolocation, no autoplay grant. A
-pack asks the host for feedback, it does not take it."* The shape that fits the
-boundary already exists in this repository: the **host** reads the orientation and
-posts it, exactly as it already measures the safe-area insets a pack cannot see
-and sends them over the `settings` channel. One number crossing a message port,
-one permission prompt owned by the app, one place to turn it off. That is a host
-decision and a host PR, and it is the founder's to make.
-
-None of the above has been checked on a device by this change. It is read off the
-Permissions Policy and DeviceOrientation Event specifications and off the host's
-own source; what would settle it is a build with the grant added, on hardware.
+VOLTA has none. A pack frame cannot read motion sensors itself; the host offers them as
+the `sensors.orientation` capability (`host.tilt` in the [pack SDK](../../packs/sdk/README.md)),
+which this game does not declare.
 
 ## Performance
 
@@ -337,7 +307,7 @@ sustained stall — render scale first, then tier — and promotes back at most 
 ## Verifying it
 
 ```
-npm run tsc && npm test              # 57 assertions, no DOM and no GPU required
+npm run tsc && npm test              # no DOM and no GPU required
 npm run build                        # production bundle
 npm run dev                          # play it
 ```
@@ -387,13 +357,9 @@ is synthesised inside the pack rather than asked of the host, and the personal
 best is the frame's own `localStorage`, which is why it is wrapped in a
 `try`/`catch` and simply does not persist on an opaque origin.
 
-`covers.skills` lists the seven `dw.add.*` skills that are `status: "active"` in
-`packs/shared/curriculum` today — column addition and subtraction with and
-without regrouping, which is exactly the short-answer shape the read band is
-built for. Everything else in the graph is still `draft`, so claiming it would
-be claiming coverage no host can serve. Note that `dw-pack check` does **not**
-validate skill ids: a fictional one passes silently, so this list was checked by
-hand against the graph.
+`covers.skills` lists the `dw.add.*` column skills, whose short answers the read band is
+built for. `dw-pack check` does **not** validate skill ids: a fictional one passes
+silently, so check the list against `packs/shared/curriculum/src/graph/domains/`.
 
 ## Contract
 

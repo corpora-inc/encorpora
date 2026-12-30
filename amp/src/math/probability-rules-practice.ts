@@ -3,6 +3,7 @@ import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { act, lessonStep, step, table, tree, venn } from "./scene/author";
 import type { Action, Step } from "./scene/timeline";
 import type { Scene } from "./scene/spec";
+import { threeSetCase } from "./three-set-venn";
 import { chooseAxes, defineAxis } from "./variation/axes";
 
 /** High-school probability rules (S-CP): events as sets, the addition rule,
@@ -42,7 +43,9 @@ const OPENERS: Record<string, string[]> = {
 export const probabilityRulesTemplates: readonly TemplateMetadata[] = [
   {
     id: "event-set-count",
-    version: 1,
+    // 2: some items read a diagram of three sets.
+    version: 2,
+    reprintsFrom: 1,
     title: "Unions, intersections and complements",
     skillId: "event-sets",
     gradeBand: "9–12",
@@ -691,7 +694,12 @@ const multiplicationTaskAxes = {
     [2, 1, 1],
   ),
 } as const;
+const eventSetTaskAxes = {
+  task: taskAxis(["standard", "three-sets"], [4, 1]),
+} as const;
 const taskFor = (id: string, seed: string) => {
+  if (id === "event-set-count")
+    return chooseAxes(id, seed, eventSetTaskAxes).task;
   if (id === "addition-rule-probability")
     return chooseAxes(id, seed, additionTaskAxes).task;
   if (id === "conditional-probability-value")
@@ -1687,6 +1695,11 @@ const builders: Record<string, (r: Random) => Case> = {
   "multiplication-rule-probability": multiplicationCase,
 };
 
+function threeSets(r: Random): Case {
+  const c = threeSetCase(r);
+  return { ...c, answer: q(c.answer) };
+}
+
 export function probabilityRulesCase(
   id: string,
   seed: string,
@@ -1704,7 +1717,9 @@ export function probabilityRulesCase(
         ? conditionalCase(r, task)
         : id === "multiplication-rule-probability"
           ? multiplicationCase(r, task)
-          : builders[id]!(r);
+          : task === "three-sets"
+            ? threeSets(r)
+            : builders[id]!(r);
   const problem: GeneratedProblem = {
     public: {
       id: createHash("sha256")

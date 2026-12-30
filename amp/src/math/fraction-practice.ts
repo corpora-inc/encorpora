@@ -11,6 +11,7 @@ import {
   chooseAxes,
   defineAxis,
   versionGatedAxes,
+  wordingSince,
 } from "./variation/axes.js";
 import {
   clauseProblem,
@@ -24,6 +25,7 @@ import {
   multiplierStory,
   renameStory,
 } from "./story-kit/fractions.js";
+import { numberLine } from "./scene/author.js";
 import { unlikeModelsProblem } from "./unlike-fraction-models.js";
 import { likeDifferenceGap } from "./number-gap-eight.js";
 
@@ -88,11 +90,21 @@ const CLAUSE_VERSION: Record<string, number> = {
   "equivalent-denominator": 2,
   "whole-times-fraction": 3,
   "whole-sharing-fraction": 2,
-  "whole-unit-groups": 2,
-  "fraction-group-count": 2,
+  "whole-unit-groups": 3,
+  "unit-fraction-share": 2,
+  "improper-whole-part": 3,
+  "fraction-distance-gap": 2,
+  // 3: the container is never exactly one liter.
+  "fraction-group-count": 3,
   "fraction-of-quantity": 2,
   "unlike-fraction-difference": 2,
   "like-fraction-difference": 3,
+};
+/** The version a picture clause's problem id was stored with. A later catalog
+ * version must not change the id of a saved problem. */
+const CLAUSE_ID_VERSION: Readonly<Record<string, number>> = {
+  "whole-unit-groups": 2,
+  "fraction-group-count": 2,
 };
 /** Twelfths, fifths and tenths on the number line. Version 1 reprints the
  * old 2, 3, 4, 6, 8 draw. */
@@ -201,15 +213,15 @@ equivalent-denominator|Rename with larger pieces|fraction-equivalence|4|regroup|
 like-fraction-missing-part|Complete a fractional amount|like-fraction-addition|4|common-unit|Find the missing addend with a shared denominator.
 like-fraction-difference|Remove like fractional units|like-fraction-addition|4|common-unit|Subtract positive like-denominator amounts with a nonnegative result, including the difference of two shaded models of the same whole.
 mixed-to-improper-numerator|Count the parts in a mixed amount|mixed-numbers|4|beyond|Find the numerator of a mixed number renamed with its existing denominator.
-improper-whole-part|Find full wholes in an amount|mixed-numbers|4|beyond|Count complete wholes in a positive improper fraction.
+improper-whole-part|Find full wholes in an amount|mixed-numbers|4|beyond|Count complete wholes in a positive improper fraction, or name the mixed number a model shades.
 improper-fractional-part|Find the part beyond full wholes|mixed-numbers|4|beyond|Find the fractional remainder after removing complete wholes.
 mixed-fraction-difference|Subtract through a whole|mixed-numbers|4|bridge-one|Subtract mixed numbers with like denominators, requiring one whole to be regrouped.
 unlike-fraction-difference|Subtract using a shared unit|fraction-addition|5|subtract|Subtract distinct-denominator positive fractions with a nonnegative difference.
-fraction-distance-gap|Measure a fractional gap|fraction-addition|5|subtract|Find the distance between two marked rational positions on a common-unit line.
+fraction-distance-gap|Measure a fractional gap|fraction-addition|5|subtract|Find the distance between two points on a line whose positions have unlike denominators.
 whole-times-fraction|Several groups of a fraction|fraction-times-whole|4|groups-of|Find the total of a whole number of equal fractional-liter portions.
 whole-sharing-fraction|Share whole quantities equally|fraction-as-division|5|sharing|Share a whole number of liters among a whole-number group, including improper shares.
-unit-fraction-share|Share one fractional unit|unit-fraction-division|5|division-sharing|Divide a unit fraction of a liter among a positive whole-number group.
-whole-unit-groups|Count unit-fraction groups|unit-fraction-division|5|division-fit|Count unit-fraction-liter containers in a whole number of liters.
+unit-fraction-share|Share one fractional unit|unit-fraction-division|5|division-sharing|Divide a unit fraction by a whole number, as a bare quotient or as liters shared among a group.
+whole-unit-groups|Count unit-fraction groups|unit-fraction-division|5|division-fit|Divide a whole number by a unit fraction, as a bare quotient or as containers filled from whole liters.
 fraction-group-count|Count full and partial groups|fraction-division|6|partial-group|Measure a rational total in fractional-liter container units, allowing partial groups.
 fraction-share-amount|Share a fractional total|fraction-division|6|division-sharing|Share a positive non-unit fractional-liter amount among a whole-number group.
 fraction-of-quantity|Scale a whole amount|fraction-multiplication|5|scale|Take a proper fraction of a positive whole-liter amount.
@@ -244,6 +256,9 @@ export const fractionPracticeTemplates: readonly TemplateMetadata[] =
         ? { reprintsFrom: 1 }
         : {}),
       gradeBand: grade === "6" ? "6–8" : "3–5",
+      ...(id === "fraction-distance-gap"
+        ? { requiredFigureCapability: "scenes-v1" as const }
+        : {}),
     }),
   );
 function random(id: string, seed: string) {
@@ -262,6 +277,8 @@ function random(id: string, seed: string) {
   };
 }
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+/** Denominators for two unlike positions on one line. */
+const GAP_DENOMS = [2, 3, 4, 5, 6, 8, 10, 12] as const;
 /** A unit after a fraction or whole: singular for amounts of at most 1. */
 const unitAfter = (value: string, one: string) => {
   const [n, d = "1"] = value.split("/");
@@ -293,7 +310,12 @@ export function generateFractionPracticeProblem(
     const models = likeDifferenceGap(template, seed);
     if (models) return models;
   }
-  const clause = clauseProblem(templateId, seed, template);
+  const pinned = CLAUSE_ID_VERSION[templateId];
+  const clause = clauseProblem(
+    templateId,
+    seed,
+    pinned == null ? template : { ...template, version: pinned },
+  );
   if (clause) return clause;
   const models = unlikeModelsProblem(templateId, seed, template);
   if (models) return models;
@@ -711,6 +733,49 @@ export function generateFractionPracticeProblem(
       break;
     }
     case "fraction-distance-gap": {
+      if (wordingSince(2)) {
+        // Unlike denominators, so the gap cannot be counted off the line.
+        let left: readonly [number, number] = [1, 2],
+          right: readonly [number, number] = [5, 6];
+        for (let guard = 0; guard < 400; guard++) {
+          const [b, q] = [choose(GAP_DENOMS), choose(GAP_DENOMS)];
+          const [n, m] = [r(1, b - 1), r(1, q - 1)];
+          const steps = m * b - n * q;
+          if (b === q || gcd(n, b) > 1 || gcd(m, q) > 1) continue;
+          if ((b * q) / gcd(b, q) > 24 || steps / (b * q) < 0.16) continue;
+          // The answer must not repeat one of the stated positions.
+          const gap = fraction(steps, b * q);
+          if (gap === `${n}/${b}` || gap === `${m}/${q}`) continue;
+          [left, right] = [
+            [n, b],
+            [m, q],
+          ];
+          break;
+        }
+        const [[a, b], [c, q]] = [left, right];
+        const common = (b * q) / gcd(b, q);
+        const [an, cn] = [(a * common) / b, (c * common) / q];
+        const tex = (n: number, m: number) => `$\\frac{${n}}{${m}}$`;
+        figure = {
+          kind: "scene",
+          scene: numberLine({ min: 0, max: 1, labels: [0, 1] })
+            .mark(a / b, { label: "A" })
+            .mark(c / q, { label: "B" })
+            .scene({ width: 360, maxHeight: 180 }),
+        };
+        prompt = `On a line marked in meters, $A$ is at ${tex(a, b)} meter and $B$ is at ${tex(c, q)} meter. How many meters apart are $A$ and $B$?`;
+        label = "Distance in meters";
+        answer = fraction(cn - an, common);
+        hint = `Both positions must count the same size of step. Rename ${tex(a, b)} and ${tex(c, q)} with the common denominator ${common}.`;
+        explanation = [
+          `The distance from $A$ to $B$ is the greater position minus the lesser one. The steps differ in size, 1/${b} meter and 1/${q} meter, so they cannot be subtracted yet.`,
+          `${common} is a multiple of both ${b} and ${q}, so steps of 1/${common} meter fit both.`,
+          `$A$ is at ${a}/${b}${b === common ? "" : ` = ${an}/${common}`} and $B$ is at ${c}/${q}${q === common ? "" : ` = ${cn}/${common}`}.`,
+          `Now the steps match: ${cn} − ${an} = ${cn - an}, so the distance is ${simplified(cn - an, common)} meter.`,
+          `$A$ and $B$ are ${answer} meter apart.`,
+        ];
+        break;
+      }
       const a = r(0, 3 * d - 1),
         b = r(a + 1, 3 * d);
       figure = {
@@ -863,15 +928,16 @@ export function generateFractionPracticeProblem(
       break;
     }
     case "fraction-group-count": {
-      const divisor = r(2, d),
-        total = r(1, 3 * d);
+      const divisor = !wordingSince(3) ? r(2, d) : d === 2 ? 3 : r(2, d - 1);
+      let total = r(1, 3 * d);
+      while (wordingSince(3) && total === divisor) total = r(1, 3 * d);
       prompt = `A container holds ${divisor}/${d} liter. How many containerfuls are in ${total}/${d} liters? Count a partial containerful as a fraction.`;
       label = "Containerfuls, including a partial one";
       answer = fraction(total, divisor);
       figure = {
         kind: "fraction-strips",
         parts: d,
-        wholes: Math.ceil(total / d),
+        wholes: Math.ceil(Math.max(total, divisor) / d),
         unit: "one liter",
         rows: [
           { selected: total, label: "total water" },

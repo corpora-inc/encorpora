@@ -1,3 +1,4 @@
+import { fieldButton } from "./ui-controls";
 import { practiceStateFixture } from "./lib/practice-state-fixture";
 import { readLearner } from "./lib/learner-seed";
 import { secureChromium } from "../browser-security.mjs";
@@ -16,7 +17,7 @@ const port = Number(process.env.AMP_WEB_PORT ?? 4393),
 const vite = await createServer({
   cacheDir:
     process.env.AMP_VITE_CACHE_DIR ?? "node_modules/.vite-school-student",
-  server: { host: "127.0.0.1", port, strictPort: true },
+  server: { hmr: false, host: "127.0.0.1", port, strictPort: true },
 });
 const shots = process.env.AMP_UI_ARTIFACTS ?? "artifacts/school-student";
 await mkdir(shots, { recursive: true });
@@ -294,7 +295,7 @@ async function verifyLessonGuide() {
           ["Module", "5"],
           ["Lesson", "3"],
         ]) {
-          await page.getByRole("button", { name, exact: true }).click();
+          await fieldButton(page, name).click();
           await page
             .getByRole("listbox", { name, exact: true })
             .getByRole("option", { name: value, exact: true })

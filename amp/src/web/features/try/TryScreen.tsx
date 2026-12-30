@@ -34,6 +34,7 @@ import { TilePicker } from "../../ui/TileChoice";
 import { Toast } from "../../ui/Toast";
 import { LevelDots } from "../level/LevelDots";
 import { AnswerFeedback } from "../practice/AnswerFeedback";
+import { canListen } from "../practice/Listen";
 import {
   answer,
   lessonFor,
@@ -276,6 +277,12 @@ export function TryScreen() {
     setResultFailed(false);
     try {
       const read = await visitResult(held);
+      // What it names next is what practice opens on once this is kept.
+      if (read.next && heldVisit()?.nonce === held.nonce) {
+        const planned = { ...held, next: read.next };
+        holdVisit(planned);
+        setVisit(planned);
+      }
       setResult(read);
       track("visit_result_view");
     } catch (cause) {
@@ -320,6 +327,7 @@ export function TryScreen() {
               entry.templateIds.includes(problem.templateId),
             ) ?? served.lesson
           }
+          listen={canListen(skill?.gradeBand)}
           calculator={calculatorAllowed(
             { id: problem.templateId },
             skill?.strand,
@@ -458,7 +466,6 @@ export function TryScreen() {
             }}
             keep={() => keep()}
             study={study}
-            signIn={signIn}
           />
         ) : (
           <Loading />

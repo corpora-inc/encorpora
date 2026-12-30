@@ -60,7 +60,7 @@ const WORLD_DEFS: readonly (readonly Def[])[] = [
     ["eel", "Garden eel", "eel", "#f2f0e6", "#ffffff", "#2a2a3a", "Garden eels sway together like grass."],
     ["lobster", "Lobster", "crab", "#3f7fd6", "#9cc6ff", "#e8f2ff", "A lobster can grow back a lost claw."],
     ["sealion", "Sea lion pup", "pup", "#c9a77d", "#f2e2c8", "#6b5136", "A sea lion pup knows its mom by her call."],
-    ["sculpin", "Sculpin", "fish", "#9bd65a", "#e8ffc4", "#4f8a2a", "A sculpin can change colour to hide."],
+    ["sculpin", "Sculpin", "fish", "#9bd65a", "#e8ffc4", "#4f8a2a", "A sculpin can change color to hide."],
   ],
   [
     ["otter", "Otter pup", "pup", "#a8774f", "#e9cfae", "#5b3a24", "Sea otters hold paws while they sleep."],
@@ -89,10 +89,14 @@ export function friendOf(id: number): Species | undefined {
 /** The friend a shimmering one is a form of. */
 export const baseOf = (id: number): number => (id >= GLOW ? id - GLOW : id)
 
+/** The endless score from which a friend may be shimmering, and the share of the day's friends that are. */
+export const GLOW_FROM = 500
+export const DAILY_GLOW = 0.07
+
 /** Endless: how often a friend that washes in is a shimmering one. None early; rarely, then less rarely, deeper in. */
 export function glowChance(score: number): number {
-  if (score < 1500) return 0
-  return Math.min(0.2, 0.04 + ((score - 1500) / 8500) * 0.16)
+  if (score < GLOW_FROM) return 0
+  return Math.min(0.2, 0.04 + ((score - GLOW_FROM) / 9500) * 0.16)
 }
 
 export const speciesByKey = (key: string): Species => {

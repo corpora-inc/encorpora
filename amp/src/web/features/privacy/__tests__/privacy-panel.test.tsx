@@ -16,6 +16,7 @@ import {
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { SignedInMe } from "../../../../account/contracts";
+import { dataUse } from "../../../../policy/data-use";
 import { meOptions, queryClient, sessionOptions } from "../../../lib/query";
 import { usePanelsStore } from "../../account/panels";
 import { PrivacyPanel, privacyPanelsFor } from "../PrivacyPanel";
@@ -330,4 +331,27 @@ test("advertising honours Global Privacy Control: recorded as a withdrawal, and 
   ).toBeNull();
   expect(within(google).queryByRole("checkbox")).toBeNull();
   expect(google.querySelector("[data-global-privacy-control]")).toBeTruthy();
+});
+
+test("research use has its own panel, apart from the pilot's, and says yes to the words shown", async () => {
+  const me = {
+    ...holder(),
+    dataUse: { on: false, ask: false, childrenWait: false },
+  } as SignedInMe;
+  expect(privacyPanelsFor(me, false)).toContain("dataUse");
+  expect(privacyPanelsFor(me, false)).not.toContain("research");
+  usePanelsStore.setState({
+    accounts: { parent: { privacy: "dataUse", billing: null } },
+  });
+  mount(me);
+  const toggle = await screen.findByRole("switch", {
+    name: "Include our practice",
+  });
+  expect(within(panel("dataUse")).getByText(/AMP now studies how/)).toBeTruthy();
+  fireEvent.click(toggle);
+  await waitFor(() =>
+    expect(
+      server.calls.find((call) => call.path === "/research/data-use")?.body,
+    ).toEqual({ on: true, version: dataUse.version }),
+  );
 });

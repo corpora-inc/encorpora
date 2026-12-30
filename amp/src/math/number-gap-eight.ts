@@ -10,7 +10,7 @@ import { random as stream, shuffle, type Random } from "./distribution-practice"
 import { scene } from "./scene/author";
 import type { Element, PathOp } from "./scene/spec";
 import { serializeSelection } from "./selection-response";
-import { chooseAxes, defineAxis } from "./variation/axes";
+import { chooseAxes, defineAxis, wordingSince } from "./variation/axes";
 
 /**
  * Released-item surfaces on place value and like fractions.
@@ -217,8 +217,19 @@ function placeRatioStatement(
   const places = item.within
     ? `In ${item.within}, ${relation}`
     : `${capital(named(a))} is in the ${a.place} place, and ${named(b)} is in the ${b.place} place. ${capital(relation)}`;
-  const statement = (power: number) =>
+  const valueIs = (power: number) =>
     `The value of ${named(a)} is ${factorPhrase(power)} the value of ${named(b)}.`;
+  // A choice holds 120 characters. With the two longest place names (the
+  // hundred thousands and the ten thousands) that sentence runs past it,
+  // and the draw was refused. From version 4 those four choices are worded
+  // shorter; every other problem keeps its sentence.
+  const fits = wordingSince(4)
+    ? [1, 2, -1, -2].every((power) => valueIs(power).length <= 120)
+    : true;
+  const statement = (power: number) =>
+    fits
+      ? valueIs(power)
+      : `${capital(named(a))} has ${factorPhrase(power)} the value of ${named(b)}.`;
   const sign = gap > 0 ? 1 : -1;
   const choices = [gap, sign * (3 - size), -gap, -sign * (3 - size)].map(
     (power) => {
@@ -731,10 +742,15 @@ function threeGroups(
       label: sumTex([shaded, white], [total, total]),
       feedback: `That adds the ${count(white, "unshaded square")} to the ${shaded} shaded ones, which makes the whole grid. The shaded part is only the three colored groups.`,
     };
+    // When the shaded count equals the rows (or the columns), two of the
+    // larger sums are one sum. Each sum is offered once.
+    const largerOnce = shuffle(r, larger).filter(
+      (item, i, all) => all.findIndex((x) => x.label === item.label) === i,
+    );
     const wrong = [
       ...smaller.slice(0, belowCount),
       whole,
-      ...shuffle(r, larger).slice(0, 2 - belowCount),
+      ...largerOnce.slice(0, 2 - belowCount),
     ];
     need(new Set([true3, ...wrong.map((item) => item.label)]).size === 4, "four sums");
     const order = shuffle(r, [{ label: true3, correct: true as const }, ...wrong]);

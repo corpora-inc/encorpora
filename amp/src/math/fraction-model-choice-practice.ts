@@ -28,6 +28,8 @@ export const fractionModelChoiceTemplate: TemplateMetadata = {
   title: "Choose the picture of a fraction",
   skillId: "fraction-model",
   gradeBand: "3–5",
+  // The strip and the group need an equivalent fraction, later in grade 3.
+  difficultyOffset: 0.5,
   description:
     "Choose the drawing that shades a stated fraction of a shape, a stated fraction of a set, the same amount as a stated fraction, or a group equivalent to a drawn group.",
 };

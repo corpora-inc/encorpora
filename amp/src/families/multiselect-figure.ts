@@ -27,14 +27,5 @@ export const family = {
     "solid-figure-select": ["shape.solid-properties"],
     "stem-leaf-match-select": ["data.stem-leaf-read"],
   },
-  connections: [
-    {
-      from: "lines-symmetry",
-      to: "angle-measure",
-      kind: "extension",
-      explanation:
-        "Telling acute, right and obtuse angles by comparing with a square corner comes before measuring them. A protractor reading then puts a number on the same comparison.",
-      templateIds: ["protractor-angles-select"],
-    },
-  ],
+  connections: [],
 } satisfies ContentFamily;

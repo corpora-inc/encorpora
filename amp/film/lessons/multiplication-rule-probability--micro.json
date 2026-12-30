@@ -1,0 +1,366 @@
+{
+  "id": "multiplication-rule-probability--micro",
+  "title": "The chance of both",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-0.4, 0.3, 10.4, 10.95],
+        "points": {
+          "YA": [0, 10.2],
+          "YT": [5, 10.2],
+          "SA": [1.7, 4.1],
+          "BT": [5, 4.4],
+          "b1": [1.3, 0.8], "b2": [8.7, 0.8], "b3": [8.7, 4.4], "b4": [1.3, 4.4],
+          "w1": [8.0, 2.0], "w2": [8.5, 2.0], "w3": [8.5, 4.1], "w4": [8.0, 4.1],
+          "h1": [2.8, 0.8], "h2": [7.1, 0.8], "BL": [1.2, 1.5]
+        },
+        "parts": [
+          { "id": "yard", "grid": [10, 5], "at": "YA", "ink": "muted", "start": true },
+          { "id": "kid", "counters": "yard", "n": 50, "start": true },
+          { "id": "yardTitle", "label": "\\text{All 50 students}", "at": "YT", "dir": "n", "size": "m" },
+          { "id": "body", "poly": ["b1", "b2", "b3", "b4"], "fill": "warm-fill", "ink": "ink", "start": true },
+          { "id": "glass", "poly": ["w1", "w2", "w3", "w4"], "fill": "paper", "ink": "ink", "start": true },
+          { "id": "wheel1", "circle": "h1", "r": 0.4, "fill": "paper", "ink": "ink", "w": 4, "start": true },
+          { "id": "wheel2", "circle": "h2", "r": 0.4, "fill": "paper", "ink": "ink", "w": 4, "start": true },
+          { "id": "seats", "grid": [6, 3], "at": "SA", "ink": "muted", "fill": "paper", "start": true },
+          { "id": "busTitle", "label": "\\text{Bus}", "at": "BL", "dir": "w", "size": "m" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Pick one of these fifty students at random. Find the chance the student is in band and rides the bus: both at once.",
+          "pause": 0.6,
+          "do": [
+            { "do": "header", "label": "Find", "tex": "P(\\text{band and bus})", "keep": true },
+            { "do": "problem", "text": "One of 50 students is picked at random." },
+            { "do": "show", "target": "yardTitle", "at": "fifty" },
+            { "do": "highlight", "target": "kid", "at": "fifty", "until": "Find" },
+            { "do": "show", "target": "busTitle", "at": "rides" },
+            { "do": "highlight", "target": "body", "at": "rides" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bus: seventeen fiftieths, so seventeen of the fifty ride.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "move",
+              "at": "seventeen",
+              "nth": 2,
+              "dur": 2.2,
+              "points": {
+                "kid34": { "cell": ["seats", 1] }, "kid35": { "cell": ["seats", 2] }, "kid36": { "cell": ["seats", 3] },
+                "kid37": { "cell": ["seats", 4] }, "kid38": { "cell": ["seats", 5] }, "kid39": { "cell": ["seats", 6] },
+                "kid40": { "cell": ["seats", 7] }, "kid41": { "cell": ["seats", 8] }, "kid42": { "cell": ["seats", 9] },
+                "kid43": { "cell": ["seats", 10] }, "kid44": { "cell": ["seats", 11] }, "kid45": { "cell": ["seats", 12] },
+                "kid46": { "cell": ["seats", 13] }, "kid47": { "cell": ["seats", 14] }, "kid48": { "cell": ["seats", 15] },
+                "kid49": { "cell": ["seats", 16] }, "kid50": { "cell": ["seats", 17] }
+              }
+            },
+            { "do": "highlight", "target": "body", "at": "Bus" },
+            { "do": "write", "tex": "P(\\text{bus})=\\tfrac{17}{50}", "fresh": true, "at": "Bus" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Band given bus: seven seventeenths. The bar reads given: the chance of band, given that the student rides the bus.",
+          "pause": 0.6,
+          "do": [
+            { "do": "write", "tex": "P(\\text{band}\\mid\\text{bus})=\\tfrac{7}{17}", "fresh": true, "at": "Band" },
+            { "do": "text", "text": "Read the bar $\\mid$ as “given”.", "at": "bar" },
+            { "do": "highlight", "target": ["body", "seats"], "at": "rides" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And band: twenty-seven fiftieths, among everyone.",
+          "pause": 0.6,
+          "do": [
+            { "do": "write", "tex": "P(\\text{band})=\\tfrac{27}{50}", "fresh": true, "at": "band" },
+            { "do": "highlight", "target": "yard", "at": "everyone" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Given bus: look only at the bus. The other thirty-three are out of the question.",
+          "pause": 0.6,
+          "do": [
+            { "do": "highlight", "target": ["body", "seats"], "at": "only", "until": "other" },
+            { "do": "dim", "target": ["kid1", "kid2", "kid3", "kid4", "kid5", "kid6", "kid7", "kid8", "kid9", "kid10", "kid11", "kid12", "kid13", "kid14", "kid15", "kid16", "kid17", "kid18", "kid19", "kid20", "kid21", "kid22", "kid23", "kid24", "kid25", "kid26", "kid27", "kid28", "kid29", "kid30", "kid31", "kid32", "kid33"], "at": "other" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0.9, -1.0, 9.1, 5.2],
+        "points": {
+          "BB": [5, 0.1],
+          "SA": [1.7, 4.1],
+          "BT": [5, 4.4],
+          "b1": [1.3, 0.8], "b2": [8.7, 0.8], "b3": [8.7, 4.4], "b4": [1.3, 4.4],
+          "w1": [8.0, 2.0], "w2": [8.5, 2.0], "w3": [8.5, 4.1], "w4": [8.0, 4.1],
+          "h1": [2.8, 0.8], "h2": [7.1, 0.8], "BL": [1.2, 1.5]
+        },
+        "parts": [
+          { "id": "body", "poly": ["b1", "b2", "b3", "b4"], "fill": "warm-fill", "ink": "ink", "start": true },
+          { "id": "glass", "poly": ["w1", "w2", "w3", "w4"], "fill": "paper", "ink": "ink", "start": true },
+          { "id": "wheel1", "circle": "h1", "r": 0.4, "fill": "paper", "ink": "ink", "w": 4, "start": true },
+          { "id": "wheel2", "circle": "h2", "r": 0.4, "fill": "paper", "ink": "ink", "w": 4, "start": true },
+          { "id": "seats", "grid": [6, 3], "at": "SA", "ink": "muted", "fill": "paper", "start": true },
+          { "id": "rider", "counters": "seats", "n": 17, "start": true },
+          { "id": "bandBus", "counters": "seats", "n": 7, "ink": "gold" },
+          { "id": "busTitle", "label": "\\text{Only the 17 riders}", "at": "BT", "dir": "n", "size": "m", "start": true },
+          { "id": "sevenOf", "label": "P(\\text{band}\\mid\\text{bus})=\\tfrac{7}{17}", "at": "BB", "dir": "s", "size": "l" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Ask these seventeen riders who plays in band. Seven do. Here the whole is seventeen, so the chance is seven seventeenths.",
+          "pause": 1.0,
+          "do": [
+            { "do": "show", "target": "bandBus", "at": "Seven" },
+            { "do": "highlight", "target": "rider", "at": "whole", "until": "so" },
+            { "do": "show", "target": "sevenOf", "at": "chance" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.4, 0.3, 10.4, 10.95],
+        "points": {
+          "YA": [0, 10.2],
+          "YT": [5, 10.2],
+          "SA": [1.7, 4.1],
+          "BT": [5, 4.4],
+          "b1": [1.3, 0.8], "b2": [8.7, 0.8], "b3": [8.7, 4.4], "b4": [1.3, 4.4],
+          "w1": [8.0, 2.0], "w2": [8.5, 2.0], "w3": [8.5, 4.1], "w4": [8.0, 4.1],
+          "h1": [2.8, 0.8], "h2": [7.1, 0.8], "BL": [1.2, 1.5],
+          "FR": [8.9, 2.6], "FB": [1.1, 3.6]
+        },
+        "parts": [
+          { "id": "yard", "grid": [10, 5], "at": "YA", "ink": "muted", "start": true },
+          { "id": "kid", "counters": "yard", "n": 33, "start": true },
+          { "id": "yardBand", "counters": "yard", "n": 20, "ink": "gold" },
+          { "id": "busFrac", "label": "\\tfrac{17}{50}", "at": "FR", "dir": "e", "size": "xl" },
+          { "id": "bandFrac", "label": "\\tfrac{7}{17}", "at": "FB", "dir": "w", "size": "xl" },
+          { "id": "yardTitle", "label": "\\text{All 50 students}", "at": "YT", "dir": "n", "size": "m", "start": true },
+          { "id": "body", "poly": ["b1", "b2", "b3", "b4"], "fill": "warm-fill", "ink": "ink", "start": true },
+          { "id": "glass", "poly": ["w1", "w2", "w3", "w4"], "fill": "paper", "ink": "ink", "start": true },
+          { "id": "wheel1", "circle": "h1", "r": 0.4, "fill": "paper", "ink": "ink", "w": 4, "start": true },
+          { "id": "wheel2", "circle": "h2", "r": 0.4, "fill": "paper", "ink": "ink", "w": 4, "start": true },
+          { "id": "seats", "grid": [6, 3], "at": "SA", "ink": "muted", "fill": "paper", "start": true },
+          { "id": "rider", "counters": "seats", "n": 17, "start": true },
+          { "id": "bandBus", "counters": "seats", "n": 7, "ink": "gold", "start": true },
+          { "id": "busTitle", "label": "\\text{Bus}", "at": "BL", "dir": "w", "size": "m", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Step back to all fifty. The same seven band players, but now the whole is fifty: seven out of fifty.",
+          "pause": 0.8,
+          "do": [
+            { "do": "clear", "at": "whole" },
+            { "do": "header", "off": true, "at": "whole" },
+            { "do": "highlight", "target": "bandBus", "at": "same", "until": "but" },
+            { "do": "highlight", "target": ["kid", "rider"], "at": "whole" },
+            { "do": "write", "tex": "7 \\text{ of all } 50", "fresh": true, "at": "whole" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A part of a part: seventeen fiftieths ride the bus, and seven seventeenths of the riders play in band. A fraction of a fraction means multiply.",
+          "pause": 0.8,
+          "do": [
+            { "do": "write", "tex": "P(\\text{bus})\\times P(\\text{band}\\mid\\text{bus})", "fresh": true, "at": "part" },
+            { "do": "write", "tex": "=\\tfrac{17}{50}\\times\\tfrac{7}{17}", "at": "multiply" },
+            { "do": "show", "target": "busFrac", "at": "seventeen" },
+            { "do": "highlight", "target": ["rider", "body"], "at": "seventeen", "until": "and" },
+            { "do": "show", "target": "bandFrac", "at": "seven" },
+            { "do": "highlight", "target": "bandBus", "at": "seven" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seventeen is the part in the first fraction and the whole in the second, so the seventeens cancel. That leaves seven fiftieths.",
+          "pause": 2.0,
+          "do": [
+            { "do": "highlight", "target": ["busFrac", "rider"], "at": "first", "until": "whole" },
+            { "do": "highlight", "target": ["bandFrac", "rider"], "at": "second", "until": "leaves" },
+            { "do": "write", "tex": "=\\tfrac{\\cancel{17}}{50}\\times\\tfrac{7}{\\cancel{17}}", "at": "cancel" },
+            { "do": "answer", "tex": "P(\\text{band and bus})=\\tfrac{7}{50}", "at": "leaves" },
+            { "do": "highlight", "target": "bandBus", "at": "leaves" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tempted to multiply seventeen fiftieths by twenty-seven fiftieths? That is about eighteen percent, but the picture has seven in fifty, fourteen percent.",
+          "pause": 0.8,
+          "do": [
+            { "do": "write", "tex": "\\tfrac{17}{50}\\times\\tfrac{27}{50}\\approx 18\\%", "fresh": true, "id": "trap", "at": "Tempted" },
+            { "do": "highlight", "target": ["rider", "body"], "at": "eighteen", "until": "picture" },
+            { "do": "highlight", "target": "bandBus", "at": "seven" },
+            { "do": "strike", "target": "trap", "at": "fourteen" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-seven fiftieths counts all the band: twenty more, all off the bus. It asks everyone, not the riders.",
+          "pause": 1.2,
+          "do": [
+            { "do": "show", "target": "yardBand", "at": "all" },
+            { "do": "highlight", "target": "yardBand", "at": "more", "until": "It" },
+            { "do": "highlight", "target": ["rider", "body"], "at": "riders" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1, -0.6, 11.4, 6],
+        "points": {
+          "g1": [-0.3, 0], "g2": [6.3, 0], "g3": [6.8, 4.6], "g4": [-0.8, 4.6],
+          "BA": [0.6, 3.4],
+          "OA": [8.2, 3.0],
+          "OT": [9.4, 3.0],
+          "BG": [3, 4.6]
+        },
+        "parts": [
+          { "id": "bag", "poly": ["g1", "g2", "g3", "g4"], "fill": "paper", "ink": "ink", "w": 4, "start": true },
+          { "id": "slots", "grid": [4, 2], "at": "BA", "size": 1.2, "ink": "paper", "start": true },
+          { "id": "red", "counters": "slots", "n": 3, "ink": "warm", "start": true },
+          { "id": "blue", "counters": "slots", "n": 5, "from": 4, "ink": "blue", "start": true },
+          { "id": "out", "grid": [2, 1], "at": "OA", "size": 1.2, "ink": "muted" },
+          { "id": "outTitle", "label": "\\text{Drawn}", "at": "OT", "dir": "n", "size": "m" },
+          { "id": "bagTitle", "label": "\\text{Bag}", "at": "BG", "dir": "n", "size": "m", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A bag holds three red and five blue marbles. Draw two without replacement, so the first stays out. Find the chance both are red.",
+          "pause": 0.8,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "A bag holds 3 red and 5 blue marbles. Draw two without replacement. Find $P(\\text{both red})$." },
+            { "do": "highlight", "target": "red", "at": "red", "until": "five" },
+            { "do": "highlight", "target": "blue", "at": "blue", "until": "Draw" },
+            { "do": "show", "target": ["out", "outTitle"], "at": "stays" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First draw: three red out of eight marbles, three eighths.",
+          "pause": 0.6,
+          "do": [
+            { "do": "highlight", "target": "red", "at": "three" },
+            { "do": "write", "tex": "P(\\text{1st red})=\\frac{3}{8}", "at": "eighths" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Given a red one is out, the bag now has two red of seven marbles: two sevenths.",
+          "pause": 0.8,
+          "do": [
+            { "do": "move", "points": { "red1": { "cell": ["out", 1] } }, "at": "red", "dur": 1.4 },
+            { "do": "highlight", "target": ["red2", "red3"], "at": "two" },
+            { "do": "write", "tex": "P(\\text{2nd red}\\mid\\text{1st red})=\\frac{2}{7}", "at": "sevenths" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply: three eighths times two sevenths is six fifty-sixths. Divide top and bottom by two: three twenty-eighths.",
+          "pause": 2.0,
+          "do": [
+            { "do": "write", "tex": "\\frac{3}{8}\\times\\frac{2}{7}=\\frac{6}{56}", "at": "times" },
+            { "do": "answer", "tex": "P(\\text{both red})=\\frac{3}{28}", "at": "Divide" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.6, -0.6, 6.4, 6.4],
+        "points": {
+          "DA": [0, 5],
+          "n1": [0, 0], "n2": [3, 0], "n3": [3, 5], "n4": [0, 5],
+          "l1": [0, 4], "l2": [3, 4], "l3": [3, 5], "l4": [0, 5],
+          "NT": [1.5, 5], "RT": [4, 5], "LT": [1.5, 4.5]
+        },
+        "parts": [
+          { "id": "days", "grid": [5, 5], "at": "DA", "ink": "ink" },
+          { "id": "noRain", "poly": ["n1", "n2", "n3", "n4"], "fill": "blue-fill", "ink": "blue", "w": 5, "sheer": true },
+          { "id": "late", "poly": ["l1", "l2", "l3", "l4"], "fill": "gold-fill", "ink": "gold", "w": 5 },
+          { "id": "noRainT", "label": "\\text{No rain}", "at": "NT", "dir": "n", "size": "m" },
+          { "id": "rainT", "label": "\\text{Rain}", "at": "RT", "dir": "n", "size": "m", "ink": "muted" },
+          { "id": "lateT", "label": "\\text{Late}", "at": "LT", "dir": "c", "size": "m", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Only fractions now. No rain on three fifths of mornings; on those, the bus is late one fifth of the time. Draw twenty-five mornings, five by five, so each fifth comes out whole.",
+          "pause": 0.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "No rain on $\\tfrac35$ of mornings; on those, the bus is late $\\tfrac15$ of the time. Find the chance of no rain and a late bus." },
+            { "do": "draw", "target": "days", "at": "mornings" },
+            { "do": "highlight", "target": "days", "at": "twenty-five" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No rain is three of the five columns: fifteen mornings.",
+          "pause": 0.6,
+          "do": [
+            { "do": "draw", "target": "noRain", "at": "three" },
+            { "do": "show", "target": ["noRainT", "rainT"], "at": "three" },
+            { "do": "write", "tex": "\\tfrac35 \\text{ of } 25 = 15", "at": "fifteen" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Given no rain, look only at those fifteen. The bus is late on one fifth of them: one row, three mornings.",
+          "pause": 0.8,
+          "do": [
+            { "do": "highlight", "target": "noRain", "at": "only", "until": "late" },
+            { "do": "draw", "target": "late", "at": "row" },
+            { "do": "show", "target": "lateT", "at": "row" },
+            { "do": "write", "tex": "\\tfrac15 \\text{ of } 15 = 3", "at": "mornings" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three out of twenty-five. Three fifths times one fifth says the same.",
+          "pause": 2.0,
+          "do": [
+            { "do": "highlight", "target": "late", "at": "Three", "until": "fifths" },
+            { "do": "answer", "tex": "\\tfrac35\\times\\tfrac15=\\tfrac{3}{25}", "at": "fifths" }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This is the multiplication rule. First, the chance of the first event. Then look only where it happened: the chance of the second, given the first. Multiply the two.",
+          "pause": 1.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "The chance of both", "label": "The multiplication rule" },
+            { "do": "text", "text": "1. The chance of the first: $P(A)$", "at": "First" },
+            { "do": "text", "text": "2. The chance of the second, given the first: $P(B\\mid A)$", "at": "Then" },
+            { "do": "answer", "tex": "P(A\\text{ and }B)=P(A)\\times P(B\\mid A)", "at": "Multiply" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,9 @@
  * - a second failure, or a browser that can't run AMP, shows a message in
  *   place with a Reload button, never a dead screen.
  *
+ * It also starts what only a visitor's `/` needs (`data-pitch-preload`,
+ * scripts/build-home-document.ts), before the page's code is in.
+ *
  * The app calls `ampEntryGuard.show("load")` when it can't recover a file
  * and has no screen of its own to say so. Served as a file because the
  * content policy allows no inline script.
@@ -31,6 +34,16 @@
     engine:
       "This browser can’t run AMP. Update it, or open this page in Safari or Chrome.",
   };
+
+  var visitor = true;
+  try {
+    // SIGNED_IN_KEY, src/web/lib/device-keys.ts.
+    visitor = localStorage.getItem("amp.signed-in") !== "1";
+  } catch (error) {
+    if (window.console) console.warn("AMP: storage wasn’t read", error);
+  }
+  var asks = document.querySelectorAll("link[data-pitch-preload]");
+  for (var a = 0; visitor && a < asks.length; a++) asks[a].rel = "preload";
 
   function started() {
     return html.hasAttribute("data-amp-runtime");

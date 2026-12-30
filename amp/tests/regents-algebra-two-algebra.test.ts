@@ -160,16 +160,26 @@ test("rational equation with two denominators: scan for solutions", () => {
     axes: { order: ["plain", "swapped"] },
     hintsMin: 15,
   });
+  const kept = new Set<number>();
   for (const s of SEEDS) {
     const { model: m, problem: p } = rationalTwoDenominators.generate(s);
+    assert.ok("c" in m);
     const f = (x: number) =>
-      x / (x + m.p) - m.s / (x - m.r) - m.M / ((x + m.p) * (x - m.r));
+      x / (x + m.p) + m.c / (x - m.r) - m.M / ((x + m.p) * (x - m.r));
     const sols: number[] = [];
     for (let x = -40; x <= 40; x++)
       if (x + m.p !== 0 && x !== m.r && Math.abs(f(x)) < 1e-9) sols.push(x);
-    assert.deepEqual(sols, [m.s]);
-    assert.equal(label(p as Problem), `$x=${m.s}$ only`);
+    kept.add(sols.length);
+    assert.equal(
+      label(p as Problem),
+      sols.length === 0
+        ? "No solution"
+        : sols.length === 1
+          ? `$x=${sols[0]}$ only`
+          : `$x=${sols[0]}$ and $x=${sols[1]}$`,
+    );
   }
+  assert.deepEqual([...kept].sort(), [0, 1, 2]);
 });
 
 test("trinomial product: label equals product at several points", () => {

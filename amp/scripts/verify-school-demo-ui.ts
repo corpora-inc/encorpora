@@ -50,7 +50,7 @@ const argument = (name: string) => {
 const webPort = Number(argument("--port") ?? 4510);
 const apiPort = webPort + 1;
 const origin = `http://127.0.0.1:${webPort}`;
-const committed = "docs/reviews/school-demo";
+const committed = process.env.AMP_UI_REVIEW ?? "docs/reviews/school-demo";
 const scratch = "artifacts/school-demo";
 await mkdir(committed, { recursive: true });
 await mkdir(scratch, { recursive: true });

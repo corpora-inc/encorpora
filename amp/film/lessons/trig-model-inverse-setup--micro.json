@@ -1,0 +1,1734 @@
+{
+  "id": "trig-model-inverse-setup--micro",
+  "title": "Find the first time",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -9.3,
+          17.2,
+          7.4
+        ],
+        "points": {
+          "O0": [
+            0,
+            -6
+          ],
+          "AX": [
+            13,
+            -6
+          ],
+          "M0": [
+            0,
+            0
+          ],
+          "M1": [
+            12,
+            0
+          ],
+          "T0": [
+            0,
+            5
+          ],
+          "T1": [
+            12,
+            5
+          ],
+          "B0": [
+            0,
+            -5
+          ],
+          "B1": [
+            12,
+            -5
+          ],
+          "Lv0": [
+            0,
+            3.15
+          ],
+          "Lv1": [
+            12,
+            3.15
+          ],
+          "P": [
+            7.5,
+            5
+          ],
+          "Pm": [
+            7.5,
+            0
+          ],
+          "Pa": [
+            7.5,
+            -6
+          ],
+          "Tr": [
+            1.5,
+            -5
+          ],
+          "Trm": [
+            1.5,
+            0
+          ],
+          "F": [
+            7.5,
+            3.15
+          ],
+          "R": [
+            9.2,
+            3.15
+          ],
+          "L": [
+            5.8,
+            3.15
+          ],
+          "Ra": [
+            9.2,
+            -6
+          ],
+          "La": [
+            5.8,
+            -6
+          ],
+          "Lc": [
+            5.8,
+            -8.7
+          ],
+          "F2": [
+            7.5,
+            3.15
+          ],
+          "R2": [
+            9.2,
+            3.15
+          ],
+          "M2": [
+            5.6,
+            3.25
+          ],
+          "N1": [
+            9.4,
+            3.25
+          ],
+          "S26": [
+            -0.25,
+            5
+          ],
+          "S22": [
+            -0.25,
+            3.15
+          ],
+          "S16": [
+            -0.25,
+            0
+          ],
+          "S6": [
+            -0.25,
+            -5
+          ],
+          "Su": [
+            -1,
+            6.4
+          ],
+          "X0": [
+            0,
+            -6
+          ],
+          "X6": [
+            3,
+            -6
+          ],
+          "X24": [
+            12,
+            -6
+          ],
+          "Xu": [
+            13.1,
+            -6
+          ],
+          "Q0": [
+            14.8,
+            -5
+          ],
+          "Q1": [
+            14.8,
+            5
+          ],
+          "Qm": [
+            14.8,
+            0
+          ],
+          "Qv": [
+            14.8,
+            3.15
+          ],
+          "Qt": [
+            14.8,
+            6.4
+          ],
+          "b1": [
+            14.6,
+            0
+          ],
+          "b2": [
+            15,
+            0
+          ],
+          "b3": [
+            15,
+            3.15
+          ],
+          "b4": [
+            14.6,
+            3.15
+          ],
+          "D0": [
+            -0.4,
+            0
+          ],
+          "D1": [
+            -0.4,
+            3.15
+          ],
+          "E0": [
+            2.5,
+            0
+          ],
+          "E1": [
+            2.5,
+            5
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "vector": [
+              "O0",
+              "AX"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "x0",
+            "label": "0",
+            "at": "X0",
+            "dir": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x24",
+            "label": "24",
+            "at": "X24",
+            "dir": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xu",
+            "label": "t",
+            "at": "Xu",
+            "dir": "e",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "mid",
+            "seg": [
+              "M0",
+              "M1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "top",
+            "seg": [
+              "T0",
+              "T1"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true,
+            "group": "guides"
+          },
+          {
+            "id": "bot",
+            "seg": [
+              "B0",
+              "B1"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true,
+            "group": "guides"
+          },
+          {
+            "id": "wave",
+            "plot": "5*cos(pi/6*(x-7.5))",
+            "from": 0,
+            "to": 12,
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "s26",
+            "label": "26",
+            "at": "S26",
+            "dir": "w",
+            "group": "degs"
+          },
+          {
+            "id": "s16",
+            "label": "16",
+            "at": "S16",
+            "dir": "w",
+            "group": "degs"
+          },
+          {
+            "id": "s6",
+            "label": "6",
+            "at": "S6",
+            "dir": "w",
+            "group": "degs"
+          },
+          {
+            "id": "su",
+            "label": "^\\circ\\text{C}",
+            "at": "Su",
+            "dir": "c",
+            "ink": "muted",
+            "group": "degs"
+          },
+          {
+            "id": "peak",
+            "dot": "P",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "peakN",
+            "label": "t=15\\ (\\text{3 p.m.})",
+            "at": "P",
+            "dir": "n",
+            "ink": "accent"
+          },
+          {
+            "id": "ampT",
+            "dim": [
+              "Pm",
+              "P"
+            ],
+            "side": "e",
+            "tex": "10",
+            "far": 0.3
+          },
+          {
+            "id": "ampB",
+            "dim": [
+              "Trm",
+              "Tr"
+            ],
+            "side": "w",
+            "tex": "10",
+            "far": 0.3
+          },
+          {
+            "id": "level",
+            "seg": [
+              "Lv0",
+              "Lv1"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "s22",
+            "label": "22.3",
+            "at": "S22",
+            "dir": "w",
+            "ink": "gold"
+          },
+          {
+            "id": "dR",
+            "dot": "R",
+            "ink": "gold",
+            "r": 10
+          },
+          {
+            "id": "dL",
+            "dot": "L",
+            "ink": "gold",
+            "r": 10
+          },
+          {
+            "id": "scale",
+            "seg": [
+              "Q0",
+              "Q1"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "group": "ruler"
+          },
+          {
+            "id": "q0",
+            "dot": "Q0",
+            "r": 7,
+            "group": "ruler"
+          },
+          {
+            "id": "qm",
+            "dot": "Qm",
+            "r": 7,
+            "group": "ruler"
+          },
+          {
+            "id": "q1",
+            "dot": "Q1",
+            "r": 7,
+            "group": "ruler"
+          },
+          {
+            "id": "q0l",
+            "label": "-1",
+            "at": "Q0",
+            "dir": "e",
+            "group": "ruler"
+          },
+          {
+            "id": "qml",
+            "label": "0",
+            "at": "Qm",
+            "dir": "e",
+            "group": "ruler"
+          },
+          {
+            "id": "q1l",
+            "label": "1",
+            "at": "Q1",
+            "dir": "e",
+            "group": "ruler"
+          },
+          {
+            "id": "qt",
+            "label": "\\text{how far up}",
+            "at": "Qt",
+            "dir": "c",
+            "group": "ruler"
+          },
+          {
+            "id": "bar",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "qv",
+            "label": "0.63",
+            "at": "Qv",
+            "dir": "e",
+            "ink": "accent",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "d63",
+            "dim": [
+              "D0",
+              "D1"
+            ],
+            "side": "e",
+            "tex": "6.3",
+            "ink": "gold"
+          },
+          {
+            "id": "d10",
+            "dim": [
+              "E0",
+              "E1"
+            ],
+            "side": "e",
+            "tex": "10"
+          },
+          {
+            "id": "fold",
+            "seg": [
+              "P",
+              "Pa"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "F",
+              "R"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "armL",
+            "label": "3.40",
+            "at": "N1",
+            "dir": "ne",
+            "ink": "warm"
+          },
+          {
+            "id": "arm2",
+            "seg": [
+              "F2",
+              "R2"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "arm2L",
+            "label": "3.40",
+            "at": "M2",
+            "dir": "nw",
+            "ink": "warm"
+          },
+          {
+            "id": "dropR",
+            "seg": [
+              "R",
+              "Ra"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "tR",
+            "label": "18.40",
+            "at": "Ra",
+            "dir": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "dropL",
+            "seg": [
+              "L",
+              "La"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "tL",
+            "label": "11.60",
+            "at": "La",
+            "dir": "s",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "clock",
+            "label": "\\text{11:36 a.m.}",
+            "at": "Lc",
+            "dir": "c",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This wave is the air temperature, *t* hours after midnight. When is it first twenty-two point three degrees Celsius?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "header",
+              "tex": "T=10\\cos\\left(\\tfrac{\\pi}{12}(t-15)\\right)+16"
+            },
+            {
+              "do": "draw",
+              "target": "wave",
+              "at": "wave",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "degs",
+              "at": "temperature"
+            },
+            {
+              "do": "problem",
+              "text": "$T$ is in $^\\circ$C, $t$ hours after midnight. When is it first $22.3\\,^\\circ$C?",
+              "at": "When"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosine is one, at the peak, when *t* minus fifteen is zero: three in the afternoon. The midline, sixteen, is the middle; the amplitude, ten, is how far it swings.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "peak",
+                "peakN"
+              ],
+              "at": "peak"
+            },
+            {
+              "do": "draw",
+              "target": "mid",
+              "at": "midline"
+            },
+            {
+              "do": "highlight",
+              "target": "mid",
+              "at": "midline",
+              "until": "amplitude",
+              "ink": "accent"
+            },
+            {
+              "do": "term",
+              "word": "Midline",
+              "meaning": "the middle level, $16$",
+              "at": "midline"
+            },
+            {
+              "do": "show",
+              "target": [
+                "guides",
+                "d10"
+              ],
+              "at": "amplitude"
+            },
+            {
+              "do": "term",
+              "word": "Amplitude",
+              "meaning": "the swing from the middle, $10$",
+              "at": "amplitude"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The level line at twenty-two point three crosses the hump twice. We want the first.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "d10",
+                "guides"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "level",
+              "at": "level",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "s22",
+              "at": "level"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dL",
+                "dR"
+              ],
+              "at": "twice"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dL",
+                "dR"
+              ],
+              "at": "first",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Inverse cosine does not read temperatures. It reads how far up the wave you are: one at the top, zero at the middle, negative one at the bottom.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "reads"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{how far up}=\\frac{T-16}{10}",
+              "at": "reads"
+            },
+            {
+              "do": "show",
+              "target": [
+                "scale",
+                "qt"
+              ],
+              "at": "how"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q1",
+                "q1l"
+              ],
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qm",
+                "qml"
+              ],
+              "at": "middle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q0",
+                "q0l"
+              ],
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-two point three is six point three above the middle, out of ten. The line sits at zero point six three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "d63",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "d10",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{22.3-16}{10}=\\frac{6.3}{10}=0.63",
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": "bar",
+              "at": "sits"
+            },
+            {
+              "do": "show",
+              "target": "qv",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Call the angle inside theta. Subtract sixteen, divide by ten: cosine theta is zero point six three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\theta=\\tfrac{\\pi}{12}(t-15)",
+              "fresh": true,
+              "at": "angle"
+            },
+            {
+              "do": "write",
+              "tex": "10\\cos\\theta+16=22.3",
+              "fresh": true,
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\theta=0.63",
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Inverse cosine undoes cosine: it gives back the angle, in radians, since the angle holds pi. Here, about zero point eight eight nine two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\theta=0.63",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\theta=\\cos^{-1}0.63\\approx0.8892",
+              "fresh": true,
+              "at": "angle"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "d63",
+                "d10"
+              ],
+              "at": "Here"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply by twelve over pi to undo the pi over twelve: about three point four zero hours.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "t-15=\\tfrac{12}{\\pi}\\theta\\approx3.40",
+              "fresh": true,
+              "at": "undo"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Inverse cosine measures from the peak, where cosine is one. Lay it from fifteen to the right as an arm: it ends at eighteen point four zero, the calculator's time.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "peak",
+              "at": "measures",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "peak",
+                "q1"
+              ],
+              "at": "one",
+              "until": "Lay"
+            },
+            {
+              "do": "draw",
+              "target": "arm",
+              "at": "Lay",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "armL",
+              "at": "arm"
+            },
+            {
+              "do": "hide",
+              "target": "x24",
+              "at": "ends"
+            },
+            {
+              "do": "draw",
+              "target": "dropR",
+              "at": "ends"
+            },
+            {
+              "do": "show",
+              "target": "tR",
+              "at": "eighteen"
+            },
+            {
+              "do": "write",
+              "tex": "t=15+\\tfrac{12}{\\pi}\\theta\\approx18.40",
+              "fresh": true,
+              "at": "eighteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But it was already twenty-two point three this morning. Why evening?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dL",
+              "at": "morning",
+              "until": "Why",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dR",
+                "tR"
+              ],
+              "at": "evening"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The calculator gives only the right side. Fold at the peak: the arm lands on the left one, fifteen minus three point four zero, eleven point six zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "fold",
+              "at": "Fold"
+            },
+            {
+              "do": "show",
+              "target": "arm2",
+              "at": "Fold"
+            },
+            {
+              "do": "flip",
+              "target": "arm2",
+              "over": [
+                "P",
+                "Pa"
+              ],
+              "at": "Fold",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "arm2L",
+              "at": "lands"
+            },
+            {
+              "do": "draw",
+              "target": "dropL",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "tL",
+              "at": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "t=15-\\tfrac{12}{\\pi}\\theta\\approx11.60",
+              "at": "fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both are twenty-two point three. The left is first after midnight: eleven point six zero, about eleven thirty-six in the morning.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dL",
+                "dR"
+              ],
+              "at": "Both",
+              "until": "left",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dL",
+                "tL"
+              ],
+              "at": "left",
+              "hold": "shot"
+            },
+            {
+              "do": "answer",
+              "tex": "t\\approx11.60",
+              "at": "eleven"
+            },
+            {
+              "do": "show",
+              "target": "clock",
+              "at": "morning"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -7.6,
+          17.2,
+          7.4
+        ],
+        "points": {
+          "O0": [
+            0,
+            -6
+          ],
+          "AX": [
+            13,
+            -6
+          ],
+          "M0": [
+            0,
+            0
+          ],
+          "M1": [
+            12,
+            0
+          ],
+          "T0": [
+            0,
+            5
+          ],
+          "T1": [
+            12,
+            5
+          ],
+          "B0": [
+            0,
+            -5
+          ],
+          "B1": [
+            12,
+            -5
+          ],
+          "Lv0": [
+            0,
+            3.75
+          ],
+          "Lv1": [
+            12,
+            3.75
+          ],
+          "S": [
+            1.5,
+            0
+          ],
+          "P": [
+            4.5,
+            5
+          ],
+          "Pm": [
+            4.5,
+            0
+          ],
+          "Pa": [
+            4.5,
+            -6
+          ],
+          "C1": [
+            3.12,
+            3.75
+          ],
+          "Am": [
+            4.7,
+            0.75
+          ],
+          "C2": [
+            5.88,
+            3.75
+          ],
+          "A1": [
+            3.12,
+            0
+          ],
+          "C1a": [
+            3.12,
+            -6
+          ],
+          "C2a": [
+            5.88,
+            -6
+          ],
+          "S55": [
+            -0.25,
+            5
+          ],
+          "S5": [
+            -0.25,
+            3.75
+          ],
+          "S35": [
+            -0.25,
+            0
+          ],
+          "Su": [
+            -1,
+            6.4
+          ],
+          "X0": [
+            0,
+            -6
+          ],
+          "X12": [
+            12,
+            -6
+          ],
+          "Xu": [
+            13.1,
+            -6
+          ],
+          "Q0": [
+            14.8,
+            -5
+          ],
+          "Q1": [
+            14.8,
+            5
+          ],
+          "Qm": [
+            14.8,
+            0
+          ],
+          "Qv": [
+            14.8,
+            3.75
+          ],
+          "Qt": [
+            14.8,
+            6.4
+          ],
+          "b1": [
+            14.6,
+            0
+          ],
+          "b2": [
+            15,
+            0
+          ],
+          "b3": [
+            15,
+            3.75
+          ],
+          "b4": [
+            14.6,
+            3.75
+          ],
+          "D0": [
+            8,
+            0
+          ],
+          "D1": [
+            8,
+            3.75
+          ],
+          "E0": [
+            11.2,
+            0
+          ],
+          "E1": [
+            11.2,
+            5
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "vector": [
+              "O0",
+              "AX"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "x0",
+            "label": "0",
+            "at": "X0",
+            "dir": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "x12",
+            "label": "12",
+            "at": "X12",
+            "dir": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xu",
+            "label": "t",
+            "at": "Xu",
+            "dir": "e",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "mid",
+            "seg": [
+              "M0",
+              "M1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "top",
+            "seg": [
+              "T0",
+              "T1"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "bot",
+            "seg": [
+              "B0",
+              "B1"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "wave",
+            "plot": "5*sin(pi/6*(x-1.5))",
+            "from": 0,
+            "to": 12,
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "s55",
+            "label": "5.5",
+            "at": "S55",
+            "dir": "w",
+            "group": "degs"
+          },
+          {
+            "id": "s35",
+            "label": "3.5",
+            "at": "S35",
+            "dir": "w",
+            "group": "degs"
+          },
+          {
+            "id": "su",
+            "label": "\\text{m}",
+            "at": "Su",
+            "dir": "c",
+            "ink": "muted",
+            "group": "degs"
+          },
+          {
+            "id": "level",
+            "seg": [
+              "Lv0",
+              "Lv1"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "s5",
+            "label": "5",
+            "at": "S5",
+            "dir": "w",
+            "ink": "gold"
+          },
+          {
+            "id": "scale",
+            "seg": [
+              "Q0",
+              "Q1"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q0",
+            "dot": "Q0",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "qm",
+            "dot": "Qm",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "q1",
+            "dot": "Q1",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "q0l",
+            "label": "-1",
+            "at": "Q0",
+            "dir": "e",
+            "start": true
+          },
+          {
+            "id": "qml",
+            "label": "0",
+            "at": "Qm",
+            "dir": "e",
+            "start": true
+          },
+          {
+            "id": "q1l",
+            "label": "1",
+            "at": "Q1",
+            "dir": "e",
+            "start": true
+          },
+          {
+            "id": "qt",
+            "label": "\\text{how far up}",
+            "at": "Qt",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "bar",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "qv",
+            "label": "0.75",
+            "at": "Qv",
+            "dir": "e",
+            "ink": "accent",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "d15",
+            "dim": [
+              "D0",
+              "D1"
+            ],
+            "side": "e",
+            "tex": "1.5",
+            "ink": "gold"
+          },
+          {
+            "id": "d2",
+            "dim": [
+              "E0",
+              "E1"
+            ],
+            "side": "e",
+            "tex": "2"
+          },
+          {
+            "id": "start",
+            "dot": "S",
+            "ink": "blue",
+            "r": 10
+          },
+          {
+            "id": "startT",
+            "label": "t=1.5",
+            "at": "S",
+            "dir": "nw",
+            "ink": "blue"
+          },
+          {
+            "id": "peak",
+            "dot": "P",
+            "ink": "blue",
+            "r": 9
+          },
+          {
+            "id": "peakN",
+            "label": "t=4.5",
+            "at": "P",
+            "dir": "n",
+            "ink": "blue"
+          },
+          {
+            "id": "fold",
+            "seg": [
+              "P",
+              "Pa"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "S",
+              "A1"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "armL",
+            "label": "1.62\\text{ h}",
+            "at": "Am",
+            "dir": "c",
+            "halo": true,
+            "ink": "warm"
+          },
+          {
+            "id": "rise",
+            "seg": [
+              "A1",
+              "C1"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "dC1",
+            "dot": "C1",
+            "ink": "gold",
+            "r": 10
+          },
+          {
+            "id": "drop1",
+            "seg": [
+              "A1",
+              "C1a"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "t1",
+            "label": "3.12",
+            "at": "C1a",
+            "dir": "s",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "dC2",
+            "dot": "C2",
+            "ink": "muted",
+            "r": 10
+          },
+          {
+            "id": "drop2",
+            "seg": [
+              "C2",
+              "C2a"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "t2",
+            "label": "5.88",
+            "at": "C2a",
+            "dir": "se",
+            "ink": "muted",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a sine wave: harbor depth in meters, *t* hours after midnight. When is it first five meters?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "D=2\\sin\\left(\\tfrac{\\pi}{6}(t-1.5)\\right)+3.5"
+            },
+            {
+              "do": "problem",
+              "text": "$D$ is in meters, $t$ hours after midnight. When is it first $5$ m?",
+              "at": "depth"
+            },
+            {
+              "do": "draw",
+              "target": "wave",
+              "at": "sine",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "degs",
+              "at": "depth"
+            },
+            {
+              "do": "draw",
+              "target": "level",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "s5",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five is one point five above the middle, out of two: zero point seven five.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "d15",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "d2",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "\\theta=\\tfrac{\\pi}{6}(t-1.5)",
+              "fresh": true,
+              "at": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin\\theta=\\frac{5-3.5}{2}=0.75",
+              "fresh": true,
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "bar",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "qv",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosine starts at the peak, but sine starts at the middle, heading up, so inverse sine measures from there: about zero point eight four eight, or one point six two hours.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Cosine starts at the peak. Sine starts at the middle, rising.",
+              "at": "Cosine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "start",
+                "startT"
+              ],
+              "at": "middle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "start",
+                "qm"
+              ],
+              "at": "middle",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\theta=\\sin^{-1}0.75\\approx0.848",
+              "fresh": true,
+              "at": "about"
+            },
+            {
+              "do": "write",
+              "tex": "t-1.5=\\tfrac{6}{\\pi}\\theta\\approx1.62",
+              "fresh": true,
+              "at": "or"
+            },
+            {
+              "do": "draw",
+              "target": "arm",
+              "at": "measures",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "armL",
+              "at": "hours"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "d15",
+                "d2"
+              ],
+              "at": "about"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This arm reaches the line at three point one two hours, about three oh seven in the morning. The peak is a quarter period on, at four point five, and the partner as far past it: five point eight eight. So three point one two is first.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "rise",
+              "at": "reaches"
+            },
+            {
+              "do": "show",
+              "target": "dC1",
+              "at": "line"
+            },
+            {
+              "do": "draw",
+              "target": "drop1",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "t1",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "t=1.5+\\tfrac{6}{\\pi}\\theta\\approx3.12",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "peak",
+                "peakN"
+              ],
+              "at": "peak"
+            },
+            {
+              "do": "write",
+              "tex": "t=1.5+3=4.5",
+              "fresh": true,
+              "at": "quarter"
+            },
+            {
+              "do": "draw",
+              "target": "fold",
+              "at": "partner"
+            },
+            {
+              "do": "hide",
+              "target": "armL",
+              "at": "partner"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC2",
+                "drop2",
+                "t2"
+              ],
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "t=4.5+1.38\\approx5.88",
+              "fresh": true,
+              "at": "past"
+            },
+            {
+              "do": "answer",
+              "tex": "t\\approx3.12\\ (\\text{3:07 a.m.})",
+              "at": "first"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dC1",
+                "t1"
+              ],
+              "at": "first",
+              "hold": "shot"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Get the sine or cosine alone: it says how far up the wave you are. The inverse gives one arm. Check the other side of the peak before you say first.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "1. Get the sine or cosine alone: how far up the wave.",
+              "at": "Get"
+            },
+            {
+              "do": "text",
+              "text": "2. The inverse, in radians, gives one arm.",
+              "at": "inverse"
+            },
+            {
+              "do": "text",
+              "text": "3. Check the other side of the peak before you say first.",
+              "at": "Check"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

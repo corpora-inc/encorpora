@@ -24,7 +24,6 @@ export function descriptiveStatisticsWorksheet(
     used.add(c.caseKey);
   };
   for (const tag of [
-    "all-equal",
     "negative",
     "decimal",
     "whole",

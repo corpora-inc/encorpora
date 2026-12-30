@@ -24,4 +24,12 @@ export const family = {
   methods: pythagoreanProofsMethods,
   principles: pythagoreanProofsPrinciples,
   facetMappings: pythagoreanProofsFacetMappings,
+  archetypeLinks: {
+    "pythagorean-proof-area": ["proof.pythagorean"],
+    "pythagorean-proof-figure": ["proof.pythagorean"],
+    "pythagorean-proof-steps": ["proof.pythagorean"],
+    "pythagorean-proof-flaw": ["proof.pythagorean"],
+    "pythagorean-converse-proof": ["proof.pythagorean"],
+    "pythagorean-converse-blanks": ["proof.pythagorean"],
+  },
 } satisfies ContentFamily;

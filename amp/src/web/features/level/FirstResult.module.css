@@ -52,7 +52,8 @@
 
 /* The grown-up view (FirstResult.tsx `GrownUpView`): its one sentence, the
    levels with their caption, and its actions held at the sheet's foot, so
-   Keep practicing is always in reach however far the view scrolls. */
+   Keep practicing is always in reach however far the view scrolls. An
+   adult's own first result holds Keep going the same way. */
 .about {
   margin: 0;
   font-size: var(--text-body);

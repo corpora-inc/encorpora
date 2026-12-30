@@ -15,6 +15,8 @@
     for (const key of ids) query.delete(key);
     try { history.replaceState(history.state, "", location.pathname + (query.size ? `?${query}` : "") + location.hash); } catch {}
   }
+  // The tab came from the children's games (from-games.ts): send nothing.
+  if (globalThis.fromGames?.()) return;
   // Global Privacy Control is the binding opt-out. Do Not Track has no legal
   // force and is ignored, as in the AMP app and on the server (#2334).
   const optedOut = navigator.globalPrivacyControl === true;

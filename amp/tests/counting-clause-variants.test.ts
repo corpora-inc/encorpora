@@ -26,9 +26,16 @@ function collect(
 ) {
   const found = [];
   for (let i = 0; found.length < take && i < 8000; i++) {
-    // These assertions describe the v2 family draw. The v3 task axis has its
-    // own sweep in count-rearranged-set.test.ts and leaves this draw intact.
-    const problem = generateProblem(id, `clause-${i}`, id === "count-objects" ? 2 : undefined);
+    // These assertions describe the v2 family draw. The v3 tasks have their
+    // own tests in count-rearranged-set.test.ts and
+    // curriculum-audit-k5-generators.test.ts, and leave this draw intact.
+    const problem = generateProblem(
+      id,
+      `clause-${i}`,
+      ["count-objects", "pairing-leftover", "skip-count-missing"].includes(id)
+        ? 2
+        : undefined,
+    );
     if (match(problem)) found.push(problem);
   }
   assert.equal(found.length, take, `${id} produced ${found.length} of ${take}`);
@@ -288,6 +295,33 @@ test("equal counts can be spread farther than they are bunched", () => {
   }
   assert.ok(same / 400 >= 0.25 && same / 400 <= 0.4, `same ${same}`);
   assert.ok(longerCorrect / longer <= 0.6, `longer ${longerCorrect}/${longer}`);
+});
+
+test("count-objects: the words name what the picture draws, from version 4", () => {
+  const drawnAs = (problem: ReturnType<typeof generateProblem>) => {
+    const figure = JSON.stringify(problem.public.figure ?? "");
+    return figure.includes('"tenFrame"')
+      ? "counter"
+      : figure.includes('"square"')
+        ? "square"
+        : "dot";
+  };
+  const seen = new Set<string>();
+  for (let i = 0; i < 300; i++) {
+    const seed = `named-${i}`;
+    const now = generateProblem("count-objects", seed);
+    assert.equal(now.public.templateVersion, 4);
+    const said = [now.public.prompt, now.hint, ...now.explanation].join(" ");
+    assert.doesNotMatch(said, /\b(cup|dog|apple|star|block|button)s?\b/, said);
+    assert.match(now.public.prompt, new RegExp(drawnAs(now)), said);
+    seen.add(now.variant?.id ?? "legacy");
+  }
+  assert.ok(seen.size >= 8, [...seen].join());
+  // A stored problem keeps its own words.
+  const olds = Array.from({ length: 40 }, (_, i) =>
+    generateProblem("count-objects", `named-${i}`, 3),
+  );
+  assert.ok(olds.some((old) => /apples|cups|stars/.test(old.public.prompt)));
 });
 
 test("count-objects families keep a typed count and a legacy reprint", () => {

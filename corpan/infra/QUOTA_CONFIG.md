@@ -58,8 +58,7 @@ object entirely (a 404 fails safe to the baked defaults).
 - `dailyLimit` is clamped to **1..1000**; `softNagEvery` to **1..dailyLimit**.
 - Unknown surfaces are ignored. Partial overrides are fine (set just one field,
   or just some surfaces). Surfaces you omit keep their baked values.
-- Surfaces today: `phrase_flips`, `parlometron_daily`, `hover_phrases`,
-  `juice_phrases`, `hanzipan_chars`, `tutomaton_daily`.
+- The surfaces are the keys of `QUOTAS` in `packs/shared/monetization/src/quotas.ts`.
 
 ## Fail-safe + privacy
 

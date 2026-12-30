@@ -1,10 +1,28 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { holdScrim } from "./ui/scrim";
 
-/** The practice panels' modal dialog (a lesson, a hint, "Report a problem",
- * "Report this film"): a native `<dialog>` in the top layer, its title
- * focused on open, Escape and × closing it, and focus returned to what
- * opened it. Styles: practice.css and theme.css `.practice-dialog`. */
+/** Where the Tab key stops (as the house's Sheet has it). */
+const STOPS =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable]:not([contenteditable="false"]), [tabindex]';
+
+/** The group a radio button is of: Tab stops once at a group, on its
+ * chosen button, and the arrow keys walk it. */
+const radios = (stop: Element | null | undefined) =>
+  stop instanceof HTMLInputElement && stop.type === "radio" && stop.name
+    ? stop
+    : null;
+const sameStop = (one: Element | null, other: HTMLElement) => {
+  const [a, b] = [radios(one), radios(other)];
+  return (
+    one === other || (!!a && !!b && a.name === b.name && a.form === b.form)
+  );
+};
+
+/** The practice panels' modal dialog (a lesson, a hint, the answer sheet,
+ * "Report a problem", "Report this film"): a native `<dialog>` in the top
+ * layer, its title focused on open, Escape and × closing it, Tab going
+ * round inside it, and focus returned to what opened it. Styles:
+ * practice.css and theme.css `.practice-dialog`. */
 export function FocusDialog({
   title,
   children,
@@ -47,6 +65,41 @@ export function FocusDialog({
         event.preventDefault();
         event.stopPropagation();
         close();
+      }}
+      // Round and round inside: past its last control a native dialog lets
+      // the focus out to the browser's own bars, where Escape closes
+      // nothing and a learner on a keyboard has lost the panel.
+      onKeyDown={(event) => {
+        if (event.key !== "Tab") return;
+        const box = event.currentTarget;
+        if (!box.contains(event.target as Node)) return;
+        const stops = [...box.querySelectorAll<HTMLElement>(STOPS)].filter(
+          (stop) =>
+            stop.tabIndex >= 0 &&
+            // A radio in a disabled fieldset (an answer being sent) has
+            // no `disabled` of its own.
+            !stop.matches(":disabled") &&
+            stop.getClientRects().length > 0 &&
+            getComputedStyle(stop).visibility !== "hidden" &&
+            !stop.closest("[inert]"),
+        );
+        const first = stops[0];
+        const last = stops.at(-1);
+        const at = document.activeElement;
+        if (!first || !last) return;
+        if (
+          event.shiftKey
+            ? sameStop(at, first) || at === box || at === heading.current
+            : sameStop(at, last)
+        ) {
+          event.preventDefault();
+          const to = event.shiftKey ? last : first;
+          // Into a group of radio buttons: its chosen one, as Tab does.
+          const chosen = stops.find(
+            (stop) => sameStop(stop, to) && radios(stop)?.checked,
+          );
+          (chosen ?? to).focus();
+        }
       }}
     >
       <div className="dialog-heading">

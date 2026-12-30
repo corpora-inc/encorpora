@@ -1,3 +1,4 @@
+import { fieldButton } from "./ui-controls";
 import { secureChromium } from "../browser-security.mjs";
 import { exitPractice, startTopic } from "./ui-practice";
 /** Controlled system-browser/OS-callback adapter around the production Rust session core. */
@@ -749,7 +750,7 @@ try {
   // birth year saved below is that learner's.
   await page.getByRole("option", { name: "2016", exact: true }).click();
   assert.equal(
-    await page.getByRole("button", { name: "Learner", exact: true }).count(),
+    await fieldButton(page, "Learner").count(),
     0,
   );
   // Home's action is "Start practicing" since #2157.

@@ -239,6 +239,13 @@ export function toTex(formula: string): string {
       .replace(/\^\(([^()]+)\)/g, "^{$1}")
       .replace(/\^([\w.−-]+)/g, "^{$1}")
       .replace(/\(([^()]+)\)\/\(([^()]+)\)/g, "\\frac{$1}{$2}")
+      // A root over a slash is the top of the fraction: "18√3/3" is eighteen
+      // root three, over three. Left to the next two rules the root covered
+      // the whole fraction, 18√(3/3), which is 18.
+      .replace(
+        /((?:\d+(?:\.\d+)?)?)√(\d+|[a-zA-Z])\/(\d+|[a-zA-Z])/g,
+        "\\tfrac{$1\\sqrt{$2}}{$3}",
+      )
       .replace(/(\d+|[a-zA-Z])\/(\d+|[a-zA-Z])/g, "\\tfrac{$1}{$2}")
       .replace(/−/g, "-")
       .replace(/□/g, "\\boxed{\\phantom{0}}")

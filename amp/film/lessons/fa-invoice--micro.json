@@ -1,0 +1,264 @@
+{
+  "id": "fa-invoice--micro",
+  "title": "Fix a bill after a return",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "points": { "O": [0, 0] },
+        "parts": [
+          {
+            "id": "m", "tape": "O", "w": 14, "unit": "$", "start": true,
+            "rows": [
+              { "id": "bill", "name": "Bill", "start": false, "pieces": [
+                { "id": "boxes", "n": 210, "name": "boxes", "ink": "accent", "start": false },
+                { "id": "bins", "n": 176, "name": "bins", "ink": "blue", "start": false },
+                { "id": "ship", "n": 20, "name": "delivery", "ink": "gold", "start": false }
+              ] },
+              { "id": "back", "name": "Returned", "start": false, "pieces": [] }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An invoice is a bill for an order. This one lists fifteen boxes at fourteen dollars each, and eleven bins at sixteen dollars each.",
+          "do": [
+            { "do": "header", "text": "An invoice is a bill for an order." },
+            { "do": "show", "target": "m.bill", "at": "bill" },
+            { "do": "problem", "text": "15 boxes at ${\\char36}14$ each.", "at": "fifteen" },
+            { "do": "show", "target": "m.bill.boxes", "at": "fifteen" },
+            { "do": "partition", "target": "m.bill.boxes", "size": 14, "at": "fourteen" },
+            { "do": "text", "text": "11 bins at ${\\char36}16$ each.", "at": "eleven" },
+            { "do": "show", "target": "m.bill.bins", "at": "eleven" },
+            { "do": "partition", "target": "m.bill.bins", "size": 16, "at": "sixteen" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Delivery is twenty dollars, charged once for the whole order.",
+          "do": [
+            { "do": "text", "text": "Delivery: ${\\char36}20$ for the whole order.", "at": "Delivery" },
+            { "do": "show", "target": "m.bill.ship", "at": "Delivery" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The customer sends six boxes back for full credit, so their full price comes off.",
+          "do": [
+            { "do": "text", "text": "6 boxes are sent back for full credit.", "at": "six" },
+            { "do": "highlight", "target": ["m.bill.boxes.10", "m.bill.boxes.11", "m.bill.boxes.12", "m.bill.boxes.13", "m.bill.boxes.14", "m.bill.boxes.15"], "at": "six" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They have already paid thirty-one dollars. How much is left to pay?",
+          "pause": 1,
+          "do": [
+            { "do": "text", "text": "${\\char36}31$ is already paid.", "at": "paid" },
+            { "do": "text", "text": "How much is left to pay?", "at": "How" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bar is the whole bill, drawn to scale. Each box is one piece, fourteen dollars wide.",
+          "do": [
+            { "do": "highlight", "target": "m.bill", "at": "bar", "until": "Each" },
+            { "do": "highlight", "target": "m.bill.boxes.1", "at": "Each" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fourteen dollars is the unit price: the price of one box. Fifteen boxes make fifteen times fourteen, two hundred ten dollars.",
+          "do": [
+            { "do": "clear", "at": "Fourteen" },
+            { "do": "header", "text": "6 boxes returned, ${\\char36}31$ paid: what is left to pay?", "at": "Fourteen" },
+            { "do": "highlight", "target": "m.bill.boxes.1", "at": "unit", "until": "Fifteen" },
+            { "do": "term", "word": "Unit price", "meaning": "the price of one box: ${\\char36}14$", "at": "unit" },
+            { "do": "highlight", "target": "m.bill.boxes", "at": "Fifteen" },
+            { "do": "write", "tex": "15\\times14=210", "at": "times" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eleven bins at sixteen dollars make one hundred seventy-six. Delivery is one piece of twenty dollars.",
+          "do": [
+            { "do": "highlight", "target": "m.bill.bins", "at": "Eleven", "until": "Delivery" },
+            { "do": "write", "tex": "11\\times16=176", "at": "make" },
+            { "do": "highlight", "target": "m.bill.ship", "at": "Delivery" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the whole bill is four hundred six dollars.",
+          "pause": 1.2,
+          "do": [
+            { "do": "write", "tex": "210+176+20=406", "at": "whole" },
+            { "do": "highlight", "target": "m.bill", "at": "whole" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now six boxes go back. How much comes off the bill? Six dollars?",
+          "pause": 1.5,
+          "do": [
+            { "do": "highlight", "target": ["m.bill.boxes.10", "m.bill.boxes.11", "m.bill.boxes.12", "m.bill.boxes.13", "m.bill.boxes.14", "m.bill.boxes.15"], "at": "six" },
+            { "do": "text", "text": "How much comes off the bill?", "at": "How" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No. Each box is a fourteen-dollar piece, so six pieces go back: six times fourteen, eighty-four dollars.",
+          "pause": 1.2,
+          "do": [
+            { "do": "clear", "at": "No" },
+            { "do": "watch", "text": "Not ${\\char36}6$: each box is ${\\char36}14$.", "at": "No" },
+            { "do": "show", "target": "m.back", "at": "pieces" },
+            { "do": "send", "target": ["m.bill.boxes.10", "m.bill.boxes.11", "m.bill.boxes.12", "m.bill.boxes.13", "m.bill.boxes.14", "m.bill.boxes.15"], "to": "m.back", "at": "pieces" },
+            { "do": "write", "tex": "6\\times14=84", "at": "times" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bar closed up; the bins and the delivery did not change. The bill is now four hundred six minus eighty-four: three hundred twenty-two dollars.",
+          "pause": 1.2,
+          "do": [
+            { "do": "highlight", "target": "m.bill", "at": "closed", "until": "bins" },
+            { "do": "highlight", "target": ["m.bill.bins", "m.bill.ship"], "at": "bins", "until": "now" },
+            { "do": "write", "tex": "406-84=322", "at": "now" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: fifteen minus six leaves nine boxes. Nine times fourteen, plus the bins and the delivery, is three hundred twenty-two again.",
+          "pause": 1,
+          "do": [
+            { "do": "highlight", "target": ["m.bill.boxes.1", "m.bill.boxes.2", "m.bill.boxes.3", "m.bill.boxes.4", "m.bill.boxes.5", "m.bill.boxes.6", "m.bill.boxes.7", "m.bill.boxes.8", "m.bill.boxes.9"], "at": "nine", "until": "plus" },
+            { "do": "write", "tex": "15-6=9", "fresh": true, "at": "fifteen" },
+            { "do": "write", "tex": "9\\times14+176+20=322", "at": "times" },
+            { "do": "highlight", "target": ["m.bill.bins", "m.bill.ship"], "at": "plus" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": { "O": [0, 0] },
+        "parts": [
+          {
+            "id": "p", "tape": "O", "w": 14, "unit": "$", "start": true,
+            "rows": [
+              { "id": "bill", "name": "New bill", "pieces": [
+                { "id": "all", "n": 322, "name": "bill", "ink": "warm" }
+              ] }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, the payment. After the return, the bill is three hundred twenty-two dollars.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "6 boxes returned, ${\\char36}31$ paid: what is left to pay?" },
+            { "do": "text", "text": "After the return, the bill is ${\\char36}322$.", "at": "After" },
+            { "do": "highlight", "target": "p.bill", "at": "bill" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The thirty-one dollars already paid comes off its end: three hundred twenty-two minus thirty-one. What remains, two hundred ninety-one dollars, is still owed.",
+          "pause": 2.5,
+          "do": [
+            { "do": "split", "target": "p.bill.all", "into": { "owed": { "n": "rest", "name": "owed", "ink": "warm" }, "paid": { "n": 31, "name": "paid", "ink": "muted" } }, "at": "paid" },
+            { "do": "leave", "target": "p.bill.paid", "toward": "e", "at": "end" },
+            { "do": "write", "tex": "322-31=291", "at": "minus" },
+            { "do": "answer", "tex": "\\$291", "at": "ninety-one" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": { "O": [0, 0] },
+        "parts": [
+          {
+            "id": "n", "tape": "O", "w": 14, "unit": "$", "start": true,
+            "rows": [
+              { "id": "bill", "name": "Bill", "start": false, "pieces": [
+                { "id": "boxes", "n": 518, "name": "boxes", "ink": "accent", "start": false },
+                { "id": "bins", "n": 308, "name": "bins", "ink": "blue", "start": false },
+                { "id": "ship", "n": 26, "name": "delivery", "ink": "gold", "start": false }
+              ] },
+              { "id": "back", "name": "Returned", "start": false, "pieces": [] }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new bill: fourteen boxes at thirty-seven dollars each, and seven bins at forty-four dollars each. Delivery is twenty-six dollars, and twenty-six dollars is already paid. Five boxes come back. By how much does the return reduce the bill?",
+          "pause": 1.2,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "New bill: 14 boxes at ${\\char36}37$ each, 7 bins at ${\\char36}44$ each." },
+            { "do": "text", "text": "Delivery ${\\char36}26$; ${\\char36}26$ already paid.", "at": "Delivery" },
+            { "do": "text", "text": "5 boxes come back. By how much does the return reduce the bill?", "at": "Five" },
+            { "do": "show", "target": "n.bill", "at": "fourteen" },
+            { "do": "show", "target": "n.bill.boxes", "at": "fourteen" },
+            { "do": "partition", "target": "n.bill.boxes", "size": 37, "at": "thirty-seven" },
+            { "do": "show", "target": "n.bill.bins", "at": "seven" },
+            { "do": "partition", "target": "n.bill.bins", "size": 44, "at": "forty-four" },
+            { "do": "show", "target": "n.bill.ship", "at": "Delivery" },
+            { "do": "highlight", "target": "n.bill.boxes", "at": "Five", "until": "reduce" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look only at the pieces that lift out: five pieces of thirty-seven dollars. Five times thirty-seven is one hundred eighty-five.",
+          "pause": 1.2,
+          "do": [
+            { "do": "highlight", "target": ["n.bill.boxes.10", "n.bill.boxes.11", "n.bill.boxes.12", "n.bill.boxes.13", "n.bill.boxes.14"], "at": "pieces", "until": "lift" },
+            { "do": "show", "target": "n.back", "at": "lift" },
+            { "do": "send", "target": ["n.bill.boxes.10", "n.bill.boxes.11", "n.bill.boxes.12", "n.bill.boxes.13", "n.bill.boxes.14"], "to": "n.back", "at": "lift" },
+            { "do": "write", "tex": "5\\times37=185", "at": "times" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bins, the delivery and the payment do not change what came off. The return reduces the bill by one hundred eighty-five dollars.",
+          "pause": 2.5,
+          "do": [
+            { "do": "highlight", "target": ["n.bill.bins", "n.bill.ship"], "at": "bins", "until": "payment" },
+            { "do": "highlight", "target": "n.back", "at": "return" },
+            { "do": "answer", "tex": "\\$185", "at": "reduces" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A return takes out only its own pieces, each at its full price. Everything else stays on the bill.",
+          "pause": 2.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "A return takes out only its own pieces, each at its full price." },
+            { "do": "text", "text": "Everything else stays on the bill.", "at": "Everything" },
+            { "do": "highlight", "target": "n.back", "at": "own" },
+            { "do": "highlight", "target": "n.bill", "at": "Everything" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the new bill is the old bill minus the number returned times the unit price. What is still owed is the new bill minus what was paid.",
+          "pause": 2.5,
+          "do": [
+            { "do": "text", "text": "New bill $=$ old bill $-$ (number returned $\\times$ unit price)", "at": "new" },
+            { "do": "text", "text": "Still owed $=$ new bill $-$ paid", "at": "still" }
+          ]
+        }
+      ]
+    }
+  ]
+}

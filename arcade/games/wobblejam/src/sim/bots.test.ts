@@ -9,8 +9,9 @@ import { Bot, rivalSkill, SAFE_START } from "./bots.ts"
 import { type CastId, RIVAL_ORDER, RIVALS } from "./cast.ts"
 import { HeldInput, Match } from "./match.ts"
 import type { ArenaId } from "./arenas.ts"
-import { botsFor, buildLineup, suggest } from "../lineup.ts"
+import { botsFor, buildLineup } from "../lineup.ts"
 import { emptySave } from "../save.ts"
+import { suggest } from "../tour.ts"
 import { COUNT_TICKS, createRound, type Event, placeOf, type RoundConfig, score, step, TICK_HZ } from "./sim.ts"
 
 type Tally = Record<string, { bonks: number; pins: number; hits: number; grabs: number; steals: number; best: number; splashed: number; onLeader: number; rounds: number }>

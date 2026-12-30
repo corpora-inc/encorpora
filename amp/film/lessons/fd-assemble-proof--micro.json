@@ -1,0 +1,2322 @@
+{
+  "id": "fd-assemble-proof--micro",
+  "title": "Put a proof in order",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.1,
+          12.4,
+          13.5
+        ],
+        "points": {
+          "CA": [
+            0,
+            13.3
+          ],
+          "h1": [
+            1.5,
+            0.8
+          ],
+          "h2": [
+            3.1,
+            0.8
+          ],
+          "h3": [
+            4.8,
+            0.8
+          ],
+          "h4": [
+            4.4,
+            1.7
+          ],
+          "h5": [
+            3.9,
+            2.4
+          ],
+          "h6": [
+            3.1,
+            2.7
+          ],
+          "h7": [
+            2.3,
+            2.4
+          ],
+          "h8": [
+            1.8,
+            1.7
+          ],
+          "X1": [
+            3.125,
+            2.7
+          ],
+          "A0": [
+            1.9,
+            4.1
+          ],
+          "A1": [
+            1.9,
+            3.55
+          ],
+          "A2": [
+            1.9,
+            3.0
+          ],
+          "A3": [
+            1.9,
+            2.45
+          ],
+          "A4": [
+            1.9,
+            1.9
+          ],
+          "A5": [
+            1.9,
+            1.35
+          ],
+          "A6": [
+            1.9,
+            0.8
+          ],
+          "B0": [
+            2.45,
+            4.1
+          ],
+          "B1": [
+            2.45,
+            3.55
+          ],
+          "B2": [
+            2.45,
+            3.0
+          ],
+          "B3": [
+            2.45,
+            2.45
+          ],
+          "B4": [
+            2.45,
+            1.9
+          ],
+          "B5": [
+            2.45,
+            1.35
+          ],
+          "B6": [
+            2.45,
+            0.8
+          ],
+          "M0": [
+            3.0,
+            4.1
+          ],
+          "M1": [
+            3.0,
+            3.55
+          ],
+          "M2": [
+            3.0,
+            3.0
+          ],
+          "M3": [
+            3.0,
+            2.45
+          ],
+          "M4": [
+            3.0,
+            1.9
+          ],
+          "M5": [
+            3.0,
+            1.35
+          ],
+          "M6": [
+            3.0,
+            0.8
+          ],
+          "C0": [
+            3.8,
+            4.1
+          ],
+          "C1": [
+            3.8,
+            3.55
+          ],
+          "C2": [
+            3.8,
+            3.0
+          ],
+          "C3": [
+            3.8,
+            2.45
+          ],
+          "C4": [
+            3.8,
+            1.9
+          ],
+          "C5": [
+            3.8,
+            1.35
+          ],
+          "C6": [
+            3.8,
+            0.8
+          ],
+          "D0": [
+            4.35,
+            4.1
+          ],
+          "D1": [
+            4.35,
+            3.55
+          ],
+          "D2": [
+            4.35,
+            3.0
+          ],
+          "D3": [
+            4.35,
+            2.45
+          ],
+          "D4": [
+            4.35,
+            1.9
+          ],
+          "D5": [
+            4.35,
+            1.35
+          ],
+          "D6": [
+            4.35,
+            0.8
+          ],
+          "G1": [
+            3.15,
+            2.45
+          ],
+          "G2": [
+            3.4,
+            2.45
+          ],
+          "G3": [
+            3.65,
+            2.45
+          ],
+          "X2": [
+            5.875,
+            4.1
+          ],
+          "X3": [
+            8.625,
+            4.1
+          ],
+          "R6": [
+            9.85,
+            0.8
+          ],
+          "R0": [
+            9.85,
+            4.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "p",
+            "cards": {
+              "a": {
+                "tag": "1",
+                "text": "Write $x=6m$ for an integer $m$."
+              },
+              "b": {
+                "tag": "5",
+                "text": "Take an arbitrary multiple $x$ of 6."
+              },
+              "c": {
+                "tag": "6",
+                "text": "Since $3m$ is an integer, $3x$ is a multiple of 6."
+              },
+              "d": {
+                "tag": "7",
+                "text": "Then $3x=6(3m)$."
+              }
+            },
+            "at": "CA",
+            "w": 12,
+            "h": 8.3,
+            "start": true
+          },
+          {
+            "id": "r3",
+            "group": "cp3",
+            "poly": [
+              "A6",
+              "D6",
+              "D0",
+              "A0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3a1",
+            "group": "cp3",
+            "poly": [
+              "A0",
+              "B0",
+              "B1",
+              "A1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3a2",
+            "group": "cp3",
+            "poly": [
+              "A1",
+              "B1",
+              "B2",
+              "A2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3a3",
+            "group": "cp3",
+            "poly": [
+              "A2",
+              "B2",
+              "B3",
+              "A3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3a4",
+            "group": "cp3",
+            "poly": [
+              "A3",
+              "B3",
+              "B4",
+              "A4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3a5",
+            "group": "cp3",
+            "poly": [
+              "A4",
+              "B4",
+              "B5",
+              "A5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3a6",
+            "group": "cp3",
+            "poly": [
+              "A5",
+              "B5",
+              "B6",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3b1",
+            "group": "cp3",
+            "poly": [
+              "C0",
+              "D0",
+              "D1",
+              "C1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3b2",
+            "group": "cp3",
+            "poly": [
+              "C1",
+              "D1",
+              "D2",
+              "C2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3b3",
+            "group": "cp3",
+            "poly": [
+              "C2",
+              "D2",
+              "D3",
+              "C3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3b4",
+            "group": "cp3",
+            "poly": [
+              "C3",
+              "D3",
+              "D4",
+              "C4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3b5",
+            "group": "cp3",
+            "poly": [
+              "C4",
+              "D4",
+              "D5",
+              "C5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3b6",
+            "group": "cp3",
+            "poly": [
+              "C5",
+              "D5",
+              "D6",
+              "C6"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3m1",
+            "group": "cp3",
+            "poly": [
+              "B0",
+              "M0",
+              "M1",
+              "B1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3m2",
+            "group": "cp3",
+            "poly": [
+              "B1",
+              "M1",
+              "M2",
+              "B2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3m3",
+            "group": "cp3",
+            "poly": [
+              "B2",
+              "M2",
+              "M3",
+              "B3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3m4",
+            "group": "cp3",
+            "poly": [
+              "B3",
+              "M3",
+              "M4",
+              "B4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3m5",
+            "group": "cp3",
+            "poly": [
+              "B4",
+              "M4",
+              "M5",
+              "B5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k3m6",
+            "group": "cp3",
+            "poly": [
+              "B5",
+              "M5",
+              "M6",
+              "B6"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "v3a",
+            "group": "cp3",
+            "dot": "G1",
+            "ink": "ink",
+            "r": 8
+          },
+          {
+            "id": "v3b",
+            "group": "cp3",
+            "dot": "G2",
+            "ink": "ink",
+            "r": 8
+          },
+          {
+            "id": "v3c",
+            "group": "cp3",
+            "dot": "G3",
+            "ink": "ink",
+            "r": 8
+          },
+          {
+            "id": "x3",
+            "group": "after",
+            "label": "x",
+            "at": "X3",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "r2",
+            "group": "cp2",
+            "poly": [
+              "A6",
+              "D6",
+              "D0",
+              "A0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2a1",
+            "group": "cp2",
+            "poly": [
+              "A0",
+              "B0",
+              "B1",
+              "A1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2a2",
+            "group": "cp2",
+            "poly": [
+              "A1",
+              "B1",
+              "B2",
+              "A2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2a3",
+            "group": "cp2",
+            "poly": [
+              "A2",
+              "B2",
+              "B3",
+              "A3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2a4",
+            "group": "cp2",
+            "poly": [
+              "A3",
+              "B3",
+              "B4",
+              "A4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2a5",
+            "group": "cp2",
+            "poly": [
+              "A4",
+              "B4",
+              "B5",
+              "A5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2a6",
+            "group": "cp2",
+            "poly": [
+              "A5",
+              "B5",
+              "B6",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2b1",
+            "group": "cp2",
+            "poly": [
+              "C0",
+              "D0",
+              "D1",
+              "C1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2b2",
+            "group": "cp2",
+            "poly": [
+              "C1",
+              "D1",
+              "D2",
+              "C2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2b3",
+            "group": "cp2",
+            "poly": [
+              "C2",
+              "D2",
+              "D3",
+              "C3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2b4",
+            "group": "cp2",
+            "poly": [
+              "C3",
+              "D3",
+              "D4",
+              "C4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2b5",
+            "group": "cp2",
+            "poly": [
+              "C4",
+              "D4",
+              "D5",
+              "C5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2b6",
+            "group": "cp2",
+            "poly": [
+              "C5",
+              "D5",
+              "D6",
+              "C6"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2m1",
+            "group": "cp2",
+            "poly": [
+              "B0",
+              "M0",
+              "M1",
+              "B1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2m2",
+            "group": "cp2",
+            "poly": [
+              "B1",
+              "M1",
+              "M2",
+              "B2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2m3",
+            "group": "cp2",
+            "poly": [
+              "B2",
+              "M2",
+              "M3",
+              "B3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2m4",
+            "group": "cp2",
+            "poly": [
+              "B3",
+              "M3",
+              "M4",
+              "B4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2m5",
+            "group": "cp2",
+            "poly": [
+              "B4",
+              "M4",
+              "M5",
+              "B5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k2m6",
+            "group": "cp2",
+            "poly": [
+              "B5",
+              "M5",
+              "M6",
+              "B6"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "v2a",
+            "group": "cp2",
+            "dot": "G1",
+            "ink": "ink",
+            "r": 8
+          },
+          {
+            "id": "v2b",
+            "group": "cp2",
+            "dot": "G2",
+            "ink": "ink",
+            "r": 8
+          },
+          {
+            "id": "v2c",
+            "group": "cp2",
+            "dot": "G3",
+            "ink": "ink",
+            "r": 8
+          },
+          {
+            "id": "x2",
+            "group": "after",
+            "label": "x",
+            "at": "X2",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "heap",
+            "poly": [
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1a1",
+            "group": "b1",
+            "poly": [
+              "A0",
+              "B0",
+              "B1",
+              "A1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1a2",
+            "group": "b1",
+            "poly": [
+              "A1",
+              "B1",
+              "B2",
+              "A2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1a3",
+            "group": "b1",
+            "poly": [
+              "A2",
+              "B2",
+              "B3",
+              "A3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1a4",
+            "group": "b1",
+            "poly": [
+              "A3",
+              "B3",
+              "B4",
+              "A4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1a5",
+            "group": "b1",
+            "poly": [
+              "A4",
+              "B4",
+              "B5",
+              "A5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1a6",
+            "group": "b1",
+            "poly": [
+              "A5",
+              "B5",
+              "B6",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1b1",
+            "group": "b1",
+            "poly": [
+              "C0",
+              "D0",
+              "D1",
+              "C1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1b2",
+            "group": "b1",
+            "poly": [
+              "C1",
+              "D1",
+              "D2",
+              "C2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1b3",
+            "group": "b1",
+            "poly": [
+              "C2",
+              "D2",
+              "D3",
+              "C3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1b4",
+            "group": "b1",
+            "poly": [
+              "C3",
+              "D3",
+              "D4",
+              "C4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1b5",
+            "group": "b1",
+            "poly": [
+              "C4",
+              "D4",
+              "D5",
+              "C5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1b6",
+            "group": "b1",
+            "poly": [
+              "C5",
+              "D5",
+              "D6",
+              "C6"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1m1",
+            "group": "b1",
+            "poly": [
+              "B0",
+              "M0",
+              "M1",
+              "B1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1m2",
+            "group": "b1",
+            "poly": [
+              "B1",
+              "M1",
+              "M2",
+              "B2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1m3",
+            "group": "b1",
+            "poly": [
+              "B2",
+              "M2",
+              "M3",
+              "B3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1m4",
+            "group": "b1",
+            "poly": [
+              "B3",
+              "M3",
+              "M4",
+              "B4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1m5",
+            "group": "b1",
+            "poly": [
+              "B4",
+              "M4",
+              "M5",
+              "B5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k1m6",
+            "group": "b1",
+            "poly": [
+              "B5",
+              "M5",
+              "M6",
+              "B6"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "v1a",
+            "group": "v1",
+            "dot": "G1",
+            "ink": "ink",
+            "r": 8
+          },
+          {
+            "id": "v1b",
+            "group": "v1",
+            "dot": "G2",
+            "ink": "ink",
+            "r": 8
+          },
+          {
+            "id": "v1c",
+            "group": "v1",
+            "dot": "G3",
+            "ink": "ink",
+            "r": 8
+          },
+          {
+            "id": "x1",
+            "label": "x",
+            "at": "X1",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "t6",
+            "dim": [
+              "A6",
+              "A0"
+            ],
+            "side": "w",
+            "tex": "6"
+          },
+          {
+            "id": "hm",
+            "dim": [
+              "A6",
+              "D6"
+            ],
+            "side": "s",
+            "tex": "m\\text{ stacks}"
+          },
+          {
+            "id": "h3m",
+            "dim": [
+              "A6",
+              "R6"
+            ],
+            "side": "s",
+            "tex": "3m\\text{ stacks}"
+          },
+          {
+            "id": "t6b",
+            "dim": [
+              "R6",
+              "R0"
+            ],
+            "side": "e",
+            "tex": "6"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Twelve is a multiple of six. Three times twelve is thirty-six, six sixes: again a multiple of six.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "header",
+              "text": "Claim: a multiple of 6, times 3, is a multiple of 6."
+            },
+            {
+              "do": "write",
+              "tex": "12=6\\times2",
+              "at": "Twelve"
+            },
+            {
+              "do": "write",
+              "tex": "3\\times12=36",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "=6\\times6",
+              "at": "sixes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A proof shows it for every multiple at once. Its four steps are on these cards, mixed up. Put them in order.",
+          "pause": 2.19,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "p",
+              "at": "four",
+              "until": "Put"
+            },
+            {
+              "do": "text",
+              "text": "Put the four cards in proof order.",
+              "at": "Put"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three words. A multiple of six packs into full stacks of six. Arbitrary means any one at all, so not twelve. An integer is a whole number or its negative.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Multiple of 6: packs into full stacks of 6.",
+              "at": "multiple"
+            },
+            {
+              "do": "text",
+              "text": "Arbitrary: any one at all, so not 12.",
+              "at": "Arbitrary"
+            },
+            {
+              "do": "highlight",
+              "target": "p.b",
+              "at": "Arbitrary",
+              "until": "integer"
+            },
+            {
+              "do": "text",
+              "text": "Integer: a whole number or its negative.",
+              "at": "integer"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "p.a",
+                "p.c"
+              ],
+              "at": "integer"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Most people grab card seven first: it has the most algebra. But a card may use only what is on the table: the claim, and what earlier cards named. Card seven talks about *m*, and nothing has named *m* yet. So it waits.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "send",
+              "target": "p.d",
+              "to": "p.slot.1",
+              "at": "grab"
+            },
+            {
+              "do": "clear",
+              "at": "may"
+            },
+            {
+              "do": "text",
+              "text": "Use only what is on the table:",
+              "at": "may"
+            },
+            {
+              "do": "text",
+              "text": "the claim, and what earlier cards named.",
+              "at": "claim",
+              "tone": "muted"
+            },
+            {
+              "do": "highlight",
+              "target": "p.d",
+              "ink": "warm",
+              "at": "talks",
+              "until": "waits"
+            },
+            {
+              "do": "send",
+              "target": "p.d",
+              "to": "p.slot.4",
+              "at": "waits"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Card five comes first: take any multiple of six, and call it *x*. Here is *x*, a heap of tiles of no set size.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "send",
+              "target": "p.b",
+              "to": "p.slot.1",
+              "at": "five"
+            },
+            {
+              "do": "text",
+              "text": "Card 5: $x$ is any multiple of 6.",
+              "at": "take"
+            },
+            {
+              "do": "draw",
+              "target": "heap",
+              "at": "Here"
+            },
+            {
+              "do": "show",
+              "target": "x1",
+              "at": "Here"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Card one: *x* is a multiple of six, so the heap packs into full stacks of six. Call the number of stacks *m*. The dots say it could be any number. So *x* equals six *m*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "p.a",
+              "at": "one",
+              "until": "So"
+            },
+            {
+              "do": "move",
+              "points": {
+                "h1": [
+                  1.9,
+                  0.8
+                ],
+                "h2": [
+                  3.125,
+                  0.8
+                ],
+                "h3": [
+                  4.35,
+                  0.8
+                ],
+                "h4": [
+                  4.35,
+                  2.45
+                ],
+                "h5": [
+                  4.35,
+                  4.1
+                ],
+                "h6": [
+                  3.125,
+                  4.1
+                ],
+                "h7": [
+                  1.9,
+                  4.1
+                ],
+                "h8": [
+                  1.9,
+                  2.45
+                ],
+                "X1": [
+                  3.125,
+                  4.1
+                ]
+              },
+              "at": "packs",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "b1",
+              "at": "stacks"
+            },
+            {
+              "do": "show",
+              "target": "t6",
+              "at": "six",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "hm",
+              "at": "Call"
+            },
+            {
+              "do": "show",
+              "target": "v1",
+              "at": "dots"
+            },
+            {
+              "do": "highlight",
+              "target": "v1",
+              "at": "dots",
+              "until": "So",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "x=6m",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now card seven can be placed. Three *x* is three copies of *x*: two more copies slide in beside the first.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "send",
+              "target": "p.d",
+              "to": "p.slot.3",
+              "at": "seven"
+            },
+            {
+              "do": "clear",
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "3x=3\\cdot 6m",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cp2",
+                "cp3"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "slide",
+              "target": "cp2",
+              "by": [
+                2.75,
+                0
+              ],
+              "at": "slide",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "cp3",
+              "by": [
+                5.5,
+                0
+              ],
+              "at": "slide",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three times as wide: three *m* stacks. And still six tall. So three *x* equals six times three *m*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "after"
+            },
+            {
+              "do": "hide",
+              "target": "hm",
+              "at": "wide"
+            },
+            {
+              "do": "show",
+              "target": "h3m",
+              "at": "wide"
+            },
+            {
+              "do": "show",
+              "target": "t6b",
+              "at": "tall"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t6",
+                "t6b"
+              ],
+              "at": "tall",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "=6(3m)",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Card six reads it off. *m* is a whole number, so three *m* is too: full stacks of six, nothing sticking out. Three *x* is a multiple of six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "p.c",
+              "at": "Card"
+            },
+            {
+              "do": "highlight",
+              "target": "h3m",
+              "at": "whole",
+              "until": "full"
+            },
+            {
+              "do": "text",
+              "text": "$3m$ is an integer,",
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "cp2",
+                "cp3"
+              ],
+              "ink": "own",
+              "at": "full",
+              "until": "Three",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "so $3x$ is a multiple of 6.",
+              "at": "Three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The height never changed, whatever *x* was. The order is five, one, seven, six.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t6",
+                "t6b"
+              ],
+              "at": "height",
+              "until": "order"
+            },
+            {
+              "do": "answer",
+              "tex": "5\\,1\\,7\\,6",
+              "at": "order"
+            },
+            {
+              "do": "highlight",
+              "target": "p.slots",
+              "at": "five"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.7,
+          12.4,
+          16.1
+        ],
+        "points": {
+          "CA": [
+            0,
+            15.9
+          ],
+          "A0": [
+            3.93,
+            2.72
+          ],
+          "A1": [
+            3.93,
+            2.26
+          ],
+          "A2": [
+            3.93,
+            1.8
+          ],
+          "A3": [
+            3.93,
+            1.34
+          ],
+          "A4": [
+            3.93,
+            0.88
+          ],
+          "A5": [
+            3.93,
+            0.42
+          ],
+          "A6": [
+            3.93,
+            -0.04
+          ],
+          "A7": [
+            3.93,
+            -0.5
+          ],
+          "B0": [
+            4.505,
+            2.72
+          ],
+          "B1": [
+            4.505,
+            2.26
+          ],
+          "B2": [
+            4.505,
+            1.8
+          ],
+          "B3": [
+            4.505,
+            1.34
+          ],
+          "B4": [
+            4.505,
+            0.88
+          ],
+          "B5": [
+            4.505,
+            0.42
+          ],
+          "B6": [
+            4.505,
+            -0.04
+          ],
+          "B7": [
+            4.505,
+            -0.5
+          ],
+          "C0": [
+            5.31,
+            2.72
+          ],
+          "C1": [
+            5.31,
+            2.26
+          ],
+          "C2": [
+            5.31,
+            1.8
+          ],
+          "C3": [
+            5.31,
+            1.34
+          ],
+          "C4": [
+            5.31,
+            0.88
+          ],
+          "C5": [
+            5.31,
+            0.42
+          ],
+          "C6": [
+            5.31,
+            -0.04
+          ],
+          "C7": [
+            5.31,
+            -0.5
+          ],
+          "D0": [
+            5.885,
+            2.72
+          ],
+          "D1": [
+            5.885,
+            2.26
+          ],
+          "D2": [
+            5.885,
+            1.8
+          ],
+          "D3": [
+            5.885,
+            1.34
+          ],
+          "D4": [
+            5.885,
+            0.88
+          ],
+          "D5": [
+            5.885,
+            0.42
+          ],
+          "D6": [
+            5.885,
+            -0.04
+          ],
+          "D7": [
+            5.885,
+            -0.5
+          ],
+          "E0": [
+            6.46,
+            2.72
+          ],
+          "E1": [
+            6.46,
+            2.26
+          ],
+          "E2": [
+            6.46,
+            1.8
+          ],
+          "E3": [
+            6.46,
+            1.34
+          ],
+          "E4": [
+            6.46,
+            0.88
+          ],
+          "E5": [
+            6.46,
+            0.42
+          ],
+          "E6": [
+            6.46,
+            -0.04
+          ],
+          "E7": [
+            6.46,
+            -0.5
+          ],
+          "F0": [
+            7.035,
+            2.72
+          ],
+          "F1": [
+            7.035,
+            2.26
+          ],
+          "F2": [
+            7.035,
+            1.8
+          ],
+          "F3": [
+            7.035,
+            1.34
+          ],
+          "F4": [
+            7.035,
+            0.88
+          ],
+          "F5": [
+            7.035,
+            0.42
+          ],
+          "F6": [
+            7.035,
+            -0.04
+          ],
+          "F7": [
+            7.035,
+            -0.5
+          ],
+          "W1": [
+            4.66,
+            1.11
+          ],
+          "W2": [
+            4.908,
+            1.11
+          ],
+          "W3": [
+            5.155,
+            1.11
+          ],
+          "Z0": [
+            7.84,
+            -0.5
+          ],
+          "Z1": [
+            7.84,
+            2.72
+          ],
+          "Z3": [
+            7.84,
+            0.88
+          ]
+        },
+        "parts": [
+          {
+            "id": "q",
+            "cards": {
+              "a": {
+                "tag": "9",
+                "text": "Thus $m-n=\\tfrac{3}{7}$."
+              },
+              "b": {
+                "tag": "2",
+                "text": "This integer lies strictly between 0 and 1, an impossibility."
+              },
+              "c": {
+                "tag": "8",
+                "text": "Suppose $7n+3$ is a multiple of 7."
+              },
+              "d": {
+                "tag": "3",
+                "text": "Then $7n+3=7m$ for some integer $m$."
+              }
+            },
+            "at": "CA",
+            "w": 12,
+            "h": 10.1,
+            "start": true
+          },
+          {
+            "id": "blk",
+            "group": "full",
+            "poly": [
+              "A7",
+              "D7",
+              "D0",
+              "A0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "ka1",
+            "group": "full",
+            "poly": [
+              "A0",
+              "B0",
+              "B1",
+              "A1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "ka2",
+            "group": "full",
+            "poly": [
+              "A1",
+              "B1",
+              "B2",
+              "A2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "ka3",
+            "group": "full",
+            "poly": [
+              "A2",
+              "B2",
+              "B3",
+              "A3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "ka4",
+            "group": "full",
+            "poly": [
+              "A3",
+              "B3",
+              "B4",
+              "A4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "ka5",
+            "group": "full",
+            "poly": [
+              "A4",
+              "B4",
+              "B5",
+              "A5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "ka6",
+            "group": "full",
+            "poly": [
+              "A5",
+              "B5",
+              "B6",
+              "A6"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "ka7",
+            "group": "full",
+            "poly": [
+              "A6",
+              "B6",
+              "B7",
+              "A7"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "kb1",
+            "group": "full",
+            "poly": [
+              "C0",
+              "D0",
+              "D1",
+              "C1"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "kb2",
+            "group": "full",
+            "poly": [
+              "C1",
+              "D1",
+              "D2",
+              "C2"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "kb3",
+            "group": "full",
+            "poly": [
+              "C2",
+              "D2",
+              "D3",
+              "C3"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "kb4",
+            "group": "full",
+            "poly": [
+              "C3",
+              "D3",
+              "D4",
+              "C4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "kb5",
+            "group": "full",
+            "poly": [
+              "C4",
+              "D4",
+              "D5",
+              "C5"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "kb6",
+            "group": "full",
+            "poly": [
+              "C5",
+              "D5",
+              "D6",
+              "C6"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "kb7",
+            "group": "full",
+            "poly": [
+              "C6",
+              "D6",
+              "D7",
+              "C7"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "bva",
+            "group": "full",
+            "dot": "W1",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "bvb",
+            "group": "full",
+            "dot": "W2",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "bvc",
+            "group": "full",
+            "dot": "W3",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "s7",
+            "group": "full",
+            "dim": [
+              "A7",
+              "A0"
+            ],
+            "side": "w",
+            "tex": "7"
+          },
+          {
+            "id": "nst",
+            "group": "full",
+            "dim": [
+              "A7",
+              "D7"
+            ],
+            "side": "s",
+            "tex": "n\\text{ stacks}"
+          },
+          {
+            "id": "s5",
+            "group": "loose",
+            "poly": [
+              "E4",
+              "F4",
+              "F5",
+              "E5"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "s6",
+            "group": "loose",
+            "poly": [
+              "E5",
+              "F5",
+              "F6",
+              "E6"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "s7t",
+            "group": "loose",
+            "poly": [
+              "E6",
+              "F6",
+              "F7",
+              "E7"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "f1",
+            "group": "frame",
+            "poly": [
+              "E0",
+              "F0",
+              "F1",
+              "E1"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "f2",
+            "group": "frame",
+            "poly": [
+              "E1",
+              "F1",
+              "F2",
+              "E2"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "f3",
+            "group": "frame",
+            "poly": [
+              "E2",
+              "F2",
+              "F3",
+              "E3"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "f4",
+            "group": "frame",
+            "poly": [
+              "E3",
+              "F3",
+              "F4",
+              "E4"
+            ],
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "mst",
+            "dim": [
+              "A0",
+              "F0"
+            ],
+            "side": "n",
+            "tex": "m\\text{ stacks?}"
+          },
+          {
+            "id": "mn",
+            "dim": [
+              "E0",
+              "F0"
+            ],
+            "side": "n",
+            "tex": "m-n\\text{ stacks?}"
+          },
+          {
+            "id": "nl",
+            "group": "line",
+            "seg": [
+              "Z0",
+              "Z1"
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "d0",
+            "group": "line",
+            "dot": "Z0",
+            "ink": "ink"
+          },
+          {
+            "id": "d1",
+            "group": "line",
+            "dot": "Z1",
+            "ink": "ink"
+          },
+          {
+            "id": "l0",
+            "group": "line",
+            "label": "0",
+            "at": "Z0",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "l1",
+            "group": "line",
+            "label": "1",
+            "at": "Z1",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "reach",
+            "group": "line",
+            "seg": [
+              "F4",
+              "Z3"
+            ],
+            "ink": "muted",
+            "dash": true
+          },
+          {
+            "id": "d3",
+            "group": "line",
+            "dot": "Z3",
+            "ink": "warm"
+          },
+          {
+            "id": "l3",
+            "group": "line",
+            "label": "\\tfrac{3}{7}",
+            "at": "Z3",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a claim that something never happens: seven *n* plus three is never a multiple of seven. Picture *n* full stacks of seven, and three loose tiles.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Claim: for an integer $n$, $7n+3$ is never a multiple of 7."
+            },
+            {
+              "do": "text",
+              "text": "Put the four cards in proof order."
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "claim",
+              "until": "Picture"
+            },
+            {
+              "do": "show",
+              "target": "full",
+              "at": "Picture"
+            },
+            {
+              "do": "show",
+              "target": "loose",
+              "at": "loose"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Card eight supposes the opposite, to watch it break: proof by contradiction. Say it were all full stacks, *m* of them. That is card three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "send",
+              "target": "q.c",
+              "to": "q.slot.1",
+              "at": "eight"
+            },
+            {
+              "do": "text",
+              "text": "Contradiction: suppose the opposite.",
+              "at": "contradiction"
+            },
+            {
+              "do": "show",
+              "target": "mst",
+              "at": "full"
+            },
+            {
+              "do": "send",
+              "target": "q.d",
+              "to": "q.slot.2",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "7n+3=7m",
+              "fresh": true,
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take away the *n* full stacks from both sides. The three loose tiles would have to be *m* minus *n* full stacks of seven.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "dim",
+              "target": "full",
+              "at": "Take"
+            },
+            {
+              "do": "hide",
+              "target": "mst",
+              "at": "Take"
+            },
+            {
+              "do": "write",
+              "tex": "3=7(m-n)",
+              "note": "-7n",
+              "at": "loose"
+            },
+            {
+              "do": "show",
+              "target": "mn",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Can three tiles ever fill a stack of seven?",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "frame",
+              "at": "fill"
+            },
+            {
+              "do": "highlight",
+              "target": "loose",
+              "ink": "own",
+              "at": "three",
+              "until": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No. They stop four short: three sevenths of one stack. That is card nine.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "frame",
+              "ink": "warm",
+              "at": "four",
+              "until": "three"
+            },
+            {
+              "do": "write",
+              "tex": "m-n=\\tfrac{3}{7}",
+              "note": "\\div 7",
+              "at": "sevenths"
+            },
+            {
+              "do": "highlight",
+              "target": "q.a",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But *m* minus *n* is an integer, and no integer lies strictly between zero and one. That is card two: impossible.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "line",
+              "at": "between"
+            },
+            {
+              "do": "write",
+              "tex": "0<m-n<1",
+              "fresh": true,
+              "at": "between"
+            },
+            {
+              "do": "highlight",
+              "target": "q.b",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Supposing it was a multiple led to the impossible, so it never is. The order is eight, three, nine, two.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "So $7n+3$ is never a multiple of 7.",
+              "at": "never"
+            },
+            {
+              "do": "answer",
+              "tex": "8\\,3\\,9\\,2",
+              "at": "order"
+            },
+            {
+              "do": "highlight",
+              "target": "q.slots",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For any proof: use only what is on the table. Name it, build with it, read off the result. To show something never happens, suppose it does and watch it break.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Use only what is already on the table."
+            },
+            {
+              "do": "text",
+              "text": "Name it. Build with it. Read off the result.",
+              "at": "Name"
+            },
+            {
+              "do": "text",
+              "text": "Never? Suppose it does, and watch it break.",
+              "at": "To"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

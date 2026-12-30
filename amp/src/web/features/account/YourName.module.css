@@ -1,19 +1,6 @@
-/* The adult's own name in Account (features/account/YourName.tsx): one row,
+/* The adult's own name in Account (NameEditor.tsx): one row,
    label and value with Change at the end, the form in the row's place.
    Tokens only; the row keeps its height while the account loads. */
-.section {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-5);
-}
-.title {
-  margin: 0;
-  color: var(--color-muted-text);
-  font-family: inherit;
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0;
-}
 /* The name and its form, wherever it is composed (NameEditor). */
 .editor {
   display: grid;
@@ -48,7 +35,7 @@
   min-height: 44px;
 }
 /* The button's two labels share one cell: the shown one, and the other
-   holding its width (see YourName). */
+   holding its width (see NameEditor). */
 .labels {
   display: inline-grid;
 }

@@ -107,7 +107,7 @@ test(
         (
           await batch({
             count: 1,
-            responseCapabilities: ["point-plot-v2"],
+            responseCapabilities: ["point-plot-v3"],
           })
         ).statusCode,
         400,

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { studentGrantResource } from "../../../../schools/contracts";
 import { request } from "../../../lib/api";
 import { AppError } from "../../../lib/AppError";
+import { handingOver } from "../../../lib/hand-over";
+import { usePracticeStarting } from "../../../lib/practice-starting";
 import { Button } from "../../../ui/Button";
 import { Toast } from "../../../ui/Toast";
 import { currentSession } from "../core-api";
@@ -26,24 +28,29 @@ export function PracticeAs({
 }) {
   const finish = useFinishSignIn();
   const [starting, setStarting] = useState(false);
+  // Another student's practice is starting from this roster.
+  const elsewhere = usePracticeStarting();
   const [error, setError] = useState("");
   const start = async () => {
     setStarting(true);
     try {
-      const grant = await request(
-        `/school/demo/students/${student.id}/session`,
-        studentGrantResource,
-        { token: currentSession().token, body: {} },
-      );
-      // Signing out comes back to this roster.
-      await finish(
-        grant,
-        true,
-        location.pathname,
-        undefined,
-        undefined,
-        returnName,
-      );
+      const opened = await handingOver(async (turn) => {
+        const grant = await request(
+          `/school/demo/students/${student.id}/session`,
+          studentGrantResource,
+          { token: currentSession().token, body: {}, signal: turn.signal },
+        );
+        // Signing out comes back to this roster.
+        await finish(
+          grant,
+          turn,
+          location.pathname,
+          undefined,
+          undefined,
+          returnName,
+        );
+      });
+      if (!opened) setStarting(false);
     } catch (failure) {
       console.error("Practice as a demo student didn’t start", failure);
       setError(
@@ -62,7 +69,7 @@ export function PracticeAs({
         className={styles.practice}
         aria-label={`Practice as ${student.name}`}
         aria-busy={starting || undefined}
-        disabled={starting}
+        disabled={starting || elsewhere}
         onClick={() => void start()}
       >
         Practice as

@@ -10,7 +10,7 @@ Merges to `main` happen constantly, all day. There is no integration branch, no
 release branch, no staging branch, and no big-batch merge. Any doc in this repo
 that says otherwise is stale — fix it or delete it.
 
-> **Bonsai is the spine** (`encorpora/bonsai/`): *try 0, stay with 1, scale to N.*
+> **Bonsai is the spine** ([`bonsai/`](bonsai/index.md)): *try 0, stay with 1, scale to N.*
 > The CEO is no longer the gate. Machine-enforced checks are. Green = it ships to
 > production. **Prune this doc as it ages — delete what you don't need.**
 
@@ -64,7 +64,7 @@ For AMP/AHA mathematics, the app's adaptive mixed practice is the primary produc
 A product sold at a premium price must feel premium in every interaction. These are hard rules, enforced by review and by browser tests:
 
 1. **No layout shift, ever.** No jumping content on state change, async load, redirect, error or validation. Reserve space, overlay transient messages, keep skeletons the same size as the content, and never flash unstyled pages during auth redirects.
-2. **No buttons that are guaranteed to fail.** If an action can't succeed in the current state, don't offer it. Show the next step that will succeed instead (e.g. "Get started" leads into the flow that makes it possible), never a button that returns 403.
+2. **No buttons that are guaranteed to fail.** If an action can't succeed in the current state, don't offer it. Show the next step that will succeed instead (e.g. "Get started" leads into the flow that makes it possible), never a button that returns 403. A question offered as a button is one that the model behind it answers.
 3. **One error pattern.** Errors appear inline next to their cause, or in a fixed-position toast that overlays content without moving it. Messages say what happened and what to do. Never show a generic "could not be completed" banner. Every error is also logged.
 4. **Premium inputs.** No raw native selects or bare form controls. Use designed controls: segmented and stepper pickers, large touch targets (44 px or more), clear focus and selection states, consistent sizes, and labels that never wrap mid-word.
 5. **Real routes.** Every screen has a URL. Back and forward work, refresh restores the screen, and links can be shared. No hidden single-URL state machines.
@@ -72,6 +72,21 @@ A product sold at a premium price must feel premium in every interaction. These 
 7. **First run is guided.** A new user is walked straight to value (e.g. sign up → add learner → first problem) with no dead ends, no unexplained gates, and the fewest possible steps. Required compliance steps are part of the flow, never a separate page.
 8. **Pixel-level finish.** Nothing overlaps, truncates or wraps awkwardly at 320/390/768/1280 px, in light or dark. Spacing, type scale and radii come from shared tokens.
 9. **Verified in a real browser** at those widths for every UI change. Screenshots are attached to the PR, and tests assert the above (no horizontal overflow, no layout shift on state changes).
+
+**The shared parts: take one, do not make one.** [`ui/README.md`](ui/README.md) lists the patterns and the part for each: the screen, rows, buttons, fields, settings, dialogs, sheets, messages, empty places, icons, type. If none fits, extend [`ui/parts`](ui/parts/README.md), with a demo page, so every product gets it. `node ui/own/own.mjs` says what your change makes by hand where the house has a part, and which part to take; it runs on every pull request ([`ui/own`](ui/own/README.md)). A fault found on a device becomes a rule in [`ui/check`](ui/check/README.md), and a product's CI runs that check against its own screens: `node ui/check/bin/check.ts <screens.json> --url <where it runs>`.
+
+**How a screen should read.** Guidance, from what the founder keeps finding:
+
+- What the person came for has the screen. Bars are thin and give way; the page scrolls over its whole width. A tablet or a desktop is laid out for its size, not a stretched phone.
+- Say it once, and leave out what nobody asked: a line over the title that repeats the place, a heading over the only thing there, how the thing is made, which server answered, what a button is about to do. That a model wrote something stays in view, in a few words; so do words that carry law or safety. The rest is behind them.
+- A chat fills the screen; it is never a box on a page, and what was asked stays still while the answer comes.
+- One thing opens over a page at a time. What an answer rests on opens beside it or in its place, not in a sheet on a sheet.
+- All of a row can be pressed, not only its words. One look for loading, the size of what comes. Few type sizes, all from the tokens. An emoji or a typed symbol is not an icon.
+- Structure is felt before it is seen: space before a line, a line before a box, never a box in a box. No coloured edge down one side, no glow, no decoration standing in for a heading.
+- A badge is for the exception. A figure is shown when somebody would act on it.
+- One name for one thing in the bar, the heading and the button. A button names its action, or is an icon with a name.
+- Our own product is not called early, beta or a prototype.
+- Taking one habit away invites the next. Look at the whole screen after.
 
 ## Workspace, licenses and provenance
 
@@ -177,16 +192,17 @@ parked for the device/CDP sweep). That's it.
    branch or a clearly named recovery branch, or ask the owner.
 
 This loop is the default for every independent change. For broad UAT, where
-feedback touches many screens faster than separate PRs can land, run a
-**QA round** instead: one round branch, a live local preview, one batch PR to
-`main`. See [the QA round procedure](.claude/skills/qa-round/SKILL.md).
+feedback touches many screens faster than separate PRs can land, **seek
+greatness** instead: people and agents use the same running version, everyone
+commits to one local branch, the checks are put in order once at the end, and
+one batch PR goes to `main`. Corpora's agents load the `seek-greatness` skill.
 
 ## The gates (what green means)
 
 Every PR to `main` must pass two required status checks, `ci-gate` and `hygiene`:
 
 - **`ci-gate`** — aggregates the path-filtered build/test/typecheck jobs
-  (corpan-app, lambda, web/io, changed packs, terraform). Skipped sub-jobs are fine;
+  (its `needs` list in `ci.yml` names them). Skipped sub-jobs are fine;
   any failure fails the gate.
 - **`hygiene`** — secret scan (gitleaks) + big-file guard. No secrets, no large
   non-LFS blobs.
@@ -230,25 +246,24 @@ to `main` requires disabling enforcement via the API and re-enabling it after �
 classic protection independently sets `allow_force_pushes: false` /
 `allow_deletions: false`, so both objects must be relaxed and both re-armed afterwards.
 
-## Two products, one trunk
+## Many products, one trunk
 
-`main` carries **Corpán** (language learning, `corpan/`) and **Dynawalla: Apprentice
-of Numbers** (children's mathematics, bundle `inc.corpora.dynawalla`). One repo, one
-trunk, one queue. Dynawalla lives at top-level `dynawalla/`, with its own path
-filters in `ci.yml`. The two share the native/Rust/Tauri-plugin layer under
-`corpan/plugins/`; their frontends may diverge freely.
+`main` carries every product, each in its own top-level directory
+([README.md](README.md) lists them). Those with CI have their own path filters in
+`ci.yml`; Homeschool Offline, PaKO and Corpus Reader have no build there. Corpán and Dynawalla share
+Tauri plugins under `corpan/plugins/`; their frontends may diverge freely.
 
 Path filters are what make constant merging safe here: a PR that only touches
-`dynawalla/**` must not run Corpán's build, and vice versa. **Path-gate every
+one product must not run another's build. **Path-gate every
 workflow you add.**
 
 > **The single most important CI fact in this repo:** a path-gated job must never
 > become its own *required status context*. A required context that does not report
 > is not "skipped" — GitHub waits for it forever, and the merge queue blocks
-> permanently for every PR that does not touch that path. Dynawalla's jobs must be
+> permanently for every PR that does not touch that path. A product's jobs must be
 > added as **inputs to the existing `ci-gate` aggregate**, which always reports; `ci-gate`
 > passes when its skipped sub-jobs are skipped and its run sub-jobs are green. Do not
-> add a fourth required context. If you think you need one, you need a new job inside
+> add a third required context. If you think you need one, you need a new job inside
 > `ci-gate` instead.
 
 ## Pack back-compat checklist (read before changing any pack)

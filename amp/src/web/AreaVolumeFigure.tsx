@@ -658,10 +658,14 @@ function Extruded({
   const P = (x: number, y: number, z: number) => P0(x - minX, y - minY, z);
   const k = f.face.length;
   const edges = f.face.map((p, i) => [p, f.face[(i + 1) % k]!] as const);
-  // Visible side faces point up (+y) or right (+x); draw far ones first.
+  // A side face shows when it turns toward the receding depth, up and to the
+  // right: every edge facing up (+y) or right (+x), and a slanted edge only
+  // when it is flatter than the depth lines. Draw far ones first.
+  const shows = (a: readonly number[], b: readonly number[]) =>
+    (b[1]! - a[1]!) * Math.cos(ANGLE) - (b[0]! - a[0]!) * Math.sin(ANGLE) > 0;
   const lateral = edges
     .map(([a, b], i) => ({ a, b, i, up: b[0] < a[0], right: b[1] > a[1] }))
-    .filter((e) => e.up || e.right)
+    .filter((e) => shows(e.a, e.b))
     .sort((p, q) =>
       p.right !== q.right
         ? p.right
@@ -677,7 +681,7 @@ function Extruded({
     if (v === undefined || v === null) return [];
     // Edges facing up or right are hidden behind their side faces, so their
     // labels sit beside the matching back edge instead.
-    const back = b[0] < a[0] || b[1] > a[1] ? f.depth : 0;
+    const back = shows(a, b) ? f.depth : 0;
     const [A, B] = [P(a[0], a[1], back), P(b[0], b[1], back)];
     const [ux, uy] = unit(A, B);
     return [
@@ -698,7 +702,13 @@ function Extruded({
   );
   const d0 = P(corner[0], corner[1], 0),
     d1 = P(corner[0], corner[1], f.depth);
-  const description = `Right prism drawn to scale. Its front face is a polygon with ${k} sides and right-angle corners${
+  const description = `Right prism drawn to scale. Its front face is ${
+    k === 3
+      ? "a triangle"
+      : k === 4
+        ? "a trapezoid"
+        : `a polygon with ${k} sides and right-angle corners`
+  }${
     f.sides.some((v) => v !== null)
       ? `; labeled edges ${f.sides
           .filter((v): v is number => v !== null)

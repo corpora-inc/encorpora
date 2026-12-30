@@ -265,7 +265,7 @@ async function journey(
   // here on: what Pathways read stays in the store.
   await page.goto(`${familyUrl}/kids/${maya}`);
   await page.getByRole("heading", { name: "Maya", level: 1 }).waitFor();
-  await page.getByRole("heading", { name: "Current estimates" }).waitFor();
+  await page.getByRole("heading", { name: "Where Maya is" }).waitFor();
   const pathways = page
     .getByRole("link", { name: "Pathways", exact: true })
     .filter({ visible: true })
@@ -274,7 +274,7 @@ async function journey(
   await page.waitForURL(/\/pathways$/);
   await page.locator("[data-here]").first().waitFor();
   await page.goBack();
-  await page.getByRole("heading", { name: "Current estimates" }).waitFor();
+  await page.getByRole("heading", { name: "Where Maya is" }).waitFor();
   const before = await page.locator("[data-child-page]").innerText();
   check(
     `${label} the page shows a measured level`,
@@ -293,7 +293,7 @@ async function journey(
   const rowText = (await row.locator("dd").innerText()).trim();
   check(
     `${label} the row says the level now and where it resets to`,
-    new RegExp(`^Now: .+ · resets to ${START}$`).test(rowText),
+    new RegExp(`^Now: .+\\nResets to ${START}$`).test(rowText),
     rowText,
   );
   await row.scrollIntoViewIfNeeded();
@@ -310,7 +310,7 @@ async function journey(
   const now = (await dialog.locator("[data-reset-now]").innerText()).trim();
   check(
     `${label} the confirmation says the level now`,
-    rowText.startsWith(`Now: ${now} `),
+    rowText.startsWith(`Now: ${now}\n`),
     { now, rowText },
   );
   check(
@@ -371,7 +371,7 @@ async function journey(
   // 3. Every view reads the refreshed store, without a reload.
   await row
     .locator("dd")
-    .filter({ hasText: /^Not measured yet · / })
+    .filter({ hasText: /^Not measured yet/ })
     .waitFor();
   await page.getByText("We’ll find Maya’s level").first().waitFor();
   await measured(page, `${label} after reset`);
@@ -393,7 +393,7 @@ async function journey(
   await sheet.waitFor();
   await sheet
     .locator("[data-reset-level] dd")
-    .filter({ hasText: /^Not measured yet · / })
+    .filter({ hasText: /^Not measured yet/ })
     .waitFor();
   await measured(page, `${label} settings sheet`);
   await shot(page, "sheet", width, theme);

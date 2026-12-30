@@ -1,7 +1,15 @@
 import { notFound } from "@tanstack/react-router";
+import { elsewhere } from "../../app/sign-in-gate";
 import { queryClient, sessionOptions } from "../../lib/query";
 import { ifNotFound } from "../../lib/report-error";
-import { rewardsCatalogOptions, rewardsStateOptions } from "../market/api";
+import {
+  putSession,
+  rewardsCatalogOptions,
+  rewardsStateOptions,
+  startSession,
+} from "../market/api";
+import { familyPracticeEntry } from "../../lib/family-practice-history";
+import { deferredIdentity } from "../school/join/deferred-identity";
 import { arcadeShelfOptions, shelvedGameOptions } from "./api";
 import { loadGameScreen } from "./game-screen";
 import { isStudioSlot } from "../avatar/model";
@@ -24,12 +32,24 @@ export const marketScreens = () => import("../market/MarketScreen");
  * the way back to practice instead (market/session.tsx).
  */
 async function rewardsOn(learnerId: string) {
-  const session = await queryClient.ensureQueryData(sessionOptions);
+  // A child handed the device straight into their games: they show with this
+  // screen, and it reads as them (school/join/deferred-identity.ts).
+  const handed = deferredIdentity();
+  const session = handed ?? (await queryClient.ensureQueryData(sessionOptions));
   if (!session) throw notFound();
   const state = await queryClient
     .fetchQuery(rewardsStateOptions(session, learnerId))
     .catch(ifNotFound(null));
   if (!state?.enabled) throw notFound();
+  // Play was their way in, as practice's badge is: the visit begins here.
+  // One the parent has moved on from begins nothing. A bank or a day that
+  // says no is no failure: the screen says how it stands.
+  if (handed && deferredIdentity() === handed && !state.session)
+    await startSession(handed, learnerId, "hub")
+      .then((reply) => putSession(queryClient, handed, learnerId, reply))
+      .catch((error: unknown) =>
+        console.warn("The visit didn’t open with the games", error),
+      );
   return session;
 }
 
@@ -40,10 +60,17 @@ async function rewardsOn(learnerId: string) {
  * learner's shelf is not found. */
 export async function arcadeRouteLoader({
   params,
+  location,
 }: {
   params: { learnerId: string; gameId?: string };
+  location: { state: unknown };
 }) {
   const session = await rewardsOn(params.learnerId);
+  // The entry a child was handed this device on, and the device is their
+  // parent's again: Forward to it is never the child's games played on the
+  // parent's sign-in. It stays with the parent, where they handed it over.
+  const handed = familyPracticeEntry(location.state);
+  if (handed && !session.token.startsWith("st_")) elsewhere(handed.returnTo);
   if (params.gameId === undefined) {
     await queryClient.ensureQueryData(
       arcadeShelfOptions(session, params.learnerId),

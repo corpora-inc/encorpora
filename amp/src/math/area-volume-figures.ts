@@ -127,8 +127,9 @@ export const areaVolumeFigureSchemas = [
     .object({
       kind: z.literal("extruded-polygon"),
       unit,
-      /** The front face; every corner is a right angle. */
-      face: z.array(point).min(4).max(12),
+      /** The front face, counterclockwise: right-angled (L, T, U), or a
+       * triangle or trapezoid with slanted sides. */
+      face: z.array(point).min(3).max(12),
       sides: z.array(length.nullable()),
       depth: length,
     })
@@ -137,16 +138,17 @@ export const areaVolumeFigureSchemas = [
       (f) =>
         f.sides.length === f.face.length &&
         signedArea2(f.face) > 0 &&
-        f.face.every((p, i) => {
-          const q = f.face[(i + 1) % f.face.length]!;
-          return (p[0] === q[0]) !== (p[1] === q[1]);
-        }) &&
+        (f.face.length <= 4 ||
+          f.face.every((p, i) => {
+            const q = f.face[(i + 1) % f.face.length]!;
+            return (p[0] === q[0]) !== (p[1] === q[1]);
+          })) &&
         f.sides.every(
           (s, i) =>
             s === null ||
             closeTo(s, distance(f.face[i]!, f.face[(i + 1) % f.face.length]!)),
         ),
-      "The face must be rectilinear and labels must match",
+      "The face must be rectilinear, a triangle or a quadrilateral, and labels must match",
     ),
   z
     .object({

@@ -18,7 +18,13 @@ import {
   type Choice,
   type Random,
 } from "./algebra-one-kit";
-import { axisRecord, chooseAxes, defineAxis, isLegacy } from "./variation/axes";
+import {
+  axisRecord,
+  chooseAxes,
+  defineAxis,
+  isLegacy,
+  wordingSince,
+} from "./variation/axes";
 
 /** Algebra 1: equations, inequalities and systems in two variables — models
  * with two unknowns and with constraints, half-plane regions, literal
@@ -33,6 +39,8 @@ const hs = { version: 1 as const, gradeBand: "9–12" as const };
 export const twoVariableTemplates: readonly TemplateMetadata[] = [
   {
     ...hs,
+    version: 2,
+    reprintsFrom: 1,
     id: "system-model-value",
     title: "Solve a two-variable model",
     skillId: "systems-modeling",
@@ -51,7 +59,7 @@ export const twoVariableTemplates: readonly TemplateMetadata[] = [
   },
   {
     ...hs,
-    version: 2,
+    version: 3,
     reprintsFrom: 1,
     id: "half-plane-inequality",
     title: "Which inequality is graphed?",
@@ -229,22 +237,35 @@ function systemModelValue(r: Random): Case {
   const what =
     kind === "test" ? "points" : kind === "coins" ? "cents" : "dollars";
   const ans = askFirst ? a : b;
+  // Version 1 printed a coefficient of 1: "6a + 1b".
+  const times = (k: number, rest: string) =>
+    k === 1 && wordingSince(2) ? rest : `${k}${rest}`;
+  const gap = pa - pb;
+  const swapped = `${times(pa, "a")} + ${pb === 1 && wordingSince(2) ? `${total} − a` : `${pb}(${total} − a)`} = ${value}`;
+  const spread =
+    pb === 1 && wordingSince(2)
+      ? "Combine"
+      : `Multiply ${pb} by each term in the brackets: ${pa}a + ${pb * total} − ${pb}a = ${value}. Combine`;
+  const last =
+    gap === 1 && wordingSince(2)
+      ? ""
+      : ` Divide by ${gap}: a = ${quotient(value - pb * total, gap)}.`;
   return {
     prompt: story,
     answer: rat(ans),
     explanation: [
       `There are two unknown counts, so use two variables, letters that stand for unknown numbers. Let $a$ be the number of ${names[0]} and $b$ the number of ${names[1]}.`,
       `The story gives two facts, so write two equations. Counting items gives $a + b = ${total}$.`,
-      `Each of the $a$ items is worth ${pa} and each of the $b$ items is worth ${pb}. The ${what} give $${pa}a + ${pb}b = ${value}$.`,
-      `From the first equation, b = ${total} − a. Substitute, meaning replace $b$ with ${total} − a in the second equation: ${pa}a + ${pb}(${total} − a) = ${value}.`,
-      `Multiply ${pb} by each term in the brackets: ${pa}a + ${pb * total} − ${pb}a = ${value}. Combine the $a$ terms: ${pa - pb}a + ${pb * total} = ${value}.`,
-      `Subtract ${pb * total} from both sides: ${pa - pb}a = ${value - pb * total}. Divide by ${pa - pb}: a = ${quotient(value - pb * total, pa - pb)}.`,
+      `Each of the $a$ items is worth ${pa} and each of the $b$ items is worth ${pb}. The ${what} give $${pa}a + ${times(pb, "b")} = ${value}$.`,
+      `From the first equation, b = ${total} − a. Substitute, meaning replace $b$ with ${total} − a in the second equation: ${swapped}.`,
+      `${spread} the $a$ terms: ${times(gap, "a")} + ${pb * total} = ${value}.`,
+      `Subtract ${pb * total} from both sides: ${times(gap, "a")} = ${value - pb * total}.${last}`,
       `Then b = ${total} − ${a} = ${b}. Check: ${pa} × ${a} + ${pb} × ${b} = ${value}, the total ${what}.`,
       kind === "test"
         ? `There are ${ans} questions worth ${askFirst ? pa : pb} points.`
         : `There are ${ans} ${names[askFirst ? 0 : 1]}.`,
     ],
-    hint: `Use one equation for the count and one for the ${what}: a + b = ${total} and ${pa}a + ${pb}b = ${value}. Replace $b$ with ${total} − a.`,
+    hint: `Use one equation for the count and one for the ${what}: a + b = ${total} and ${pa}a + ${times(pb, "b")} = ${value}. Replace $b$ with ${total} − a.`,
     tags: [kind, askFirst ? "first" : "second"],
   };
 }
@@ -1343,7 +1364,11 @@ function chooseOneGraph(r: Random): Case {
       c = -c;
     }
   }
-  if (c === 0 || !Number.isInteger(c / (a || 1)) || !Number.isInteger(c / (b || 1)))
+  if (
+    c === 0 ||
+    !Number.isInteger(c / (a || 1)) ||
+    !Number.isInteger(c / (b || 1))
+  )
     return chooseOneGraph(r);
   const op = pick(r, ["<", "<=", ">", ">="] as const);
   const origin = holdsOp(0, op, c);
@@ -1392,7 +1417,95 @@ function chooseOneGraph(r: Random): Case {
     tags: ["choose-graph", strict(op) ? "strict" : "inclusive"],
   };
 }
+/** Version 3: the choices name each line and its side, and the origin may lie
+ * in both half-planes, in one or in neither. */
+function describeSystem(r: Random): Case {
+  for (;;) {
+    const slopes = [nonzero(r, -3, 3), nonzero(r, -3, 3)] as const;
+    const starts = [nonzero(r, -5, 5), nonzero(r, -5, 5)] as const;
+    const ops = [
+      pick(r, ["<", "<=", ">", ">="] as const),
+      pick(r, ["<", "<=", ">", ">="] as const),
+    ] as const;
+    if (slopes[0] === slopes[1]) continue;
+    // With opposite slopes and one start, the wrong-slope choice would name
+    // the same line twice.
+    if (slopes[0] === -slopes[1] && starts[0] === starts[1]) continue;
+    const cross = (starts[1] - starts[0]) / (slopes[0] - slopes[1]);
+    const height = slopes[0] * cross + starts[0];
+    if (Math.abs(cross) >= 6 || Math.abs(height) >= 6) continue;
+    interface Part {
+      slope: number;
+      start: number;
+      dashed: boolean;
+      below: boolean;
+    }
+    const part = (i: 0 | 1): Part => ({
+      slope: slopes[i],
+      start: starts[i],
+      dashed: strict(ops[i]),
+      below: ops[i].startsWith("<"),
+    });
+    const line = (p: Part) =>
+      `${p.slope === 1 ? "x" : p.slope === -1 ? "-x" : `${p.slope}x`} ${p.start < 0 ? "-" : "+"} ${Math.abs(p.start)}`;
+    const side = (p: Part) =>
+      `${p.below ? "below" : "above"} the ${p.dashed ? "dashed" : "solid"} line $y = ${line(p)}$`;
+    const say = (one: Part, two: Part, joined: "and" | "or" = "and") =>
+      joined === "and"
+        ? `The points that are both ${side(one)} and ${side(two)}.`
+        : `All the points ${side(one)}, together with all the points ${side(two)}.`;
+    const [one, two] = [part(0), part(1)];
+    const which = r(0, 1);
+    const change = (edit: (p: Part) => Part) =>
+      which === 0 ? say(edit(one), two) : say(one, edit(two));
+    const changed = which === 0 ? one : two;
+    const name = which === 0 ? "first" : "second";
+    const wrong: Choice[] = shuffle(r, [
+      {
+        label: change((p) => ({ ...p, below: !p.below })),
+        feedback: `Check the side of the ${name} line. With $y$ alone on the left, that inequality says $y$ is ${changed.below ? "less" : "greater"} than $${line(changed)}$, so its points are ${changed.below ? "below" : "above"} the line.`,
+      },
+      {
+        label: change((p) => ({ ...p, slope: -p.slope })),
+        feedback: `Check the slope of the ${name} line. Moving the $x$ term to the other side changes its sign, so the line is $y = ${line(changed)}$.`,
+      },
+      {
+        label: change((p) => ({ ...p, dashed: !p.dashed })),
+        feedback: changed.dashed
+          ? `The ${name} inequality has no equals part, so points on its line are not solutions. That line is dashed.`
+          : `The ${name} inequality includes equals, so points on its line are solutions. That line is solid.`,
+      },
+      {
+        label: say(one, two, "or"),
+        feedback:
+          "This shades both half-planes. A solution of a system makes both inequalities true, so only the overlap belongs.",
+      },
+    ]).slice(0, 3);
+    const relation = (p: Part, i: 0 | 1) => `$y ${texOp[ops[i]]} ${line(p)}$`;
+    const original = (i: 0 | 1) => ineqTex(-slopes[i], 1, ops[i], starts[i]);
+    const holds = [0, 1].map((i) =>
+      holdsOp(0, ops[i as 0 | 1], starts[i as 0 | 1]),
+    );
+    return {
+      prompt: `Which description shows the solution set of the system ${original(0)} and ${original(1)}?`,
+      choices: [{ label: say(one, two), correct: true }, ...wrong],
+      scene: graph({ id: "g", x: [-6, 6], y: [-6, 6], grid: 1 }).scene({
+        title: "Unit grid from -6 to 6",
+      }),
+      explanation: [
+        `Get $y$ alone in each inequality, so its line and its side can be read off. They become ${relation(one, 0)} and ${relation(two, 1)}.`,
+        `A line is solid when its own points are solutions, which takes an "or equal to" sign. So the first line is ${one.dashed ? "dashed" : "solid"} and the second is ${two.dashed ? "dashed" : "solid"}.`,
+        `"Less than" is below a line and "greater than" is above it. So the first gives the points ${one.below ? "below" : "above"} $y = ${line(one)}$, and the second gives the points ${two.below ? "below" : "above"} $y = ${line(two)}$.`,
+        `Check with (0, 0): the first inequality is ${holds[0] ? "true" : "false"} there and the second is ${holds[1] ? "true" : "false"}. ${holds[0] && holds[1] ? "So (0, 0) is in the solution set." : "So (0, 0) is not in the solution set."}`,
+        "A solution makes both inequalities true, so shade only where the two sides overlap.",
+      ],
+      hint: `Get $y$ alone in ${original(0)}, then in ${original(1)}. Read each line and its side, and ask whether the points on the line itself count.`,
+      tags: ["choose-system"],
+    };
+  }
+}
 function chooseSystemGraph(r: Random): Case {
+  if (wordingSince(3)) return describeSystem(r);
   for (let attempt = 0; attempt < 40; attempt++) {
     const m = nonzero(r, -3, 3);
     const b = nonzero(r, -5, 5);
@@ -1402,13 +1515,17 @@ function chooseSystemGraph(r: Random): Case {
     const cross = (c2 - b) / (m + a2);
     const yCross = m * cross + b;
     if (cross <= -6 || cross >= 6 || yCross <= -6 || yCross >= 6) continue;
-    const op1: Op = b > 0 ? pick(r, ["<", "<="] as const) : pick(r, [">", ">="] as const);
-    const op2: Op = c2 > 0 ? pick(r, ["<", "<="] as const) : pick(r, [">", ">="] as const);
+    const op1: Op =
+      b > 0 ? pick(r, ["<", "<="] as const) : pick(r, [">", ">="] as const);
+    const op2: Op =
+      c2 > 0 ? pick(r, ["<", "<="] as const) : pick(r, [">", ">="] as const);
     if (!holdsOp(0, op1, b) || !holdsOp(0, op2, c2)) continue;
     const s1 = strict(op1) ? "Dashed" : "Solid";
     const s2 = strict(op2) ? "Dashed" : "Solid";
     const both =
-      s1 === "Solid" && s2 === "Solid" ? "Dashed line for both boundaries" : "Solid line for both boundaries";
+      s1 === "Solid" && s2 === "Solid"
+        ? "Dashed line for both boundaries"
+        : "Solid line for both boundaries";
     const key = `${s1} line for the first boundary and ${s2.toLowerCase()} line for the second; shade only the overlap; (0, 0) is included.`;
     const choices: Choice[] = [
       { label: key, correct: true },
@@ -1430,7 +1547,7 @@ function chooseSystemGraph(r: Random): Case {
     ];
     if (new Set(choices.map((item) => item.label)).size !== 4) continue;
     const first = ineqTex(m, -1, op1, -b); // y ? m x + b → -m x + y ? b, wait
-    // Want y (op) m x + b, which is -m x + y (op) b if op doesn't flip... 
+    // Want y (op) m x + b, which is -m x + y (op) b if op doesn't flip...
     // y ≤ m x + b means -m x + y ≤ b. twoTerm(-m, 1) and c = b. op stays.
     void first;
     return {
@@ -1486,7 +1603,9 @@ export function twoVariablePrintCase(id: string, seed: string) {
       const built = assemble(
         meta,
         seed,
-        view.view === "choose-system" ? chooseSystemGraph(r) : chooseOneGraph(r),
+        view.view === "choose-system"
+          ? chooseSystemGraph(r)
+          : chooseOneGraph(r),
         r,
         labels[id]!,
       );

@@ -26,4 +26,7 @@ export const family = {
       extent: "partial",
     },
   ],
+  archetypeLinks: {
+    "line-plot-build": ["univariate.displays"],
+  },
 } satisfies ContentFamily;

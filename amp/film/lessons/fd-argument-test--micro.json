@@ -1,0 +1,444 @@
+{
+  "id": "fd-argument-test--micro",
+  "title": "Try to break the claim",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [-0.2, -0.8, 8.2, 8.5],
+        "points": {
+          "h1": [1.2, 3.4], "h2": [3.0, 3.4], "h3": [3.0, 4.1], "h4": [1.2, 4.1],
+          "c1": [1.65, 4.1], "c2": [2.55, 4.1], "c3": [2.55, 5.0], "c4": [1.65, 5.0],
+          "LP": [2.1, 3.4],
+          "w1": [3.0, 3.75], "w2": [5.2, 3.75], "w3": [5.2, 5.1],
+          "b1": [4.85, 5.1], "b2": [5.55, 5.1], "b3": [5.55, 5.55], "b4": [4.85, 5.55],
+          "L": [5.2, 6.35], "LQ": [5.2, 7.8],
+          "r0a": [6.25, 6.35], "r0b": [6.65, 6.35],
+          "r1a": [5.942, 7.092], "r1b": [6.225, 7.375],
+          "r2a": [5.2, 7.4], "r2b": [5.2, 7.8],
+          "r3a": [4.458, 7.092], "r3b": [4.175, 7.375],
+          "r4a": [4.15, 6.35], "r4b": [3.75, 6.35],
+          "s1": [6.5, 3.35], "s2": [7.3, 3.35], "s3": [7.3, 4.55], "s4": [6.5, 4.55],
+          "LS": {"mid": ["s1", "s2"]},
+          "lv1": [6.9, 3.95], "lv2": [7.08, 4.4],
+          "v1": [6.9, 4.55], "v2": [6.9, 5.32], "v3": [5.55, 5.32],
+          "QM": [7.3, 6.9], "SL": [1.8, 5.55],
+          "f1a": [0.08, -0.5], "f1b": [1.92, -0.5], "f1c": [1.92, 1.9], "f1d": [0.08, 1.9], "t1": [1.0, 1.45],
+          "m1a": [0.2, -0.05], "m1b": [0.9, -0.05], "m1c": [0.55, 0.08], "k1": [1.45, 0.35],
+          "f2a": [2.08, -0.5], "f2b": [3.92, -0.5], "f2c": [3.92, 1.9], "f2d": [2.08, 1.9], "t2": [3.0, 1.45],
+          "m2a": [2.2, -0.05], "m2b": [2.9, -0.05], "m2c": [2.55, 0.08], "k2": [3.45, 0.35],
+          "f3a": [4.08, -0.5], "f3b": [5.92, -0.5], "f3c": [5.92, 1.9], "f3d": [4.08, 1.9], "t3": [5.0, 1.45],
+          "m3a": [4.2, -0.05], "m3b": [4.9, -0.05], "m3s": [4.55, -0.05], "m3c": [4.55, 0.55], "k3": [5.45, 0.35],
+          "f4a": [6.08, -0.5], "f4b": [7.92, -0.5], "f4c": [7.92, 1.9], "f4d": [6.08, 1.9], "t4": [7.0, 1.45],
+          "m4a": [6.2, -0.05], "m4b": [6.9, -0.05], "m4s": [6.55, -0.05], "m4c": [6.55, 0.55], "k4": [7.45, 0.35],
+          "q1": [3.98, -0.6], "q2": [6.02, -0.6], "q3": [6.02, 2.0], "q4": [3.98, 2.0],
+          "xa1": [6.2, -0.35], "xa2": [7.8, 1.1], "xb1": [6.2, 1.1], "xb2": [7.8, -0.35]
+        },
+        "parts": [
+          {"id": "qm", "label": "?", "at": "QM", "dir": "c", "size": "xl", "ink": "warm"},
+          {"id": "silent", "label": "\\text{up: the rule is silent}", "at": "SL", "dir": "c", "size": "m", "ink": "muted"},
+          {"id": "housing", "poly": ["h1", "h2", "h3", "h4"], "fill": "walnut", "ink": "ink", "w": 2, "solid": true, "start": true},
+          {"id": "cap", "poly": ["c1", "c2", "c3", "c4"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true, "start": true},
+          {"id": "wireA", "seg": ["w1", "w2"], "ink": "muted", "w": 3, "start": true},
+          {"id": "wireB", "seg": ["w2", "w3"], "ink": "muted", "w": 3, "start": true},
+          {"id": "base", "poly": ["b1", "b2", "b3", "b4"], "fill": "wood", "ink": "ink", "w": 2, "start": true},
+          {"id": "bulb", "circle": "L", "r": 0.8, "fill": "paper", "ink": "muted", "w": 3, "start": true},
+          {"id": "lit", "circle": "L", "r": 0.8, "fill": "gold-fill", "ink": "gold", "w": 3, "group": "glow"},
+          {"id": "ray0", "seg": ["r0a", "r0b"], "ink": "gold", "w": 5, "group": "glow"},
+          {"id": "ray1", "seg": ["r1a", "r1b"], "ink": "gold", "w": 5, "group": "glow"},
+          {"id": "ray2", "seg": ["r2a", "r2b"], "ink": "gold", "w": 5, "group": "glow"},
+          {"id": "ray3", "seg": ["r3a", "r3b"], "ink": "gold", "w": 5, "group": "glow"},
+          {"id": "ray4", "seg": ["r4a", "r4b"], "ink": "gold", "w": 5, "group": "glow"},
+          {"id": "wireC", "seg": ["v1", "v2"], "ink": "muted", "w": 3, "group": "sw2"},
+          {"id": "wireD", "seg": ["v2", "v3"], "ink": "muted", "w": 3, "group": "sw2"},
+          {"id": "plate", "poly": ["s1", "s2", "s3", "s4"], "fill": "paper", "ink": "ink", "w": 2, "group": "sw2"},
+          {"id": "lever", "seg": ["lv1", "lv2"], "ink": "warm", "w": 7, "group": "sw2"},
+          {"id": "lS", "label": "\\text{switch 2}", "at": "LS", "dir": "s", "size": "m", "group": "sw2"},
+          {"id": "lP", "label": "P:\\ \\text{button down}", "at": "LP", "dir": "s", "size": "m", "start": true},
+          {"id": "lQ", "label": "Q:\\ \\text{lamp on}", "at": "LQ", "dir": "n", "size": "m", "start": true},
+          {"id": "fr1", "poly": ["f1a", "f1b", "f1c", "f1d"], "fill": "paper", "ink": "muted", "w": 1.5, "start": true},
+          {"id": "fr2", "poly": ["f2a", "f2b", "f2c", "f2d"], "fill": "paper", "ink": "muted", "w": 1.5, "start": true},
+          {"id": "fr3", "poly": ["f3a", "f3b", "f3c", "f3d"], "fill": "paper", "ink": "muted", "w": 1.5, "start": true},
+          {"id": "fr4", "poly": ["f4a", "f4b", "f4c", "f4d"], "fill": "paper", "ink": "muted", "w": 1.5, "start": true},
+          {"id": "tl1", "label": "[1]\\, \\mathrm{TT}", "at": "t1", "dir": "c", "size": "m", "start": true},
+          {"id": "tl2", "label": "[6]\\, \\mathrm{TF}", "at": "t2", "dir": "c", "size": "m", "start": true},
+          {"id": "tl3", "label": "[2]\\, \\mathrm{FT}", "at": "t3", "dir": "c", "size": "m", "start": true},
+          {"id": "tl4", "label": "[4]\\, \\mathrm{FF}", "at": "t4", "dir": "c", "size": "m", "start": true},
+          {"id": "p1base", "seg": ["m1a", "m1b"], "ink": "wood", "w": 8, "group": "pic1"},
+          {"id": "p1cap", "dot": "m1c", "ink": "warm", "r": 11, "group": "pic1"},
+          {"id": "p1lamp", "circle": "k1", "r": 0.33, "fill": "gold-fill", "ink": "gold", "w": 3, "group": "pic1"},
+          {"id": "p2base", "seg": ["m2a", "m2b"], "ink": "wood", "w": 8, "group": "pic2"},
+          {"id": "p2cap", "dot": "m2c", "ink": "warm", "r": 11, "group": "pic2"},
+          {"id": "p2lamp", "circle": "k2", "r": 0.33, "fill": "paper", "ink": "muted", "w": 3, "group": "pic2"},
+          {"id": "p3base", "seg": ["m3a", "m3b"], "ink": "wood", "w": 8, "group": "pic3"},
+          {"id": "p3stem", "seg": ["m3s", "m3c"], "ink": "warm", "w": 3, "group": "pic3"},
+          {"id": "p3cap", "dot": "m3c", "ink": "warm", "r": 11, "group": "pic3"},
+          {"id": "p3lamp", "circle": "k3", "r": 0.33, "fill": "gold-fill", "ink": "gold", "w": 3, "group": "pic3"},
+          {"id": "p4base", "seg": ["m4a", "m4b"], "ink": "wood", "w": 8, "group": "pic4"},
+          {"id": "p4stem", "seg": ["m4s", "m4c"], "ink": "warm", "w": 3, "group": "pic4"},
+          {"id": "p4cap", "dot": "m4c", "ink": "warm", "r": 11, "group": "pic4"},
+          {"id": "p4lamp", "circle": "k4", "r": 0.33, "fill": "paper", "ink": "muted", "w": 3, "group": "pic4"},
+          {"id": "ring", "poly": ["q1", "q2", "q3", "q4"], "fill": "none", "ink": "accent", "w": 5},
+          {"id": "x4a", "seg": ["xa1", "xa2"], "ink": "warm", "w": 5, "group": "x4"},
+          {"id": "x4b", "seg": ["xb1", "xb2"], "ink": "warm", "w": 5, "group": "x4"}
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a button and a lamp. *P*: the button is down. *Q*: the lamp is on. The rule, if *P* then *Q*, says: if the button is down, the lamp is on.",
+          "do": [
+            {"do": "header", "text": "Given $P \\to Q$ and $Q$. Must $P$ be true?"},
+            {"do": "text", "text": "$P \\to Q$: if button down, then lamp on.", "at": "rule"},
+            {"do": "highlight", "target": ["cap", "lP"], "at": "P", "until": "Q"},
+            {"do": "highlight", "target": ["bulb", "lQ"], "at": "Q", "until": "rule"},
+            {"do": "move", "points": {"c3": [2.55, 4.3], "c4": [1.65, 4.3]}, "at": "down", "nth": 2, "dur": 0.6},
+            {"do": "show", "target": "glow", "at": "on", "nth": 2}
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each row of the problem is a picture with its own number. T is true, F false, *P* first: down and lit, down and dark, up and lit, up and dark.",
+          "do": [
+            {"do": "highlight", "target": ["tl1", "tl2", "tl3", "tl4"], "at": "number", "until": "down"},
+            {"do": "show", "target": "pic1", "at": "down"},
+            {"do": "show", "target": "pic2", "at": "down", "nth": 2},
+            {"do": "show", "target": "pic3", "at": "up"},
+            {"do": "show", "target": "pic4", "at": "up", "nth": 2}
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "A premise is something we take as given. To falsify is to make false. So we try to break the claim, *P*: keep the premises true and make *P* false.",
+          "do": [
+            {"do": "clear"},
+            {"do": "term", "word": "Premise", "meaning": "something we take as given", "at": "premise"},
+            {"do": "term", "word": "Falsify", "meaning": "make false", "at": "falsify"},
+            {"do": "highlight", "target": "lP", "at": "claim", "until": "keep"},
+            {"do": "highlight", "target": "lQ", "at": "premises", "until": "make", "untilNth": 2}
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "We are given two things: if *P* then *Q*, and *Q*. Which rows keep both of those true, but make *P* false?",
+          "do": [
+            {"do": "clear"},
+            {"do": "problem", "text": "Given $P \\to Q$ and $Q$, which rows satisfy both premises but falsify $P$? Enter the row digits, or 0 for none.", "at": "given"},
+            {"do": "highlight", "target": "lQ", "at": "Q", "nth": 2, "until": "Which"},
+            {"do": "highlight", "target": "lP", "at": "P", "nth": 2}
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The lamp is lit, as given. Someone claims: so the button is down! Try to break that claim. Lift the button.",
+          "do": [
+            {"do": "clear"},
+            {"do": "text", "text": "$P \\to Q$: if button down, then lamp on.", "at": "lit"},
+            {"do": "highlight", "target": "glow", "at": "lit", "until": "Someone"},
+            {"do": "highlight", "target": ["cap", "lP"], "at": "button", "until": "Lift"},
+            {"do": "move", "points": {"c3": [2.55, 5.0], "c4": [1.65, 5.0]}, "at": "Lift", "dur": 0.8}
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Can the lamp stay on with the button up? The rule speaks only about a button that is down. About an up button, it says nothing.",
+          "do": [
+            {"do": "highlight", "target": "glow", "at": "lamp", "until": "rule"},
+            {"do": "show", "target": "qm", "at": "Can"},
+            {"do": "highlight", "target": "cap", "at": "up", "until": "rule"},
+            {"do": "show", "target": "silent", "at": "nothing"}
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So nothing forbids another way to light it. Look: a second switch on the wall, holding the lamp on.",
+          "do": [
+            {"do": "highlight", "target": "silent", "at": "nothing", "until": "Look"},
+            {"do": "hide", "target": "qm", "at": "second"},
+            {"do": "draw", "target": "sw2", "at": "second", "dur": 1.2},
+            {"do": "highlight", "target": ["lever", "glow"], "at": "holding"}
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now we have button up, lamp lit. The rule is not broken. The lamp is on, as given. And the claim is false. That is row two.",
+          "do": [
+            {"do": "highlight", "target": "cap", "at": "button", "until": "lamp"},
+            {"do": "highlight", "target": "glow", "at": "lamp", "until": "rule"},
+            {"do": "hide", "target": "silent"},
+            {"do": "highlight", "target": ["wireA", "wireB"], "at": "broken", "until": "lamp", "untilNth": 2},
+            {"do": "highlight", "target": "glow", "at": "given", "until": "claim"},
+            {"do": "highlight", "target": "cap", "at": "false", "until": "That"},
+            {"do": "text", "text": "Row [2], up and lit: premises true, claim false.", "at": "false"},
+            {"do": "show", "target": "ring", "at": "row"},
+            {"do": "highlight", "target": ["fr3", "pic3"], "at": "row"}
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Row four, the other button-up picture, has a dark lamp. That breaks the premise *Q*, so it cannot count.",
+          "do": [
+            {"do": "highlight", "target": ["fr4", "pic4"], "at": "Row", "until": "dark"},
+            {"do": "highlight", "target": "p4lamp", "at": "dark", "until": "breaks"},
+            {"do": "show", "target": "x4", "at": "breaks"},
+            {"do": "highlight", "target": "lQ", "at": "Q"}
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So no: a lit lamp does not force the button down. Only row two breaks the claim. Enter two.",
+          "do": [
+            {"do": "highlight", "target": ["fr3", "pic3"], "at": "row"},
+            {"do": "answer", "tex": "2", "at": "Enter"}
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.2, -0.8, 8.2, 8.5],
+        "points": {
+          "h1": [1.2, 3.4], "h2": [3.0, 3.4], "h3": [3.0, 4.1], "h4": [1.2, 4.1],
+          "c1": [1.65, 4.1], "c2": [2.55, 4.1], "c3": [2.55, 5.0], "c4": [1.65, 5.0],
+          "LP": [2.1, 3.4],
+          "w1": [3.0, 3.75], "w2": [5.2, 3.75], "w3": [5.2, 5.1],
+          "b1": [4.85, 5.1], "b2": [5.55, 5.1], "b3": [5.55, 5.55], "b4": [4.85, 5.55],
+          "L": [5.2, 6.35], "LQ": [5.2, 7.8],
+          "r0a": [6.25, 6.35], "r0b": [6.65, 6.35],
+          "r1a": [5.942, 7.092], "r1b": [6.225, 7.375],
+          "r2a": [5.2, 7.4], "r2b": [5.2, 7.8],
+          "r3a": [4.458, 7.092], "r3b": [4.175, 7.375],
+          "r4a": [4.15, 6.35], "r4b": [3.75, 6.35],
+          "f1a": [0.08, -0.5], "f1b": [1.92, -0.5], "f1c": [1.92, 1.9], "f1d": [0.08, 1.9], "t1": [1.0, 1.45],
+          "m1a": [0.2, -0.05], "m1b": [0.9, -0.05], "m1c": [0.55, 0.08], "k1": [1.45, 0.35],
+          "f2a": [2.08, -0.5], "f2b": [3.92, -0.5], "f2c": [3.92, 1.9], "f2d": [2.08, 1.9], "t2": [3.0, 1.45],
+          "m2a": [2.2, -0.05], "m2b": [2.9, -0.05], "m2c": [2.55, 0.08], "k2": [3.45, 0.35],
+          "f3a": [4.08, -0.5], "f3b": [5.92, -0.5], "f3c": [5.92, 1.9], "f3d": [4.08, 1.9], "t3": [5.0, 1.45],
+          "m3a": [4.2, -0.05], "m3b": [4.9, -0.05], "m3s": [4.55, -0.05], "m3c": [4.55, 0.55], "k3": [5.45, 0.35],
+          "f4a": [6.08, -0.5], "f4b": [7.92, -0.5], "f4c": [7.92, 1.9], "f4d": [6.08, 1.9], "t4": [7.0, 1.45],
+          "m4a": [6.2, -0.05], "m4b": [6.9, -0.05], "m4s": [6.55, -0.05], "m4c": [6.55, 0.55], "k4": [7.45, 0.35],
+          "ya1": [0.2, -0.35], "ya2": [1.8, 1.1], "yb1": [0.2, 1.1], "yb2": [1.8, -0.35],
+          "za1": [2.2, -0.35], "za2": [3.8, 1.1], "zb1": [2.2, 1.1], "zb2": [3.8, -0.35]
+        },
+        "parts": [
+          {"id": "housing", "poly": ["h1", "h2", "h3", "h4"], "fill": "walnut", "ink": "ink", "w": 2, "solid": true, "start": true},
+          {"id": "cap", "poly": ["c1", "c2", "c3", "c4"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true, "start": true},
+          {"id": "wireA", "seg": ["w1", "w2"], "ink": "muted", "w": 3, "start": true},
+          {"id": "wireB", "seg": ["w2", "w3"], "ink": "muted", "w": 3, "start": true},
+          {"id": "base", "poly": ["b1", "b2", "b3", "b4"], "fill": "wood", "ink": "ink", "w": 2, "start": true},
+          {"id": "bulb", "circle": "L", "r": 0.8, "fill": "paper", "ink": "muted", "w": 3, "start": true},
+          {"id": "lit", "circle": "L", "r": 0.8, "fill": "gold-fill", "ink": "gold", "w": 3, "group": "glow"},
+          {"id": "ray0", "seg": ["r0a", "r0b"], "ink": "gold", "w": 5, "group": "glow"},
+          {"id": "ray1", "seg": ["r1a", "r1b"], "ink": "gold", "w": 5, "group": "glow"},
+          {"id": "ray2", "seg": ["r2a", "r2b"], "ink": "gold", "w": 5, "group": "glow"},
+          {"id": "ray3", "seg": ["r3a", "r3b"], "ink": "gold", "w": 5, "group": "glow"},
+          {"id": "ray4", "seg": ["r4a", "r4b"], "ink": "gold", "w": 5, "group": "glow"},
+          {"id": "lP", "label": "P:\\ \\text{button down}", "at": "LP", "dir": "s", "size": "m", "start": true},
+          {"id": "lQ", "label": "Q:\\ \\text{lamp on}", "at": "LQ", "dir": "n", "size": "m", "start": true},
+          {"id": "fr1", "poly": ["f1a", "f1b", "f1c", "f1d"], "fill": "paper", "ink": "muted", "w": 1.5, "start": true},
+          {"id": "fr2", "poly": ["f2a", "f2b", "f2c", "f2d"], "fill": "paper", "ink": "muted", "w": 1.5, "start": true},
+          {"id": "fr3", "poly": ["f3a", "f3b", "f3c", "f3d"], "fill": "paper", "ink": "muted", "w": 1.5, "start": true},
+          {"id": "fr4", "poly": ["f4a", "f4b", "f4c", "f4d"], "fill": "paper", "ink": "muted", "w": 1.5, "start": true},
+          {"id": "tl1", "label": "[6]\\, \\mathrm{TT}", "at": "t1", "dir": "c", "size": "m", "start": true},
+          {"id": "tl2", "label": "[1]\\, \\mathrm{TF}", "at": "t2", "dir": "c", "size": "m", "start": true},
+          {"id": "tl3", "label": "[9]\\, \\mathrm{FT}", "at": "t3", "dir": "c", "size": "m", "start": true},
+          {"id": "tl4", "label": "[7]\\, \\mathrm{FF}", "at": "t4", "dir": "c", "size": "m", "start": true},
+          {"id": "p1base", "seg": ["m1a", "m1b"], "ink": "wood", "w": 8, "start": true, "group": "pic1"},
+          {"id": "p1cap", "dot": "m1c", "ink": "warm", "r": 11, "start": true, "group": "pic1"},
+          {"id": "p1lamp", "circle": "k1", "r": 0.33, "fill": "gold-fill", "ink": "gold", "w": 3, "start": true, "group": "pic1"},
+          {"id": "p2base", "seg": ["m2a", "m2b"], "ink": "wood", "w": 8, "start": true, "group": "pic2"},
+          {"id": "p2cap", "dot": "m2c", "ink": "warm", "r": 11, "start": true, "group": "pic2"},
+          {"id": "p2lamp", "circle": "k2", "r": 0.33, "fill": "paper", "ink": "muted", "w": 3, "start": true, "group": "pic2"},
+          {"id": "p3base", "seg": ["m3a", "m3b"], "ink": "wood", "w": 8, "start": true, "group": "pic3"},
+          {"id": "p3stem", "seg": ["m3s", "m3c"], "ink": "warm", "w": 3, "start": true, "group": "pic3"},
+          {"id": "p3cap", "dot": "m3c", "ink": "warm", "r": 11, "start": true, "group": "pic3"},
+          {"id": "p3lamp", "circle": "k3", "r": 0.33, "fill": "gold-fill", "ink": "gold", "w": 3, "start": true, "group": "pic3"},
+          {"id": "p4base", "seg": ["m4a", "m4b"], "ink": "wood", "w": 8, "start": true, "group": "pic4"},
+          {"id": "p4stem", "seg": ["m4s", "m4c"], "ink": "warm", "w": 3, "start": true, "group": "pic4"},
+          {"id": "p4cap", "dot": "m4c", "ink": "warm", "r": 11, "start": true, "group": "pic4"},
+          {"id": "p4lamp", "circle": "k4", "r": 0.33, "fill": "paper", "ink": "muted", "w": 3, "start": true, "group": "pic4"},
+          {"id": "x1a", "seg": ["ya1", "ya2"], "ink": "warm", "w": 5, "group": "x1"},
+          {"id": "x1b", "seg": ["yb1", "yb2"], "ink": "warm", "w": 5, "group": "x1"},
+          {"id": "x2a", "seg": ["za1", "za2"], "ink": "warm", "w": 5, "group": "x2"},
+          {"id": "x2b", "seg": ["zb1", "zb2"], "ink": "warm", "w": 5, "group": "x2"}
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Same rule, new numbers. Given not *Q*: the lamp is dark. The claim, not *P*: the button is up.",
+          "do": [
+            {"do": "clear"},
+            {"do": "problem", "text": "Given $P \\to Q$ and $\\neg Q$, which rows satisfy both premises but falsify $\\neg P$?"},
+            {"do": "text", "text": "$\\neg$ means not. $\\neg Q$: the lamp is dark.", "at": "not"},
+            {"do": "highlight", "target": "bulb", "at": "dark", "until": "claim"},
+            {"do": "highlight", "target": "cap", "at": "up"}
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try to break it: press the button. The rule says the lamp must light. But we were given a dark lamp, so the button cannot be down.",
+          "do": [
+            {"do": "move", "points": {"c3": [2.55, 4.3], "c4": [1.65, 4.3]}, "at": "press", "dur": 0.6},
+            {"do": "show", "target": "glow", "at": "light"},
+            {"do": "text", "text": "Button down forces a lit lamp. But the lamp is dark.", "at": "But"},
+            {"do": "hide", "target": "glow", "at": "cannot"},
+            {"do": "move", "points": {"c3": [2.55, 5.0], "c4": [1.65, 5.0]}, "at": "cannot", "dur": 0.6}
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Down and lit, row six, breaks not *Q*. Down and dark, row one, breaks the rule. No row can do it. Enter zero: the claim must be true.",
+          "do": [
+            {"do": "highlight", "target": ["fr1", "pic1"], "at": "Down", "until": "breaks"},
+            {"do": "show", "target": "x1", "at": "breaks"},
+            {"do": "highlight", "target": ["fr2", "pic2"], "at": "Down", "nth": 2, "until": "breaks", "untilNth": 2},
+            {"do": "show", "target": "x2", "at": "breaks", "nth": 2},
+            {"do": "answer", "tex": "0", "at": "Enter"}
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.2, -0.8, 8.2, 8.5],
+        "points": {
+          "h1": [1.2, 3.4], "h2": [3.0, 3.4], "h3": [3.0, 4.1], "h4": [1.2, 4.1],
+          "c1": [1.65, 4.1], "c2": [2.55, 4.1], "c3": [2.55, 4.3], "c4": [1.65, 4.3],
+          "LP": [2.1, 3.4],
+          "w1": [3.0, 3.75], "w2": [5.2, 3.75], "w3": [5.2, 5.1],
+          "b1": [4.85, 5.1], "b2": [5.55, 5.1], "b3": [5.55, 5.55], "b4": [4.85, 5.55],
+          "L": [5.2, 6.35], "LQ": [5.2, 7.8],
+          "f1": [4.9, 6.05], "f2": [5.5, 6.65], "f3": [4.9, 6.65], "f4": [5.5, 6.05],
+          "LB": [6.15, 6.35],
+          "r0a": [6.25, 6.35], "r0b": [6.65, 6.35],
+          "r1a": [5.942, 7.092], "r1b": [6.225, 7.375],
+          "r2a": [5.2, 7.4], "r2b": [5.2, 7.8],
+          "r3a": [4.458, 7.092], "r3b": [4.175, 7.375],
+          "r4a": [4.15, 6.35], "r4b": [3.75, 6.35],
+          "f1a": [0.08, -0.5], "f1b": [1.92, -0.5], "f1c": [1.92, 1.9], "f1d": [0.08, 1.9], "t1": [1.0, 1.45],
+          "m1a": [0.2, -0.05], "m1b": [0.9, -0.05], "m1c": [0.55, 0.08], "k1": [1.45, 0.35],
+          "f2a": [2.08, -0.5], "f2b": [3.92, -0.5], "f2c": [3.92, 1.9], "f2d": [2.08, 1.9], "t2": [3.0, 1.45],
+          "m2a": [2.2, -0.05], "m2b": [2.9, -0.05], "m2c": [2.55, 0.08], "k2": [3.45, 0.35],
+          "f3a": [4.08, -0.5], "f3b": [5.92, -0.5], "f3c": [5.92, 1.9], "f3d": [4.08, 1.9], "t3": [5.0, 1.45],
+          "m3a": [4.2, -0.05], "m3b": [4.9, -0.05], "m3s": [4.55, -0.05], "m3c": [4.55, 0.55], "k3": [5.45, 0.35],
+          "f4a": [6.08, -0.5], "f4b": [7.92, -0.5], "f4c": [7.92, 1.9], "f4d": [6.08, 1.9], "t4": [7.0, 1.45],
+          "m4a": [6.2, -0.05], "m4b": [6.9, -0.05], "m4s": [6.55, -0.05], "m4c": [6.55, 0.55], "k4": [7.45, 0.35],
+          "q1": [1.98, -0.6], "q2": [4.02, -0.6], "q3": [4.02, 2.0], "q4": [1.98, 2.0],
+          "xa1": [6.2, -0.35], "xa2": [7.8, 1.1], "xb1": [6.2, 1.1], "xb2": [7.8, -0.35]
+        },
+        "parts": [
+          {"id": "housing", "poly": ["h1", "h2", "h3", "h4"], "fill": "walnut", "ink": "ink", "w": 2, "solid": true, "start": true},
+          {"id": "cap", "poly": ["c1", "c2", "c3", "c4"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true, "start": true},
+          {"id": "wireA", "seg": ["w1", "w2"], "ink": "muted", "w": 3, "start": true},
+          {"id": "wireB", "seg": ["w2", "w3"], "ink": "muted", "w": 3, "start": true},
+          {"id": "base", "poly": ["b1", "b2", "b3", "b4"], "fill": "wood", "ink": "ink", "w": 2, "start": true},
+          {"id": "bulb", "circle": "L", "r": 0.8, "fill": "paper", "ink": "muted", "w": 3, "start": true},
+          {"id": "lit", "circle": "L", "r": 0.8, "fill": "gold-fill", "ink": "gold", "w": 3, "start": true, "group": "glow"},
+          {"id": "ray0", "seg": ["r0a", "r0b"], "ink": "gold", "w": 5, "start": true, "group": "glow"},
+          {"id": "ray1", "seg": ["r1a", "r1b"], "ink": "gold", "w": 5, "start": true, "group": "glow"},
+          {"id": "ray2", "seg": ["r2a", "r2b"], "ink": "gold", "w": 5, "start": true, "group": "glow"},
+          {"id": "ray3", "seg": ["r3a", "r3b"], "ink": "gold", "w": 5, "start": true, "group": "glow"},
+          {"id": "ray4", "seg": ["r4a", "r4b"], "ink": "gold", "w": 5, "start": true, "group": "glow"},
+          {"id": "fil1", "seg": ["f1", "f2"], "ink": "muted", "w": 3, "group": "burnt"},
+          {"id": "fil2", "seg": ["f3", "f4"], "ink": "muted", "w": 3, "group": "burnt"},
+          {"id": "lB", "label": "\\text{burned out}", "at": "LB", "dir": "e", "size": "m", "ink": "muted", "group": "burnt"},
+          {"id": "lP", "label": "P:\\ \\text{button down}", "at": "LP", "dir": "s", "size": "m", "start": true},
+          {"id": "lQ", "label": "Q:\\ \\text{lamp on}", "at": "LQ", "dir": "n", "size": "m", "start": true},
+          {"id": "fr1", "poly": ["f1a", "f1b", "f1c", "f1d"], "fill": "paper", "ink": "muted", "w": 1.5, "start": true},
+          {"id": "fr2", "poly": ["f2a", "f2b", "f2c", "f2d"], "fill": "paper", "ink": "muted", "w": 1.5, "start": true},
+          {"id": "fr3", "poly": ["f3a", "f3b", "f3c", "f3d"], "fill": "paper", "ink": "muted", "w": 1.5, "start": true},
+          {"id": "fr4", "poly": ["f4a", "f4b", "f4c", "f4d"], "fill": "paper", "ink": "muted", "w": 1.5, "start": true},
+          {"id": "tl1", "label": "[7]\\, \\mathrm{TT}", "at": "t1", "dir": "c", "size": "m", "start": true},
+          {"id": "tl2", "label": "[5]\\, \\mathrm{TF}", "at": "t2", "dir": "c", "size": "m", "start": true},
+          {"id": "tl3", "label": "[4]\\, \\mathrm{FT}", "at": "t3", "dir": "c", "size": "m", "start": true},
+          {"id": "tl4", "label": "[9]\\, \\mathrm{FF}", "at": "t4", "dir": "c", "size": "m", "start": true},
+          {"id": "p1base", "seg": ["m1a", "m1b"], "ink": "wood", "w": 8, "start": true, "group": "pic1"},
+          {"id": "p1cap", "dot": "m1c", "ink": "warm", "r": 11, "start": true, "group": "pic1"},
+          {"id": "p1lamp", "circle": "k1", "r": 0.33, "fill": "gold-fill", "ink": "gold", "w": 3, "start": true, "group": "pic1"},
+          {"id": "p2base", "seg": ["m2a", "m2b"], "ink": "wood", "w": 8, "start": true, "group": "pic2"},
+          {"id": "p2cap", "dot": "m2c", "ink": "warm", "r": 11, "start": true, "group": "pic2"},
+          {"id": "p2lamp", "circle": "k2", "r": 0.33, "fill": "paper", "ink": "muted", "w": 3, "start": true, "group": "pic2"},
+          {"id": "p3base", "seg": ["m3a", "m3b"], "ink": "wood", "w": 8, "start": true, "group": "pic3"},
+          {"id": "p3stem", "seg": ["m3s", "m3c"], "ink": "warm", "w": 3, "start": true, "group": "pic3"},
+          {"id": "p3cap", "dot": "m3c", "ink": "warm", "r": 11, "start": true, "group": "pic3"},
+          {"id": "p3lamp", "circle": "k3", "r": 0.33, "fill": "gold-fill", "ink": "gold", "w": 3, "start": true, "group": "pic3"},
+          {"id": "p4base", "seg": ["m4a", "m4b"], "ink": "wood", "w": 8, "start": true, "group": "pic4"},
+          {"id": "p4stem", "seg": ["m4s", "m4c"], "ink": "warm", "w": 3, "start": true, "group": "pic4"},
+          {"id": "p4cap", "dot": "m4c", "ink": "warm", "r": 11, "start": true, "group": "pic4"},
+          {"id": "p4lamp", "circle": "k4", "r": 0.33, "fill": "paper", "ink": "muted", "w": 3, "start": true, "group": "pic4"},
+          {"id": "ring", "poly": ["q1", "q2", "q3", "q4"], "fill": "none", "ink": "accent", "w": 5},
+          {"id": "x4a", "seg": ["xa1", "xa2"], "ink": "warm", "w": 5, "group": "x4"},
+          {"id": "x4b", "seg": ["xb1", "xb2"], "ink": "warm", "w": 5, "group": "x4"}
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now turn the rule around: if *Q* then *P*. If the lamp is on, the button is down. Given *P*: the button is down. The claim, *Q*: the lamp is on.",
+          "do": [
+            {"do": "clear"},
+            {"do": "problem", "text": "Given $Q \\to P$ and $P$, which rows satisfy both premises but falsify $Q$?"},
+            {"do": "text", "text": "$Q \\to P$: if lamp on, then button down.", "at": "If"},
+            {"do": "highlight", "target": "cap", "at": "Given", "until": "claim"},
+            {"do": "highlight", "target": "glow", "at": "claim"}
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try to break it: a dark lamp, with the button still down. Maybe the bulb burned out. The rule speaks only about a lit lamp, so it still holds. That is row five.",
+          "do": [
+            {"do": "hide", "target": "glow", "at": "dark"},
+            {"do": "show", "target": "burnt", "at": "burned"},
+            {"do": "highlight", "target": "cap", "at": "button", "until": "Maybe"},
+            {"do": "show", "target": "ring", "at": "row"},
+            {"do": "highlight", "target": ["fr2", "pic2"], "at": "row"},
+            {"do": "text", "text": "Row [5], down and dark: premises true, claim false.", "at": "That"}
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Row nine is dark too, but its button is up, and that breaks the premise *P*. So no: a pressed button does not force the lamp on. Enter five.",
+          "do": [
+            {"do": "highlight", "target": ["fr4", "pic4"], "at": "Row", "until": "up"},
+            {"do": "show", "target": "x4", "at": "up"},
+            {"do": "highlight", "target": "lP", "at": "P", "until": "So"},
+            {"do": "highlight", "target": "cap", "at": "pressed", "until": "Enter"},
+            {"do": "answer", "tex": "5", "at": "Enter"}
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, to test a claim, make it false, and see whether everything given can still be true. If it can, the claim is broken, like lit lamp, so button down. If it never can, it is proved, like dark lamp, so button up.",
+          "do": [
+            {"do": "clear"},
+            {"do": "header", "text": "Try to break the claim"},
+            {"do": "text", "text": "Make the claim false.", "at": "make"},
+            {"do": "text", "text": "Can every premise still be true?", "at": "see"},
+            {"do": "text", "text": "It can: the claim is broken.", "at": "If"},
+            {"do": "text", "text": "It never can: the claim is proved.", "at": "never"}
+          ],
+          "pause": 2.5
+        }
+      ]
+    }
+  ]
+}

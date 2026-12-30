@@ -477,6 +477,35 @@ test(
       ]);
       assert.equal(connected.connectionId, repeated.connectionId);
       assert.equal(connected.status, "ready_to_import");
+      // A district on the earlier version reconnects under it: nothing is
+      // accepted for it. The current one is recorded only when it is sent.
+      const versions = async () =>
+        (
+          await db.query(
+            "SELECT version FROM amp_data_agreements WHERE org_id=$1 ORDER BY accepted_at",
+            [connected.orgId],
+          )
+        ).rows.map(({ version }) => version);
+      assert.deepEqual(await versions(), [AGREEMENT_VERSION]);
+      await assert.rejects(
+        connectCleverInstitution(
+          repo,
+          identity,
+          { ...input, agreementVersion: "2026-11-06" },
+          client,
+        ),
+        /agreement_changed/,
+      );
+      await db.query("UPDATE amp_data_agreements SET version='2026-11-06'");
+      await connectCleverInstitution(
+        repo,
+        identity,
+        { ...input, agreementVersion: "2026-11-06" },
+        client,
+      );
+      assert.deepEqual(await versions(), ["2026-11-06"]);
+      await connectCleverInstitution(repo, identity, input, client);
+      assert.deepEqual(await versions(), ["2026-11-06", AGREEMENT_VERSION]);
       await runDueCleverSync(db, connected.connectionId, client);
       assert.equal(snapshots, 1);
       await db.query(

@@ -190,6 +190,34 @@ const clients = {
   },
 };
 
+/**
+ * Standard errors each comparison below may sit above zero.
+ *
+ * The test reads eight comparisons: four measures for each of two clients.
+ * One comparison alone at 2 standard errors gives a false alarm about 1 time
+ * in 44. Eight of them, each at 2, fail the test about one catalog change in
+ * six when the two opener tables place equally well. 2.77 for each keeps the
+ * whole test at the rate one comparison at 2 was set for (one-sided
+ * 0.0228 / 8 = 0.0028).
+ *
+ * It failed that way twice with nothing wrong. 2026-12-09: the client
+ * without scenes at +0.03 overall error over 20 seeds, answered by 80 seeds
+ * (below). 2026-12-22: the same client's strand error at +0.0106 ± 0.0053,
+ * 2.01 standard errors, after a change to problem types that touched neither
+ * opener table, the planner nor the estimator. That day, same seeds 1–80
+ * before the change: +0.0089 ± 0.0051 (1.74). Over 400 seeds (12,000
+ * learners) before it: +0.0024 ± 0.0024; over 240 after it: +0.0000 ±
+ * 0.0032. Seeds 1–80 are an unlucky block for that one comparison: of the 64
+ * comparisons in eight blocks of 80 seeds (five before the change, three
+ * after), it alone passed 2.
+ *
+ * What the test still catches at 80 seeds: a standard error is about 0.005
+ * of a grade in strand error and 0.008 in overall error, so a real worsening
+ * of 0.015 and 0.023 of a grade fails about half the time and twice that
+ * nearly always. Those are 2% and 6% of the errors measured (0.72 and 0.41).
+ */
+const FAMILY_BOUND = 2.77;
+
 test("simulated placement: scene openers place no worse or slower, with or without scenes", (t) => {
   // 80 seeds (2,400 learners). At 20, seeds 1–20 alone put the client
   // without scenes at +0.03 overall error, two standard errors, before and
@@ -209,7 +237,7 @@ test("simulated placement: scene openers place no worse or slower, with or witho
     });
     const after = simulatePlacement({ catalog, guessOf: guessChanceOf, seeds });
     const compare = (pick: (run: Run) => number | null) =>
-      paired(before.runs, after.runs, pick);
+      paired(before.runs, after.runs, pick, FAMILY_BOUND);
     const overall = compare((run) => run.overallError);
     const strand = compare((run) => run.strandError);
     const worst = compare((run) => run.worstOverestimate);

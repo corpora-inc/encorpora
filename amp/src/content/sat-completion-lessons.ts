@@ -133,16 +133,17 @@ const instruction: Record<string, Instruction> = {
     },
     noLink: ["part", "whole"],
     intuition:
-      "A sample is the part of a population, the whole group of interest, that we actually observe. Different random samples give slightly different estimates. A margin of error says how far the true value could reasonably be from the estimate. Asking more people, chosen the same random way, generally makes that margin smaller.",
+      "A sample is the part of a population, the whole group of interest, that we actually observe. Different random samples give slightly different estimates. A margin of error says how far the true value could reasonably be from the estimate. Asking more people, chosen the same random way, generally makes that margin smaller. It shrinks slowly. Asking 4 times as many people cuts the margin in half, and asking 9 times as many cuts it to a third. The square root of a number, multiplied by itself, gives that number: the square root of 4 is 2, and the square root of 9 is 3. So the margin is divided by the square root of how many times larger the sample is.",
     terms: ["confidence-level"],
     method: [
       "Check that the two studies are comparable: the same population, the same random sampling method, the same confidence level (how sure the margin is meant to be) and the same quantity estimated.",
-      "Under comparable conditions, choose the larger sample for a generally smaller margin of error. Bias, a sampling method that leans one way, is a separate problem that a larger sample does not fix.",
+      "Under comparable conditions, choose the larger sample for a generally smaller margin of error. Equal samples give about equal margins. Bias, a sampling method that leans one way, is a separate problem that a larger sample does not fix.",
+      "For the size of the change, divide the larger sample by the smaller one and take the square root. The larger sample's margin is the smaller sample's margin divided by that square root.",
     ],
     watch:
       "A larger sample does not guarantee an exact answer and does not repair a biased sampling method.",
     principle:
-      "For comparable simple random samples at fixed confidence level, sampling uncertainty generally decreases as sample size increases. For proportions, comparison also assumes comparable proportions and sampling fractions.",
+      "For comparable simple random samples at fixed confidence level, sampling uncertainty generally decreases as sample size increases. The margin of error is proportional to $\\frac{1}{\\sqrt{n}}$, where $n$ is the sample size, so a sample $k^2$ times as large has a margin about $\\frac{1}{k}$ as large. For proportions, comparison also assumes comparable proportions and sampling fractions.",
   },
   "compound-unit-conversion": {
     goal: "Convert every unit inside a measurement, such as an area, a volume or a rate, so the amount stays the same.",

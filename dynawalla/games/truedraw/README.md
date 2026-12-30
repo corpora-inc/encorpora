@@ -262,9 +262,7 @@ the full base on every single call.
 ## Domains
 
 The statement builder reads `prompt`, `answer` and `distractors` and nothing else, so it
-is domain-blind. Only `add` is active in the curriculum today; the day `mul`, `frac`,
-`ns`, `div` or `alg` are promoted out of draft, this pack covers them with no change. A
-claim is a claim.
+is domain-blind: any skill the host serves becomes a claim to judge.
 
 ## Running it
 

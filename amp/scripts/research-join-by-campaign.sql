@@ -57,7 +57,7 @@ WITH params AS (
 ), agreed AS (
   SELECT c.account_id,min(c.consented_at) AS joined_at
   FROM amp_research_consents c
-  WHERE NOT EXISTS(SELECT 1 FROM amp_account_classifications k
+  WHERE c.study='rr3' AND NOT EXISTS(SELECT 1 FROM amp_account_classifications k
     WHERE 'amp|'||k.user_id=c.account_id AND k.category='internal')
   GROUP BY c.account_id
 ), families AS (

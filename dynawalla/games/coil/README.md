@@ -9,7 +9,7 @@ in two, and the debris you leave behind is what makes the board hard.
 ```bash
 npm install
 npm run dev        # http://127.0.0.1:4396 — playable standalone, stub Host included
-npm test           # 79 tests
+npm test
 npm run tsc
 npm run build:pack # what installs on a tablet: pack.html only, no stub Host
 ```

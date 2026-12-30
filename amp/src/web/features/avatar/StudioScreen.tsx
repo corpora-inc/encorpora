@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  catalog,
   catalogItem,
   type RewardItem,
   type Slot,
@@ -40,7 +39,8 @@ import {
 } from "../market/session";
 import { shownWords } from "../market/units";
 import { AvatarFigure, type Cheer } from "./AvatarFigure";
-import { ItemThumb } from "./ItemThumb";
+import { Colours, Shelf, tilesFor } from "./StudioParts";
+import { broughtLook } from "../public-arcade/kept";
 import {
   DEFAULT_STUDIO_SLOT,
   isStudioSlot,
@@ -49,31 +49,7 @@ import {
 } from "./model";
 import styles from "./Studio.module.css";
 
-const THUMB = 80;
-
 type Price = { price: number; starter: boolean };
-type Tile = { key: string; items: RewardItem[] };
-
-/** A slot's items as tiles: one per item, or one per colour group. */
-function tilesFor(slot: Slot, prices: ReadonlyMap<string, Price>): Tile[] {
-  const tiles: Tile[] = [];
-  const groups = new Map<string, Tile>();
-  for (const item of catalog) {
-    if (item.slot !== slot || !prices.has(item.id)) continue;
-    if (!item.group) {
-      tiles.push({ key: item.id, items: [item] });
-      continue;
-    }
-    let tile = groups.get(item.group);
-    if (!tile) {
-      tile = { key: item.group, items: [] };
-      groups.set(item.group, tile);
-      tiles.push(tile);
-    }
-    tile.items.push(item);
-  }
-  return tiles;
-}
 
 /**
  * The avatar studio (`/learners/<learner>/studio/<slot>`, docs/avatar.md):
@@ -104,13 +80,16 @@ export function StudioScreen() {
     () => resolveOutfit(on?.equipped ?? {}, owned),
     [on?.equipped, owned],
   );
-  // What the learner is trying on, slot by slot: free, and only here.
-  const [trying, setTrying] = useState<Partial<Record<Slot, string>>>({});
+  // What the learner is trying on, slot by slot: free, and only here. With
+  // nothing worn yet, the avatar this browser made before the account.
+  const [trying, setTrying] = useState<Partial<Record<Slot, string>>>(() =>
+    Object.keys(on?.equipped ?? {}).length ? {} : broughtLook(),
+  );
   const shown = useMemo(() => {
     let outfit: Outfit = worn;
     for (const [s, id] of Object.entries(trying) as [Slot, string][]) {
       const item = catalogItem(id);
-      if (item) outfit = withItem(outfit, s, item);
+      if (item?.slot === s) outfit = withItem(outfit, s, item);
     }
     return outfit;
   }, [worn, trying]);
@@ -122,7 +101,12 @@ export function StudioScreen() {
     studioSound(kind, item.slot, item.rarity);
     setCheer((before) => ({
       id: before.id + 1,
-      cue: { kind, slot: item.slot, rarity: item.rarity, shape: item.art.shape },
+      cue: {
+        kind,
+        slot: item.slot,
+        rarity: item.rarity,
+        shape: item.art.shape,
+      },
     }));
   };
   // The item just bought: wearing it next is the purchase's moment.
@@ -138,7 +122,10 @@ export function StudioScreen() {
       ),
     [prices],
   );
-  const tiles = useMemo(() => tilesFor(slot, priceOf), [slot, priceOf]);
+  const tiles = useMemo(
+    () => tilesFor(slot, (id) => priceOf.has(id)),
+    [slot, priceOf],
+  );
   const selected = shown[slot] ?? null;
 
   const setState = (update: (before: RewardsState) => RewardsState) =>
@@ -216,8 +203,7 @@ export function StudioScreen() {
     celebrate("try", item);
   };
   const reset = () => setTrying({});
-  const label = (s: string) =>
-    studioSlots.find(([id]) => id === s)?.[1] ?? s;
+  const label = (s: string) => studioSlots.find(([id]) => id === s)?.[1] ?? s;
 
   return (
     <Page width="wide" className={styles.studio}>
@@ -237,20 +223,28 @@ export function StudioScreen() {
               <AvatarFigure
                 outfit={shown}
                 kind="studio"
-                label={changed ? "Your avatar, trying something on" : "Your avatar"}
+                label={
+                  changed ? "Your avatar, trying something on" : "Your avatar"
+                }
                 cheer={cheer}
                 turnable
                 onSound={reactionSound}
                 className={styles.figure}
               />
               {changed && (
-                <Button variant="secondary" className={styles.reset} onClick={reset}>
+                <Button
+                  variant="secondary"
+                  className={styles.reset}
+                  onClick={reset}
+                >
                   Undo try-on
                 </Button>
               )}
               <Colours
                 item={selected}
-                tile={tiles.find((tile) => tile.items.some((i) => i.id === selected?.id))}
+                tile={tiles.find((tile) =>
+                  tile.items.some((i) => i.id === selected?.id),
+                )}
                 onPick={tryOn}
               />
             </div>
@@ -274,41 +268,27 @@ export function StudioScreen() {
           </div>
           <SlotTabs learnerId={learnerId} slot={slot} practice={practice} />
         </div>
-        <ul className={styles.items} aria-label={label(slot)}>
-          {tiles.map((tile) => {
-            const item =
-              tile.items.find((i) => i.id === selected?.id) ??
-              tile.items.find((i) => i.id === worn[slot]?.id) ??
-              tile.items.find((i) => owned.has(i.id)) ??
-              tile.items[0]!;
-            const isOn = tile.items.some((i) => i.id === selected?.id);
+        <Shelf
+          label={label(slot)}
+          tiles={tiles}
+          selected={selected}
+          skin={shown.skin}
+          face={(tile) =>
+            tile.items.find((i) => i.id === worn[slot]?.id) ??
+            tile.items.find((i) => owned.has(i.id))
+          }
+          note={(item, tile) => {
             const price = priceOf.get(item.id);
-            const mine = tile.items.some((i) => i.id === worn[slot]?.id);
-            const yours = tile.items.some((i) => wearable(i, owned));
-            return (
-              <li key={tile.key}>
-                <button
-                  type="button"
-                  className={styles.item}
-                  aria-pressed={isOn}
-                  onClick={() => tryOn(item)}
-                >
-                  <ItemThumb item={item} skin={shown.skin} size={THUMB} />
-                  <span className={styles.itemName}>{item.name}</span>
-                  <span className={styles.itemNote}>
-                    {mine
-                      ? "Wearing"
-                      : yours
-                        ? "Yours"
-                        : price
-                          ? shownWords(price.price, on.display)
-                          : " "}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+            return tile.items.some((i) => i.id === worn[slot]?.id)
+              ? "Wearing"
+              : tile.items.some((i) => wearable(i, owned))
+                ? "Yours"
+                : price
+                  ? shownWords(price.price, on.display)
+                  : "\u00a0";
+          }}
+          onPick={tryOn}
+        />
       </div>
       {errors.toast}
     </Page>
@@ -334,7 +314,8 @@ function SlotTabs({
     const current = nav?.querySelector<HTMLElement>("[aria-current=page]");
     if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return;
     // Sideways only: the page itself never scrolls for this.
-    const left = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+    const left =
+      current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
     nav.scrollTo({ left: Math.max(0, left), behavior: "instant" });
   }, [slot]);
   return (
@@ -351,39 +332,6 @@ function SlotTabs({
         </Link>
       ))}
     </nav>
-  );
-}
-
-/**
- * The shown item's colours, a rail along the stage's edge: over the
- * stage, so a group of any size moves nothing.
- */
-function Colours({
-  item,
-  tile,
-  onPick,
-}: {
-  item: RewardItem | null;
-  tile: Tile | undefined;
-  onPick: (item: RewardItem) => void;
-}) {
-  const options = tile && tile.items.length > 1 ? tile.items : [];
-  if (!options.length) return null;
-  return (
-    <div className={styles.swatches} role="group" aria-label="Colours">
-      {options.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          className={styles.swatch}
-          aria-label={option.variant ?? option.name}
-          aria-pressed={option.id === item?.id}
-          onClick={() => onPick(option)}
-        >
-          <span className={styles.swatchColor} style={{ background: option.art.colors.main }} />
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -418,8 +366,7 @@ function Action({
   onBuy: (item: RewardItem) => void;
 }) {
   let step;
-  if (!item)
-    step = <p className={styles.note}>Pick one to try on</p>;
+  if (!item) step = <p className={styles.note}>Pick one to try on</p>;
   // No visit: the market's overlay says so over the studio, so the step
   // holds its one empty line, and opening the market moves nothing.
   else if (!marketOpen) step = <p className={styles.note}> </p>;
@@ -427,19 +374,31 @@ function Action({
     step = isRequired(slot) ? (
       <p className={styles.note}>Wearing now</p>
     ) : (
-      <Button variant="secondary" aria-busy={busy || undefined} onClick={() => onWear(null)}>
+      <Button
+        variant="secondary"
+        aria-busy={busy || undefined}
+        onClick={() => onWear(null)}
+      >
         Take it off
       </Button>
     );
   else if (wearable(item, owned))
     step = (
-      <Button variant="primary" aria-busy={busy || undefined} onClick={() => onWear(item)}>
+      <Button
+        variant="primary"
+        aria-busy={busy || undefined}
+        onClick={() => onWear(item)}
+      >
         Wear it
       </Button>
     );
   else if (price && price.price <= balance)
     step = (
-      <Button variant="primary" aria-busy={busy || undefined} onClick={() => onBuy(item)}>
+      <Button
+        variant="primary"
+        aria-busy={busy || undefined}
+        onClick={() => onBuy(item)}
+      >
         Buy for {shownWords(price.price, display)}
       </Button>
     );
@@ -447,7 +406,12 @@ function Action({
     step = (
       <div className={styles.saving}>
         <p>{shownWords(price.price - balance, display)} to go</p>
-        <Meter value={balance} max={price.price} label="Toward this item" bare />
+        <Meter
+          value={balance}
+          max={price.price}
+          label="Toward this item"
+          bare
+        />
       </div>
     );
   else step = <p className={styles.note}> </p>;

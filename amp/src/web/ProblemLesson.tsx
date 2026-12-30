@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, type ReactNode, Suspense, useEffect } from "react";
 import type { HelpSource } from "../schools/help-contracts";
 import { noteHelp } from "./lib/help-events";
 import { useHelpSurface } from "./lib/use-help";
@@ -13,7 +13,7 @@ import { dataWalkthrough } from "../math/scene/data-walkthroughs";
 import { LessonVideo } from "./LessonVideo";
 import { GlossaryBlock, GlossaryProvider } from "./ui/Glossary";
 import { KeyWords } from "./ui/KeyWords";
-import { FilmLink } from "./features/films/FilmLink";
+import { FilmCard } from "./features/films/FilmCard";
 import {
   LessonAnswer,
   LessonPart,
@@ -118,7 +118,9 @@ export function ProblemLesson({
   playFilm,
   help,
   film = true,
+  children,
 }: {
+  children?: ReactNode;
   lesson: ProblemLessonView;
   onWatchFilm?: () => void;
   /** Plays the film where the lesson is, rather than at its own address. */
@@ -154,7 +156,9 @@ export function ProblemLesson({
     <GlossaryProvider payload={lesson}>
       <LessonSheet>
         {film && lesson.film && (
-          <FilmLink
+          <FilmCard
+            own
+            className="lesson-film-link"
             templateId={lesson.templateId}
             film={lesson.film}
             onOpen={onWatchFilm}
@@ -285,6 +289,7 @@ export function ProblemLesson({
             </LessonPart>
           </GlossaryBlock>
         )}
+        {children}
       </LessonSheet>
     </GlossaryProvider>
   );

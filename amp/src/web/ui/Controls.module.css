@@ -131,6 +131,10 @@
   color: var(--field-placeholder);
   opacity: 1;
 }
+/* A password already used, drawn as it was typed (SignInScreen). */
+.input[data-typed]::placeholder {
+  color: inherit;
+}
 .input.input:hover:not(:disabled, :focus, [aria-invalid="true"]) {
   border-color: var(--field-border-hover);
 }
@@ -229,6 +233,33 @@
   min-height: calc(var(--target-size) * 2);
   resize: none;
   line-height: 1.4;
+}
+/* A field as tall as what is written: its words, unseen, are laid out in the
+   same cell and hold it open, so no script measures anything. */
+.grows {
+  display: grid;
+  font-size: var(--text-body);
+}
+.grows > .textarea,
+.grows::after {
+  grid-area: 1 / 1;
+}
+.grows > .textarea {
+  overflow: hidden;
+  resize: none;
+}
+.grows::after {
+  content: attr(data-value) " ";
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-3) var(--field-padding-inline);
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  visibility: hidden;
+  white-space: pre-wrap;
 }
 .textarea:focus-visible {
   outline: 2px solid var(--color-primary);

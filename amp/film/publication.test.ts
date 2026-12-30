@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
 import { templates } from "../src/math/engine";
-import { filmManifestSchema } from "../src/content/lesson-films";
+import { filmManifestSchema, lessonFilms } from "../src/content/lesson-films";
 import { filmManifest, planFilm, publishFilms } from "./publication";
 import { scriptSchema } from "./schema";
+import { UNLINKED } from "./unlinked";
 
 const skill = "linear-equations";
 const own = "linear-equation";
@@ -48,6 +49,27 @@ test("own-type, unique teaches, then skill fallback, independent of plan order",
     expect(manifest[own]?.id).toBe(general.film.id);
     expect(conflicts).toEqual([]);
   }
+});
+
+test("an unlinked type gets no film from that film, by any route, and takes a film of its own", () => {
+  const general = plan(own, { skill, teaches: ["count-objects"] });
+  const unlinked = { [general.film.id]: [own, sibling, "count-objects"] };
+  const { manifest, skillFilms } = filmManifest([general], unlinked);
+  expect(manifest[own]).toBeUndefined();
+  expect(manifest[sibling]).toBeUndefined();
+  expect(manifest["count-objects"]).toBeUndefined();
+  expect(manifest[third]?.id).toBe(general.film.id);
+  expect(skillFilms).toBe(1);
+  const specific = plan(sibling);
+  expect(filmManifest([general, specific], unlinked).manifest[sibling]).toEqual(specific.film);
+});
+
+test("the unlinked list names known types, and the manifest keeps to it", () => {
+  for (const [film, types] of Object.entries(UNLINKED))
+    for (const type of types) {
+      expect(knownTypes, type).toContain(type);
+      expect(lessonFilms[type]?.id, type).not.toBe(film);
+    }
 });
 
 test("every link to a skill film carries skill, including own-type and teaches outside the skill", async () => {

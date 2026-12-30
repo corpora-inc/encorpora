@@ -5,6 +5,8 @@
   const programs = {"arkansas-efa": {state:"AR",campaign:"ar-efa-launch"}, "arizona-esa": {state:"AZ",campaign:"az-esa-launch"}, "new-hampshire-efa": {state:"NH",campaign:"nh-efa-launch"}};
   const program = programs[root?.dataset.campaignProgram];
   if (!script || !root || !program || navigator.globalPrivacyControl === true || navigator.doNotTrack === "1") return;
+  // The tab came from the children's games (from-games.ts).
+  if (globalThis.fromGames?.()) return;
   const query = new URLSearchParams(location.search);
   const pick = (key, allowed, fallback) => {
     const value = query.get(key);

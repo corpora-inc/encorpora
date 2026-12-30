@@ -1,0 +1,1120 @@
+{
+  "id": "fd-induction-step--micro",
+  "title": "Add the next term",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.0,
+          8.8,
+          7.0
+        ],
+        "points": {
+          "Psq": [
+            0,
+            5
+          ],
+          "Pold": [
+            4,
+            5
+          ],
+          "Bk": [
+            0,
+            0.3
+          ],
+          "Be": [
+            4,
+            0.3
+          ],
+          "Sk": [
+            5.7,
+            5
+          ],
+          "Se": [
+            5.7,
+            1
+          ],
+          "Key": [
+            6.4,
+            6.6
+          ],
+          "KeyE": [
+            7.4,
+            6.1
+          ],
+          "L0": [
+            0,
+            0
+          ],
+          "L1": [
+            0,
+            1
+          ],
+          "L5": [
+            0,
+            5
+          ],
+          "T5": [
+            5,
+            5
+          ],
+          "T6": [
+            6,
+            5
+          ],
+          "SqC": [
+            2,
+            3
+          ],
+          "O1": [
+            4.5,
+            4.5
+          ],
+          "N2": [
+            1.5,
+            0.5
+          ],
+          "N3": [
+            5.5,
+            2.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "sq",
+            "grid": [
+              4,
+              4
+            ],
+            "at": "Psq",
+            "fill": "blue-fill",
+            "w": 2,
+            "group": "oldsum"
+          },
+          {
+            "id": "oldB",
+            "grid": [
+              1,
+              4
+            ],
+            "at": "Pold",
+            "fill": "blue-fill",
+            "w": 2,
+            "group": "oldsum"
+          },
+          {
+            "id": "old",
+            "grid": [
+              1,
+              4
+            ],
+            "at": "Pold",
+            "fill": "gold-fill",
+            "w": 2,
+            "group": "oldsum"
+          },
+          {
+            "id": "bk",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "Bk",
+            "fill": "gold-fill",
+            "w": 2,
+            "group": "nb"
+          },
+          {
+            "id": "be",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "Be",
+            "fill": "accent-fill",
+            "w": 2,
+            "group": "nb"
+          },
+          {
+            "id": "sk",
+            "grid": [
+              1,
+              4
+            ],
+            "at": "Sk",
+            "fill": "gold-fill",
+            "w": 2,
+            "group": "ns"
+          },
+          {
+            "id": "se",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "Se",
+            "fill": "accent-fill",
+            "w": 2,
+            "group": "ns"
+          },
+          {
+            "id": "key",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "Key",
+            "fill": "paper",
+            "w": 2
+          },
+          {
+            "id": "keyL",
+            "label": "=20",
+            "at": "KeyE",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "sqL",
+            "label": "\\cb{20k^2}",
+            "at": "SqC",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "O1",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "N2",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "N3",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "dk",
+            "dim": [
+              "L1",
+              "L5"
+            ],
+            "side": "w",
+            "tex": "k"
+          },
+          {
+            "id": "dk1",
+            "dim": [
+              "L5",
+              "T5"
+            ],
+            "side": "n",
+            "tex": "k+1"
+          },
+          {
+            "id": "dK1",
+            "dim": [
+              "L0",
+              "L5"
+            ],
+            "side": "w",
+            "tex": "k+1"
+          },
+          {
+            "id": "dK2",
+            "dim": [
+              "L5",
+              "T6"
+            ],
+            "side": "n",
+            "tex": "k+2"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One step of a proof by induction: add the next term to a sum.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Term $i$ is $40i$. Assume the sum of the first $k$ terms is $20k(k+1)$. After adding the next term the sum is $20k^2+bk+40$. Find $b$."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Term *i* is forty *i*: forty, eighty, one hundred twenty. Let each tile be worth twenty.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{terms: }40,\\ 80,\\ 120,\\ \\ldots",
+              "at": "Term"
+            },
+            {
+              "do": "show",
+              "target": [
+                "key",
+                "keyL"
+              ],
+              "at": "tile"
+            },
+            {
+              "do": "highlight",
+              "target": "key",
+              "at": "tile"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Assume the first *k* terms add to twenty *k*, times the quantity *k* plus one. In tiles, that is a rectangle: *k* rows of *k* plus one. Here *k* is four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{old sum: }20k(k+1)",
+              "at": "Assume"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sq",
+                "oldB"
+              ],
+              "at": "In"
+            },
+            {
+              "do": "show",
+              "target": "dk",
+              "at": "rows"
+            },
+            {
+              "do": "show",
+              "target": "dk1",
+              "at": "plus",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the next term, and the sum becomes twenty *k* squared, plus *b* times *k*, plus forty. Find *b*, the number that multiplies *k*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sq",
+                "oldB"
+              ],
+              "at": "Add",
+              "until": "becomes"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{new sum: }20k^2+\\cg{b}k+40",
+              "at": "becomes"
+            },
+            {
+              "do": "highlight",
+              "target": "dk",
+              "at": "Find"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is the induction step: if the formula holds for *k* terms, show it holds for *k* plus one. So the new sum should be twenty, times *k* plus one, times *k* plus two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "20k(k+1)\\to 20k^2+\\cg{b}k+40",
+              "label": "Old sum → new sum"
+            },
+            {
+              "do": "term",
+              "word": "Induction step",
+              "meaning": "If the formula holds for $k$ terms, show it holds for $k+1$ terms.",
+              "at": "induction"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{goal: }20(k+1)(k+2)",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sq",
+                "oldB"
+              ],
+              "at": "holds",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dk",
+                "dk1"
+              ],
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the next term, put *k* plus one where *i* was: forty, times the quantity *k* plus one. That is forty *k* plus forty.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "40(k+1)=\\cg{40k}+\\ca{40}",
+              "fresh": true,
+              "at": "put"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "nb",
+                "ns"
+              ],
+              "at": "That"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In tiles, that is two strips of *k*, each with one extra tile at its end.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "bk",
+                "sk"
+              ],
+              "at": "strips",
+              "until": "each"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "be",
+                "se"
+              ],
+              "at": "extra"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One slides in along the bottom, one along the side. They fit: *k* plus one rows of *k* plus two.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "Bk": [
+                  0,
+                  1
+                ],
+                "Be": [
+                  4,
+                  1
+                ]
+              },
+              "at": "slides",
+              "dur": 1.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "Sk": [
+                  5,
+                  5
+                ],
+                "Se": [
+                  5,
+                  1
+                ]
+              },
+              "at": "side",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dk",
+                "dk1"
+              ],
+              "at": "fit"
+            },
+            {
+              "do": "show",
+              "target": "dK1",
+              "at": "rows"
+            },
+            {
+              "do": "show",
+              "target": "dK2",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The next term adds forty *k*. So is *b* forty?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{b}=40\\;?",
+              "id": "slip",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No. Look again at the old rectangle. It is a *k* by *k* square, plus one strip of *k*: twenty *k*, hiding in the old sum.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "strike",
+              "target": "slip",
+              "at": "No"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "square",
+              "until": "plus"
+            },
+            {
+              "do": "show",
+              "target": "sqL",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": "old",
+              "at": "strip"
+            },
+            {
+              "do": "highlight",
+              "target": "old",
+              "at": "strip"
+            },
+            {
+              "do": "write",
+              "tex": "20k(k+1)=\\cb{20k^2}+\\cg{20k}",
+              "fresh": true,
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now add the old sum and the next term: twenty *k* squared, plus twenty *k*, plus forty *k*, plus forty. Collect the *k*: sixty *k*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{20k^2}+\\cg{20k}+\\cg{40k}+\\ca{40}",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "squared",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "old",
+              "at": "twenty",
+              "nth": 2,
+              "until": "plus",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bk",
+                "sk"
+              ],
+              "at": "forty",
+              "until": "plus",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "be",
+                "se"
+              ],
+              "at": "forty",
+              "nth": 2,
+              "until": "Collect"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{20k^2}+\\cg{60k}+\\ca{40}",
+              "fresh": true,
+              "at": "Collect"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The picture agrees. Count the strips of *k*: one old, two and three new. Three strips of twenty *k* make sixty *k*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "old",
+                "bk",
+                "sk"
+              ],
+              "at": "strips",
+              "until": "one"
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "old",
+              "at": "one",
+              "until": "two"
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bk",
+                "sk"
+              ],
+              "at": "two",
+              "until": "Three",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "old",
+                "bk",
+                "sk"
+              ],
+              "at": "Three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *b* is sixty. And twenty, times *k* plus one, times *k* plus two, expands to the same: the formula holds one step on.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cg{b}=60",
+              "at": "sixty"
+            },
+            {
+              "do": "write",
+              "tex": "20(k+1)(k+2)",
+              "fresh": true,
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "=\\cb{20k^2}+\\cg{60k}+\\ca{40}",
+              "at": "expands"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "oldsum",
+                "nb",
+                "ns"
+              ],
+              "at": "same"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.0,
+          8.2,
+          7.0
+        ],
+        "points": {
+          "Psq": [
+            0,
+            5
+          ],
+          "Bk": [
+            0,
+            0.3
+          ],
+          "Sk": [
+            4.7,
+            5
+          ],
+          "Cn": [
+            4.7,
+            0.3
+          ],
+          "Key": [
+            5.6,
+            6.6
+          ],
+          "KeyE": [
+            6.6,
+            6.1
+          ],
+          "L0": [
+            0,
+            0
+          ],
+          "L1": [
+            0,
+            1
+          ],
+          "L5": [
+            0,
+            5
+          ],
+          "T4": [
+            4,
+            5
+          ],
+          "T5": [
+            5,
+            5
+          ],
+          "SqC": [
+            2,
+            3
+          ],
+          "N1": [
+            1.5,
+            0.5
+          ],
+          "N2": [
+            4.5,
+            3.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "sq",
+            "grid": [
+              4,
+              4
+            ],
+            "at": "Psq",
+            "fill": "blue-fill",
+            "w": 2
+          },
+          {
+            "id": "bk",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "Bk",
+            "fill": "gold-fill",
+            "w": 2,
+            "group": "strips"
+          },
+          {
+            "id": "sk",
+            "grid": [
+              1,
+              4
+            ],
+            "at": "Sk",
+            "fill": "gold-fill",
+            "w": 2,
+            "group": "strips"
+          },
+          {
+            "id": "cn",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "Cn",
+            "fill": "accent-fill",
+            "w": 2
+          },
+          {
+            "id": "key",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "Key",
+            "fill": "paper",
+            "w": 2
+          },
+          {
+            "id": "keyL",
+            "label": "=25",
+            "at": "KeyE",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "sqL",
+            "label": "\\cb{25k^2}",
+            "at": "SqC",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "N1",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "N2",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "dk",
+            "dim": [
+              "L1",
+              "L5"
+            ],
+            "side": "w",
+            "tex": "k"
+          },
+          {
+            "id": "dkt",
+            "dim": [
+              "L5",
+              "T4"
+            ],
+            "side": "n",
+            "tex": "k"
+          },
+          {
+            "id": "dK",
+            "dim": [
+              "L0",
+              "L5"
+            ],
+            "side": "w",
+            "tex": "k+1"
+          },
+          {
+            "id": "dKt",
+            "dim": [
+              "L5",
+              "T5"
+            ],
+            "side": "n",
+            "tex": "k+1"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A different sum. Term *i* is twenty-five, times the quantity two *i* minus one: twenty-five, seventy-five, one hundred twenty-five. The first *k* terms add to twenty-five *k* squared.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Term $i$ is $25(2i-1)$. The sum of the first $k$ terms is $25k^2$. After adding the next term the sum is $25k^2+bk+25$. Find $b$."
+            },
+            {
+              "do": "draw",
+              "target": "sq",
+              "at": "first"
+            },
+            {
+              "do": "show",
+              "target": [
+                "key",
+                "keyL"
+              ],
+              "at": "quantity"
+            },
+            {
+              "do": "show",
+              "target": "sqL",
+              "at": "squared"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each tile is worth twenty-five, so the old sum is a *k* by *k* square. No strip of *k* is hiding in it.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "key",
+              "at": "tile",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dk",
+                "dkt"
+              ],
+              "at": "square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put *k* plus one where *i* was. The next term is twenty-five, times the quantity two *k* plus one: fifty *k* plus twenty-five. In tiles, two strips of *k* and one corner tile.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "25(2(k+1)-1)",
+              "fresh": true,
+              "at": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "=25(2k+1)",
+              "at": "next"
+            },
+            {
+              "do": "write",
+              "tex": "=\\cg{50k}+\\ca{25}",
+              "at": "fifty"
+            },
+            {
+              "do": "draw",
+              "target": "strips",
+              "at": "strips"
+            },
+            {
+              "do": "draw",
+              "target": "cn",
+              "at": "corner"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They wrap around the square, and make the next square.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "Bk": [
+                  0,
+                  1
+                ]
+              },
+              "at": "wrap",
+              "dur": 1.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "Sk": [
+                  4,
+                  5
+                ]
+              },
+              "at": "around",
+              "dur": 1.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "Cn": [
+                  4,
+                  1
+                ]
+              },
+              "at": "make",
+              "dur": 1.5
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dk",
+                "dkt"
+              ],
+              "at": "next"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dK",
+                "dKt"
+              ],
+              "at": "next"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add it to the old sum. Every strip of *k* is new: one, two. That is fifty *k*, so *b* is fifty.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{25k^2}+\\cg{50k}+\\ca{25}",
+              "fresh": true,
+              "at": "Add"
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "bk",
+              "at": "one",
+              "until": "two"
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "sk",
+              "at": "two",
+              "until": "That"
+            },
+            {
+              "do": "highlight",
+              "target": "strips",
+              "at": "That"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cg{b}=50",
+              "at": "fifty",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Put *k* plus one where *i* was to get the next term. Add it to the old sum, then collect every *k*, from both.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The induction step",
+              "label": "Old sum to new sum"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{new sum}",
+              "fresh": true,
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "=\\text{old sum}+\\text{term }k+1",
+              "at": "old"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{b}=\\text{every }k\\text{, from both}",
+              "fresh": true,
+              "at": "collect"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

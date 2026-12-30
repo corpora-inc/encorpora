@@ -9,4 +9,4 @@ Follow the root trunk runbook. This is an independent Tauri app; do not copy Dyn
 - No new Corpora service infrastructure. Current beta test authorization: up to $5 existing balance, no purchases; account identified by user at sign-in. No paid calls before then.
 - UI: warm math studio, accessible one-task learning, honest evidence, no shaming or countdown pressure.
 - Run npm test, npm run tsc, npm run build for frontend work; native fmt/clippy/tests/cross checks for native changes. Add path-gated jobs only as ci-gate inputs.
-- Keep BUILD_STATUS.md and integration/release evidence current. Do not describe fixtures as live or artifacts as tester availability.
+- Keep integration and release evidence current. Do not describe fixtures as live or artifacts as tester availability.

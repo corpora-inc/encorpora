@@ -1,5 +1,7 @@
 # ASR domain — 0.17.0 Integration Manifest
 
+> A record of the work for app 0.17.0 (June 2026). `tauri-plugin-asr-native` has landed since; the other providers have not. The code decides.
+
 **Branch:** `worktree-phone-os-shell` (ASR slice; the orchestrator integrates
 into the 0.17.0 trunk). **Owner:** asr-lead. **Plan:** `STT_MASTERPLAN.md`.
 

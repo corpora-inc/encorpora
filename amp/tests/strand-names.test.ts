@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { templates } from "../src/math/engine";
 import { skills } from "../src/curriculum/catalog";
-import { strandNames } from "../src/web/BirthYearPrompt";
+import { strandNames } from "../src/web/lib/curriculum-names";
 
 // The Lessons index, Home frontiers and trial map list only strands named
 // here: a template in an unnamed strand cannot be browsed to.

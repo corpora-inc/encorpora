@@ -7,7 +7,7 @@ import {
   workSurface,
   type FieldStep,
 } from "./structured-work-kit";
-import { chooseAxes, defineAxis } from "./variation/axes";
+import { chooseAxes, defineAxis, wordingSince } from "./variation/axes";
 
 /**
  * Show the work of a multi-part word problem: each part and each
@@ -44,11 +44,12 @@ export const showWorkTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "show-work-rental-plans",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Show the work: compare two plans with an inequality",
     skillId: "linear-inequalities",
     gradeBand: "6–8",
-    difficultyOffset: 0.4,
+    difficultyOffset: 1,
     requiredResponseCapability: capability,
     description:
       "Write the cost of each of two plans with a fixed fee and a rate per unit, write the inequality that says one plan costs less or more than the other, and find where the costs are equal, entering each step.",
@@ -328,7 +329,7 @@ const rental = chainFamily({
         variables: [m.v],
       },
       {
-        label: `Inequality comparing plan A's cost with plan B's cost, true when plan A costs ${m.ask}`,
+        label: `Inequality comparing plan A's cost with plan B's cost${wordingSince(2) ? ", not simplified yet" : ""}, true when plan A costs ${m.ask}`,
         kind: "expression",
         value: `${A}${op}${B}`,
         match: "sides",

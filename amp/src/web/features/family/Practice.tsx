@@ -206,6 +206,9 @@ export function ChildPracticeSettings({
             <div className={switches.row} aria-busy="true" data-switch-wait="">
               <span className={switches.text}>
                 <span>Working together</span>
+                <small className={switches.detail}>
+                  You help as they go. Answers count as done with help.
+                </small>
               </span>
               {/* The moving wave where the switch will be, the same width. */}
               <span className={switches.track} data-switch-loading="">
@@ -215,6 +218,7 @@ export function ChildPracticeSettings({
           ) : (
             <Switch
               label="Working together"
+              detail="You help as they go. Answers count as done with help."
               checked={data.workingTogether}
               busy={busy}
               onChange={(on) => void change({ kind: "together", enabled: on })}
@@ -235,6 +239,9 @@ export function ChildPracticeSettings({
               >
                 <span className={switches.text}>
                   <span>Show grade level</span>
+                  <small className={switches.detail}>
+                    On their own screens. Yours always do.
+                  </small>
                 </span>
                 <span className={switches.track} data-switch-loading="">
                   <Loading inline>{null}</Loading>
@@ -243,6 +250,7 @@ export function ChildPracticeSettings({
             ) : (
               <Switch
                 label="Show grade level"
+                detail="On their own screens. Yours always do."
                 checked={data.gradeLevelShown}
                 busy={busy}
                 onChange={(on) =>
@@ -268,6 +276,9 @@ export function ChildPracticeSettings({
               >
                 <span className={switches.text}>
                   <span>Allow Colorful</span>
+                  <small className={switches.detail}>
+                    They can choose the bright look.
+                  </small>
                 </span>
                 <span className={switches.track} data-switch-loading="">
                   <Loading inline>{null}</Loading>
@@ -279,7 +290,9 @@ export function ChildPracticeSettings({
                 checked={!data.lookLocked}
                 disabled={data.lookLockedBy === "class"}
                 detail={
-                  data.lookLockedBy === "class" ? "Set by the class" : undefined
+                  data.lookLockedBy === "class"
+                    ? "Set by the class"
+                    : "They can choose the bright look."
                 }
                 busy={busy}
                 onChange={(on) =>
@@ -319,16 +332,28 @@ export function ChildPracticeSettings({
           </div>
         </div>
       )}
-      {data?.focusSkillId && (
-        <div className={styles.setting}>
+      {/* The row is there from the first frame, focus or none: shown only
+          once the settings were read, it arrived after the sheet was up
+          and moved every row under it. */}
+      {!settings.isError && (
+        <div className={styles.setting} data-child-focus="">
           <div className={styles.settingText}>
             <dt>Focused practice</dt>
+            <dd>
+              {!data ? (
+                <Loading inline>{null}</Loading>
+              ) : data.focusSkillId ? (
+                "On"
+              ) : (
+                "Off"
+              )}
+            </dd>
           </div>
           <div className={styles.settingAction}>
             <button
               type="button"
               className={buttonClass("secondary")}
-              disabled={busy}
+              disabled={busy || !data?.focusSkillId}
               onClick={() => void change({ kind: "focus", skillId: null })}
             >
               Clear focus

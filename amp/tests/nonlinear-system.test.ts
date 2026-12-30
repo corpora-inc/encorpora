@@ -115,9 +115,9 @@ test("plot intersections grade one coordinate of a full point set, and version 1
   let plot = 0;
   for (let i = 0; i < 500; i++) {
     const old = generateProblem("nonlinear-system-solve", `plot:${i}`, 1);
-    assert.doesNotMatch(old.public.prompt, /Plot every solution/);
+    assert.doesNotMatch(old.public.prompt, /(Plot|Find) every solution/);
     const p = generateProblem("nonlinear-system-solve", `plot:${i}`);
-    if (!p.public.prompt.includes("Plot every solution")) continue;
+    if (!p.public.prompt.includes("Find every solution")) continue;
     plot++;
     const tasks = ["smaller-x", "larger-x", "smaller-y"] as const;
     assert.ok(tasks.includes(p.variant?.id as (typeof tasks)[number]));

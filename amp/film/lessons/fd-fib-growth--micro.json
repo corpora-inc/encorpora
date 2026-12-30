@@ -1,0 +1,2446 @@
+{
+  "id": "fd-fib-growth--micro",
+  "title": "Find term 1",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -1.1,
+          10.5,
+          9.6
+        ],
+        "points": {
+          "s0": [
+            0,
+            -0.95
+          ],
+          "s1": [
+            0,
+            9.45
+          ],
+          "n1": [
+            -0.3,
+            8.7
+          ],
+          "n2": [
+            -0.3,
+            7.25
+          ],
+          "n3": [
+            -0.3,
+            5.8
+          ],
+          "n4": [
+            -0.3,
+            4.35
+          ],
+          "n5": [
+            -0.3,
+            2.9
+          ],
+          "n6": [
+            -0.3,
+            1.45
+          ],
+          "n7": [
+            -0.3,
+            0
+          ],
+          "q1": [
+            0,
+            8.7
+          ],
+          "e1": [
+            0.9,
+            8.7
+          ],
+          "e2": [
+            0.6,
+            7.25
+          ],
+          "e3": [
+            1.5,
+            5.8
+          ],
+          "e4": [
+            2.1,
+            4.35
+          ],
+          "e5": [
+            3.6,
+            2.9
+          ],
+          "e6": [
+            5.7,
+            1.45
+          ],
+          "e7": [
+            9.3,
+            0
+          ],
+          "r1x0l": [
+            0,
+            8.2
+          ],
+          "r1x0u": [
+            0,
+            9.2
+          ],
+          "r1x6l": [
+            0.9,
+            8.2
+          ],
+          "r1x6u": [
+            0.9,
+            9.2
+          ],
+          "r2x0l": [
+            0,
+            6.75
+          ],
+          "r2x0u": [
+            0,
+            7.75
+          ],
+          "r2x4l": [
+            0.6,
+            6.75
+          ],
+          "r2x4u": [
+            0.6,
+            7.75
+          ],
+          "r3x0l": [
+            0,
+            5.3
+          ],
+          "r3x0u": [
+            0,
+            6.3
+          ],
+          "r3x4l": [
+            0.6,
+            5.3
+          ],
+          "r3x4u": [
+            0.6,
+            6.3
+          ],
+          "r3x10l": [
+            1.5,
+            5.3
+          ],
+          "r3x10u": [
+            1.5,
+            6.3
+          ],
+          "r3x6l": [
+            0.9,
+            5.3
+          ],
+          "r3x6u": [
+            0.9,
+            6.3
+          ],
+          "r4x0l": [
+            0,
+            3.85
+          ],
+          "r4x0u": [
+            0,
+            4.85
+          ],
+          "r4x10l": [
+            1.5,
+            3.85
+          ],
+          "r4x10u": [
+            1.5,
+            4.85
+          ],
+          "r4x14l": [
+            2.1,
+            3.85
+          ],
+          "r4x14u": [
+            2.1,
+            4.85
+          ],
+          "r4x4l": [
+            0.6,
+            3.85
+          ],
+          "r4x4u": [
+            0.6,
+            4.85
+          ],
+          "r5x0l": [
+            0,
+            2.4
+          ],
+          "r5x0u": [
+            0,
+            3.4
+          ],
+          "r5x14l": [
+            2.1,
+            2.4
+          ],
+          "r5x14u": [
+            2.1,
+            3.4
+          ],
+          "r5x24l": [
+            3.6,
+            2.4
+          ],
+          "r5x24u": [
+            3.6,
+            3.4
+          ],
+          "r5x10l": [
+            1.5,
+            2.4
+          ],
+          "r5x10u": [
+            1.5,
+            3.4
+          ],
+          "r6x0l": [
+            0,
+            0.95
+          ],
+          "r6x0u": [
+            0,
+            1.95
+          ],
+          "r6x24l": [
+            3.6,
+            0.95
+          ],
+          "r6x24u": [
+            3.6,
+            1.95
+          ],
+          "r6x38l": [
+            5.7,
+            0.95
+          ],
+          "r6x38u": [
+            5.7,
+            1.95
+          ],
+          "r6x14l": [
+            2.1,
+            0.95
+          ],
+          "r6x14u": [
+            2.1,
+            1.95
+          ],
+          "r7x0l": [
+            0,
+            -0.5
+          ],
+          "r7x0u": [
+            0,
+            0.5
+          ],
+          "r7x38l": [
+            5.7,
+            -0.5
+          ],
+          "r7x38u": [
+            5.7,
+            0.5
+          ],
+          "r7x62l": [
+            9.3,
+            -0.5
+          ],
+          "r7x62u": [
+            9.3,
+            0.5
+          ],
+          "r7x24l": [
+            3.6,
+            -0.5
+          ],
+          "r7x24u": [
+            3.6,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "startline",
+            "seg": [
+              "s0",
+              "s1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "B6",
+            "poly": [
+              "r6x0l",
+              "r6x38l",
+              "r6x38u",
+              "r6x0u"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "B7",
+            "poly": [
+              "r7x0l",
+              "r7x62l",
+              "r7x62u",
+              "r7x0u"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "P5",
+            "poly": [
+              "r7x0l",
+              "r7x24l",
+              "r7x24u",
+              "r7x0u"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "P4",
+            "poly": [
+              "r6x0l",
+              "r6x14l",
+              "r6x14u",
+              "r6x0u"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "P3",
+            "poly": [
+              "r5x0l",
+              "r5x10l",
+              "r5x10u",
+              "r5x0u"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "P2",
+            "poly": [
+              "r4x0l",
+              "r4x4l",
+              "r4x4u",
+              "r4x0u"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "P1",
+            "poly": [
+              "r3x0l",
+              "r3x6l",
+              "r3x6u",
+              "r3x0u"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "C5",
+            "poly": [
+              "r6x0l",
+              "r6x38l",
+              "r6x38u",
+              "r6x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "C4",
+            "poly": [
+              "r5x0l",
+              "r5x24l",
+              "r5x24u",
+              "r5x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "C3",
+            "poly": [
+              "r4x0l",
+              "r4x14l",
+              "r4x14u",
+              "r4x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "C2",
+            "poly": [
+              "r3x0l",
+              "r3x10l",
+              "r3x10u",
+              "r3x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "C1",
+            "poly": [
+              "r2x0l",
+              "r2x4l",
+              "r2x4u",
+              "r2x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "a3",
+            "poly": [
+              "r1x0l",
+              "r1x6l",
+              "r1x6u",
+              "r1x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j3"
+          },
+          {
+            "id": "b3",
+            "poly": [
+              "r2x0l",
+              "r2x4l",
+              "r2x4u",
+              "r2x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j3"
+          },
+          {
+            "id": "a4",
+            "poly": [
+              "r2x0l",
+              "r2x4l",
+              "r2x4u",
+              "r2x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j4"
+          },
+          {
+            "id": "b4",
+            "poly": [
+              "r3x0l",
+              "r3x10l",
+              "r3x10u",
+              "r3x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j4"
+          },
+          {
+            "id": "a5",
+            "poly": [
+              "r3x0l",
+              "r3x10l",
+              "r3x10u",
+              "r3x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j5"
+          },
+          {
+            "id": "b5",
+            "poly": [
+              "r4x0l",
+              "r4x14l",
+              "r4x14u",
+              "r4x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j5"
+          },
+          {
+            "id": "a6",
+            "poly": [
+              "r4x0l",
+              "r4x14l",
+              "r4x14u",
+              "r4x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j6"
+          },
+          {
+            "id": "b6",
+            "poly": [
+              "r5x0l",
+              "r5x24l",
+              "r5x24u",
+              "r5x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j6"
+          },
+          {
+            "id": "a7",
+            "poly": [
+              "r5x0l",
+              "r5x24l",
+              "r5x24u",
+              "r5x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j7"
+          },
+          {
+            "id": "b7",
+            "poly": [
+              "r6x0l",
+              "r6x38l",
+              "r6x38u",
+              "r6x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j7"
+          },
+          {
+            "id": "nm1",
+            "label": "\\text{term }1",
+            "at": "n1",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nm2",
+            "label": "\\text{term }2",
+            "at": "n2",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nm3",
+            "label": "\\text{term }3",
+            "at": "n3",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nm4",
+            "label": "\\text{term }4",
+            "at": "n4",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nm5",
+            "label": "\\text{term }5",
+            "at": "n5",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nm6",
+            "label": "\\text{term }6",
+            "at": "n6",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nm7",
+            "label": "\\text{term }7",
+            "at": "n7",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "ask",
+            "label": "?",
+            "at": "q1",
+            "dir": "e",
+            "size": "l",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "v1",
+            "label": "6",
+            "at": "e1",
+            "dir": "e",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "v2",
+            "label": "4",
+            "at": "e2",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "v3",
+            "label": "10",
+            "at": "e3",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "v4",
+            "label": "14",
+            "at": "e4",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "v5",
+            "label": "24",
+            "at": "e5",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "v6",
+            "label": "38",
+            "at": "e6",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "v7",
+            "label": "62",
+            "at": "e7",
+            "dir": "e",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Starting with term three, every term is the sum of the two preceding terms, the two just before it. Term six is thirty-eight and term seven is sixty-two. What is term one?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Starting with term 3, every term is the sum of the two preceding terms. Term 6 is 38 and term 7 is 62. What is term 1?"
+            },
+            {
+              "do": "highlight",
+              "target": "nm3",
+              "at": "three",
+              "until": "every"
+            },
+            {
+              "do": "highlight",
+              "target": "names",
+              "at": "every",
+              "until": "six"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "B6",
+                "v6"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "B7",
+                "v7"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "ask",
+              "at": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A term is one number in the list. A rule that builds each term from the ones before is a recursive rule. Each term gets a row, with its bar drawn to scale.",
+          "pause": 0.56,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "names",
+              "at": "term",
+              "until": "rule"
+            },
+            {
+              "do": "clear",
+              "at": "recursive"
+            },
+            {
+              "do": "term",
+              "word": "Recursive rule",
+              "meaning": "A rule that builds each term from the terms before it.",
+              "at": "recursive"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "B6",
+                "B7"
+              ],
+              "at": "builds",
+              "until": "row"
+            },
+            {
+              "do": "highlight",
+              "target": "names",
+              "at": "row",
+              "until": "bar"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "B6",
+                "B7"
+              ],
+              "at": "bar"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Term seven is the sum of term five and term six, so its bar is those two bars joined end to end. One is already here: the thirty-eight. What hides in the rest?",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{term }7 = \\text{term }5 + \\text{term }6",
+              "at": "sum"
+            },
+            {
+              "do": "highlight",
+              "target": "B7",
+              "at": "bar",
+              "until": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "B6",
+              "at": "already",
+              "until": "hides"
+            },
+            {
+              "do": "highlight",
+              "target": "B7",
+              "at": "hides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay a copy of the thirty-eight on top of the sixty-two, so the two bars end together.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "C5",
+              "at": "copy"
+            },
+            {
+              "do": "slide",
+              "target": "C5",
+              "by": [
+                3.6,
+                -1.45
+              ],
+              "at": "top",
+              "dur": 1.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at the piece left uncovered. Term seven is term five joined to term six, so with term six covered, what is left is term five. Subtract: sixty-two minus thirty-eight is twenty-four.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "show",
+              "target": "P5",
+              "at": "piece"
+            },
+            {
+              "do": "highlight",
+              "target": "P5",
+              "at": "uncovered",
+              "until": "Term"
+            },
+            {
+              "do": "highlight",
+              "target": "C5",
+              "at": "covered",
+              "until": "left",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "P5",
+              "at": "left",
+              "nth": 2,
+              "until": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{term }5 = 62 - 38 = 24",
+              "at": "Subtract"
+            },
+            {
+              "do": "hide",
+              "target": "C5",
+              "at": "minus"
+            },
+            {
+              "do": "slide",
+              "target": "P5",
+              "by": [
+                0,
+                2.9
+              ],
+              "at": "minus",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": "v5",
+              "at": "twenty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same move, one place back: lay the twenty-four on the end of the thirty-eight. Fourteen is left, so term four is fourteen.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "C4",
+              "at": "lay"
+            },
+            {
+              "do": "slide",
+              "target": "C4",
+              "by": [
+                2.1,
+                -1.45
+              ],
+              "at": "lay",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": "P4",
+              "at": "Fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": "P4",
+              "at": "Fourteen",
+              "until": "so"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{term }4 = 38 - 24 = 14",
+              "at": "Fourteen"
+            },
+            {
+              "do": "slide",
+              "target": "P4",
+              "by": [
+                0,
+                2.9
+              ],
+              "at": "so",
+              "dur": 1.3
+            },
+            {
+              "do": "hide",
+              "target": "C4",
+              "at": "so"
+            },
+            {
+              "do": "show",
+              "target": "v4",
+              "at": "is"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep going. Fourteen on the end of twenty-four leaves ten, which is term three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "C3",
+              "at": "Keep"
+            },
+            {
+              "do": "slide",
+              "target": "C3",
+              "by": [
+                1.5,
+                -1.45
+              ],
+              "at": "Fourteen",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": "P3",
+              "at": "leaves"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{term }3 = 24 - 14 = 10",
+              "at": "leaves"
+            },
+            {
+              "do": "slide",
+              "target": "P3",
+              "by": [
+                0,
+                2.9
+              ],
+              "at": "which",
+              "dur": 1.1
+            },
+            {
+              "do": "hide",
+              "target": "C3",
+              "at": "which"
+            },
+            {
+              "do": "show",
+              "target": "v3",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, ten on the end of fourteen leaves four, which is term two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "C2",
+              "at": "Next"
+            },
+            {
+              "do": "slide",
+              "target": "C2",
+              "by": [
+                0.6,
+                -1.45
+              ],
+              "at": "ten",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": "P2",
+              "at": "leaves"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{term }2 = 14 - 10 = 4",
+              "at": "leaves"
+            },
+            {
+              "do": "slide",
+              "target": "P2",
+              "by": [
+                0,
+                2.9
+              ],
+              "at": "which",
+              "dur": 1.1
+            },
+            {
+              "do": "hide",
+              "target": "C2",
+              "at": "which"
+            },
+            {
+              "do": "show",
+              "target": "v2",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Last, four on ten leaves six. That lands in place one, with no place before it. So term one is six.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "C1",
+              "at": "Last"
+            },
+            {
+              "do": "slide",
+              "target": "C1",
+              "by": [
+                0.9,
+                -1.45
+              ],
+              "at": "four",
+              "dur": 1.0
+            },
+            {
+              "do": "show",
+              "target": "P1",
+              "at": "leaves"
+            },
+            {
+              "do": "slide",
+              "target": "P1",
+              "by": [
+                0,
+                2.9
+              ],
+              "at": "lands",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "C1",
+                "ask"
+              ],
+              "at": "lands"
+            },
+            {
+              "do": "show",
+              "target": "v1",
+              "at": "no"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{term }1 = 10 - 4 = 6",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "v1"
+              ],
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check by running forward. Six and four make ten. Four and ten make fourteen. Ten and fourteen make twenty-four. Then thirty-eight, then sixty-two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Check, from term 1 and term 2:",
+              "at": "running"
+            },
+            {
+              "do": "show",
+              "target": "j3",
+              "at": "Six"
+            },
+            {
+              "do": "slide",
+              "target": "a3",
+              "by": [
+                0,
+                -2.9
+              ],
+              "at": "make",
+              "dur": 1.0
+            },
+            {
+              "do": "slide",
+              "target": "b3",
+              "by": [
+                0.9,
+                -1.45
+              ],
+              "at": "make",
+              "dur": 1.0
+            },
+            {
+              "do": "write",
+              "tex": "6 + 4 = 10",
+              "fresh": true,
+              "at": "make"
+            },
+            {
+              "do": "hide",
+              "target": "j3",
+              "at": "Four",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "j4",
+              "at": "Four",
+              "nth": 2
+            },
+            {
+              "do": "slide",
+              "target": "a4",
+              "by": [
+                0,
+                -2.9
+              ],
+              "at": "make",
+              "nth": 2,
+              "dur": 1.0
+            },
+            {
+              "do": "slide",
+              "target": "b4",
+              "by": [
+                0.6,
+                -1.45
+              ],
+              "at": "make",
+              "nth": 2,
+              "dur": 1.0
+            },
+            {
+              "do": "write",
+              "tex": "4 + 10 = 14",
+              "fresh": true,
+              "at": "make",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "j4",
+              "at": "Ten",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "j5",
+              "at": "Ten",
+              "nth": 3
+            },
+            {
+              "do": "slide",
+              "target": "a5",
+              "by": [
+                0,
+                -2.9
+              ],
+              "at": "make",
+              "nth": 3,
+              "dur": 1.0
+            },
+            {
+              "do": "slide",
+              "target": "b5",
+              "by": [
+                1.5,
+                -1.45
+              ],
+              "at": "make",
+              "nth": 3,
+              "dur": 1.0
+            },
+            {
+              "do": "write",
+              "tex": "10 + 14 = 24",
+              "fresh": true,
+              "at": "make",
+              "nth": 3
+            },
+            {
+              "do": "hide",
+              "target": "j5",
+              "at": "Then"
+            },
+            {
+              "do": "show",
+              "target": "j6",
+              "at": "Then"
+            },
+            {
+              "do": "slide",
+              "target": "a6",
+              "by": [
+                0,
+                -2.9
+              ],
+              "at": "Then",
+              "dur": 0.9
+            },
+            {
+              "do": "slide",
+              "target": "b6",
+              "by": [
+                2.1,
+                -1.45
+              ],
+              "at": "Then",
+              "dur": 0.9
+            },
+            {
+              "do": "write",
+              "tex": "14 + 24 = 38",
+              "fresh": true,
+              "at": "Then"
+            },
+            {
+              "do": "hide",
+              "target": "j6",
+              "at": "then",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "j7",
+              "at": "then",
+              "nth": 2
+            },
+            {
+              "do": "slide",
+              "target": "a7",
+              "by": [
+                0,
+                -2.9
+              ],
+              "at": "then",
+              "nth": 2,
+              "dur": 0.9
+            },
+            {
+              "do": "slide",
+              "target": "b7",
+              "by": [
+                3.6,
+                -1.45
+              ],
+              "at": "then",
+              "nth": 2,
+              "dur": 0.9
+            },
+            {
+              "do": "write",
+              "tex": "24 + 38 = 62",
+              "fresh": true,
+              "at": "then",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtracting was the same joining, played backward. Term one may be longer than term two: the rule starts at term three.",
+          "pause": 2.03,
+          "do": [
+            {
+              "do": "hide",
+              "target": "j7",
+              "at": "backward"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2"
+              ],
+              "at": "longer",
+              "until": "rule"
+            },
+            {
+              "do": "text",
+              "text": "The rule starts at term 3: term 1 may be longer.",
+              "at": "rule"
+            },
+            {
+              "do": "highlight",
+              "target": "nm3",
+              "at": "three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -1.1,
+          10.5,
+          9.6
+        ],
+        "points": {
+          "s0": [
+            0,
+            -0.95
+          ],
+          "s1": [
+            0,
+            9.45
+          ],
+          "n1": [
+            -0.3,
+            8.7
+          ],
+          "n2": [
+            -0.3,
+            7.25
+          ],
+          "n3": [
+            -0.3,
+            5.8
+          ],
+          "n4": [
+            -0.3,
+            4.35
+          ],
+          "n5": [
+            -0.3,
+            2.9
+          ],
+          "n6": [
+            -0.3,
+            1.45
+          ],
+          "n7": [
+            -0.3,
+            0
+          ],
+          "q7": [
+            0,
+            0
+          ],
+          "e1": [
+            0.2,
+            8.7
+          ],
+          "e2": [
+            1.0,
+            7.25
+          ],
+          "e3": [
+            1.2,
+            5.8
+          ],
+          "e4": [
+            2.2,
+            4.35
+          ],
+          "e5": [
+            3.4,
+            2.9
+          ],
+          "e6": [
+            5.6,
+            1.45
+          ],
+          "e7": [
+            9.0,
+            0
+          ],
+          "r1x0l": [
+            0,
+            8.2
+          ],
+          "r1x0u": [
+            0,
+            9.2
+          ],
+          "r1x2l": [
+            0.2,
+            8.2
+          ],
+          "r1x2u": [
+            0.2,
+            9.2
+          ],
+          "r2x0l": [
+            0,
+            6.75
+          ],
+          "r2x0u": [
+            0,
+            7.75
+          ],
+          "r2x10l": [
+            1.0,
+            6.75
+          ],
+          "r2x10u": [
+            1.0,
+            7.75
+          ],
+          "r3x0l": [
+            0,
+            5.3
+          ],
+          "r3x0u": [
+            0,
+            6.3
+          ],
+          "r3x12l": [
+            1.2,
+            5.3
+          ],
+          "r3x12u": [
+            1.2,
+            6.3
+          ],
+          "r4x0l": [
+            0,
+            3.85
+          ],
+          "r4x0u": [
+            0,
+            4.85
+          ],
+          "r4x22l": [
+            2.2,
+            3.85
+          ],
+          "r4x22u": [
+            2.2,
+            4.85
+          ],
+          "r5x0l": [
+            0,
+            2.4
+          ],
+          "r5x0u": [
+            0,
+            3.4
+          ],
+          "r5x34l": [
+            3.4,
+            2.4
+          ],
+          "r5x34u": [
+            3.4,
+            3.4
+          ],
+          "r6x0l": [
+            0,
+            0.95
+          ],
+          "r6x0u": [
+            0,
+            1.95
+          ],
+          "r6x56l": [
+            5.6,
+            0.95
+          ],
+          "r6x56u": [
+            5.6,
+            1.95
+          ],
+          "r7x0l": [
+            0,
+            -0.5
+          ],
+          "r7x0u": [
+            0,
+            0.5
+          ],
+          "r7x90l": [
+            9.0,
+            -0.5
+          ],
+          "r7x90u": [
+            9.0,
+            0.5
+          ],
+          "r7x34l": [
+            3.4,
+            -0.5
+          ],
+          "r7x34u": [
+            3.4,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "startline",
+            "seg": [
+              "s0",
+              "s1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "g1",
+            "poly": [
+              "r1x0l",
+              "r1x2l",
+              "r1x2u",
+              "r1x0u"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "g2",
+            "poly": [
+              "r2x0l",
+              "r2x10l",
+              "r2x10u",
+              "r2x0u"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "g3",
+            "poly": [
+              "r3x0l",
+              "r3x12l",
+              "r3x12u",
+              "r3x0u"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "g4",
+            "poly": [
+              "r4x0l",
+              "r4x22l",
+              "r4x22u",
+              "r4x0u"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "g5",
+            "poly": [
+              "r5x0l",
+              "r5x34l",
+              "r5x34u",
+              "r5x0u"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "g6",
+            "poly": [
+              "r6x0l",
+              "r6x56l",
+              "r6x56u",
+              "r6x0u"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "g7",
+            "poly": [
+              "r7x0l",
+              "r7x90l",
+              "r7x90u",
+              "r7x0u"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "a3",
+            "poly": [
+              "r1x0l",
+              "r1x2l",
+              "r1x2u",
+              "r1x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j3"
+          },
+          {
+            "id": "b3",
+            "poly": [
+              "r2x0l",
+              "r2x10l",
+              "r2x10u",
+              "r2x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j3"
+          },
+          {
+            "id": "a4",
+            "poly": [
+              "r2x0l",
+              "r2x10l",
+              "r2x10u",
+              "r2x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j4"
+          },
+          {
+            "id": "b4",
+            "poly": [
+              "r3x0l",
+              "r3x12l",
+              "r3x12u",
+              "r3x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j4"
+          },
+          {
+            "id": "a5",
+            "poly": [
+              "r3x0l",
+              "r3x12l",
+              "r3x12u",
+              "r3x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j5"
+          },
+          {
+            "id": "b5",
+            "poly": [
+              "r4x0l",
+              "r4x22l",
+              "r4x22u",
+              "r4x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j5"
+          },
+          {
+            "id": "a6",
+            "poly": [
+              "r4x0l",
+              "r4x22l",
+              "r4x22u",
+              "r4x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j6"
+          },
+          {
+            "id": "b6",
+            "poly": [
+              "r5x0l",
+              "r5x34l",
+              "r5x34u",
+              "r5x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j6"
+          },
+          {
+            "id": "a7",
+            "poly": [
+              "r5x0l",
+              "r5x34l",
+              "r5x34u",
+              "r5x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j7"
+          },
+          {
+            "id": "b7",
+            "poly": [
+              "r6x0l",
+              "r6x56l",
+              "r6x56u",
+              "r6x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true,
+            "group": "j7"
+          },
+          {
+            "id": "back6",
+            "poly": [
+              "r6x0l",
+              "r6x56l",
+              "r6x56u",
+              "r6x0u"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "back5",
+            "poly": [
+              "r7x0l",
+              "r7x34l",
+              "r7x34u",
+              "r7x0u"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "nm1",
+            "label": "\\text{term }1",
+            "at": "n1",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nm2",
+            "label": "\\text{term }2",
+            "at": "n2",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nm3",
+            "label": "\\text{term }3",
+            "at": "n3",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nm4",
+            "label": "\\text{term }4",
+            "at": "n4",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nm5",
+            "label": "\\text{term }5",
+            "at": "n5",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nm6",
+            "label": "\\text{term }6",
+            "at": "n6",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nm7",
+            "label": "\\text{term }7",
+            "at": "n7",
+            "dir": "w",
+            "ink": "muted",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "ask",
+            "label": "?",
+            "at": "q7",
+            "dir": "e",
+            "size": "l",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "v1",
+            "label": "2",
+            "at": "e1",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "v2",
+            "label": "10",
+            "at": "e2",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "v3",
+            "label": "12",
+            "at": "e3",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "v4",
+            "label": "22",
+            "at": "e4",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "v5",
+            "label": "34",
+            "at": "e5",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "v6",
+            "label": "56",
+            "at": "e6",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "v7",
+            "label": "90",
+            "at": "e7",
+            "dir": "e",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the other direction. Term one is two and term two is ten. What is term seven? These given starting terms are the initial conditions.",
+          "pause": 1.42,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Starting with term 3, every term is the sum of the two preceding terms. Term 1 is 2 and term 2 is 10. What is term 7?"
+            },
+            {
+              "do": "highlight",
+              "target": "nm3",
+              "at": "direction",
+              "until": "Term"
+            },
+            {
+              "do": "highlight",
+              "target": "nm1",
+              "at": "Term",
+              "until": "and"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "g1",
+                "v1"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "nm2",
+              "at": "and",
+              "until": "What"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "g2",
+                "v2"
+              ],
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "ask",
+              "at": "What",
+              "until": "These"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2"
+              ],
+              "at": "starting"
+            },
+            {
+              "do": "text",
+              "text": "Initial conditions: the given starting terms.",
+              "at": "initial"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two and ten make twelve. It lands in place three: the first join makes term three.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "j3",
+              "at": "Two"
+            },
+            {
+              "do": "slide",
+              "target": "a3",
+              "by": [
+                0,
+                -2.9
+              ],
+              "at": "make",
+              "dur": 1.1
+            },
+            {
+              "do": "slide",
+              "target": "b3",
+              "by": [
+                0.2,
+                -1.45
+              ],
+              "at": "make",
+              "dur": 1.1
+            },
+            {
+              "do": "write",
+              "tex": "\\text{term }3 = 2 + 10 = 12",
+              "at": "make"
+            },
+            {
+              "do": "show",
+              "target": [
+                "g3",
+                "v3"
+              ],
+              "at": "lands"
+            },
+            {
+              "do": "hide",
+              "target": "j3",
+              "at": "lands"
+            },
+            {
+              "do": "highlight",
+              "target": "nm3",
+              "at": "place"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten and twelve make twenty-two, term four. Twelve and twenty-two make thirty-four, term five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "j4",
+              "at": "Ten"
+            },
+            {
+              "do": "slide",
+              "target": "a4",
+              "by": [
+                0,
+                -2.9
+              ],
+              "at": "make",
+              "dur": 1.0
+            },
+            {
+              "do": "slide",
+              "target": "b4",
+              "by": [
+                1.0,
+                -1.45
+              ],
+              "at": "make",
+              "dur": 1.0
+            },
+            {
+              "do": "write",
+              "tex": "\\text{term }4 = 10 + 12 = 22",
+              "at": "make"
+            },
+            {
+              "do": "show",
+              "target": [
+                "g4",
+                "v4"
+              ],
+              "at": "Twelve",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "j4",
+              "at": "Twelve",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "j5",
+              "at": "Twelve",
+              "nth": 2
+            },
+            {
+              "do": "slide",
+              "target": "a5",
+              "by": [
+                0,
+                -2.9
+              ],
+              "at": "make",
+              "nth": 2,
+              "dur": 1.0
+            },
+            {
+              "do": "slide",
+              "target": "b5",
+              "by": [
+                1.2,
+                -1.45
+              ],
+              "at": "make",
+              "nth": 2,
+              "dur": 1.0
+            },
+            {
+              "do": "write",
+              "tex": "\\text{term }5 = 12 + 22 = 34",
+              "at": "make",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "g5",
+                "v5"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "hide",
+              "target": "j5",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-two and thirty-four make fifty-six, term six. Thirty-four and fifty-six make ninety, term seven.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "j6",
+              "at": "Twenty-two"
+            },
+            {
+              "do": "slide",
+              "target": "a6",
+              "by": [
+                0,
+                -2.9
+              ],
+              "at": "make",
+              "dur": 1.0
+            },
+            {
+              "do": "slide",
+              "target": "b6",
+              "by": [
+                2.2,
+                -1.45
+              ],
+              "at": "make",
+              "dur": 1.0
+            },
+            {
+              "do": "write",
+              "tex": "\\text{term }6 = 22 + 34 = 56",
+              "at": "make"
+            },
+            {
+              "do": "show",
+              "target": [
+                "g6",
+                "v6"
+              ],
+              "at": "Thirty-four",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "j6",
+              "at": "Thirty-four",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "j7",
+              "at": "Thirty-four",
+              "nth": 2
+            },
+            {
+              "do": "slide",
+              "target": "a7",
+              "by": [
+                0,
+                -2.9
+              ],
+              "at": "make",
+              "nth": 2,
+              "dur": 1.0
+            },
+            {
+              "do": "slide",
+              "target": "b7",
+              "by": [
+                3.4,
+                -1.45
+              ],
+              "at": "make",
+              "nth": 2,
+              "dur": 1.0
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{term }7 = 34 + 56 = 90",
+              "at": "make",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "g7",
+                "v7"
+              ],
+              "at": "term",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "j7",
+                "ask"
+              ],
+              "at": "term",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Terms one and two are given, so each join fills the next place: three, four, five, six and seven. Five joins: term seven is ninety.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "nm3",
+              "at": "three",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "nm4",
+              "at": "four",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "nm5",
+              "at": "five",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "nm6",
+              "at": "six",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "nm7",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g7",
+                "v7"
+              ],
+              "at": "ninety"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Forward, join the last two bars: add. With t sub n for term n, t sub n equals t sub n minus one, plus t sub n minus two.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Forward: join the last two. Add.",
+              "at": "join"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g5",
+                "g6"
+              ],
+              "at": "join",
+              "until": "add"
+            },
+            {
+              "do": "show",
+              "target": "j7",
+              "at": "add"
+            },
+            {
+              "do": "slide",
+              "target": "a7",
+              "by": [
+                0,
+                -2.9
+              ],
+              "at": "add",
+              "dur": 1.0
+            },
+            {
+              "do": "slide",
+              "target": "b7",
+              "by": [
+                3.4,
+                -1.45
+              ],
+              "at": "add",
+              "dur": 1.0
+            },
+            {
+              "do": "write",
+              "tex": "t_n = t_{n-1} + t_{n-2}",
+              "fresh": true,
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Back, lay the bar before on the end of the last bar, and keep what is uncovered: subtract. Then t sub n minus two equals t sub n, minus t sub n minus one.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "j7",
+              "at": "Back"
+            },
+            {
+              "do": "text",
+              "text": "Back: lay the bar before on the end of the last. Keep what is uncovered. Subtract.",
+              "at": "back"
+            },
+            {
+              "do": "show",
+              "target": "back6",
+              "at": "lay"
+            },
+            {
+              "do": "slide",
+              "target": "back6",
+              "by": [
+                3.4,
+                -1.45
+              ],
+              "at": "lay",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "back5",
+              "at": "keep"
+            },
+            {
+              "do": "highlight",
+              "target": "back5",
+              "at": "uncovered",
+              "until": "Then"
+            },
+            {
+              "do": "write",
+              "tex": "t_{n-2} = t_n - t_{n-1}",
+              "fresh": true,
+              "at": "Then"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

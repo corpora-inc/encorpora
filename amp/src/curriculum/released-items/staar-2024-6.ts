@@ -256,7 +256,7 @@ export const staar2024Grade6 = defineLedger(
       demand:
         "Choose the true statement about a six-value data set's mean, median, mode and range",
       status: "partial",
-      templateIds: ["mean-data", "median-data", "range-data"],
+      templateIds: ["mean-data", "dot-plot-mean", "median-data", "range-data"],
       limitations:
         "mean-data, median-data and range-data compute one measure by entry; the choices are statements combining several measures.",
     },

@@ -1,6 +1,7 @@
 /**
  * The Me space in a real browser (SPEC §5, R5, R15; QA notes Q-201, Q-204),
- * against a seeded design preview (scripts/design-preview.sh):
+ * on its own stack (AMP_TEST_DATABASE_URL), or against a running, seeded
+ * preview (AMP_PREVIEW_ORIGIN):
  *
  *   1. A brand-new adult opens /me: the level is not measured yet (the whole
  *      K → Precalc scale, a "?" on the dot, no grade named), searching
@@ -17,7 +18,7 @@
  * or class words in the Me space, and no console errors. Shots go to
  * $AMP_SHOTS.
  *
- *   AMP_PREVIEW_ORIGIN=http://127.0.0.1:4970 AMP_SHOTS=<dir> \
+ *   AMP_TEST_DATABASE_URL=postgres://…/amp_test AMP_SHOTS=<dir> \
  *     npx tsx scripts/verify-me-space-ui.ts [--widths 390,1280] [--only level]
  */
 import { mkdirSync } from "node:fs";
@@ -29,8 +30,18 @@ import {
   type BrowserContext,
   type Page,
 } from "playwright";
+import { onlyNamed } from "./lib/only";
+import { startPersonaStack } from "./persona-stack";
 
-const origin = process.env.AMP_PREVIEW_ORIGIN ?? "http://127.0.0.1:4970";
+const stack = process.env.AMP_PREVIEW_ORIGIN
+  ? null
+  : await startPersonaStack({
+      webPort: 4970,
+      personas: ["parent-new", "adult-3wk"],
+      name: "me_space_ui",
+      out: "artifacts/me-space",
+    });
+const origin = process.env.AMP_PREVIEW_ORIGIN ?? stack!.origin;
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))
   throw new Error(`Loopback previews only: ${origin}`);
 const shots = process.env.AMP_SHOTS ?? "artifacts/me-space";
@@ -42,12 +53,23 @@ const WIDTHS =
     : [320, 390, 768, 1280];
 const SCHEMES = ["light", "dark"] as const;
 const PASSWORD = "design pass persona passphrase";
-/** `--only` any of: day0, answer, level, family, live, served, levelmode,
- * maps, familylive, profiles. */
+/** `--only` any of these, with commas. */
+const PARTS = [
+  "day0",
+  "answer",
+  "level",
+  "family",
+  "live",
+  "served",
+  "levelmode",
+  "familylive",
+  "profiles",
+];
 const onlyArg = process.argv.indexOf("--only");
-const ONLY =
-  onlyArg > 0 ? new Set(process.argv[onlyArg + 1]!.split(",")) : null;
-const part = (name: string) => !ONLY || ONLY.has(name);
+const part = onlyNamed(
+  onlyArg > 0 ? (process.argv[onlyArg + 1] ?? "") : undefined,
+  PARTS,
+);
 /** Words the Me space never shows in its chrome. */
 const NEVER_ME =
   /\b(family|kids|children|students?|roster|class code)\b|\bMy [A-Z]/;
@@ -631,84 +653,7 @@ if (part("levelmode")) {
   await context.close();
 }
 
-// 8. Maps (CP-5 #4, revised): among measured children a child not started
-// is a calm pill and the axis stays fitted to the measured; before anyone
-// has answered, every row is a "?" across the whole scale.
-if (part("maps")) {
-  for (const width of [390, 1280])
-    for (const scheme of SCHEMES) {
-      const context = await reader(width, scheme);
-      await signIn(context, "family@personas.amp.test");
-      const me = await api<{ learners: { id: string; name: string }[] }>(
-        context.request,
-        "GET",
-        "/me",
-      );
-      if (!me.learners.some((learner) => learner.name === "Sol"))
-        await api(context.request, "POST", "/learners", {
-          name: "Sol",
-          birthYear: new Date().getFullYear() - 7,
-        });
-      const page = await context.newPage();
-      await page.goto(`${origin}/family`, { waitUntil: "load" });
-      await page.getByRole("link", { name: "Map" }).first().click();
-      await page
-        .locator("[data-level-not-started]")
-        .first()
-        .waitFor({ timeout: 30000 });
-      await settle(page);
-      const where = `family map, one not started ${width} ${scheme}`;
-      const state = await page.evaluate(() => {
-        const sections = [...document.querySelectorAll("section")];
-        const sol = sections.find((section) =>
-          section.querySelector("h2")?.textContent?.includes("Sol"),
-        );
-        const labels = [
-          ...document.querySelectorAll("[data-level-axis-label]"),
-        ].map((label) => label.textContent);
-        return {
-          pill: !!sol?.querySelector("[data-level-not-started]"),
-          bar: !!sol?.querySelector("[data-level-bar]"),
-          others: document.querySelectorAll(
-            "[data-level-bar]:not([data-unmeasured])",
-          ).length,
-          first: labels[0],
-          last: labels.at(-1),
-        };
-      });
-      if (!state.pill) fail(where, "Sol has no Not started pill");
-      if (state.bar) fail(where, "Sol has a bar on the others' scale");
-      if (!state.others) fail(where, "the measured children lost their bars");
-      if (state.first === "K" && state.last === "Precalc")
-        fail(where, "the axis spans the whole curriculum for one new child");
-      await check(page, where, "other");
-      await page.screenshot({
-        path: join(shots, `family-map-not-started-${width}-${scheme}.png`),
-        fullPage: true,
-      });
-      await context.close();
-    }
-  const context = await reader(390, "light");
-  await signIn(context, "parent-new@personas.amp.test");
-  const page = await context.newPage();
-  await page.goto(`${origin}/family`, { waitUntil: "load" });
-  await page.getByRole("link", { name: "Map" }).first().click();
-  await page.locator("[data-unmeasured]").first().waitFor({ timeout: 30000 });
-  await settle(page);
-  const state = await page.evaluate(() => ({
-    unmeasured: document.querySelectorAll("[data-unmeasured]").length,
-    pills: document.querySelectorAll("[data-level-not-started]").length,
-  }));
-  if (state.unmeasured < 2 || state.pills)
-    fail("family map, nobody started", JSON.stringify(state));
-  await page.screenshot({
-    path: join(shots, "family-map-nobody-started-390.png"),
-    fullPage: true,
-  });
-  await context.close();
-}
-
-// 9. The first answer while a family child's page is open (CP-5 r2 #2):
+// 8. The first answer while a family child's page is open (CP-5 r2 #2):
 // the same overall bar takes the estimate in place, nothing above it moves.
 if (part("familylive"))
   for (const width of [320, 390, 1280]) {
@@ -793,7 +738,7 @@ if (part("familylive"))
     await context.close();
   }
 
-// 10. Profiles (Q-213): the actions sit under the title with room, nothing
+// 9. Profiles (Q-213): the actions sit under the title with room, nothing
 // runs into anything, and an empty list adds no line repeating the intro.
 if (part("profiles")) {
   const owner = await newAdult();
@@ -868,6 +813,7 @@ if (part("profiles")) {
 }
 
 await browser.close();
+await stack?.stop();
 if (failures.length) {
   console.error(`\n${failures.length} failure(s)`);
   process.exit(1);

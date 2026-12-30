@@ -20,7 +20,7 @@ import { templates } from "../src/math/engine";
 import { lessons } from "../src/content/lessons";
 import { glossary } from "../src/glossary";
 import { bands } from "../src/web/features/pathways/model";
-import { strandNames } from "../src/web/BirthYearPrompt";
+import { strandNames } from "../src/web/lib/curriculum-names";
 import { loadSemanticSearch } from "../src/server/search";
 import { groupTops } from "../src/search/blend";
 

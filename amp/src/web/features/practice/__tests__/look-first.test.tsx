@@ -2,6 +2,7 @@ import "../celebration/__tests__/css-stub";
 import { cleanup, render } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { qk } from "../../../lib/keys";
 import { queryClient } from "../../../lib/query";
 import { lookFirst, rememberLook } from "../look-ahead";
 import { useLook } from "../look";
@@ -10,11 +11,18 @@ const server = vi.hoisted(() => ({
   states: {} as Record<string, unknown>,
   reads: [] as string[],
   fail: false,
+  rewards: [] as string[],
+  rewardsFail: false,
 }));
 vi.mock("../../../lib/api", async (actual) => ({
   ...(await actual<typeof import("../../../lib/api")>()),
   request: vi.fn(async (path: string) => {
     const id = path.split("/")[2]!;
+    if (path.endsWith("/rewards")) {
+      server.rewards.push(id);
+      if (server.rewardsFail) throw new Error("offline");
+      return { enabled: true };
+    }
     server.reads.push(id);
     if (server.fail) throw new Error("offline");
     return server.states[id];
@@ -41,6 +49,8 @@ beforeEach(() => {
   localStorage.clear();
   server.reads = [];
   server.fail = false;
+  server.rewards = [];
+  server.rewardsFail = false;
   server.states = { pip: state("bold"), theo: state("calm") };
 });
 afterEach(async () => {
@@ -116,7 +126,67 @@ test("a later move inside the app waits for nothing: the look in hand returns in
   expect(server.reads).toEqual(["pip"]);
 });
 
+/** The settings alone, as a hand-over or the menu leaves them. */
+const cache = (id: string, more: object = {}) =>
+  queryClient.setQueryData(qk.practiceSettings("account-1", id), {
+    ...(server.states[id] as object),
+    ...more,
+  } as never);
+const withRewards = { identity: "account-1", learnerId: "pip", token: "st_p" };
+
+test("rewards turned on after a first visit without them: the badge is brought then", async () => {
+  await lookFirst(withRewards);
+  expect(server.rewards).toEqual([]);
+  cache("pip", { rewards: true });
+  await lookFirst(withRewards);
+  expect(server.rewards).toEqual(["pip"]);
+  // In hand now: a later move asks nothing.
+  await lookFirst(withRewards);
+  expect(server.rewards).toEqual(["pip"]);
+});
+
+test("a badge that failed to load, or whose rewards the cache let go, is brought again", async () => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  server.states.pip = { ...state("bold"), rewards: true };
+  server.rewardsFail = true;
+  await lookFirst(withRewards);
+  const failed = server.rewards.length;
+  expect(failed).toBeGreaterThan(0);
+  server.rewardsFail = false;
+  await lookFirst(withRewards);
+  expect(server.rewards.length).toBe(failed + 1);
+  queryClient.removeQueries({
+    queryKey: qk.account("account-1", "rewards", "pip"),
+  });
+  await lookFirst(withRewards);
+  expect(server.rewards.length).toBe(failed + 2);
+  vi.restoreAllMocks();
+});
+
 test("two screens asking at once share one read", async () => {
   await Promise.all([lookFirst(scope("pip")), lookFirst(scope("pip"))]);
   expect(server.reads).toEqual(["pip"]);
+});
+
+// Last: the fresh modules it leaves behind are not this file's.
+test("settings already in the cache on a cold device: the first commit still wears Colorful", async () => {
+  vi.resetModules();
+  const cold = await import("../look-ahead");
+  const { queryClient: fresh } = await import("../../../lib/query-client");
+  const { useLook: useColdLook } = await import("../look");
+  fresh.setQueryData(
+    qk.practiceSettings("account-1", "pip"),
+    server.states.pip as never,
+  );
+  await cold.lookFirst(scope("pip"));
+  function ColdHost() {
+    useColdLook(scope("pip"));
+    return null;
+  }
+  render(
+    <QueryClientProvider client={fresh}>
+      <ColdHost />
+    </QueryClientProvider>,
+  );
+  expect(look()).toBe("bold");
 });

@@ -67,7 +67,8 @@ That is exactly our shape: allow the work, block the one location.
 
 ## Recommendation 1 — make the primary checkout structurally read-only
 
-The single highest-value change, and the direct expression of the invariant.
+Proposed, not installed: `.claude/hooks/` holds only `worktree-guard.sh`. It would be
+the direct expression of the invariant.
 
 `.claude/settings.json`:
 

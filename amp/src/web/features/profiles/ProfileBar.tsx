@@ -59,31 +59,35 @@ export function ProfilePlace({ onNavigate }: { onNavigate: () => void }) {
   const { profile, back, leave } = usePracticingProfile();
   const account = useSessionOrNull()?.accountId ?? "";
   if (!profile) return null;
+  const adjust = profile.level ? "Change level" : "Adjust levels";
   return (
     <div className={styles.place} data-learner={profile.id}>
       <span className={styles.kicker}>Practicing as</span>
       <strong className={styles.name}>{profile.label}</strong>
       <div className={styles.placeActions}>
         {/* Practice at a level is changed where it was chosen; a saved
-            profile is adjusted in its editor. */}
-        <Link
-          to="/$"
-          params={{
-            _splat: profile.level ? "me/level" : `me/profiles/${profile.id}`,
-          }}
-          className={styles.placeLink}
-          onClick={() => {
-            // The level opens on this profile's grade and pace.
-            if (profile.level)
-              setLevelDraft(account, "level", {
-                grade: profile.level.grade,
-                pace: profile.level.pace,
-              });
-            onNavigate();
-          }}
-        >
-          {profile.level ? "Change level" : "Adjust levels"}
-        </Link>
+            profile is adjusted in its editor. One link, where the way back
+            is that same place. */}
+        {adjust !== back.label && (
+          <Link
+            to="/$"
+            params={{
+              _splat: profile.level ? "me/level" : `me/profiles/${profile.id}`,
+            }}
+            className={styles.placeLink}
+            onClick={() => {
+              // The level opens on this profile's grade and pace.
+              if (profile.level)
+                setLevelDraft(account, "level", {
+                  grade: profile.level.grade,
+                  pace: profile.level.pace,
+                });
+              onNavigate();
+            }}
+          >
+            {adjust}
+          </Link>
+        )}
         <button
           type="button"
           className={styles.placeLink}

@@ -1,0 +1,1397 @@
+{
+  "id": "restricted-trig-inverse--micro",
+  "title": "Invert one piece of a wave",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.05,
+          -1.8,
+          6.9,
+          1.6
+        ],
+        "stretch": true,
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            1.5708,
+            1
+          ],
+          "B": [
+            4.7124,
+            -1
+          ],
+          "A0": [
+            1.5708,
+            0
+          ],
+          "B0": [
+            4.7124,
+            0
+          ],
+          "P0": [
+            3.1416,
+            0
+          ],
+          "T0": [
+            6.2832,
+            0
+          ],
+          "Ya": [
+            0,
+            1
+          ],
+          "Yb": [
+            0,
+            -1
+          ],
+          "H": [
+            0,
+            0.7071
+          ],
+          "F": [
+            0.7854,
+            0.7071
+          ],
+          "Fx": [
+            0.7854,
+            0
+          ],
+          "Q": [
+            2.3562,
+            0.7071
+          ],
+          "Qx": [
+            2.3562,
+            0
+          ],
+          "XL": [
+            3.1416,
+            -1.42
+          ],
+          "M1": [
+            1.5708,
+            -1.25
+          ],
+          "M2": [
+            1.5708,
+            1.45
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1.5708,
+            "every": 100,
+            "ystep": 1,
+            "yevery": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lpi2",
+            "label": "\\tfrac{\\pi}{2}",
+            "at": "A0",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lpi",
+            "label": "\\pi",
+            "at": "P0",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l3pi2",
+            "label": "\\tfrac{3\\pi}{2}",
+            "at": "B0",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l2pi",
+            "label": "2\\pi",
+            "at": "T0",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "wave",
+            "plot": "sin(x)",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "piece",
+            "plot": "sin(x)",
+            "from": "pi/2",
+            "to": "3pi/2",
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "accent"
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "accent"
+          },
+          {
+            "id": "gUp",
+            "vector": [
+              "A0",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "gOver",
+            "vector": [
+              "A",
+              "Ya"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "sideA",
+            "seg": [
+              "A",
+              "Ya"
+            ],
+            "ink": "warm",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "sideB",
+            "seg": [
+              "B",
+              "Yb"
+            ],
+            "ink": "warm",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "downA",
+            "seg": [
+              "A",
+              "A0"
+            ],
+            "ink": "blue",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "downB",
+            "seg": [
+              "B",
+              "B0"
+            ],
+            "ink": "blue",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "ybar",
+            "seg": [
+              "Ya",
+              "Yb"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "yA",
+            "dot": "Ya",
+            "ink": "warm"
+          },
+          {
+            "id": "yB",
+            "dot": "Yb",
+            "ink": "warm"
+          },
+          {
+            "id": "xbar",
+            "seg": [
+              "A0",
+              "B0"
+            ],
+            "ink": "blue",
+            "w": 12
+          },
+          {
+            "id": "xA",
+            "dot": "A0",
+            "ink": "blue"
+          },
+          {
+            "id": "xB",
+            "dot": "B0",
+            "ink": "blue"
+          },
+          {
+            "id": "ybarL",
+            "label": "[-1,\\,1]",
+            "at": "ybar",
+            "dir": "w",
+            "far": 2.6,
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "xbarL",
+            "label": "\\left[\\tfrac{\\pi}{2},\\,\\tfrac{3\\pi}{2}\\right]",
+            "at": "XL",
+            "dir": "c",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "dH",
+            "dot": "H",
+            "ink": "gold"
+          },
+          {
+            "id": "hL",
+            "label": "\\tfrac{\\sqrt{2}}{2}",
+            "at": "H",
+            "dir": "w",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "across",
+            "vector": [
+              "H",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "ink": "muted",
+            "r": 9
+          },
+          {
+            "id": "fL",
+            "label": "\\tfrac{\\pi}{4}",
+            "at": "Fx",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m"
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "ink": "accent",
+            "r": 9
+          },
+          {
+            "id": "drop",
+            "vector": [
+              "Q",
+              "Qx"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "qL",
+            "label": "\\tfrac{3\\pi}{4}",
+            "at": "Qx",
+            "dir": "s",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "fold",
+            "seg": [
+              "M1",
+              "M2"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "rise",
+            "plot": "sin(x)",
+            "from": 0,
+            "to": "pi/2",
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "dF2",
+            "dot": "F",
+            "ink": "gold",
+            "r": 9
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is *g*: sine of *x*, but only for *x* from pi over two to three pi over two.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "header",
+              "tex": "g(x)=\\sin x,\\quad \\tfrac{\\pi}{2}\\le x\\le \\tfrac{3\\pi}{2}",
+              "label": "Only this piece of the wave"
+            },
+            {
+              "do": "draw",
+              "target": "wave",
+              "at": "sine",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "piece",
+              "at": "only",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Does *g* rise or fall? What are the domain and range of *g* inverse? What is *g* inverse of root two over two?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Is $g$ increasing or decreasing?",
+              "at": "rise"
+            },
+            {
+              "do": "text",
+              "text": "Domain and range of $g^{-1}$?",
+              "at": "domain"
+            },
+            {
+              "do": "text",
+              "text": "$g^{-1}\\!\\left(\\tfrac{\\sqrt{2}}{2}\\right)=\\ ?$",
+              "at": "root"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*g* takes an *x* and gives a height. Put in pi over two, and out comes one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "gUp",
+              "at": "Put",
+              "dur": 1.0
+            },
+            {
+              "do": "draw",
+              "target": "gOver",
+              "at": "out",
+              "dur": 1.0
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*g* inverse runs it backward: a height goes in, an *x* comes out. Not one over *g*.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "term",
+              "word": "$g^{-1}$",
+              "meaning": "runs $g$ backward: a height in, an $x$ out (not $1/g$)",
+              "at": "inverse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The domain is what may go in. The range is what can come out.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "term",
+              "word": "domain",
+              "meaning": "what may go in",
+              "at": "domain"
+            },
+            {
+              "do": "term",
+              "word": "range",
+              "meaning": "what can come out",
+              "at": "range"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gUp",
+                "gOver"
+              ],
+              "at": "range"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Left to right, the piece only falls, from one to negative one. So *g* is decreasing, and each height comes once.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "piece",
+              "ink": "own",
+              "at": "Left",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "ink": "own",
+              "at": "one",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "ink": "own",
+              "at": "negative",
+              "until": "So"
+            },
+            {
+              "do": "clear",
+              "at": "decreasing"
+            },
+            {
+              "do": "write",
+              "tex": "g\\ \\text{is decreasing}",
+              "at": "decreasing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It casts two shadows. Sideways, onto the upright axis, it covers negative one to one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "sideA",
+                "sideB"
+              ],
+              "at": "Sideways",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "ybar",
+              "at": "covers",
+              "dur": 1.0
+            },
+            {
+              "do": "show",
+              "target": [
+                "yA",
+                "yB",
+                "ybarL"
+              ],
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Straight down onto the level axis, it covers pi over two to three pi over two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "downA",
+                "downB"
+              ],
+              "at": "Straight",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "xbar",
+              "at": "covers",
+              "dur": 1.0
+            },
+            {
+              "do": "show",
+              "target": [
+                "xA",
+                "xB",
+                "xbarL"
+              ],
+              "at": "pi"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now run *g* inverse. Start at height root two over two, and go across.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dH",
+                "hL"
+              ],
+              "at": "root"
+            },
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "across",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It passes the faint wave at pi over four, where a calculator stops, and keeps going: that part was not kept.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dF",
+                "fL"
+              ],
+              "at": "passes"
+            },
+            {
+              "do": "highlight",
+              "target": "dF",
+              "ink": "own",
+              "at": "pi",
+              "until": "keeps"
+            },
+            {
+              "do": "highlight",
+              "target": "across",
+              "ink": "own",
+              "at": "keeps",
+              "until": "not"
+            },
+            {
+              "do": "highlight",
+              "target": "wave",
+              "ink": "own",
+              "at": "not"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It meets the bright piece once, then drops to the level shadow.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "dQ",
+              "at": "once"
+            },
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "drops",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Heights go in through one shadow, *x* values out the other. So *g* inverse has domain negative one to one, range pi over two to three pi over two, ends included.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ybar",
+              "ink": "own",
+              "at": "Heights",
+              "until": "values"
+            },
+            {
+              "do": "highlight",
+              "target": "xbar",
+              "ink": "own",
+              "at": "values",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{domain of } g^{-1}:\\ [-1,\\,1]",
+              "fresh": true,
+              "at": "domain"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{range of } g^{-1}:\\ \\left[\\tfrac{\\pi}{2},\\,\\tfrac{3\\pi}{2}\\right]",
+              "fresh": true,
+              "at": "range"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the inverse swaps the domain and range of *g*.",
+          "pause": 1.14,
+          "do": [
+            {
+              "do": "text",
+              "text": "$g$ and $g^{-1}$ swap domain and range.",
+              "at": "swaps"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ybarL",
+                "xbarL"
+              ],
+              "at": "swaps"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Where does it land? The wave is the same on both sides of its peak at pi over two.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Where"
+            },
+            {
+              "do": "problem",
+              "text": "$g^{-1}\\!\\left(\\tfrac{\\sqrt{2}}{2}\\right)=\\ ?$",
+              "at": "Where"
+            },
+            {
+              "do": "draw",
+              "target": "fold",
+              "at": "same",
+              "dur": 1.0
+            },
+            {
+              "do": "draw",
+              "target": [
+                "rise",
+                "dF2"
+              ],
+              "at": "peak",
+              "dur": 1.0
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fold it there. Pi over four is a quarter pi before the peak, so its partner is a quarter pi past it.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "flip",
+              "target": [
+                "rise",
+                "dF2"
+              ],
+              "over": [
+                "M1",
+                "M2"
+              ],
+              "at": "Fold",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "qL",
+              "at": "partner"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pi over two plus pi over four is three pi over four.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "g^{-1}\\!\\left(\\tfrac{\\sqrt{2}}{2}\\right)=\\tfrac{\\pi}{2}+\\tfrac{\\pi}{4}=\\tfrac{3\\pi}{4}",
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dQ",
+                "drop"
+              ],
+              "ink": "own",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: sine of three pi over four is root two over two.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sin\\tfrac{3\\pi}{4}=\\tfrac{\\sqrt{2}}{2}",
+              "fresh": true,
+              "at": "sine"
+            },
+            {
+              "do": "highlight",
+              "target": "dQ",
+              "ink": "own",
+              "at": "sine",
+              "until": "root"
+            },
+            {
+              "do": "highlight",
+              "target": "dH",
+              "ink": "own",
+              "at": "root"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.0,
+          -3.4,
+          5.9,
+          3.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A0": [
+            1.5708,
+            0
+          ],
+          "B0": [
+            4.7124,
+            0
+          ],
+          "P0": [
+            3.1416,
+            0
+          ],
+          "Na": [
+            1.5708,
+            -3.3
+          ],
+          "Nb": [
+            1.5708,
+            3.3
+          ],
+          "Ma": [
+            4.7124,
+            -3.3
+          ],
+          "Mb": [
+            4.7124,
+            3.3
+          ],
+          "Yt": [
+            0,
+            3.3
+          ],
+          "Yd": [
+            0,
+            -3.3
+          ],
+          "H": [
+            0,
+            1.7321
+          ],
+          "F": [
+            1.0472,
+            1.7321
+          ],
+          "Fx": [
+            1.0472,
+            0
+          ],
+          "Q": [
+            4.1888,
+            1.7321
+          ],
+          "Qx": [
+            4.1888,
+            0
+          ],
+          "XL": [
+            3.55,
+            -2.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1.5708,
+            "every": 100,
+            "ystep": 1,
+            "yevery": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lpi2",
+            "label": "\\tfrac{\\pi}{2}",
+            "at": "A0",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lpi",
+            "label": "\\pi",
+            "at": "P0",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l3pi2",
+            "label": "\\tfrac{3\\pi}{2}",
+            "at": "B0",
+            "dir": "se",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "wave1",
+            "plot": "tan(x)",
+            "from": -1.0,
+            "to": 1.277,
+            "ink": "muted",
+            "w": 3,
+            "group": "wave"
+          },
+          {
+            "id": "wave2",
+            "plot": "tan(x)",
+            "from": 1.865,
+            "to": 4.418,
+            "ink": "muted",
+            "w": 3,
+            "group": "wave"
+          },
+          {
+            "id": "wave3",
+            "plot": "tan(x)",
+            "from": 5.006,
+            "to": 5.9,
+            "ink": "muted",
+            "w": 3,
+            "group": "wave"
+          },
+          {
+            "id": "asyA",
+            "seg": [
+              "Na",
+              "Nb"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "asyB",
+            "seg": [
+              "Ma",
+              "Mb"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "piece",
+            "plot": "tan(x)",
+            "from": 1.865,
+            "to": 4.418,
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "yUp",
+            "vector": [
+              "O",
+              "Yt"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "yDown",
+            "vector": [
+              "O",
+              "Yd"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "xbar",
+            "seg": [
+              "A0",
+              "B0"
+            ],
+            "ink": "blue",
+            "w": 12
+          },
+          {
+            "id": "xA",
+            "circle": "A0",
+            "r": 0.13,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "xB",
+            "circle": "B0",
+            "r": 0.13,
+            "fill": "paper",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "xbarL",
+            "label": "\\left(\\tfrac{\\pi}{2},\\,\\tfrac{3\\pi}{2}\\right)",
+            "at": "XL",
+            "dir": "c",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "dH",
+            "dot": "H",
+            "ink": "gold"
+          },
+          {
+            "id": "hL",
+            "label": "\\sqrt{3}",
+            "at": "H",
+            "dir": "w",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "across",
+            "vector": [
+              "H",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "ink": "muted",
+            "r": 9
+          },
+          {
+            "id": "fL",
+            "label": "\\tfrac{\\pi}{3}",
+            "at": "F",
+            "dir": "nw",
+            "ink": "muted",
+            "size": "m"
+          },
+          {
+            "id": "branch",
+            "plot": "tan(x)",
+            "from": -1.2,
+            "to": 1.2,
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "dF2",
+            "dot": "F",
+            "ink": "gold",
+            "r": 9
+          },
+          {
+            "id": "drop",
+            "vector": [
+              "Q",
+              "Qx"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "qL",
+            "label": "\\tfrac{4\\pi}{3}",
+            "at": "Qx",
+            "dir": "s",
+            "ink": "gold",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now tangent, kept only between pi over two and three pi over two.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "g(x)=\\tan x,\\quad \\tfrac{\\pi}{2}< x< \\tfrac{3\\pi}{2}",
+              "label": "The same three questions"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "wave1",
+                "wave2",
+                "wave3"
+              ],
+              "at": "tangent",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "piece",
+              "at": "kept",
+              "dur": 1.6
+            },
+            {
+              "do": "problem",
+              "text": "Is $g$ increasing or decreasing?",
+              "at": "kept"
+            },
+            {
+              "do": "text",
+              "text": "Domain and range of $g^{-1}$?",
+              "at": "kept"
+            },
+            {
+              "do": "text",
+              "text": "$g^{-1}(\\sqrt{3})=\\ ?$",
+              "at": "kept"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The ends are left out, because tangent is undefined there.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "asyA",
+                "asyB"
+              ],
+              "at": "ends",
+              "dur": 0.8
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "asyA",
+                "asyB"
+              ],
+              "ink": "own",
+              "at": "undefined"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This piece rises the whole way, so *g* is increasing.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "piece",
+              "ink": "own",
+              "at": "rises",
+              "until": "so"
+            },
+            {
+              "do": "clear",
+              "at": "increasing"
+            },
+            {
+              "do": "write",
+              "tex": "g\\ \\text{is increasing}",
+              "at": "increasing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its sideways shadow runs off the top and the bottom, so *g* inverse takes every real number.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "yUp",
+              "at": "top",
+              "dur": 1.0
+            },
+            {
+              "do": "draw",
+              "target": "yDown",
+              "at": "bottom",
+              "dur": 1.0
+            },
+            {
+              "do": "write",
+              "tex": "\\text{domain of } g^{-1}:\\ (-\\infty,\\,\\infty)",
+              "fresh": true,
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its level shadow, pi over two to three pi over two without the ends, is the range of *g* inverse.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "xbar",
+              "at": "level",
+              "dur": 1.0
+            },
+            {
+              "do": "show",
+              "target": [
+                "xA",
+                "xB"
+              ],
+              "at": "ends"
+            },
+            {
+              "do": "show",
+              "target": "xbarL",
+              "at": "range"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{range of } g^{-1}:\\ \\left(\\tfrac{\\pi}{2},\\,\\tfrac{3\\pi}{2}\\right)",
+              "fresh": true,
+              "at": "range"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For root three, go across at that height. Tangent of pi over three is root three, but on the branch next door.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "For"
+            },
+            {
+              "do": "problem",
+              "text": "$g^{-1}(\\sqrt{3})=\\ ?$",
+              "at": "For"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dH",
+                "hL"
+              ],
+              "at": "across"
+            },
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "across",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "dF",
+                "fL"
+              ],
+              "at": "Tangent"
+            },
+            {
+              "do": "draw",
+              "target": "branch",
+              "at": "branch",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "dF2",
+              "at": "branch"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tangent repeats every pi. Slide that branch one pi right, onto our piece.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "slide",
+              "target": [
+                "branch",
+                "dF2"
+              ],
+              "by": [
+                3.1416,
+                0
+              ],
+              "at": "Slide",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pi over three plus pi is four pi over three, inside our piece. Its tangent is root three too.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "four",
+              "dur": 1.0
+            },
+            {
+              "do": "show",
+              "target": "qL",
+              "at": "four"
+            },
+            {
+              "do": "answer",
+              "tex": "g^{-1}(\\sqrt{3})=\\tfrac{\\pi}{3}+\\pi=\\tfrac{4\\pi}{3}",
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "xbar",
+              "ink": "own",
+              "at": "inside"
+            },
+            {
+              "do": "hide",
+              "target": "lpi",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\tfrac{4\\pi}{3}=\\sqrt{3}",
+              "fresh": true,
+              "at": "tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look only at the piece you kept: its heights go in, its *x* values come out.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "look"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Look only at the piece you kept.}",
+              "fresh": true,
+              "at": "look"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Its heights go in.}",
+              "fresh": true,
+              "at": "heights"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Its } x \\text{ values come out.}",
+              "fresh": true,
+              "at": "values"
+            },
+            {
+              "do": "highlight",
+              "target": "piece",
+              "ink": "own",
+              "at": "piece",
+              "until": "its"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "yUp",
+                "yDown"
+              ],
+              "ink": "own",
+              "at": "heights",
+              "until": "values"
+            },
+            {
+              "do": "highlight",
+              "target": "xbar",
+              "ink": "own",
+              "at": "values"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

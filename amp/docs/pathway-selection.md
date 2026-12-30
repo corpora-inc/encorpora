@@ -527,6 +527,7 @@ grade axis, windows/gaps count problems, and `sessionMs` uses milliseconds.
 | `target` | Offset from estimated level, uncertainty contribution, clamping to available material |
 | `placement` | Assessment-only duration and whether scripted openers run |
 | `warmup` | A learner's first answers aimed below the estimate (offset and uncertainty widths), with no probe, and how far below a warm-up miss the next one sits |
+| `visitWarmup` | The same four numbers for a visit before an account (`visitPolicy`), whose start is a band the visitor just chose; a learner with an account never reads it. `startOffsets` gives one chosen start its own offset ("K to 2nd grade" opens on kindergarten work alone). Absent, a visit opens as `warmup` says. Compare two values with `scripts/simulate-visit-start.ts` |
 | `support` | Error window and threshold, demonstrated prerequisite successes, reachable distances, support reservation and alternation |
 | `scoring` | Difficulty-distance penalties, support floors/bonuses, review/novelty/uncertainty/age-gap adjustments, batch penalties and offline reach |
 | `variety` | Freshness, template/skill/strand repetition, session duration, skip easing and return timing |

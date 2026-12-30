@@ -2,6 +2,7 @@ import { article } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { sweepChoose, sweepVariant } from "./number-domain-axes";
 import { writeRational } from "./variation/number-domain";
+import { wordingSince } from "./variation/axes";
 import {
   assemble,
   random,
@@ -28,13 +29,17 @@ const template = (
 });
 
 export const satAlgebraStructureTemplates: readonly TemplateMetadata[] = [
-  template(
-    "quadratic-root-relations",
-    "Use the coefficients of a quadratic to relate its solutions",
-    "quadratic-equations",
-    "Find the sum, product, a symmetric expression, a missing coefficient or the other solution of a quadratic from its coefficients and one solution, without solving for both roots.",
-    0.4,
-  ),
+  {
+    ...template(
+      "quadratic-root-relations",
+      "Use the coefficients of a quadratic to relate its solutions",
+      "quadratic-equations",
+      "Find the sum, product, a symmetric expression, a missing coefficient or the other solution of a quadratic from its coefficients and one solution, without solving for both roots, or choose the equation whose solutions have a given sum and product.",
+      0.4,
+    ),
+    version: 2,
+    reprintsFrom: 1,
+  },
   template(
     "system-expression-value",
     "Find the value of an expression from linear equations",
@@ -62,7 +67,7 @@ export const satAlgebraStructureTemplates: readonly TemplateMetadata[] = [
     "Absolute-value and compound inequalities",
     "linear-inequalities",
     "Choose the solution set of an absolute-value, and-compound or or-compound inequality, or the absolute-value inequality for a described set on a number line.",
-    0.35,
+    1,
   ),
   template(
     "quadratic-from-data",
@@ -146,8 +151,63 @@ function realQuadratic(r: Random) {
   }
 }
 
+/** The equation from the sum and the product of its solutions. */
+function equationFromRoots(r: Random): Built {
+  const { a, b, c } = primitiveQuadratic(r);
+  const total = q(-b, a),
+    product = q(c, a);
+  const equation = (y: number, z: number) => `$${quadratic(a, y, z)}=0$`;
+  const size = (x: Q) => tex(x[0] < 0 ? neg(x) : x);
+  const monic = `x^2${total[0] < 0 ? "+" : "-"}${size(total) === "1" ? "" : size(total)}x${product[0] < 0 ? "-" : "+"}${size(product)}=0`;
+  /** A whole number as plain text, so that it is never read as currency. */
+  const said = (x: Q) => (x[1] === 1 ? tex(x) : m(x));
+  const correct = equation(b, c);
+  return {
+    variant: 6,
+    draft: {
+      prompt: `The two real solutions of a quadratic equation add to ${said(total)} and multiply to ${said(product)}. Which equation is it?`,
+      answer: "",
+      hint: `For $ax^2+bx+c=0$, the solutions add to $-\\frac{b}{a}$ and multiply to $\\frac{c}{a}$. Work out both numbers for each choice, and compare them with ${said(total)} and ${said(product)}.`,
+      explanation: [
+        `With $a=1$ that is $x^2-(p+q)x+pq=0$. Put in the sum and the product: $${monic}$.${a === 1 ? "" : ` Multiply both sides by ${a} to clear the fractions: ${correct}.`}`,
+        `Check: in ${correct}, $-\\frac{b}{a}=${tex(total)}$ and $\\frac{c}{a}=${tex(product)}$.`,
+      ],
+      choices: choices(correct, [
+        {
+          label: equation(-b, c),
+          feedback: `The solutions of this equation add to ${said(neg(total))}. The sum is $-\\frac{b}{a}$, so the sign of $b$ is the opposite of the sign of the sum.`,
+        },
+        {
+          label: equation(-c, -b),
+          feedback:
+            "This swaps the two numbers. The sum goes with the $x$ term and the product is the constant term.",
+        },
+        {
+          label: equation(b, -c),
+          feedback: `The solutions of this equation multiply to ${said(neg(product))}. The constant term keeps the sign of the product.`,
+        },
+        {
+          label: equation(-b, -c),
+          feedback:
+            "Both signs are reversed. The $x$ term has the opposite sign of the sum, and the constant term has the same sign as the product.",
+        },
+      ]),
+    },
+  };
+}
+/** Real roots, a positive leading coefficient and no common factor. */
+function primitiveQuadratic(r: Random) {
+  for (;;) {
+    const a = pick(r, [1, 1, 2, 3, 4]);
+    const b = signed(r, 1, 12);
+    const c = signed(r, 1, 9);
+    if (b * b - 4 * a * c > 0 && gcd(gcd(a, b), c) === 1) return { a, b, c };
+  }
+}
+
 function quadraticRootRelations(r: Random): Built {
-  const variant = r(0, 5);
+  const variant = wordingSince(2) ? Math.min(r(0, 7), 6) : r(0, 5);
+  if (variant === 6) return equationFromRoots(r);
   if (variant === 2) {
     const a = r(1, 3);
     const root = signed(r, 1, 5);

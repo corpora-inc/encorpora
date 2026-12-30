@@ -211,6 +211,8 @@ export const graphSchema = z
             r: zNum.positive(),
             showCenter: z.boolean().optional(),
             radius: z.boolean().optional(),
+            /** Draw only the arcs inside the graph window. */
+            clip: z.boolean().optional(),
             dash: dash.optional(),
             color,
           })
@@ -754,7 +756,26 @@ registerComponent("graph", {
     }
     for (const [i, c] of (g.circles ?? []).entries()) {
       const color = c.color ?? "accent";
-      if (k === 1)
+      const at = (j: number, steps: number): Point => [
+        c.center[0] + c.r * Math.cos((j / steps) * 2 * Math.PI),
+        c.center[1] + c.r * Math.sin((j / steps) * 2 * Math.PI),
+      ];
+      if (c.clip)
+        clipPolyline(
+          Array.from({ length: 361 }, (_, j) => at(j, 360)),
+          g.x,
+          g.y,
+        ).forEach((piece, j) =>
+          prims.push({
+            type: "polyline",
+            id: `circle.${i}.arc.${j}`,
+            points: piece.map(([x, y]) => P(x, y)),
+            stroke: color,
+            width: 2.5,
+            dash: c.dash,
+          }),
+        );
+      else if (k === 1)
         prims.push({
           type: "circle",
           id: `circle.${i}`,

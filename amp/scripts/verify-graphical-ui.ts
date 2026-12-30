@@ -142,6 +142,8 @@ function dataFixtures(id: string) {
       f = generateProblem(id, seed).public.figure;
     const scene =
       f?.kind === "scene" ? f.scene : f && isPorted(f) ? legacyScene(f) : null;
+    // A type can also ask some questions in words alone.
+    if (!f) continue;
     if (!scene) return [seed];
     const l = layoutScene(scene),
       smallest = Math.min(

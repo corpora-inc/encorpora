@@ -21,7 +21,7 @@ import {
   type StructuredWorkResponse,
   type WorkGrading,
 } from "./structured-work";
-import { generatingVersion } from "./variation/axes";
+import { generatingVersion, wordingSince } from "./variation/axes";
 
 /** Clause families added at this version. A reprint below it runs the
  * generator that shipped at version 1, on the same content stream. */
@@ -78,7 +78,7 @@ const areaVolumeCore: readonly TemplateMetadata[] = (
       "composite-face-prism-volume",
       "Volume of a composite prism",
       "composite-measurement",
-      "Find the volume of a right prism whose front face is an L-, T- or U-shaped polygon.",
+      "Find the volume of a right prism whose front face is a triangle, a trapezoid, or an L- or T-shaped polygon.",
     ],
     [
       "composite-face-prism-surface-area",
@@ -104,8 +104,12 @@ const areaVolumeCore: readonly TemplateMetadata[] = (
   title,
   skillId,
   description,
-  version: clauseHostIds.has(id) ? 2 : 1,
-  ...(clauseHostIds.has(id) ? { reprintsFrom: 1 as const } : {}),
+  // composite-face-prism-volume 2: triangular and trapezoid front faces too.
+  version:
+    clauseHostIds.has(id) || id === "composite-face-prism-volume" ? 2 : 1,
+  ...(clauseHostIds.has(id) || id === "composite-face-prism-volume"
+    ? { reprintsFrom: 1 as const }
+    : {}),
   gradeBand: "6–8" as const,
 }));
 
@@ -1103,7 +1107,71 @@ function compositeAreaCase(r: Random): Case {
   };
 }
 
+/** A right prism on a triangle or a trapezoid. A right-angled face shows its
+ * height as a side; for any other face the prompt states the height. */
+function slantedPrismCase(r: Random): Case {
+  const u = pick(r, units);
+  const triangle = r(0, 1) === 0,
+    square = r(0, 1) === 0;
+  const depth = r(2, 12);
+  let base: number, top: number, height: number, twice: number;
+  do {
+    base = r(4, 14);
+    top = triangle ? 0 : r(2, base - 1);
+    height = r(3, 10);
+    twice = (base + top) * height;
+  } while (twice % 2);
+  const face = twice / 2,
+    volume = face * depth;
+  // The top side starts straight above the left end, or partway along.
+  const from = square ? 0 : r(1, Math.max(1, base - top - 1));
+  const corners: [number, number][] = triangle
+    ? [
+        [0, 0],
+        [base, 0],
+        [from, height],
+      ]
+    : [
+        [0, 0],
+        [base, 0],
+        [from + top, height],
+        [from, height],
+      ];
+  const sides = triangle
+    ? [base, null, square ? height : null]
+    : [base, null, top, square ? height : null];
+  const words = unitWords[u][1],
+    name = triangle ? "triangular" : "trapezoid";
+  const shape = square
+    ? `The face has ${triangle ? "a right angle at its bottom left corner" : "right angles at its two left corners"}. Lengths are in ${words}.`
+    : triangle
+      ? `The triangle's base is ${len(base, u)} and its height is ${len(height, u)}.`
+      : `The trapezoid's parallel sides are ${len(base, u)} and ${len(top, u)}, and its height is ${len(height, u)}.`;
+  return {
+    prompt: `A right prism has the ${name} front face shown and is ${len(depth, u)} deep. ${shape} What is the volume of the prism, in ${cubic(u)}?`,
+    answer: q(volume),
+    explanation: [
+      triangle
+        ? `A triangle is half of a rectangle with the same base and height. The front face has area ${base} × ${height} ÷ 2 = ${face}.`
+        : `A trapezoid has the same area as a rectangle of the same height whose width is halfway between the two parallel sides. The front face has area (${base} + ${top}) ÷ 2 × ${height} = ${face}.`,
+      `Every slice of the prism, front to back, is a copy of that face. So the volume is the face area times the depth: ${face} × ${depth} = ${volume}.`,
+      `The volume is ${volume} ${cubic(u)}.`,
+    ],
+    hint: `Volume of a right prism = area of the front face × depth, ${len(depth, u)}. The front face is a ${triangle ? `triangle: half of a rectangle ${base} by ${height}` : `trapezoid with parallel sides ${base} and ${top}: average them, then multiply by the height, ${height}`}.`,
+    figure: {
+      kind: "extruded-polygon",
+      unit: u,
+      face: corners,
+      sides,
+      depth,
+    },
+    tags: [triangle ? "triangle-face" : "trapezoid-face", "volume"],
+    kind: "number",
+    label: `Volume (${cubic(u)})`,
+  };
+}
 function compositePrismCase(r: Random, surface: boolean): Case {
+  if (!surface && wordingSince(2) && r(0, 1)) return slantedPrismCase(r);
   const u = pick(r, units);
   const shape = rectilinear(r, ["L", "T"]);
   const { sides, hidden } = labels(r, shape, true);

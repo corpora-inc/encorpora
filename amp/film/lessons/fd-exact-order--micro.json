@@ -1,0 +1,342 @@
+{
+  "id": "fd-exact-order--micro",
+  "title": "How many deluxe kits?",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.6, -1.4, 7.4, 7.0],
+        "points": {
+          "b1": [0, 0], "b2": [2, 0], "b3": [2, 3.2], "b4": [0, 3.2],
+          "d1": [3.5, 0], "d2": [5.5, 0], "d3": [5.5, 3.2], "d4": [3.5, 3.2],
+          "c1": [3.5, 3.2], "c2": [5.5, 3.2], "c3": [5.5, 5.2], "c4": [3.5, 5.2],
+          "cutL": [-0.8, 3.2], "cutR": [6.6, 3.2],
+          "Btop": [1, 3.2], "Ctop": [4.5, 5.2], "Bmid": [1, 1.6], "Dmid": [4.5, 1.6],
+          "Bfoot": [1, 0], "Dfoot": [4.5, 0], "Cmid": [4.5, 5.2]
+        },
+        "parts": [
+          { "id": "basic", "poly": ["b1", "b2", "b3", "b4"], "fill": "blue-fill", "ink": "ink", "solid": true, "start": true },
+          { "id": "body", "poly": ["d1", "d2", "d3", "d4"], "fill": "blue-fill", "ink": "ink", "solid": true, "start": true, "group": "deluxe" },
+          { "id": "cap", "poly": ["c1", "c2", "c3", "c4"], "fill": "warm-fill", "ink": "ink", "solid": true, "start": true, "group": "deluxe" },
+          { "id": "cut", "seg": ["cutL", "cutR"], "ink": "warm", "w": 3, "dash": true },
+          { "id": "pB", "label": "\\$8", "at": "Btop", "dir": "n", "size": "l", "start": true },
+          { "id": "pD", "label": "\\$13", "at": "Ctop", "dir": "n", "size": "l", "start": true },
+          { "id": "nB", "label": "\\text{basic}", "at": "Bfoot", "dir": "s", "size": "m", "start": true },
+          { "id": "nD", "label": "\\text{deluxe}", "at": "Dfoot", "dir": "s", "size": "m", "start": true },
+          { "id": "pBody", "label": "\\$8", "at": "Dmid", "dir": "c", "size": "l", "halo": true },
+          { "id": "pCap", "label": "\\$5", "at": "Cmid", "dir": "c", "size": "l", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Buy exactly twenty-one kits. Basic kits cost eight dollars and deluxe kits cost thirteen dollars. Spend at most two hundred twenty-five dollars. What is the largest possible number of deluxe kits?",
+          "pause": 1,
+          "do": [
+            { "do": "problem", "text": "Buy exactly 21 kits. Basic kits cost 8 dollars and deluxe kits cost 13 dollars. Spend at most 225 dollars. What is the largest possible number of deluxe kits?" },
+            { "do": "highlight", "target": "basic", "ink": "own", "at": "Basic", "until": "deluxe" },
+            { "do": "highlight", "target": "deluxe", "ink": "own", "at": "deluxe", "until": "Spend" },
+            { "do": "highlight", "target": ["basic", "deluxe"], "ink": "own", "at": "Spend", "until": "What" },
+            { "do": "highlight", "target": "deluxe", "ink": "own", "at": "largest" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exactly twenty-one means the number of kits never changes. At most two hundred twenty-five means that much or less.",
+          "pause": 0.6,
+          "do": [
+            { "do": "text", "text": "Exactly 21: the count is fixed.", "at": "Exactly" },
+            { "do": "highlight", "target": ["basic", "deluxe"], "ink": "own", "at": "number", "until": "At" },
+            { "do": "highlight", "target": "pB", "at": "less" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each kit is a column as tall as its price. Cut the deluxe column at the height of the basic one, and lift off the top.",
+          "pause": 0.8,
+          "do": [
+            { "do": "highlight", "target": ["basic", "deluxe"], "ink": "own", "at": "column", "until": "Cut" },
+            { "do": "draw", "target": "cut", "at": "Cut", "dur": 1.2 },
+            { "do": "hide", "target": "pD", "at": "lift" },
+            { "do": "slide", "target": "cap", "by": [0, 1], "at": "lift", "dur": 1.2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top is a cap: thirteen minus eight, five dollars. Underneath is exactly a basic kit.",
+          "pause": 1,
+          "do": [
+            { "do": "show", "target": "pCap", "at": "cap" },
+            { "do": "write", "tex": "13-8=5", "at": "five" },
+            { "do": "show", "target": "pBody", "at": "Underneath" },
+            { "do": "highlight", "target": ["basic", "body"], "ink": "own", "at": "exactly" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So upgrading a basic kit to deluxe costs only the five dollar cap. How many caps can we buy?",
+          "pause": 1.2,
+          "do": [
+            { "do": "text", "text": "Upgrade: add a 5-dollar cap.", "at": "upgrading" },
+            { "do": "highlight", "target": "cap", "ink": "own", "at": "cap" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.5, -3.6, 16.1, 6.0],
+        "points": {
+          "G": [0, 2], "G2": [7.92, 2],
+          "F0": [0, 0], "F11": [7.92, 0], "F21": [15.12, 0], "H8": [0, 2], "H13": [0, 3.25],
+          "S0": [0, 5.15], "S1": [8.208, 5.15],
+          "sa": [0, 3.9], "sb": [8.208, 3.9], "sc": [8.208, 5.15], "sd": [0, 5.15],
+          "ra": [7.92, 3.9], "rb": [8.208, 3.9], "rc": [8.208, 5.15], "rd": [7.92, 5.15], "R": [8.208, 4.525],
+          "k0a": [0, 3.9], "k0b": [0.72, 3.9], "k0c": [0.72, 5.15], "k0d": [0, 5.15],
+          "k1a": [0.72, 3.9], "k1b": [1.44, 3.9], "k1c": [1.44, 5.15], "k1d": [0.72, 5.15],
+          "k2a": [1.44, 3.9], "k2b": [2.16, 3.9], "k2c": [2.16, 5.15], "k2d": [1.44, 5.15],
+          "k3a": [2.16, 3.9], "k3b": [2.88, 3.9], "k3c": [2.88, 5.15], "k3d": [2.16, 5.15],
+          "k4a": [2.88, 3.9], "k4b": [3.6, 3.9], "k4c": [3.6, 5.15], "k4d": [2.88, 5.15],
+          "k5a": [3.6, 3.9], "k5b": [4.32, 3.9], "k5c": [4.32, 5.15], "k5d": [3.6, 5.15],
+          "k6a": [4.32, 3.9], "k6b": [5.04, 3.9], "k6c": [5.04, 5.15], "k6d": [4.32, 5.15],
+          "k7a": [5.04, 3.9], "k7b": [5.76, 3.9], "k7c": [5.76, 5.15], "k7d": [5.04, 5.15],
+          "k8a": [5.76, 3.9], "k8b": [6.48, 3.9], "k8c": [6.48, 5.15], "k8d": [5.76, 5.15],
+          "k9a": [6.48, 3.9], "k9b": [7.2, 3.9], "k9c": [7.2, 5.15], "k9d": [6.48, 5.15],
+          "k10a": [7.2, 3.9], "k10b": [7.92, 3.9], "k10c": [7.92, 5.15], "k10d": [7.2, 5.15]
+        },
+        "parts": [
+          { "id": "kitsA", "grid": [11, 1], "at": "G", "size": [0.72, 2], "fill": "blue-fill", "ink": "ink", "start": true, "group": "kits" },
+          { "id": "kitsB", "grid": [10, 1], "at": "G2", "size": [0.72, 2], "fill": "blue-fill", "ink": "ink", "start": true, "group": "kits" },
+          { "id": "all21", "dim": ["F0", "F21"], "side": "s", "tex": "21\\text{ kits}", "start": true, "far": 4 },
+          { "id": "h8", "dim": ["F0", "H8"], "side": "w", "tex": "\\$8", "start": true },
+          { "id": "strip", "poly": ["sa", "sb", "sc", "sd"], "fill": "warm-fill", "ink": "ink" },
+          { "id": "d57", "dim": ["S0", "S1"], "side": "n", "tex": "\\$57\\text{ left}" },
+          { "id": "k0", "poly": ["k0a", "k0b", "k0c", "k0d"], "fill": "warm-fill", "ink": "ink", "group": "caps" },
+          { "id": "k1", "poly": ["k1a", "k1b", "k1c", "k1d"], "fill": "warm-fill", "ink": "ink", "group": "caps" },
+          { "id": "k2", "poly": ["k2a", "k2b", "k2c", "k2d"], "fill": "warm-fill", "ink": "ink", "group": "caps" },
+          { "id": "k3", "poly": ["k3a", "k3b", "k3c", "k3d"], "fill": "warm-fill", "ink": "ink", "group": "caps" },
+          { "id": "k4", "poly": ["k4a", "k4b", "k4c", "k4d"], "fill": "warm-fill", "ink": "ink", "group": "caps" },
+          { "id": "k5", "poly": ["k5a", "k5b", "k5c", "k5d"], "fill": "warm-fill", "ink": "ink", "group": "caps" },
+          { "id": "k6", "poly": ["k6a", "k6b", "k6c", "k6d"], "fill": "warm-fill", "ink": "ink", "group": "caps" },
+          { "id": "k7", "poly": ["k7a", "k7b", "k7c", "k7d"], "fill": "warm-fill", "ink": "ink", "group": "caps" },
+          { "id": "k8", "poly": ["k8a", "k8b", "k8c", "k8d"], "fill": "warm-fill", "ink": "ink", "group": "caps" },
+          { "id": "k9", "poly": ["k9a", "k9b", "k9c", "k9d"], "fill": "warm-fill", "ink": "ink", "group": "caps" },
+          { "id": "k10", "poly": ["k10a", "k10b", "k10c", "k10d"], "fill": "warm-fill", "ink": "ink", "group": "caps" },
+          { "id": "scrap", "poly": ["ra", "rb", "rc", "rd"], "fill": "none", "ink": "muted" },
+          { "id": "p2", "label": "\\$2\\text{ left}", "at": "R", "dir": "e", "size": "m", "ink": "muted" },
+          { "id": "h5", "dim": ["H8", "H13"], "side": "w", "tex": "\\$5" },
+          { "id": "dDel", "dim": ["F0", "F11"], "side": "s", "tex": "11\\text{ deluxe}" },
+          { "id": "dBas", "dim": ["F11", "F21"], "side": "s", "tex": "10\\text{ basic}" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Call the number of deluxe kits *d*; then twenty-one minus *d* are basic. The cost is at most two hundred twenty-five.",
+          "pause": 0.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "\\text{cap}=\\$13-\\$8=\\$5", "label": "21 kits, at most 225 dollars" },
+            { "do": "highlight", "target": "kits", "ink": "own", "at": "twenty-one", "until": "cost" },
+            { "do": "write", "tex": "8(21-d)+13d\\le225", "at": "cost" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is all twenty-one paid as basic, one hundred sixty-eight dollars, plus a five dollar cap for each deluxe kit.",
+          "pause": 0.8,
+          "do": [
+            { "do": "highlight", "target": ["kits", "h8"], "ink": "own", "at": "all", "until": "plus" },
+            { "do": "write", "tex": "168+5d\\le225", "at": "one" },
+            { "do": "highlight", "target": "all21", "at": "twenty-one" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take away one hundred sixty-eight: five *d* is at most fifty-seven. This strip is the fifty-seven dollars left.",
+          "pause": 0.8,
+          "do": [
+            { "do": "write", "tex": "5d\\le57", "note": "-168", "at": "Take" },
+            { "do": "draw", "target": "strip", "at": "strip", "dur": 1.2 },
+            { "do": "show", "target": "d57", "at": "strip" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut it into five dollar caps, not thirteen dollar kits: eleven fit; the two dollars left buy none. *d* is at most eleven point four: eleven whole caps.",
+          "pause": 1,
+          "do": [
+            { "do": "show", "target": ["caps", "scrap"], "at": "Cut" },
+            { "do": "hide", "target": "strip", "at": "Cut" },
+            { "do": "show", "target": "p2", "at": "two" },
+            { "do": "highlight", "target": "scrap", "ink": "warm", "at": "none" },
+            { "do": "write", "tex": "d\\le11.4", "note": "\\div5", "at": "eleven", "nth": 2 },
+            { "do": "highlight", "target": "caps", "ink": "own", "at": "whole" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Drop the eleven caps onto eleven kits.",
+          "pause": 0.8,
+          "do": [
+            { "do": "hide", "target": ["d57", "scrap", "p2"], "at": "Drop" },
+            { "do": "move", "at": "Drop", "dur": 0.9, "points": { "k0a": [0, 2], "k0b": [0.72, 2], "k0c": [0.72, 3.25], "k0d": [0, 3.25] } },
+            { "do": "move", "at": "Drop", "dur": 0.9, "points": { "k1a": [0.72, 2], "k1b": [1.44, 2], "k1c": [1.44, 3.25], "k1d": [0.72, 3.25] } },
+            { "do": "move", "at": "the", "dur": 0.9, "points": { "k2a": [1.44, 2], "k2b": [2.16, 2], "k2c": [2.16, 3.25], "k2d": [1.44, 3.25] } },
+            { "do": "move", "at": "eleven", "dur": 0.9, "points": { "k3a": [2.16, 2], "k3b": [2.88, 2], "k3c": [2.88, 3.25], "k3d": [2.16, 3.25] } },
+            { "do": "move", "at": "eleven", "dur": 0.9, "points": { "k4a": [2.88, 2], "k4b": [3.6, 2], "k4c": [3.6, 3.25], "k4d": [2.88, 3.25] } },
+            { "do": "move", "at": "caps", "dur": 0.9, "points": { "k5a": [3.6, 2], "k5b": [4.32, 2], "k5c": [4.32, 3.25], "k5d": [3.6, 3.25] } },
+            { "do": "move", "at": "caps", "dur": 0.9, "points": { "k6a": [4.32, 2], "k6b": [5.04, 2], "k6c": [5.04, 3.25], "k6d": [4.32, 3.25] } },
+            { "do": "move", "at": "onto", "dur": 0.9, "points": { "k7a": [5.04, 2], "k7b": [5.76, 2], "k7c": [5.76, 3.25], "k7d": [5.04, 3.25] } },
+            { "do": "move", "at": "onto", "dur": 0.9, "points": { "k8a": [5.76, 2], "k8b": [6.48, 2], "k8c": [6.48, 3.25], "k8d": [5.76, 3.25] } },
+            { "do": "move", "at": "eleven", "nth": 2, "dur": 0.9, "points": { "k9a": [6.48, 2], "k9b": [7.2, 2], "k9c": [7.2, 3.25], "k9d": [6.48, 3.25] } },
+            { "do": "move", "at": "kits", "dur": 0.9, "points": { "k10a": [7.2, 2], "k10b": [7.92, 2], "k10c": [7.92, 3.25], "k10d": [7.2, 3.25] } },
+            { "do": "show", "target": "h5", "at": "kits" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eleven deluxe, ten basic: still twenty-one kits.",
+          "pause": 0.6,
+          "do": [
+            { "do": "show", "target": "dDel", "at": "deluxe" },
+            { "do": "show", "target": "dBas", "at": "basic" },
+            { "do": "highlight", "target": "all21", "at": "still" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The largest possible number of deluxe kits is eleven.",
+          "pause": 2,
+          "do": [
+            { "do": "answer", "tex": "11\\text{ deluxe kits}", "at": "eleven" },
+            { "do": "highlight", "target": "caps", "ink": "own", "at": "deluxe" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: ten basic and eleven deluxe cost two hundred twenty-three dollars: it fits. Twelve deluxe cost two hundred twenty-eight: over.",
+          "pause": 1.2,
+          "do": [
+            { "do": "write", "tex": "10\\cdot8+11\\cdot13=223\\le225", "fresh": true, "at": "cost" },
+            { "do": "write", "tex": "9\\cdot8+12\\cdot13=228>225", "fresh": true, "at": "Twelve" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": { "T": [0, 12.8], "G": [9.4, 13.6] },
+        "parts": [
+          { "id": "m", "tape": "T", "w": 8, "h": 0.8, "unit": "$", "max": 468, "start": false, "rows": [
+            { "id": "base", "name": "all basic", "start": false, "pieces": [ { "id": "all", "n": 468, "ink": "blue" } ] },
+            { "id": "left", "name": "left over", "start": false, "pieces": [ { "id": "all", "n": 281, "ink": "warm" } ] } ] },
+          { "id": "s", "grid": [4, 13], "at": "G", "size": [1.5, 0.64], "fill": "blue-fill", "ink": "ink" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Buy exactly fifty-two kits. Basic kits cost nine dollars and deluxe kits cost fifteen dollars. Spend at most seven hundred forty-nine dollars. What is the smallest possible number of basic kits?",
+          "pause": 0.8,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Buy exactly 52 kits. Basic kits cost 9 dollars and deluxe kits cost 15 dollars. Spend at most 749 dollars. What is the smallest possible number of basic kits?" },
+            { "do": "draw", "target": "s", "at": "fifty-two" },
+            { "do": "highlight", "target": "s", "ink": "own", "at": "Spend", "until": "What" },
+            { "do": "highlight", "target": "s", "ink": "own", "at": "smallest" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All basic costs fifty-two times nine, four hundred sixty-eight dollars. That leaves two hundred eighty-one.",
+          "pause": 0.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "52\\text{ kits},\\ \\$9\\text{ or }\\$15,\\ \\le\\$749" },
+            { "do": "write", "tex": "52\\times9=468", "at": "fifty-two" },
+            { "do": "show", "target": ["m", "m.base"], "at": "four" },
+            { "do": "write", "tex": "749-468=281", "at": "leaves" },
+            { "do": "show", "target": "m.left", "at": "leaves" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A cap costs fifteen minus nine, six dollars. Forty-six caps fit, with five dollars left over.",
+          "pause": 1,
+          "do": [
+            { "do": "write", "tex": "15-9=6", "at": "six" },
+            { "do": "partition", "target": "m.left.all", "size": 6, "name": "caps", "rest": "spare", "at": "Forty-six" },
+            { "do": "write", "tex": "281=46\\times6+5", "at": "Forty-six" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Forty-six kits get a cap. The most caps leave the fewest basic kits: fifty-two minus forty-six, six.",
+          "pause": 0.6,
+          "do": [
+            { "do": "tint", "target": "s.1-46", "fill": "warm-fill", "at": "cap" },
+            { "do": "highlight", "target": "s.47-52", "ink": "own", "at": "fewest" },
+            { "do": "write", "tex": "52-46=6", "at": "minus" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The smallest possible number of basic kits is six.",
+          "pause": 2,
+          "do": [
+            { "do": "answer", "tex": "6\\text{ basic kits}", "at": "six" },
+            { "do": "highlight", "target": "s.47-52", "ink": "blue", "at": "basic" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: forty-six deluxe and six basic cost seven hundred forty-four dollars: it fits. Forty-seven deluxe cost seven hundred fifty: over.",
+          "pause": 1.2,
+          "do": [
+            { "do": "write", "tex": "46\\cdot15+6\\cdot9=744\\le749", "fresh": true, "at": "cost" },
+            { "do": "write", "tex": "47\\cdot15+5\\cdot9=750>749", "fresh": true, "at": "Forty-seven" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.6, -1.4, 7.4, 7.6],
+        "points": {
+          "b1": [0, 0], "b2": [2, 0], "b3": [2, 3.2], "b4": [0, 3.2],
+          "d1": [3.5, 0], "d2": [5.5, 0], "d3": [5.5, 3.2], "d4": [3.5, 3.2],
+          "c1": [3.5, 4.2], "c2": [5.5, 4.2], "c3": [5.5, 6.2], "c4": [3.5, 6.2],
+          "Btop": [1, 3.2], "Dmid": [4.5, 1.6], "Cmid": [4.5, 5.2],
+          "Bfoot": [1, 0], "Dfoot": [4.5, 0]
+        },
+        "parts": [
+          { "id": "basic", "poly": ["b1", "b2", "b3", "b4"], "fill": "blue-fill", "ink": "ink", "solid": true, "start": true },
+          { "id": "body", "poly": ["d1", "d2", "d3", "d4"], "fill": "blue-fill", "ink": "ink", "solid": true, "start": true },
+          { "id": "cap", "poly": ["c1", "c2", "c3", "c4"], "fill": "warm-fill", "ink": "ink", "solid": true, "start": true },
+          { "id": "pB", "label": "\\$8", "at": "Btop", "dir": "n", "size": "l", "start": true },
+          { "id": "nB", "label": "\\text{basic}", "at": "Bfoot", "dir": "s", "size": "m", "start": true },
+          { "id": "nD", "label": "\\text{deluxe}", "at": "Dfoot", "dir": "s", "size": "m", "start": true },
+          { "id": "pBody", "label": "\\$8", "at": "Dmid", "dir": "c", "size": "l", "halo": true, "start": true },
+          { "id": "pCap", "label": "\\$5", "at": "Cmid", "dir": "c", "size": "l", "halo": true, "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So: pay for every kit as basic first. Each upgrade costs only the difference in price. Divide the money left by it: whole upgrades, at most one per kit.",
+          "pause": 3,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Exactly $n$ kits, on a budget" },
+            { "do": "text", "text": "1. Pay for every kit as a basic one.", "at": "pay" },
+            { "do": "text", "text": "2. Each upgrade costs only the difference.", "at": "upgrade" },
+            { "do": "text", "text": "3. Money left ÷ difference: whole upgrades, at most one per kit.", "at": "Divide" },
+            { "do": "highlight", "target": ["basic", "body"], "ink": "own", "at": "basic" },
+            { "do": "highlight", "target": "cap", "ink": "own", "at": "difference" }
+          ]
+        }
+      ]
+    }
+  ]
+}

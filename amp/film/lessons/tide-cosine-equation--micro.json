@@ -1,0 +1,1266 @@
+{
+  "id": "tide-cosine-equation--micro",
+  "title": "Write the equation of a wave",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -2.6,
+          -4.6,
+          28,
+          14
+        ],
+        "points": {
+          "pk0": [
+            0,
+            12
+          ],
+          "tr6": [
+            6,
+            2
+          ],
+          "pk12": [
+            12,
+            12
+          ],
+          "b1": [
+            0,
+            2
+          ],
+          "b2": [
+            12,
+            2
+          ],
+          "b3": [
+            12,
+            12
+          ],
+          "b4": [
+            0,
+            12
+          ],
+          "h1": [
+            0,
+            7
+          ],
+          "h2": [
+            12,
+            7
+          ],
+          "m0": [
+            0,
+            7
+          ],
+          "m1": [
+            24,
+            7
+          ],
+          "a0": [
+            6,
+            7
+          ],
+          "aU": [
+            12,
+            12
+          ],
+          "a12": [
+            12,
+            7
+          ],
+          "l5u": [
+            12,
+            8.3
+          ],
+          "l5d": [
+            6,
+            5.7
+          ],
+          "r0": [
+            0,
+            -2.1
+          ],
+          "r6": [
+            6,
+            -2.1
+          ],
+          "r12": [
+            12,
+            -2.1
+          ],
+          "rl": [
+            13.2,
+            -3.8
+          ],
+          "w6": [
+            6,
+            12
+          ],
+          "ft": [
+            0.4,
+            13.4
+          ],
+          "hl": [
+            24.8,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 3,
+            "every": 6,
+            "ystep": 1,
+            "yevery": 2,
+            "size": "m",
+            "xrange": [
+              0,
+              24.6
+            ],
+            "yrange": [
+              0,
+              13
+            ],
+            "start": true
+          },
+          {
+            "id": "feet",
+            "label": "\\text{feet}",
+            "at": "ft",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "hrs",
+            "label": "\\text{hours}",
+            "at": "hl",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "tide",
+            "plot": "5*cos(0.5235987756*x)+7",
+            "from": 0,
+            "to": 24,
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "flap",
+            "poly": [
+              "h1",
+              "h2",
+              "b3",
+              "b4"
+            ],
+            "fill": "gold-fill",
+            "back": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "box",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "mid",
+            "seg": [
+              "m0",
+              "m1"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "midl",
+            "label": "y=7",
+            "at": "m1",
+            "dir": "e",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "dk0",
+            "dot": "pk0",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dtr",
+            "dot": "tr6",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dk12",
+            "dot": "pk12",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "upA",
+            "vector": [
+              "a12",
+              "aU"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "reach"
+          },
+          {
+            "id": "dnA",
+            "vector": [
+              "a0",
+              "tr6"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "reach"
+          },
+          {
+            "id": "l5u",
+            "label": "5",
+            "at": "l5u",
+            "dir": "e",
+            "far": 0.5,
+            "ink": "blue",
+            "size": "l",
+            "group": "reach"
+          },
+          {
+            "id": "l5d",
+            "label": "5",
+            "at": "l5d",
+            "dir": "e",
+            "far": 0.5,
+            "ink": "blue",
+            "size": "l",
+            "group": "reach"
+          },
+          {
+            "id": "ruler",
+            "seg": [
+              "r0",
+              "r12"
+            ],
+            "ink": "violet",
+            "w": 4,
+            "tickAt": [
+              0,
+              0.5,
+              1
+            ],
+            "group": "rad"
+          },
+          {
+            "id": "rz",
+            "label": "0",
+            "at": "r0",
+            "dir": "s",
+            "ink": "violet",
+            "size": "m",
+            "group": "rad"
+          },
+          {
+            "id": "rp",
+            "label": "\\pi",
+            "at": "r6",
+            "dir": "s",
+            "ink": "violet",
+            "size": "m",
+            "group": "rad"
+          },
+          {
+            "id": "r2p",
+            "label": "2\\pi",
+            "at": "r12",
+            "dir": "s",
+            "ink": "violet",
+            "size": "m",
+            "group": "rad"
+          },
+          {
+            "id": "rname",
+            "label": "Bx",
+            "at": "rl",
+            "dir": "e",
+            "ink": "violet",
+            "size": "s",
+            "group": "rad"
+          },
+          {
+            "id": "wrong",
+            "plot": "5*cos(1.0471975512*x)+7",
+            "from": 0,
+            "to": 12,
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "dw",
+            "dot": "w6",
+            "ink": "violet",
+            "r": 12
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This graph shows the height of a tide, in feet, *x* hours after midnight. Which equation models the height?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "problem",
+              "text": "The graph shows the height $y$ of a tide, in feet, $x$ hours after midnight. Which equation models the height?",
+              "choices": [
+                "$y=7\\cos\\left(\\frac{\\pi}{6}x\\right)+5$",
+                "$y=5\\cos\\left(\\frac{2\\pi}{6}x\\right)+7$",
+                "$y=5\\cos\\left(\\frac{\\pi}{6}x\\right)+7$",
+                "$y=-5\\cos\\left(\\frac{\\pi}{6}x\\right)+7$"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "tide",
+              "at": "graph",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "feet",
+              "at": "feet"
+            },
+            {
+              "do": "show",
+              "target": "hrs",
+              "at": "hours"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "at": "hours",
+              "until": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": "tide",
+              "at": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve feet at midnight, down to two at hour six, back to twelve at hour twelve, and then it repeats.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "dk0",
+              "at": "Twelve"
+            },
+            {
+              "do": "show",
+              "target": "dtr",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "dk12",
+              "at": "back"
+            },
+            {
+              "do": "highlight",
+              "target": "tide",
+              "at": "repeats"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each choice has the form *y* equals *A* cosine of *B* *x*, plus *D*: three numbers to find. Cosine is a wave that starts at its highest point, as this tide does.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=A\\cos(Bx)+D",
+              "label": "Which equation models the tide?"
+            },
+            {
+              "do": "text",
+              "text": "Find three numbers: $A$, $B$ and $D$.",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Cosine starts at its highest point.",
+              "at": "highest"
+            },
+            {
+              "do": "highlight",
+              "target": "dk0",
+              "at": "highest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw a box around one whole wave, from one high to the next: bottom at two, top at twelve, sides at hour zero and hour twelve.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Box one whole wave, high to high.",
+              "at": "box"
+            },
+            {
+              "do": "draw",
+              "target": "box",
+              "at": "box",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dk0",
+                "dk12"
+              ],
+              "at": "high",
+              "until": "bottom"
+            },
+            {
+              "do": "highlight",
+              "target": "dtr",
+              "at": "bottom",
+              "until": "top"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dk0",
+                "dk12"
+              ],
+              "at": "top",
+              "until": "sides"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "sides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now fold the box in half, top edge down onto the bottom edge.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "flap",
+              "at": "fold"
+            },
+            {
+              "do": "flip",
+              "target": "flap",
+              "over": [
+                "h1",
+                "h2"
+              ],
+              "at": "half",
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Open it. The crease sits at seven, halfway between two and twelve. That level is the midline, and it is the number we add: *D* is seven.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "flip",
+              "target": "flap",
+              "over": [
+                "h1",
+                "h2"
+              ],
+              "at": "Open",
+              "dur": 1.8
+            },
+            {
+              "do": "draw",
+              "target": "mid",
+              "at": "crease",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "flap",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "midl",
+              "at": "seven"
+            },
+            {
+              "do": "clear",
+              "at": "midline"
+            },
+            {
+              "do": "text",
+              "text": "Midline: halfway between low and high.",
+              "at": "midline"
+            },
+            {
+              "do": "write",
+              "tex": "D=\\frac{12+2}{2}=7",
+              "note": "\\text{the level}",
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From the crease, the water reaches five feet up and five feet down. That reach is the amplitude, and it goes in front: *A* is five. Seven is a level; five is a reach.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "upA",
+                "l5u"
+              ],
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "dnA",
+                "l5d"
+              ],
+              "at": "down"
+            },
+            {
+              "do": "write",
+              "tex": "A=12-7=5",
+              "note": "\\text{the reach}",
+              "fresh": true,
+              "at": "amplitude"
+            },
+            {
+              "do": "highlight",
+              "target": "mid",
+              "at": "level",
+              "until": "reach",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "reach",
+              "at": "reach",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Last, the width. Cosine is given *B* times *x*, and plain cosine finishes one wave when what it is given reaches two pi. This tide finishes one at hour twelve: that width is the period.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "reach"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "width",
+              "until": "Plain"
+            },
+            {
+              "do": "draw",
+              "target": "rad",
+              "at": "cosine",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "r2p",
+              "at": "two",
+              "until": "This"
+            },
+            {
+              "do": "highlight",
+              "target": "dk12",
+              "at": "twelve"
+            },
+            {
+              "do": "clear",
+              "at": "period"
+            },
+            {
+              "do": "text",
+              "text": "Period: one whole wave takes 12 hours.",
+              "at": "period"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Hour six sits over pi, and hour twelve over two pi. So *B* times twelve equals two pi, and *B* is two pi over twelve: pi over six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "rp",
+                "dtr"
+              ],
+              "at": "six",
+              "until": "hour",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r2p",
+                "dk12"
+              ],
+              "at": "twelve",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "B\\cdot 12=2\\pi",
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "B=\\frac{2\\pi}{12}=\\frac{\\pi}{6}",
+              "note": "\\div 12",
+              "at": "is"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *y* equals five cosine of pi over six *x*, plus seven.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "y=5\\cos\\left(\\frac{\\pi}{6}x\\right)+7",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the third choice. The first swaps the level and the reach, and the last one starts low.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The four choices",
+              "at": "That"
+            },
+            {
+              "do": "write",
+              "tex": "\\cm{y=7\\cos\\left(\\tfrac{\\pi}{6}x\\right)+5}",
+              "fresh": true,
+              "at": "That"
+            },
+            {
+              "do": "write",
+              "tex": "\\cm{y=5\\cos\\left(\\tfrac{2\\pi}{6}x\\right)+7}",
+              "fresh": true,
+              "at": "That"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{y=5\\cos\\left(\\tfrac{\\pi}{6}x\\right)+7}",
+              "fresh": true,
+              "at": "third"
+            },
+            {
+              "do": "write",
+              "tex": "\\cm{y=-5\\cos\\left(\\tfrac{\\pi}{6}x\\right)+7}",
+              "fresh": true,
+              "at": "third"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it. At hour zero, five times cosine of zero, plus seven, is twelve. At hour six, five times cosine of pi, plus seven, is two.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=5\\cos\\left(\\frac{\\pi}{6}x\\right)+7",
+              "label": "Check against the graph"
+            },
+            {
+              "do": "write",
+              "tex": "x=0:\\ 5\\cos(0)+7=12",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "dk0",
+              "at": "zero",
+              "until": "six"
+            },
+            {
+              "do": "write",
+              "tex": "x=6:\\ 5\\cos(\\pi)+7=2",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "dtr",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the second choice, two pi over six? That wave is back at the top by hour six, when the real tide is at its lowest. Six hours is only half the period, so that wave runs twice as fast.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "y=5\\cos\\left(\\frac{2\\pi}{6}x\\right)+7",
+              "label": "The tempting mistake"
+            },
+            {
+              "do": "hide",
+              "target": "rad"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "tide",
+                "box"
+              ],
+              "at": "wave"
+            },
+            {
+              "do": "draw",
+              "target": "wrong",
+              "at": "wave",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "dw",
+              "at": "top"
+            },
+            {
+              "do": "write",
+              "tex": "x=6:\\ 5\\cos(2\\pi)+7=12",
+              "at": "top"
+            },
+            {
+              "do": "highlight",
+              "target": "dtr",
+              "at": "lowest"
+            },
+            {
+              "do": "text",
+              "text": "6 hours is half the period.",
+              "at": "half"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -2.6,
+          -1.6,
+          28,
+          10.2
+        ],
+        "points": {
+          "lo0": [
+            0,
+            2
+          ],
+          "hi6": [
+            6,
+            8
+          ],
+          "lo12": [
+            12,
+            2
+          ],
+          "c1": [
+            0,
+            2
+          ],
+          "c2": [
+            12,
+            2
+          ],
+          "c3": [
+            12,
+            8
+          ],
+          "c4": [
+            0,
+            8
+          ],
+          "k0": [
+            0,
+            5
+          ],
+          "k1": [
+            12,
+            5
+          ],
+          "n1": [
+            24,
+            5
+          ],
+          "e0": [
+            6,
+            5
+          ],
+          "eU": [
+            6,
+            8
+          ],
+          "e12": [
+            12,
+            5
+          ],
+          "eD": [
+            12,
+            2
+          ],
+          "q3u": [
+            6,
+            5.9
+          ],
+          "q3d": [
+            12,
+            4.1
+          ],
+          "ft": [
+            0.4,
+            9.5
+          ],
+          "hl": [
+            24.8,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 3,
+            "every": 6,
+            "ystep": 1,
+            "yevery": 2,
+            "size": "m",
+            "xrange": [
+              0,
+              24.6
+            ],
+            "yrange": [
+              0,
+              9.2
+            ],
+            "start": true
+          },
+          {
+            "id": "feet",
+            "label": "\\text{feet}",
+            "at": "ft",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "hrs",
+            "label": "\\text{hours}",
+            "at": "hl",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tide",
+            "plot": "-3*cos(0.5235987756*x)+5",
+            "from": 0,
+            "to": 24,
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "box",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "mid",
+            "seg": [
+              "k0",
+              "n1"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "midl",
+            "label": "y=5",
+            "at": "n1",
+            "dir": "e",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "dl0",
+            "dot": "lo0",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dh6",
+            "dot": "hi6",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dl12",
+            "dot": "lo12",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "upA",
+            "vector": [
+              "e0",
+              "eU"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "reach"
+          },
+          {
+            "id": "dnA",
+            "vector": [
+              "e12",
+              "eD"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "reach"
+          },
+          {
+            "id": "l3u",
+            "label": "3",
+            "at": "q3u",
+            "dir": "e",
+            "far": 0.15,
+            "ink": "blue",
+            "size": "l",
+            "group": "reach"
+          },
+          {
+            "id": "l3d",
+            "label": "3",
+            "at": "q3d",
+            "dir": "e",
+            "far": 0.15,
+            "ink": "blue",
+            "size": "l",
+            "group": "reach"
+          },
+          {
+            "id": "trial",
+            "plot": "3*cos(0.5235987756*x)+5",
+            "from": 0,
+            "to": 12,
+            "ink": "violet",
+            "w": 5
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now write the equation of a tide that starts low: two feet at midnight, eight at hour six, and two again at hour twelve. Box one whole wave, low to low.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Write its equation.",
+              "label": "A tide that starts low"
+            },
+            {
+              "do": "draw",
+              "target": "tide",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "dl0",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "dh6",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "dl12",
+              "at": "again"
+            },
+            {
+              "do": "draw",
+              "target": "box",
+              "at": "Box",
+              "dur": 1.4
+            },
+            {
+              "do": "text",
+              "text": "Box one whole wave, low to low.",
+              "at": "Box"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The crease is at five, and the reach is three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "mid",
+              "at": "crease",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "midl",
+              "at": "five"
+            },
+            {
+              "do": "clear",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "D=\\frac{8+2}{2}=5",
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "reach",
+              "at": "reach"
+            },
+            {
+              "do": "write",
+              "tex": "A=8-5=3",
+              "fresh": true,
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The width is still twelve hours, so *B* is again pi over six.",
+          "pause": 1.26,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "width",
+              "until": "pi"
+            },
+            {
+              "do": "write",
+              "tex": "B=\\frac{2\\pi}{12}=\\frac{\\pi}{6}",
+              "fresh": true,
+              "at": "pi"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But three cosine plus five starts at the top, and this tide starts at the bottom. What one sign turns the high start into a low one?",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": "reach"
+            },
+            {
+              "do": "draw",
+              "target": "trial",
+              "at": "three",
+              "dur": 1.6
+            },
+            {
+              "do": "write",
+              "tex": "3\\cos\\left(\\frac{\\pi}{6}x\\right)+5",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "dl0",
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip the wave over the crease and it lands on the tide. A minus turns every high into a low: that flip is the minus sign.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "flip",
+              "target": "trial",
+              "over": [
+                "k0",
+                "k1"
+              ],
+              "at": "Flip",
+              "dur": 2.2
+            },
+            {
+              "do": "write",
+              "tex": "-3\\cos\\left(\\frac{\\pi}{6}x\\right)+5",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *y* equals negative three cosine of pi over six *x*, plus five.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "trial",
+              "at": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": "tide",
+              "at": "negative"
+            },
+            {
+              "do": "answer",
+              "tex": "y=-3\\cos\\left(\\frac{\\pi}{6}x\\right)+5",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The middle is what you add, half the height goes in front, two pi over the width goes with *x*, and a wave that starts low gets a minus.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Box one whole wave."
+            },
+            {
+              "do": "write",
+              "tex": "D=\\text{the middle}",
+              "at": "middle"
+            },
+            {
+              "do": "highlight",
+              "target": "mid",
+              "at": "middle",
+              "until": "half"
+            },
+            {
+              "do": "write",
+              "tex": "A=\\text{half the height}",
+              "fresh": true,
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "height",
+              "until": "two"
+            },
+            {
+              "do": "write",
+              "tex": "B=\\frac{2\\pi}{\\text{width}}",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "text",
+              "text": "Starts low: a minus in front.",
+              "at": "low"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

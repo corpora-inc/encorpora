@@ -4,7 +4,7 @@ Build-once, ship-forever image pack for Journey. Design: `corpan/docs/journey/re
 architecture decision D10.6. One **language-neutral** pack keyed to concepts (EN
 lemma + sense), consumed by the `concept` ItemRef kind (content-resolver.md §2.7)
 via picture-choice (`choice_pick` + `media:'image'`), gated on imagepan presence
-so all app-side wiring ships **inert until the pack exists**.
+so the app behaves the same when the pack is absent.
 
 ## Files here
 - `style.py` — the LOCKED house style (`STYLE_ID`, `STYLE_PREFIX`, `NEGATIVE_PROMPT`).
@@ -17,7 +17,7 @@ so all app-side wiring ships **inert until the pack exists**.
   concreteness, seed}`.
 - `concepts_a0_proof.json` — the original 12-noun proof slice.
 - `gen_batch.py` — loads SD3.5-Large ONCE, loops concepts, writes PNG + a JSON
-  reproducibility sidecar. Runs **on the Spark** (`spark-f62c`, NVIDIA GB10).
+  reproducibility sidecar. Runs **on the Spark** (`<gpu-host>`, NVIDIA GB10).
   Accepts either the proof schema or the `concepts_a0a1.json` schema.
 - `curate.py` — zero-dep local http.server 4-up verdict page (run against the
   Spark candidate output). Writes `verdicts.json`.
@@ -31,10 +31,6 @@ so all app-side wiring ships **inert until the pack exists**.
 ```
 python extract_concepts.py         # downloads Brysbaert norms to data/ on first run
 ```
-Current output: **98 concepts** across 17 visual domains (food, drink, animal,
-body, clothing, vehicle, object, furniture, building, place, nature, people,
-money, color, number, action, event). The A0/A1 units are a bounded source, so
-this is the honest ceiling — NOT the ~250-350 a full-corpus intersect would give.
 Re-run after new units land; the curation table in `extract_concepts.py` is the
 one place to author new `sense_subject`s.
 
@@ -46,13 +42,13 @@ is a single, sequential, nice'd process with a per-image sleep, launched ONLY
 after a headroom check.
 
 The local Mac reaches the Spark via **Tailscale SSH**, which currently needs an
-**interactive browser re-auth** (`ssh spark-f62c` prints a `login.tailscale.com`
+**interactive browser re-auth** (`ssh <gpu-host>` prints a `login.tailscale.com`
 URL) — so it can't be driven non-interactively from an agent. Run these by hand
 from an authenticated shell:
 
 ```bash
 # 0. HEADROOM CHECK — do NOT launch if this looks tight.
-ssh spark-f62c 'nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv;
+ssh <gpu-host> 'nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv;
                 free -g | head -2; nvidia-smi | grep -E "python|whisper" || echo "no gpu python procs"'
 #    SD3.5-Large needs ~18-20 GB VRAM at fp16 + tiled VAE. If the whisper
 #    alignment jobs leave < ~24 GB free VRAM or the box is swapping, STOP and
@@ -60,21 +56,19 @@ ssh spark-f62c 'nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu 
 
 # 1. push the tools + concept list
 rsync -av style.py gen_batch.py concepts_a0a1.json \
-      spark-f62c:~/projects/image-gen/
+      <gpu-host>:~/projects/image-gen/
 
-# 2. launch: 4 candidates/concept, distinct seeds, ONE sequential process,
-#    nice'd, 3s sleep between images for headroom. ~98×4=392 images @ ~41s
-#    ≈ 4.5 GPU-hours of compute, longer wall-clock with the sleep — fine, it can
-#    take days. load-once loop (gen_batch keeps the model resident).
-ssh spark-f62c 'cd ~/projects/image-gen && mkdir -p imagepan_a0a1 && \
+# 2. launch: 3 candidates per concept, distinct seeds, one sequential process,
+#    nice'd, with a 3 s sleep between images for headroom. It keeps the model loaded.
+ssh <gpu-host> 'cd ~/projects/image-gen && mkdir -p imagepan_a0a1 && \
   nohup nice -n 15 .venv/bin/python gen_batch.py concepts_a0a1.json \
     --out imagepan_a0a1 --num 3 --sleep 3 \
     > imagepan_a0a1/run.log 2>&1 &'
 
 # 3. verify it started (first images appear within a couple minutes) — do NOT wait for it.
-ssh spark-f62c 'sleep 120; ls imagepan_a0a1/*.png | head; tail -5 ~/projects/image-gen/imagepan_a0a1/run.log'
+ssh <gpu-host> 'sleep 120; ls imagepan_a0a1/*.png | head; tail -5 ~/projects/image-gen/imagepan_a0a1/run.log'
 ```
-Output naming: `imagepan_a0a1/<key>_<0..3>.png` + `<key>_<0..3>.json` sidecar
+Output naming: `imagepan_a0a1/<key>_<0..2>.png` + `<key>_<0..2>.json` sidecar
 (prompt/seed/model/style_id — reproducibility). Model = **SD3.5-Large**
 (Stability Community License; outputs owned, commercial OK < $1M revenue).
 **FLUX.1-dev is BANNED for shipped assets** (NC license v1.1).
@@ -83,11 +77,11 @@ Output naming: `imagepan_a0a1/<key>_<0..3>.png` + `<key>_<0..3>.json` sidecar
 Two documented paths — pick the simpler:
 ```
 # A) Run the page ON the Spark over Tailscale (no data copy — simplest):
-ssh spark-f62c 'cd ~/projects/image-gen && python3 -' < curate.py  # or scp curate.py first
-#    then open http://spark-f62c:8765/ in a browser.
+ssh <gpu-host> 'cd ~/projects/image-gen && python3 - --candidates imagepan_a0a1 --concepts concepts_a0a1.json' < curate.py
+#    then open http://<gpu-host>:8765/ in a browser.
 
 # B) Or pull candidates down and curate locally:
-rsync -av spark-f62c:~/projects/image-gen/imagepan_a0a1/ ./candidates_a0a1/
+rsync -av <gpu-host>:~/projects/image-gen/imagepan_a0a1/ ./candidates_a0a1/
 python curate.py --candidates ./candidates_a0a1 --concepts concepts_a0a1.json
 #    open http://localhost:8765/
 ```
@@ -125,7 +119,7 @@ Credentials: `--profile <name>` / `$AWS_PROFILE`, else `~/.env`
 (`AWS_ACCESS_KEY`/`AWS_SECRET_ACCESS_KEY`). Nothing publishes without running
 this explicitly.
 
-## App-side delivery (wired; ships inert until the pack is published)
+## App-side delivery
 - Index parser: `corpan-app/src/contentPacks/imagePackCatalog.ts` (clone of
   `journeyPackCatalog.ts`; polls the CloudFront `index.json` above).
 - Lazy auto-install + sync recognition: `corpan-app/src/util/imagePack.ts`
@@ -146,5 +140,4 @@ this explicitly.
 GRACEFUL DEGRADE: every arm fails soft. No published `index.json`, an
 unreachable index, or an install error all leave imagepan unregistered →
 `findInstalledPack("imagepan")` stays false → Journey serves normal text cards,
-exactly as before the pack existed. This is why the wiring can ship in 0.20.2
-before the pack is published.
+exactly as before the pack existed.

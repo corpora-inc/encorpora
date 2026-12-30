@@ -97,6 +97,8 @@ export type SpaceResources = {
     /** The orgs from the top down to the class's own. */
     path?: readonly string[];
     name?: string | null;
+    /** The school year it belongs to ("2025–26"). */
+    yearName?: string | null;
     can?: readonly string[];
     /** Whether its students can practice, for every reader of the class:
      * the one state the sign-in board follows (SPEC R14). */
@@ -250,6 +252,17 @@ type Frame = {
    * always on a phone: a class without its school. The bar never cuts a
    * name short (AppShell's PlaceName). */
   shortLabel: string | null;
+  /** The places this one is in that this person can open, from the top down:
+   * a district over its school, a school over its class. The bar's name leads
+   * to them (navigation/PlaceMenu.tsx). */
+  above: readonly PlaceAbove[];
+};
+/** Its path, without the leading slash. */
+export type PlaceAbove = {
+  id: string;
+  name: string;
+  kind: "district" | "school" | "family";
+  path: string;
 };
 
 export type SpaceDescriptor =
@@ -430,7 +443,11 @@ export function resolveSpace(
   session: SpaceSession,
   resources: SpaceResources = {},
 ): SpaceDescriptor {
-  const resolved = resolveOnce(match, session, resources);
+  const once = resolveOnce(match, session, resources);
+  // The front door is no one's place: it lists them all, so its bar names
+  // none (never the child last chosen in this tab).
+  const resolved =
+    match.pathname === "/" && "label" in once ? { ...once, label: null } : once;
   // What is still unanswered because a lookup failed, or a place shown to a
   // session whose own account never answered, is `failed`: nothing of it
   // shows until it is asked again.
@@ -471,6 +488,7 @@ function resolveOnce(
     place: null,
     label: null,
     shortLabel: null,
+    above: [],
   };
   const words = (space: Space) => ({ words: spaceWords(space) });
   if (session.kind === "student")
@@ -1096,9 +1114,31 @@ function teachingSpace(
           },
         ]
       : [];
+  const above: PlaceAbove[] =
+    status === "unavailable" || !org
+      ? []
+      : [
+          ...(org.ancestors ?? []).map(({ id, name }) => ({
+            id,
+            name,
+            kind: "district" as const,
+            path: `school/${id}`,
+          })),
+          ...(onClass && school.length
+            ? [
+                {
+                  id: org.id,
+                  name: org.name,
+                  kind: "school" as const,
+                  path: school[0]!.path,
+                },
+              ]
+            : []),
+        ];
   if (!onClass)
     return {
       ...base,
+      above,
       space: "school",
       status,
       org: orgRef,
@@ -1111,6 +1151,7 @@ function teachingSpace(
     };
   return {
     ...base,
+    above,
     space: space === "school" ? "classroom" : space,
     status,
     org: orgRef,
@@ -1159,7 +1200,12 @@ function teachingSpace(
     // The class and its school, by name (R16), a one-class school too; the
     // class alone on a phone or where both don't fit.
     ...(() => {
-      const name = klass?.name ?? year?.name ?? null;
+      const called = klass?.name ?? year?.name ?? null;
+      // A class of an earlier year says which: this year's has the same name.
+      const name =
+        called && past && year?.yearName
+          ? `${called}, ${year.yearName}`
+          : called;
       const named = !!name && status !== "unavailable";
       return {
         label: named ? (org ? `${name} · ${org.name}` : name) : null,
@@ -1271,6 +1317,19 @@ function familyPlaceSpace(
   const onRecord = !!record && record.screen !== "overview";
   const shown: Resolution =
     onRecord && status === "ready" && !learner ? "unavailable" : status;
+  // A child's three screens share one bar: their name over Overview (their
+  // page), Pathways and Inventory, whichever of them is open. Their page
+  // had the family's bar with Today marked, so the row changed under a
+  // parent going from Pathways back to Overview, and a page that is not
+  // Today said it was (the founder, 2026-12-29: "do we have the absolute
+  // best information architecture we could have here?"). The name leads up
+  // to the family and across to the other children (`above`,
+  // navigation/PlaceMenu.tsx). Their page keeps the family's bar only for
+  // a reader who may not read their progress: the other two would be shut.
+  const readable = !!children.find((child) => child.id === kid)?.capabilities
+    .readProgress;
+  const theirs =
+    shown === "ready" && !!learner && (onRecord || readable) ? learner : null;
   const own = ownClassOf(me, frame.family, data);
   const home = `family/${frame.family}`;
   return {
@@ -1303,11 +1362,12 @@ function familyPlaceSpace(
     tabs:
       shown !== "ready"
         ? []
-        : onRecord && learner
-          ? childTabs(frame.family, learner.id)
+        : theirs
+          ? childTabs(frame.family, theirs.id)
           : familyPlaceTabs(frame.family),
     bar: frame.immersive ? null : "tabs",
-    active: onRecord ? record.screen : frame.active,
+    // A sheet over their page (a workbook's day) is their Overview's.
+    active: onRecord ? record.screen : theirs ? "overview" : frame.active,
     // Questions about the kids (features/family/insights), once there are any.
     actions:
       shown === "ready" && children.length && data?.capabilities.askInsights
@@ -1324,10 +1384,17 @@ function familyPlaceSpace(
               icon: "class",
               current: frame.leaf === "",
             },
-            ...learners.map((child) => ({
+            // Across to another child keeps the screen: from one's
+            // Pathways to the other's Pathways, where this reader may read
+            // them (else their page).
+            ...children.map((child) => ({
               id: `child:${child.id}`,
               label: child.name,
-              path: `${home}/kids/${child.id}`,
+              path: `${home}/kids/${child.id}${
+                theirs && onRecord && child.capabilities.readProgress
+                  ? `/${record.screen}`
+                  : ""
+              }`,
               icon: "child" as const,
               current: kid === child.id,
             })),
@@ -1338,12 +1405,22 @@ function familyPlaceSpace(
         : data?.role === "holder"
           ? "home"
           : `family:${frame.family}`,
-    label:
-      onRecord && learner
-        ? learner.name
-        : data && shown !== "unavailable"
-          ? familyDisplayName(data)
-          : null,
+    label: theirs
+      ? theirs.name
+      : data && shown !== "unavailable"
+        ? familyDisplayName(data)
+        : null,
+    above:
+      theirs && data
+        ? [
+            {
+              id: frame.family,
+              name: familyDisplayName(data),
+              kind: "family",
+              path: home,
+            },
+          ]
+        : [],
   };
 }
 

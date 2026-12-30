@@ -3,6 +3,7 @@ import { createDatabasePool } from "../src/server/database.js";
 import { assertTestDatabaseTarget } from "./test-database-preflight.js";
 import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import type { PoolClient } from "pg";
 
 /** Opt-in, index-only migrations. The restricted grammar deliberately excludes
  * functions, quoted identifiers and arbitrary SQL; splitting their statements
@@ -27,6 +28,58 @@ export function concurrentIndexes(sql: string) {
       throw new Error(`Unsupported concurrent index statement: ${statement}`);
     return { name: match[1]!.toLowerCase(), statement };
   });
+}
+/** Opt-in, for changing many rows of a table people are using. Two statements,
+ * with no semicolon in a string:
+ * 1. one UPDATE that names at most LIMIT rows it has yet to change, run and
+ *    committed again until it changes none. No lock outlives a batch, and a
+ *    run that stops part way goes on from there;
+ * 2. `SELECT count(*) FROM amp_...`, how many rows are left to change. Only
+ *    its 0 lets the migration be recorded as done (`runBatches`).
+ * A batch of none, or one that skips rows in use, would end with work left. */
+export function batchedUpdate(sql: string) {
+  if (!sql.startsWith("-- migrate:batches\n")) return null;
+  const [update, remaining, ...more] = sql
+    .replace(/^--[^\n]*/gm, "")
+    .split(";")
+    .map((statement) => statement.trim())
+    .filter(Boolean);
+  if (
+    !update ||
+    !remaining ||
+    more.length ||
+    !/^WITH batch AS \([\s\S]*\bLIMIT 0*[1-9]\d*\s+FOR UPDATE\b[\s\S]*\)\s*UPDATE amp_/.test(
+      update,
+    ) ||
+    !/^SELECT count\(\*\) FROM amp_/.test(remaining) ||
+    // A comment inside a statement could hide either of the other two.
+    [update, remaining].some((statement) =>
+      /--|\/\*|\bLIMIT\s+0+\b|\bSKIP\s+LOCKED\b/i.test(statement),
+    )
+  )
+    throw new Error("Unsupported batched migration");
+  return { update, remaining };
+}
+/** Runs a batched migration to its end: a batch changes nothing and its own
+ * check finds nothing left. A batch that leaves as many rows as it found has
+ * made no progress, and would for ever: that stops the run, with no receipt. */
+async function runBatches(
+  client: Pick<PoolClient, "query">,
+  name: string,
+  { update, remaining }: NonNullable<ReturnType<typeof batchedUpdate>>,
+) {
+  const count = async () =>
+    Number((await client.query(remaining)).rows[0].count);
+  for (let left = await count(); ;) {
+    const { rowCount } = await client.query(update);
+    const now = await count();
+    if (!rowCount && !now) return;
+    if (now >= left)
+      throw new Error(
+        `Batched migration made no progress: ${name} (${rowCount} rows in the last batch, ${now} left)`,
+      );
+    left = now;
+  }
 }
 /** Renumbered before release, each time main took the next number (its
  * 0125s, 0126 and 0127), so production never applied the earlier names. A
@@ -104,13 +157,21 @@ export const supersededChecksums: Readonly<Record<string, readonly string[]>> =
     "0165-school-study-applications.sql": [
       "ee18ac9cd80a003a81dd53e3ccfe056c10cd1931d5d090c63f92d1b300117486",
     ],
+    // Previews applied it with its data step, which now ships after the switch
+    // (docs/rewards-switch-on.md); the schema is the same.
+    "0204-unchosen-class-rewards.sql": [
+      "fa3cf332cac8ff402f92c396bd4e2e6fb5cf040e98d4c504bfcf7c8bafc94d50",
+    ],
   };
 /** `lockTimeoutMs` bounds each transactional migration's wait for a table
  * lock; a concurrent index build waits for older transactions as long as they
- * run. Tests shorten it. */
+ * run. Tests shorten it, and name a directory of their own. */
 export async function migrate(
   connectionString: string,
-  { lockTimeoutMs = 5000 }: { lockTimeoutMs?: number } = {},
+  {
+    lockTimeoutMs = 5000,
+    directory = new URL("../migrations/", import.meta.url),
+  }: { lockTimeoutMs?: number; directory?: URL } = {},
 ) {
   // Every database test and browser check migrates its fixture through here,
   // so one check covers them all: a test run never migrates the shared `/amp`
@@ -118,7 +179,7 @@ export async function migrate(
   assertTestDatabaseTarget(process.env.AMP_TEST_DATABASE_URL);
   for (let attempt = 0; ; attempt++) {
     try {
-      return await migrateOnce(connectionString, lockTimeoutMs);
+      return await migrateOnce(connectionString, lockTimeoutMs, directory);
     } catch (error) {
       if (
         attempt >= 2 ||
@@ -153,7 +214,11 @@ async function acquireMigrationLock(client: {
     await new Promise((resolve) => setTimeout(resolve, wait));
   }
 }
-async function migrateOnce(connectionString: string, lockTimeoutMs: number) {
+async function migrateOnce(
+  connectionString: string,
+  lockTimeoutMs: number,
+  directory: URL,
+) {
   const pool = createDatabasePool({
     connectionString,
     connectionTimeoutMillis: 5000,
@@ -165,7 +230,6 @@ async function migrateOnce(connectionString: string, lockTimeoutMs: number) {
     await client.query(
       "CREATE TABLE IF NOT EXISTS amp_migrations (name text PRIMARY KEY, checksum text NOT NULL)",
     );
-    const directory = new URL("../migrations/", import.meta.url);
     for (const name of (await readdir(directory))
       .filter((n) => n.endsWith(".sql"))
       .sort()) {
@@ -193,6 +257,7 @@ async function migrateOnce(connectionString: string, lockTimeoutMs: number) {
         continue;
       }
       const indexes = concurrentIndexes(sql);
+      const batch = batchedUpdate(sql);
       if (indexes) {
         // Keep the session advisory lock across every autocommit statement.
         // A failed build can leave an INVALID index, and a crash can leave a
@@ -213,6 +278,8 @@ async function migrateOnce(connectionString: string, lockTimeoutMs: number) {
           await client.query(index.statement);
         }
         await client.query(`SET lock_timeout=${Math.trunc(lockTimeoutMs)}`);
+      } else if (batch) {
+        await runBatches(client, name, batch);
       } else {
         await client.query("BEGIN");
         await client.query(
@@ -224,7 +291,7 @@ async function migrateOnce(connectionString: string, lockTimeoutMs: number) {
         name,
         checksum,
       ]);
-      if (!indexes) await client.query("COMMIT");
+      if (!indexes && !batch) await client.query("COMMIT");
     }
     // Data work commits per account, after all DDL transactions have released
     // their table locks. The session migration lock serializes runners; a

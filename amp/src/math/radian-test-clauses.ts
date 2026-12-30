@@ -209,6 +209,7 @@ export const radianTestExtensions: Record<string, ClauseExtension> = {
   "degree-radian-conversion": {
     variants: ["sum-then-convert", "quadrant-angle"],
     capability: "single-choice-v1",
+    since: 2,
     build: (r, task) => formatTask(radianComposition(r, task)),
   },
 };

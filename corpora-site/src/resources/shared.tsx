@@ -1,41 +1,15 @@
 import React from "../react.js";
 import type { ReactNode } from "react";
-import { Math } from "../product.js";
-import { PrintExerciseBody } from "../../../amp/src/content/print-exercise.js";
-import { answerText } from "../../../amp/src/math/selection-response.js";
-import type { GeneratedProblem } from "../../../amp/src/math/contracts.js";
 import type { SiteConfig } from "../config.js";
 import {
-  videoFor,
-  videoPath,
-  gradePath,
-  workbookPath,
-  lessonPath,
-  lessonsFor,
+  filmFor,
+  levelGuide,
   levels,
+  pathwaysFor,
+  workbookPath,
   type ResourceMeta,
 } from "./catalog.js";
 import type { Level } from "./levels.js";
-import { describeScene } from "../../../amp/src/math/scene/index.js";
-import { isPorted, legacyScene } from "../../../amp/src/math/scene/legacy.js";
-import type { SemanticFigure } from "../../../amp/src/math/contracts.js";
-
-/** Bare scene primitives need the question's givens as their accessible label. */
-export function accessibleFigure(
-  figure: SemanticFigure | undefined,
-  prompt: string,
-): SemanticFigure | undefined {
-  if (!figure) return figure;
-  const scene =
-    figure.kind === "scene"
-      ? figure.scene
-      : isPorted(figure)
-        ? legacyScene(figure)
-        : undefined;
-  return scene && !describeScene(scene).trim()
-    ? { kind: "scene", scene: { ...scene, title: prompt } }
-    : figure;
-}
 
 export const appEntry = (config: SiteConfig) => config.appUrl ?? "/try/";
 export function Breadcrumbs({
@@ -45,7 +19,7 @@ export function Breadcrumbs({
 }) {
   return (
     <nav className="breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href="/">Corpora</a>
       {items.map((item, i) => (
         <React.Fragment key={i}>
           <span aria-hidden="true">/</span>
@@ -82,69 +56,13 @@ export function ResourceHero({
     </header>
   );
 }
-export function ProblemExample({
-  problem,
-}: {
-  problem: GeneratedProblem & { title?: string };
-}) {
-  problem = {
-    ...problem,
-    public: {
-      ...problem.public,
-      figure: accessibleFigure(problem.public.figure, problem.public.prompt),
-    },
-  };
-  return (
-    <article className="problem public-problem">
-      <p className="problem-label">
-        {problem.title ?? "Try a real AMP problem"}
-      </p>
-      <PrintExerciseBody
-        number={1}
-        numberLabel={<></>}
-        problem={problem}
-        solutions={false}
-        workspace={<></>}
-      />
-      <details className="solution">
-        <summary>
-          See the reasoning <span aria-hidden="true">↗</span>
-        </summary>
-        <div className="solution-body">
-          <ol>
-            {problem.explanation.map((step, i) => (
-              <li key={i}>
-                <Math text={step} />
-              </li>
-            ))}
-          </ol>
-          <p>
-            <strong>Answer: </strong>
-            <Math text={answerText(problem.public.response, problem.answer)} />
-          </p>
-        </div>
-      </details>
-    </article>
-  );
-}
-export function LevelPicker({
-  current,
-  purpose = "grade",
-}: {
-  current?: string;
-  purpose?: "grade" | "workbook" | "lesson";
-}) {
+/** Each level's free workbook. */
+export function LevelPicker({ current }: { current?: string }) {
   return (
     <nav className="level-picker" aria-label="Choose a math level">
       {levels.map((level) => (
         <a
-          href={
-            purpose === "workbook"
-              ? workbookPath(level)
-              : purpose === "lesson"
-                ? `/lessons/#${level.slug}`
-                : gradePath(level)
-          }
+          href={workbookPath(level)}
           aria-current={current === level.slug ? "page" : undefined}
           key={level.slug}
         >
@@ -154,29 +72,23 @@ export function LevelPicker({
     </nav>
   );
 }
+/** More for a level, on AMP's own site. */
 export function ResourceLinks({ level }: { level: Level }) {
+  const film = filmFor(level);
   return (
     <div className="resource-links">
-      <a href={videoPath(videoFor(level))}>
+      <a href={film.to}>
         <span>Watch a video lesson</span>
-        <strong>{videoFor(level).title}</strong>
-        <span aria-hidden="true">↗</span>
+        <strong>{film.label}</strong>
       </a>
-      <a href={gradePath(level)}>
+      <a href={levelGuide(level)}>
         <span>Explore the curriculum</span>
         <strong>{level.label} mathematics</strong>
-        <span aria-hidden="true">↗</span>
       </a>
-      <a href={workbookPath(level)}>
-        <span>Print and work on paper</span>
-        <strong>Free workbook + answer key</strong>
-        <span aria-hidden="true">↗</span>
-      </a>
-      {lessonsFor(level).map((lesson) => (
-        <a href={lessonPath(lesson.id)} key={lesson.id}>
+      {pathwaysFor(level).map((pathway) => (
+        <a href={pathway.to} key={pathway.to}>
           <span>Read a lesson</span>
-          <strong>{lesson.title}</strong>
-          <span aria-hidden="true">↗</span>
+          <strong>{pathway.label}</strong>
         </a>
       ))}
     </div>
@@ -184,8 +96,8 @@ export function ResourceLinks({ level }: { level: Level }) {
 }
 export function LibraryCTA({
   config,
-  title = "Let the next problem fit the learner.",
-  text = "AMP brings adaptive mixed practice, clear explanations and unlimited personalized workbooks into one mathematics curriculum.",
+  title = "Try AMP free.",
+  text = "A complete math curriculum, from counting to precalculus. No credit card.",
 }: {
   config: SiteConfig;
   title?: string;
@@ -194,12 +106,11 @@ export function LibraryCTA({
   return (
     <section className="library-cta">
       <div>
-        <p className="eyebrow">Adaptive Math Pathways</p>
         <h2>{title}</h2>
         <p>{text}</p>
       </div>
       <a className="button" href={appEntry(config)}>
-        Try AMP free <span aria-hidden="true">↗</span>
+        Start
       </a>
     </section>
   );

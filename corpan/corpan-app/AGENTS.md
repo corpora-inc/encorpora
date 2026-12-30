@@ -5,7 +5,7 @@ inside `corpan-app/`. Read top-to-bottom on your first task; future
 tasks, skim the headings. Each rule has a **Why** so you can judge
 edge cases instead of pattern-matching blindly.
 
-The project-level `corpan/CLAUDE.md` covers repo structure and the
+The project-level `corpan/CLAUDE.md` covers commands and the
 Tauri/Django data flow — don't duplicate that here. This file is the
 frontend taste guide.
 
@@ -341,7 +341,7 @@ zh-script siblings → `en` → bare fallback. Don't reinvent.
 ## 10. Don'ts (these have all bitten us)
 
 - **No `console.error → silent catch`.** Every catch logs visibly,
-  even if the failure is "expected" (see `memory/feedback_noisy_errors.md`).
+  even if the failure is "expected".
   Silent swallows cost hours of debugging downstream.
 - **No comments restating the code.** Comments explain *why*: a
   hidden constraint, a workaround, a non-obvious invariant. If
@@ -358,7 +358,7 @@ zh-script siblings → `en` → bare fallback. Don't reinvent.
 - **No dev-loop assumptions.** When the user reports a UI bug,
   trust the report. Don't reach for "stale cache" or "needs reload"
   as the first explanation — that's almost never the cause and it
-  wastes their time. See `memory/feedback_dont_blame_the_build.md`.
+  wastes their time.
 
 ---
 
@@ -368,8 +368,8 @@ zh-script siblings → `en` → bare fallback. Don't reinvent.
   file with the Read tool to see it.
 - Build: `npm run build` (or `npm run tsc` for type-only check).
   The user runs `npm run tauri android dev` themselves — don't
-  trigger Android builds yourself, you'll hold cargo locks (see
-  `memory/feedback_no_ios_builds.md`; same principle applies).
+  trigger Android builds yourself, you'll hold cargo locks. The same goes
+  for iOS builds.
 - HMR: assume it works for `.tsx`/`.ts` changes. Locale JSON
   changes may need a manual reload on device.
 - Don't `adb shell input swipe` blind — it can hit other UI

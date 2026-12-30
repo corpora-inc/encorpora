@@ -1,0 +1,258 @@
+{
+  "id": "polar-graph-identify--param-plot",
+  "title": "Two times the angle, four petals",
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": {
+            "on": "rose",
+            "t": 0
+          },
+          "F": {
+            "on": "rim",
+            "deg": 0
+          },
+          "R": [
+            2.3,
+            3.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": "polar",
+            "r": 3,
+            "step": 1,
+            "start": true
+          },
+          {
+            "id": "rim",
+            "circle": "O",
+            "r": 3
+          },
+          {
+            "id": "rose",
+            "plot": {
+              "r": "3sin(2t)"
+            },
+            "upto": "P",
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "face",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "dash": true
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "now",
+            "label": "\\cw{r=@r}",
+            "at": "R",
+            "of": "P",
+            "dir": "e",
+            "far": 0
+          }
+        ],
+        "view": [
+          -3.75,
+          -3.75,
+          3.75,
+          3.75
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How many petals does this curve have? Turn through every angle, and see where r puts us.",
+          "do": [
+            {
+              "do": "problem",
+              "text": "How many petals does the graph of $r=3\\sin(2\\theta)$ have?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "face",
+                "dP",
+                "now"
+              ],
+              "at": "Turn"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Face the angle, and walk out r steps. At forty-five degrees, r is three.",
+          "do": [
+            {
+              "do": "show",
+              "target": "arm",
+              "at": "walk"
+            },
+            {
+              "do": "glide",
+              "point": "F",
+              "deg": 45,
+              "at": "walk",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "t": "pi/4",
+              "at": "walk",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then r shrinks back to zero. One petal in a quarter turn.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "F",
+              "deg": 90,
+              "at": "shrinks",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "t": "pi/2",
+              "at": "shrinks",
+              "dur": 1.8
+            },
+            {
+              "do": "write",
+              "tex": "0\\to\\tfrac{\\pi}{2}:\\ 1\\text{ petal}",
+              "fresh": true,
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Now r is negative. I face this way, but I walk backward.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "F",
+              "deg": 135,
+              "at": "negative",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "t": "3pi/4",
+              "at": "negative",
+              "dur": 2.4
+            },
+            {
+              "do": "write",
+              "tex": "r<0:\\ \\text{walk backward}",
+              "fresh": true,
+              "at": "backward"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the petal lands across from us. Finish the turn: two more quarters, two more petals.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "F",
+              "deg": 180,
+              "at": "petal",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "t": "pi",
+              "at": "petal",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "F",
+              "deg": 360,
+              "at": "Finish",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "t": "2pi",
+              "at": "Finish",
+              "dur": 4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four petals. When the number beside theta is even, the petals are twice that number.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "arm",
+                "face",
+                "dP",
+                "now"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "rose",
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "n=2:\\ 2n=4",
+              "fresh": true,
+              "at": "twice"
+            },
+            {
+              "do": "answer",
+              "tex": "4\\text{ petals}",
+              "at": "number",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

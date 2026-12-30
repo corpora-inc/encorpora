@@ -4,7 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { standing } from "../../../../lib/AppError";
 import { Button, buttonClass } from "../../../../ui/Button";
 import { formatJoinCode } from "../../../../../schools/contracts";
-import { CopyButton } from "../../parts";
+import { CopyButton } from "../../../../ui/CopyButton";
 import { joinLink } from "../../join/JoinWays";
 import { currentSession } from "../../api";
 import { orgPath } from "../../paths";
@@ -127,7 +127,9 @@ export function PracticeSlot({
         title={ended.title}
         detail={
           ended.action
-            ? undefined
+            ? ended.action === "seats"
+              ? "The class’s work, grades and reports stay."
+              : undefined
             : access.end === "session"
               ? "Its reports and grades stay here."
               : "The class’s teacher can request seats."

@@ -44,9 +44,11 @@ def to_python(text):
         s = re.sub(r'\\frac\{([^{}]*)\}\{([^{}]*)\}', r'((\1)/(\2))', s)
     s = re.sub(r'\^\{([^{}]*)\}', r'**(\1)', s)
     s = re.sub(r'\^(\d)', r'**(\1)', s)
-    # Braces group exactly as parentheses do, after fractions and powers
-    # have consumed their own braces.
-    s = s.replace('{', '(').replace('}', ')')
+    # A drawn brace, \\{ or \\}, groups exactly as a parenthesis does. A bare
+    # TeX brace left after fractions and powers draws nothing, so the learner
+    # would not see the group.
+    s = s.replace('\\{', '(').replace('\\}', ')')
+    require('{' not in s and '}' not in s, f'A brace that is not drawn: {text}')
     s = re.sub(r'\s+', '', s)
     s = re.sub(r'(\d|\))([a-z])', r'\1*\2', s)
     s = re.sub(r'(\d|\)|[a-z])\(', r'\1*(', s)
@@ -431,6 +433,12 @@ def solve_multistep(public):
     match = re.fullmatch(r'Each glass holds ([\d.]+) liter of juice\. A server fills (\d+) glasses\. How many milliliters of juice does the server pour\? Use 1 liter = 1,000 milliliters\.', prompt)
     if match:
         return num(match[1]) * int(match[2]) * 1000
+    match = re.fullmatch(r'A jug holds (\d+) liters of juice\. A server fills (\d+) glasses with (\d+) milliliters each\. How many milliliters of juice are left in the jug\? Use 1 liter = 1,000 milliliters\.', prompt)
+    if match:
+        liters, glasses, each = map(int, match.groups())
+        left = liters * 1000 - glasses * each
+        require(left > 0, 'The jug must hold more than the glasses take')
+        return Fraction(left)
     match = re.fullmatch(r'A school sold (\d+) tickets to the fall play and (\d+) tickets to the winter play\. It sold (\d+) tickets to the spring play\. How many more tickets did the school sell for the fall and winter plays together than for the spring play\?', prompt)
     if match:
         result = int(match[1]) + int(match[2]) - int(match[3])

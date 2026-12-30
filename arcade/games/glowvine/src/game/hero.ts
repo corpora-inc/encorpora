@@ -312,6 +312,118 @@ function drawHat(g: CanvasRenderingContext2D, r: number, id: string): void {
       g.fill()
       break
     }
+    case "feather":
+      g.fillStyle = "#3f4fa8"
+      g.beginPath()
+      g.moveTo(-r * 0.1, r * 0.1)
+      g.bezierCurveTo(-r * 0.5, -r * 0.3, -r * 0.2, -r * 0.9, r * 0.35, -r)
+      g.bezierCurveTo(r * 0.45, -r * 0.5, r * 0.25, -r * 0.1, -r * 0.1, r * 0.1)
+      g.fill()
+      g.strokeStyle = "#cfd8ff"
+      g.lineWidth = r * 0.05
+      g.beginPath()
+      g.moveTo(-r * 0.1, r * 0.1)
+      g.quadraticCurveTo(0, -r * 0.5, r * 0.3, -r * 0.92)
+      g.stroke()
+      break
+    case "bell":
+      g.fillStyle = "#8f8bff"
+      g.beginPath()
+      g.moveTo(-r * 0.6, r * 0.18)
+      g.bezierCurveTo(-r * 0.5, -r * 0.6, r * 0.5, -r * 0.6, r * 0.6, r * 0.18)
+      for (let i = 0; i < 4; i++) g.quadraticCurveTo(r * (0.45 - i * 0.3), r * -0.02, r * (0.3 - i * 0.3), r * 0.18)
+      g.fill()
+      g.strokeStyle = "#4f9b4f"
+      g.lineWidth = r * 0.09
+      g.beginPath()
+      g.moveTo(0, -r * 0.4)
+      g.quadraticCurveTo(r * 0.02, -r * 0.62, r * 0.2, -r * 0.66)
+      g.stroke()
+      break
+    case "mushroom":
+      g.fillStyle = "#ff5a4e"
+      g.beginPath()
+      g.moveTo(-r * 0.78, r * 0.12)
+      g.bezierCurveTo(-r * 0.7, -r * 0.8, r * 0.7, -r * 0.8, r * 0.78, r * 0.12)
+      g.quadraticCurveTo(0, r * 0.28, -r * 0.78, r * 0.12)
+      g.fill()
+      g.fillStyle = "#fff3e0"
+      for (const [sx, sy, sr] of [
+        [-0.42, -0.12, 0.12],
+        [0.02, -0.34, 0.14],
+        [0.44, -0.1, 0.11],
+      ] as const) {
+        g.beginPath()
+        g.arc(sx * r, sy * r, sr * r, 0, Math.PI * 2)
+        g.fill()
+      }
+      break
+    case "earmuffs":
+      g.strokeStyle = "#e8f2ff"
+      g.lineWidth = r * 0.12
+      g.beginPath()
+      g.arc(0, r * 0.72, r * 0.98, Math.PI * 1.12, Math.PI * 1.88)
+      g.stroke()
+      for (const side of [-1, 1]) {
+        g.fillStyle = "#ff8fb4"
+        g.beginPath()
+        g.arc(side * r * 0.95, r * 0.5, r * 0.26, 0, Math.PI * 2)
+        g.fill()
+        g.fillStyle = "#ffd0e0"
+        g.beginPath()
+        g.arc(side * r * 0.95, r * 0.46, r * 0.13, 0, Math.PI * 2)
+        g.fill()
+      }
+      break
+    case "snap":
+      for (const side of [-1, 1]) {
+        g.fillStyle = side < 0 ? "#ff7a9c" : "#e8456f"
+        g.beginPath()
+        g.moveTo(0, r * 0.12)
+        g.bezierCurveTo(side * r * 0.75, r * 0.05, side * r * 0.7, -r * 0.7, side * r * 0.12, -r * 0.62)
+        g.bezierCurveTo(side * r * 0.3, -r * 0.3, side * r * 0.1, -r * 0.1, 0, r * 0.12)
+        g.fill()
+      }
+      g.fillStyle = "#ffe07a"
+      g.beginPath()
+      g.arc(0, -r * 0.12, r * 0.12, 0, Math.PI * 2)
+      g.fill()
+      break
+    case "halo":
+      for (const [color, width] of [
+        ["#d8962a", 0.17],
+        ["#ffe98a", 0.1],
+      ] as const) {
+        g.strokeStyle = color
+        g.lineWidth = r * width
+        g.beginPath()
+        g.ellipse(0, -r * 0.34, r * 0.5, r * 0.15, 0, 0, Math.PI * 2)
+        g.stroke()
+      }
+      break
+    case "lantern":
+      g.fillStyle = "#ff9d4d"
+      g.beginPath()
+      g.ellipse(0, -r * 0.3, r * 0.4, r * 0.36, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = "#ffe39a"
+      g.beginPath()
+      g.ellipse(0, -r * 0.3, r * 0.2, r * 0.33, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = "#7a3b2a"
+      g.fillRect(-r * 0.2, -r * 0.72, r * 0.4, r * 0.1)
+      g.fillRect(-r * 0.2, -r * 0.02, r * 0.4, r * 0.1)
+      break
+    case "comet":
+      g.fillStyle = "#8fd8ff"
+      g.beginPath()
+      g.moveTo(-r * 0.15, -r * 0.5)
+      g.quadraticCurveTo(-r * 0.7, -r * 0.7, -r * 1.05, -r * 0.35)
+      g.quadraticCurveTo(-r * 0.6, -r * 0.35, -r * 0.05, -r * 0.02)
+      g.fill()
+      g.fillStyle = "#fff0a0"
+      star(g, r * 0.1, -r * 0.25, r * 0.42)
+      break
     default:
       break
   }

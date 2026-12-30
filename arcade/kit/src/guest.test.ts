@@ -6,7 +6,7 @@ import assert from "node:assert/strict"
 import { mock, test } from "node:test"
 
 import type { Arcade } from "./guest.ts"
-import { connect } from "./guest.ts"
+import { connect, QUESTION_MS } from "./guest.ts"
 import type { ArcadeSession, SessionOptions, WireEntry } from "./host.ts"
 import { INPUT_EVERY_MS } from "./contract.ts"
 import { createSession } from "./host.ts"
@@ -48,8 +48,8 @@ async function framed(t: Context, overrides: Partial<SessionOptions> = {}, wire:
   const arcade = await connect(null, { timeoutMs: 1_000 })
   assert.ok(arcade, "the game did not connect")
   /** The child does something inside the frame. */
-  const touch = (type: string) => {
-    for (const listener of others.get(type) ?? []) listener()
+  const touch = (type: string, event: unknown = {}) => {
+    for (const listener of others.get(type) ?? []) (listener as (event?: unknown) => void)(event)
   }
   return { ...recorded, session, arcade: arcade as Arcade, ready, touch }
 }
@@ -70,6 +70,124 @@ test("connect says ready with the arcade contract and returns a client holding t
   assert.deepEqual(arcade.rooms.scopes, ["class", "everyone"])
   assert.equal(arcade.paused, false)
   assert.equal(arcade.over, false)
+})
+
+/** A stylesheet's link, as an engine has it when a game's script runs. `rules` is what reading them gives. */
+class Link extends EventTarget {
+  readonly href = "https://amp.example/api/arcade/test-game/0/assets/index.css"
+  readonly crossOrigin: string | null
+  sheet: { readonly cssRules: { readonly length: number } } | null = null
+  constructor(rules: number | "refused" | "waiting", crossOrigin: string | null = "") {
+    super()
+    this.crossOrigin = crossOrigin
+    if (rules !== "waiting") this.arrive(rules)
+  }
+  arrive(rules: number | "refused") {
+    this.sheet = {
+      get cssRules() {
+        if (rules === "refused") throw new Error("SecurityError")
+        return { length: rules }
+      },
+    }
+  }
+}
+
+/** Connects a game whose document has these stylesheets, to a host that never answers: what matters is whether it said ready. */
+function styled(t: Context, links: readonly Link[]) {
+  const said: unknown[] = []
+  const window = Object.assign(new EventTarget(), { parent: { postMessage: (data: unknown) => said.push(data) } })
+  const root = { ownerDocument: null as unknown, replaceChildren: (..._drawn: unknown[]) => {} }
+  const node = () => ({ style: {}, setAttribute() {}, append() {} })
+  root.ownerDocument = { createElement: node }
+  Object.assign(globalThis, { window, document: { readyState: "interactive", querySelectorAll: () => links } })
+  t.after(() => {
+    delete (globalThis as { window?: unknown }).window
+    delete (globalThis as { document?: unknown }).document
+  })
+  return { said, window, connecting: connect(root as unknown as HTMLElement, { timeoutMs: 50 }) }
+}
+
+test("a game whose stylesheet did not load never says ready, and says why", async (t) => {
+  const errors = t.mock.method(console, "error", () => {})
+  // A 404 leaves an empty sheet; a dropped connection leaves one that refuses to be read.
+  for (const rules of [0, "refused"] as const) {
+    const { said, connecting } = styled(t, [new Link(12), new Link(rules)])
+    assert.equal(await connecting, null)
+    assert.deepEqual(said, [], `${rules}`)
+    assert.match(String(errors.mock.calls.at(-1)?.arguments[0]), /assets\/index\.css did not load; the game cannot start/)
+  }
+})
+
+test("a stylesheet still on its way is waited for: then ready, or not", async (t) => {
+  t.mock.method(console, "error", () => {})
+  for (const [event, rules, ready] of [["load", 12, 1], ["error", 0, 0]] as const) {
+    const link = new Link("waiting")
+    const { said, connecting } = styled(t, [link])
+    await settled()
+    assert.deepEqual(said, [], "ready was said before the stylesheet came")
+    link.arrive(rules)
+    link.dispatchEvent(new Event(event))
+    await settled()
+    assert.equal(said.length, ready, event)
+    await connecting
+  }
+  // An engine that keeps no sheet for a failed one, its error already past: the document's own load ends the wait.
+  const { said, window, connecting } = styled(t, [new Link("waiting")])
+  await settled()
+  window.dispatchEvent(new Event("load"))
+  assert.equal(await connecting, null)
+  assert.deepEqual(said, [])
+})
+
+test("a game that is styled, has no stylesheet, or has one it may not read, says ready", async (t) => {
+  t.mock.method(console, "error", () => {})
+  for (const links of [[new Link(12)], [], [new Link("refused", null)]]) {
+    const { said, connecting } = styled(t, links)
+    await connecting
+    assert.equal(said.length, 1)
+  }
+})
+
+test("a frame that throws is logged and the loop goes on; one that always throws does not flood the console", async (t) => {
+  const { arcade } = await framed(t)
+  const errors = t.mock.method(console, "error", () => {})
+  const queue: ((at: number) => void)[] = []
+  const real = globalThis.requestAnimationFrame
+  globalThis.requestAnimationFrame = (callback) => queue.push(callback)
+  t.after(() => {
+    globalThis.requestAnimationFrame = real
+  })
+  let at = 0
+  const run = (frames: number) => {
+    for (let i = 0; i < frames; i++) {
+      at += 16
+      queue.shift()?.(at)
+    }
+  }
+  let steps = 0
+  let bad = false
+  const stop = arcade.loop(() => {
+    steps++
+    if (steps === 3 || bad) throw new Error("a bad frame")
+  })
+  run(10)
+  assert.equal(steps, 10, "one bad frame stopped the game")
+  assert.equal(errors.mock.callCount(), 1)
+  assert.match(String(errors.mock.calls[0]?.arguments[0]), /threw \(the first time\); the loop goes on/)
+  bad = true
+  run(1_000)
+  assert.equal(steps, 1_010)
+  assert.ok(errors.mock.callCount() <= 11, `${errors.mock.callCount()} lines`)
+  stop()
+  run(5)
+  assert.equal(steps, 1_010, "a stopped loop ran on")
+  // Words that never repeat are no way round it.
+  arcade.loop(() => {
+    throw new Error(`no tile ${at}`)
+  })
+  const before = errors.mock.callCount()
+  run(2_000)
+  assert.ok(errors.mock.callCount() - before <= 30, `${errors.mock.callCount() - before} lines more`)
 })
 
 test("outside a host, connect resolves null and says why in the console", async (t) => {
@@ -406,4 +524,182 @@ test("input: a host that does not pause idle games is sent nothing", async (t) =
     wire.filter((entry) => entry.from === "game"),
     [],
   )
+})
+
+test("a browser that refuses an audio context: the game goes on in silence, and it is said once", async (t) => {
+  let made = 0
+  const errors = t.mock.method(console, "error", () => {})
+  const globals = globalThis as { AudioContext?: unknown }
+  globals.AudioContext = class {
+    constructor() {
+      made++
+      throw new Error("the number of audio contexts is at its limit")
+    }
+  }
+  t.after(() => delete globals.AudioContext)
+  const { arcade, touch } = await framed(t)
+  assert.equal(arcade.audio(), null)
+  touch("pointerdown")
+  assert.equal(arcade.audio(), null)
+  assert.equal(made, 1, "it is not asked again at every tick of the music")
+  assert.equal(errors.mock.callCount(), 1)
+})
+
+/** Long enough for a message, its answer and what the answer brings. */
+const settled = async () => {
+  for (let i = 0; i < 6; i++) await flush()
+}
+
+test("the last round ends in its grace and the game deals the next at once: play is over, and nothing is an error", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "Date"] })
+  const errors = t.mock.method(console, "error", () => {})
+  const { arcade, session } = await framed(t, { remaining: 2, graceSeconds: 20 })
+  let ups = 0
+  arcade.on("time-up", () => {
+    ups++
+    arcade.round.end(0)
+  })
+  arcade.round.begin()
+  await settled()
+  // A quarter second at a time: one jump would be a stall to the session.
+  for (let i = 0; i < 12; i++) t.mock.timers.tick(250)
+  await settled()
+  assert.equal(arcade.clock.grace, true)
+  // In one breath, before the host can say that time is up.
+  arcade.round.end(5)
+  arcade.round.begin()
+  await settled()
+  assert.equal(ups, 1)
+  assert.equal(session.state().round.ended, 1)
+  assert.equal(session.state().round.lastScore, 5)
+  assert.deepEqual(errors.mock.calls.map((call) => String(call.arguments[0])).filter((said) => said.startsWith("[arcade]")), [])
+})
+
+test("time given just as the last round ends: the next round, already dealt, is a round", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "Date"] })
+  const errors = t.mock.method(console, "error", () => {})
+  const { arcade, session } = await framed(t, { remaining: 2, graceSeconds: 20 })
+  arcade.round.begin()
+  await settled()
+  // A quarter second at a time: one jump would be a stall to the session.
+  for (let i = 0; i < 12; i++) t.mock.timers.tick(250)
+  await settled()
+  assert.equal(arcade.clock.grace, true)
+  session.setRemaining(60)
+  arcade.round.end(5)
+  arcade.round.begin()
+  await settled()
+  assert.equal(session.state().round.open, true)
+  assert.equal(session.state().round.begun, 2)
+  assert.deepEqual(errors.mock.calls.map((call) => String(call.arguments[0])).filter((said) => said.startsWith("[arcade]")), [])
+})
+
+test("time given as the last round ends: a whole round played before the word of it arrives keeps its score", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "Date"] })
+  for (const time of [60, null]) {
+    const { arcade, session } = await framed(t, { remaining: 2, graceSeconds: 20 })
+    arcade.round.begin()
+    await settled()
+    for (let i = 0; i < 12; i++) t.mock.timers.tick(250)
+    await settled()
+    assert.equal(arcade.clock.grace, true)
+    session.setRemaining(time)
+    arcade.round.end(5)
+    arcade.round.begin()
+    arcade.round.end(9)
+    arcade.round.begin()
+    await settled()
+    const { round } = session.state()
+    assert.deepEqual([round.begun, round.ended, round.lastScore, round.open], [3, 2, 9, true])
+  }
+})
+
+/** A press inside the frame: whether the game would hear of it. The kit's listeners are the only ones on this window. */
+function pressed(touch: (type: string, event?: unknown) => void): boolean {
+  let stopped = false
+  touch("click", { cancelable: true, preventDefault() {}, stopImmediatePropagation: () => (stopped = true) })
+  return !stopped
+}
+
+test("nothing in the game answers from the ask until the answer is in, for a problem and for a spend", async (t) => {
+  const { arcade, services, touch } = await framed(t)
+  for (const [ask, name] of [[() => arcade.problems.ask("revive"), "askProblem"], [() => arcade.wallet.spend("magnet"), "confirmSpend"]] as const) {
+    let answer: (value: never) => void = () => {}
+    ;(services as Record<string, unknown>)[name] = () => new Promise((done) => (answer = done))
+    assert.equal(pressed(touch), true)
+    const asked = ask()
+    assert.equal(pressed(touch), false, `${name}: before the host has heard`)
+    await flush()
+    assert.equal(arcade.paused, true)
+    assert.equal(pressed(touch), false, `${name}: while it is up`)
+    answer((name === "askProblem" ? { outcome: "incorrect", secondsAdded: 0 } : false) as never)
+    await asked
+    assert.equal(pressed(touch), true, `${name}: answered`)
+    await flush()
+  }
+})
+
+test("a problem that cannot be asked, or time running out under one, leaves the game answering", async (t) => {
+  t.mock.method(console, "error", () => {})
+  const { arcade, services, session, touch } = await framed(t)
+  await arcade.problems.ask("chest")
+  assert.equal(pressed(touch), true, "refused")
+  ;(services as Record<string, unknown>)["askProblem"] = () => new Promise(() => {})
+  void arcade.problems.ask("revive")
+  await flush()
+  assert.equal(pressed(touch), false)
+  session.dispose()
+  await flush()
+  assert.equal(pressed(touch), true, "the host is gone")
+})
+
+test("a host that never puts its question up does not keep the game", async (t) => {
+  const { arcade, touch } = await framed(t, {}, (message) => message)
+  t.mock.timers.enable({ apis: ["setTimeout"] })
+  // The port is there and nobody reads it: no pause, no answer.
+  const asked = arcade.problems.ask("revive")
+  assert.equal(pressed(touch), false)
+  t.mock.timers.tick(QUESTION_MS)
+  assert.equal(pressed(touch), true)
+  t.mock.timers.reset()
+  await asked
+})
+
+test("while a question is up nothing answers, however long; one lost under a pause lets go once play has gone on", async (t) => {
+  // A host of our own, that hears the ask and says nothing of it.
+  let host: MessagePort | null = null
+  let opened: unknown = null
+  const first = await framed(t, {}, (message) => (opened = message))
+  first.session.dispose()
+  const heard = new Map<string, ((event: unknown) => void)[]>()
+  const add = (type: string, listener: (event: unknown) => void) => void heard.set(type, [...(heard.get(type) ?? []), listener])
+  const tell = (type: string, event: unknown) => {
+    for (const listener of heard.get(type) ?? []) listener(event)
+  }
+  const parent = {
+    postMessage() {
+      const channel = new MessageChannel()
+      host = channel.port1
+      queueMicrotask(() => tell("message", { data: opened, ports: [channel.port2] }))
+    },
+  }
+  ;(globalThis as { window?: unknown }).window = { parent, addEventListener: add, removeEventListener: () => {} }
+  const arcade = (await connect(null, { timeoutMs: 1_000 })) as Arcade
+  t.after(() => host?.close())
+  t.mock.timers.enable({ apis: ["setTimeout"] })
+  const say = async (event: string) => {
+    host?.postMessage({ event })
+    for (let i = 0; i < 50 && arcade.paused !== (event === "pause"); i++) await new Promise((done) => setImmediate(done))
+  }
+  void arcade.problems.ask("revive")
+  await say("pause")
+  assert.equal(arcade.paused, true)
+  t.mock.timers.tick(QUESTION_MS * 10)
+  assert.equal(pressed(tell), false)
+  await say("resume")
+  t.mock.timers.tick(QUESTION_MS - 1)
+  assert.equal(pressed(tell), false)
+  t.mock.timers.tick(1)
+  assert.equal(pressed(tell), true)
+  t.mock.timers.reset()
 })

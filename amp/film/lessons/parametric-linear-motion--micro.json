@@ -1,0 +1,1640 @@
+{
+  "id": "parametric-linear-motion--micro",
+  "title": "One second at a time",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -13.6,
+          -1.1,
+          2.6,
+          12.6
+        ],
+        "points": {
+          "P0": [
+            -3,
+            5
+          ],
+          "C1": [
+            -6,
+            5
+          ],
+          "P1": [
+            -6,
+            7
+          ],
+          "C2": [
+            -9,
+            7
+          ],
+          "P2": [
+            -9,
+            9
+          ],
+          "C3": [
+            -12,
+            9
+          ],
+          "P3": [
+            -12,
+            11
+          ],
+          "Cm": [
+            0,
+            5
+          ],
+          "Pm": [
+            0,
+            3
+          ],
+          "D": [
+            -3,
+            5
+          ],
+          "Fx": [
+            -3,
+            0
+          ],
+          "LM": [
+            -1.7,
+            2.3
+          ],
+          "L1": [
+            -13.2,
+            11.8
+          ],
+          "L2": [
+            1.5,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -13,
+              2
+            ],
+            "yrange": [
+              -1,
+              12
+            ],
+            "start": true
+          },
+          {
+            "id": "gx",
+            "seg": [
+              "D",
+              "Fx"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "group": "guides"
+          },
+          {
+            "id": "gy",
+            "seg": [
+              "D",
+              "Cm"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true,
+            "group": "guides"
+          },
+          {
+            "id": "lineA",
+            "vector": [
+              "P0",
+              "L1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "line"
+          },
+          {
+            "id": "lineB",
+            "vector": [
+              "P0",
+              "L2"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "run1",
+            "vector": [
+              "P0",
+              "C1"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "rise1",
+            "vector": [
+              "C1",
+              "P1"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "hyp1",
+            "seg": [
+              "P0",
+              "P1"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "hyps"
+          },
+          {
+            "id": "run2",
+            "vector": [
+              "P1",
+              "C2"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "rise2",
+            "vector": [
+              "C2",
+              "P2"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "hyp2",
+            "seg": [
+              "P1",
+              "P2"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "hyps"
+          },
+          {
+            "id": "run3",
+            "vector": [
+              "P2",
+              "C3"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "rise3",
+            "vector": [
+              "C3",
+              "P3"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "hyp3",
+            "seg": [
+              "P2",
+              "P3"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "hyps"
+          },
+          {
+            "id": "brun",
+            "vector": [
+              "P0",
+              "Cm"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "brise",
+            "vector": [
+              "Cm",
+              "Pm"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "bhyp",
+            "seg": [
+              "Pm",
+              "P0"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "lrun",
+            "label": "-3",
+            "at": "run1",
+            "dir": "sw",
+            "far": 1.2,
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "lrise",
+            "label": "+2",
+            "at": "rise1",
+            "dir": "w",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "lbrun",
+            "label": "+3",
+            "at": "brun",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "lbrise",
+            "label": "-2",
+            "at": "brise",
+            "dir": "e",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "d0",
+            "dot": "P0",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "d1",
+            "dot": "P1",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "d2",
+            "dot": "P2",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "d3",
+            "dot": "P3",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "dm",
+            "dot": "Pm",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "l0",
+            "label": "(-3,\\,5)",
+            "at": "P0",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "l1",
+            "label": "(-6,\\,7)",
+            "at": "P1",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "l2",
+            "label": "(-9,\\,9)",
+            "at": "P2",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "l3",
+            "label": "(-12,\\,11)",
+            "at": "P3",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "lm",
+            "label": "(0,\\,3)",
+            "at": "LM",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "drone",
+            "dot": "D",
+            "ink": "accent",
+            "r": 13
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This drone's position comes from two rules. After *t* seconds, *x* of *t* says how far across it is, and *y* of *t* how far up.",
+          "do": [
+            {
+              "do": "problem",
+              "text": "A drone's position in meters after $t$ seconds: $x(t)=-3-3t$, $y(t)=5+2t$. Write its path as $y$ in terms of $x$."
+            },
+            {
+              "do": "show",
+              "target": "drone",
+              "at": "This"
+            },
+            {
+              "do": "highlight",
+              "target": "drone",
+              "at": "position"
+            },
+            {
+              "do": "draw",
+              "target": "gx",
+              "at": "across",
+              "dur": 0.8
+            },
+            {
+              "do": "draw",
+              "target": "gy",
+              "at": "up",
+              "dur": 0.8
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "We want its path: the trail it draws, as *y* in terms of *x*, with no *t*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x=\\ca{-3}\\cw{-3}t,\\ \\ \\ y=\\ca{5}\\cb{+2}t"
+            },
+            {
+              "do": "text",
+              "text": "Find $y$ in terms of $x$.",
+              "tone": "muted",
+              "at": "path"
+            },
+            {
+              "do": "hide",
+              "target": "guides",
+              "at": "path"
+            },
+            {
+              "do": "highlight",
+              "target": "drone",
+              "at": "trail"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "*t* is called the parameter: the clock both rules share.",
+          "do": [
+            {
+              "do": "term",
+              "word": "Parameter",
+              "meaning": "The clock $t$ that both rules share.",
+              "at": "parameter"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "*x* starts at negative three and changes by negative three meters each second; *y* starts at five and changes by two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{start: }(\\ca{-3},\\ \\ca{5})",
+              "at": "starts"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0",
+                "l0"
+              ],
+              "at": "starts"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{each second: }\\cw{-3}\\text{ across},\\ \\cb{+2}\\text{ up}",
+              "fresh": true,
+              "at": "changes"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let one second pass. The *x* rule moves the drone three left; the *y* rule, two up. That step is one stair, and the drone flies its slanted side, to negative six, seven.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "t=0:\\ (-3,\\ 5)"
+            },
+            {
+              "do": "draw",
+              "target": "run1",
+              "at": "left",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "lrun",
+              "at": "left"
+            },
+            {
+              "do": "draw",
+              "target": "rise1",
+              "at": "up",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "lrise",
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": "hyp1",
+              "at": "flies",
+              "dur": 1.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": "P1"
+              },
+              "at": "flies",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "l1"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "t=1:\\ (-6,\\ 7)",
+              "fresh": true,
+              "at": "six"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each second adds the same stair: to negative nine, nine, then to negative twelve, eleven.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "run2",
+              "at": "Each",
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "rise2",
+              "at": "same",
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "hyp2",
+              "at": "stair",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": "P2"
+              },
+              "at": "stair",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "l2"
+              ],
+              "at": "nine",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "t=2:\\ (-9,\\ 9)",
+              "fresh": true,
+              "at": "nine",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "run3",
+              "at": "then",
+              "dur": 0.5
+            },
+            {
+              "do": "draw",
+              "target": "rise3",
+              "at": "twelve",
+              "dur": 0.5
+            },
+            {
+              "do": "draw",
+              "target": "hyp3",
+              "at": "twelve",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": "P3"
+              },
+              "at": "twelve",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "d3",
+                "l3"
+              ],
+              "at": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "t=3:\\ (-12,\\ 11)",
+              "fresh": true,
+              "at": "eleven"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The stairs are identical, so the slanted sides join into one straight line: the path.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "hyps",
+              "at": "identical",
+              "until": "path"
+            },
+            {
+              "do": "draw",
+              "target": "lineA",
+              "at": "join",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": "lineA",
+              "at": "path"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its slope is rise over run: two over negative three, which is negative two thirds. Keep the rise on top.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{slope}=\\frac{\\text{rise}}{\\text{run}}",
+              "at": "rise"
+            },
+            {
+              "do": "highlight",
+              "target": "rise1",
+              "at": "two",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "run1",
+              "at": "negative",
+              "until": "which"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{\\cb{2}}{\\cw{-3}}=-\\frac{2}{3}",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "rise1",
+              "at": "Keep"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Where does it cross the *y* axis? The rules hold before the start too. Run the clock back one second: three right, two down, to zero, three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope}=-\\frac{2}{3}"
+            },
+            {
+              "do": "hide",
+              "target": "l0",
+              "at": "before"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": "P0"
+              },
+              "at": "before",
+              "dur": 0.8
+            },
+            {
+              "do": "draw",
+              "target": "lineB",
+              "at": "before",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "brun",
+              "at": "right",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "lbrun",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "brise",
+              "at": "down",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "lbrise",
+              "at": "down"
+            },
+            {
+              "do": "draw",
+              "target": "bhyp",
+              "at": "down",
+              "dur": 1
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": "Pm"
+              },
+              "at": "down",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "dm",
+                "lm"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "t=-1:\\ (0,\\ 3)",
+              "fresh": true,
+              "at": "zero"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the path is *y* equals negative two thirds *x*, plus three: slope negative two thirds, crossing at three.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "y=-\\frac{2}{3}x+3",
+              "at": "path"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineA",
+                "lineB"
+              ],
+              "at": "slope",
+              "until": "crossing"
+            },
+            {
+              "do": "highlight",
+              "target": "dm",
+              "at": "crossing"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way needs no picture. Solve the *x* rule for *t*: add three, then divide by negative three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=-3-3t"
+            },
+            {
+              "do": "write",
+              "tex": "x+3=-3t",
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "t=\\frac{x+3}{-3}",
+              "at": "divide"
+            }
+          ],
+          "pause": 1.18
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put that into the *y* rule. Two over negative three, times *x* plus three, is negative two thirds *x*, minus two. The number in front of *x* is the slope again; five minus two is three.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "y=5+2\\cdot\\frac{x+3}{-3}"
+            },
+            {
+              "do": "write",
+              "tex": "y=5-\\frac{2}{3}x-2",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rise1",
+                "run1"
+              ],
+              "at": "slope",
+              "until": "five"
+            },
+            {
+              "do": "write",
+              "tex": "y=-\\frac{2}{3}x+3",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "dm",
+              "at": "three",
+              "nth": 2
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -10.2,
+          -3.8,
+          -2.6,
+          3.9
+        ],
+        "points": {
+          "G": [
+            -10,
+            3
+          ],
+          "S0": [
+            -5,
+            2
+          ],
+          "SC": [
+            -8,
+            2
+          ],
+          "S1": [
+            -8,
+            -2
+          ],
+          "D": [
+            -5,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              7,
+              6
+            ],
+            "at": "G",
+            "ink": "muted",
+            "w": 0.6,
+            "start": true
+          },
+          {
+            "id": "run",
+            "vector": [
+              "S0",
+              "SC"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "rise",
+            "vector": [
+              "SC",
+              "S1"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "hyp",
+            "seg": [
+              "S0",
+              "S1"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "lrun",
+            "label": "3",
+            "at": "run",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "lrise",
+            "label": "4",
+            "at": "rise",
+            "dir": "w",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "lhyp",
+            "label": "5",
+            "at": "hyp",
+            "dir": "se",
+            "ink": "accent",
+            "size": "xl"
+          },
+          {
+            "id": "d0",
+            "dot": "S0",
+            "ink": "ink",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "l0",
+            "label": "(-5,\\,2)",
+            "at": "S0",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "S1",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "l1",
+            "label": "(-8,\\,-2)",
+            "at": "S1",
+            "dir": "se",
+            "size": "m"
+          },
+          {
+            "id": "drone",
+            "dot": "D",
+            "ink": "accent",
+            "r": 13,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new drone. Each second it moves three meters left and four down. How far does it fly in one second? That is its speed.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x=-5\\cw{-3}t,\\ \\ \\ y=2\\cb{-4}t"
+            },
+            {
+              "do": "highlight",
+              "target": "drone",
+              "at": "drone"
+            },
+            {
+              "do": "problem",
+              "text": "What is the drone's speed, in meters per second?",
+              "at": "speed"
+            },
+            {
+              "do": "draw",
+              "target": "run",
+              "at": "left",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "lrun",
+              "at": "left"
+            },
+            {
+              "do": "draw",
+              "target": "rise",
+              "at": "down",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "lrise",
+              "at": "down"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Is it three plus four, seven? Seven goes around the corner, and the drone never turns it.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "run",
+                "rise"
+              ],
+              "at": "three",
+              "until": "never"
+            },
+            {
+              "do": "write",
+              "id": "wrong",
+              "tex": "3+4=7",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "never"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "It flies the slanted side. Three squared plus four squared is twenty-five; its square root is five. The speed is five meters per second.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "hyp",
+              "at": "flies",
+              "dur": 1.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": "S1"
+              },
+              "at": "flies",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "l1"
+              ],
+              "at": "slanted"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{3^2+4^2}=\\sqrt{25}=5",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "lhyp",
+              "at": "root"
+            },
+            {
+              "do": "answer",
+              "tex": "5\\text{ m/s}",
+              "at": "speed"
+            },
+            {
+              "do": "highlight",
+              "target": "hyp",
+              "at": "speed"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -20.8,
+          -2.2,
+          3.8,
+          2.6
+        ],
+        "points": {
+          "X0": [
+            2,
+            0
+          ],
+          "X1": [
+            -3,
+            0
+          ],
+          "X2": [
+            -8,
+            0
+          ],
+          "X3": [
+            -13,
+            0
+          ],
+          "X4": [
+            -18,
+            0
+          ],
+          "H0": [
+            2,
+            0.9
+          ],
+          "H1": [
+            -3,
+            0.9
+          ],
+          "H2": [
+            -8,
+            0.9
+          ],
+          "H3": [
+            -13,
+            0.9
+          ],
+          "H4": [
+            -18,
+            0.9
+          ],
+          "D": [
+            2,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -20,
+              3
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "h1",
+            "vector": [
+              "H0",
+              "H1"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "h2",
+            "vector": [
+              "H1",
+              "H2"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "h3",
+            "vector": [
+              "H2",
+              "H3"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "h4",
+            "vector": [
+              "H3",
+              "H4"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "n1",
+            "label": "1\\text{ s}",
+            "at": "h1",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "n2",
+            "label": "2\\text{ s}",
+            "at": "h2",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "n3",
+            "label": "3\\text{ s}",
+            "at": "h3",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "n4",
+            "label": "4\\text{ s}",
+            "at": "h4",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "d0",
+            "dot": "X0",
+            "ink": "ink",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "l0",
+            "label": "2",
+            "at": "X0",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "X4",
+            "ink": "ink",
+            "r": 7
+          },
+          {
+            "id": "l4",
+            "label": "-18",
+            "at": "X4",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "drone",
+            "dot": "D",
+            "ink": "accent",
+            "r": 13,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last one: *x* of *t* is two minus five *t*. When is the drone's *x* coordinate negative eighteen?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A drone's $x$ coordinate is $x(t)=2-5t$. When is it $-18$?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d4",
+                "l4"
+              ],
+              "at": "eighteen"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "From two to negative eighteen is twenty meters left, at five meters each second. Count the seconds: one, two, three, four.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2-(-18)=20",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{20}{5}=4",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "h1",
+              "at": "one",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "one"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": "X1"
+              },
+              "at": "one",
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "h2",
+              "at": "two",
+              "nth": 2,
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": "X2"
+              },
+              "at": "two",
+              "nth": 2,
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "h3",
+              "at": "three",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "three"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": "X3"
+              },
+              "at": "three",
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "h4",
+              "at": "four",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "n4",
+              "at": "four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "D": "X4"
+              },
+              "at": "four",
+              "dur": 0.6
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four seconds. Check: two minus five times four is negative eighteen.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "t=4\\text{ s}",
+              "at": "seconds"
+            },
+            {
+              "do": "write",
+              "tex": "2-5(4)=-18",
+              "fresh": true,
+              "at": "Check"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -1.8,
+          8.6,
+          5.8
+        ],
+        "points": {
+          "Q0": [
+            0,
+            0
+          ],
+          "QC1": [
+            3,
+            0
+          ],
+          "Q1": [
+            3,
+            2
+          ],
+          "QC2": [
+            6,
+            2
+          ],
+          "Q2": [
+            6,
+            4
+          ],
+          "QL1": [
+            -1.5,
+            -1
+          ],
+          "QL2": [
+            7.5,
+            5
+          ]
+        },
+        "parts": [
+          {
+            "id": "lineA",
+            "vector": [
+              "Q0",
+              "QL1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true,
+            "group": "line"
+          },
+          {
+            "id": "lineB",
+            "vector": [
+              "Q0",
+              "QL2"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "line"
+          },
+          {
+            "id": "run1",
+            "vector": [
+              "Q0",
+              "QC1"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "rise1",
+            "vector": [
+              "QC1",
+              "Q1"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "hyp1",
+            "seg": [
+              "Q0",
+              "Q1"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "run2",
+            "vector": [
+              "Q1",
+              "QC2"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "rise2",
+            "vector": [
+              "QC2",
+              "Q2"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "hyp2",
+            "seg": [
+              "Q1",
+              "Q2"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "la",
+            "label": "a",
+            "at": "run1",
+            "dir": "s",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "b",
+            "at": "rise1",
+            "dir": "e",
+            "ink": "blue",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lh",
+            "label": "\\sqrt{a^2+b^2}",
+            "at": "hyp1",
+            "dir": "nw",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "d0",
+            "dot": "Q0",
+            "ink": "ink",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "l0",
+            "label": "(x_0,\\,y_0)",
+            "at": "Q0",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "For any rules like these, draw one second: *a* across, *b* up. The slope is *b* over *a*; the slanted side is the speed. The path: *y* minus *y* zero equals *b* over *a*, times *x* minus *x* zero.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x=x_0+\\cw{a}t,\\quad y=y_0+\\cb{b}t"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{slope}=\\frac{\\cb{b}}{\\cw{a}}",
+              "at": "slope"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rise1",
+                "run1"
+              ],
+              "at": "slope",
+              "until": "slanted"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{speed}=\\sqrt{\\cw{a}^2+\\cb{b}^2}",
+              "fresh": true,
+              "at": "slanted"
+            },
+            {
+              "do": "show",
+              "target": "lh",
+              "at": "slanted"
+            },
+            {
+              "do": "highlight",
+              "target": "hyp1",
+              "at": "slanted",
+              "until": "path"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "run2",
+                "rise2",
+                "hyp2"
+              ],
+              "at": "path",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "line",
+              "at": "path",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "y-y_0=\\frac{\\cb{b}}{\\cw{a}}(x-x_0)",
+              "fresh": true,
+              "at": "minus"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

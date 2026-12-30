@@ -37,4 +37,8 @@ export const family = {
       extent: "partial",
     },
   ],
+  archetypeLinks: {
+    "cone-section-area": ["solid.cross-section", "measure.volume"],
+    "cavalieri-coin-stack": ["measure.cavalieri"],
+  },
 } satisfies ContentFamily;

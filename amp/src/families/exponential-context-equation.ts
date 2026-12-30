@@ -1,5 +1,8 @@
 import type { ContentFamily } from "./registry/types";
-import { generateExponentialContextEquation, exponentialContextEquationTemplate } from "../math/exponential-context-equation-practice";
+import {
+  generateExponentialContextEquation,
+  exponentialContextEquationTemplate,
+} from "../math/exponential-context-equation-practice";
 import {
   exponentialContextEquationFacetMappings,
   exponentialContextEquationLessons,
@@ -19,4 +22,7 @@ export const family = {
   methods: exponentialContextEquationMethods,
   principles: exponentialContextEquationPrinciples,
   facetMappings: exponentialContextEquationFacetMappings,
+  archetypeLinks: {
+    "exponential-context-equation": ["exponential.context"],
+  },
 } satisfies ContentFamily;

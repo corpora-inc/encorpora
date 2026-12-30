@@ -9,6 +9,7 @@ import type {
   Scene,
 } from "./spec";
 import { typeset, type Typeset } from "./type";
+import { boxedPanels } from "./boxed-panels";
 import { frameAt } from "./timeline";
 import type { BillValue, SceneArt } from "./art";
 
@@ -180,8 +181,10 @@ function elementId(e: Element, index: number) {
 const stroked = new Set(["segment", "polyline", "polygon", "circle"]);
 /** Compile every element to primitives with fully qualified ids. */
 export function compileScene(scene: Scene, ctx: CompileContext): Prim[] {
+  const panels = boxedPanels(scene.elements);
   return scene.elements.flatMap((e, index) => {
-    const id = elementId(e, index);
+    const id = elementId(e, index),
+      panel = panels.get(id);
     // An author's own strokes are marks too: placed labels keep off them.
     if (!isComponent(e))
       return [
@@ -189,6 +192,8 @@ export function compileScene(scene: Scene, ctx: CompileContext): Prim[] {
           ...(e as Prim),
           id,
           ...(stroked.has(e.type) && { obstacle: true }),
+          // A lettered box is a panel a choice can name (figure-panels.ts).
+          ...(panel && { data: { "panel-frame": panel } }),
         },
       ];
     return componentDef(e.type)!

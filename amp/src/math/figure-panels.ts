@@ -1,5 +1,6 @@
 import { article as sharedArticle } from "./agreement";
 import type { PublicProblem, SemanticFigure } from "./contracts";
+import { boxedPanels } from "./scene/boxed-panels";
 
 /** Choosing a lettered panel of the problem's own figure.
  *
@@ -40,6 +41,21 @@ export function letteredOptions(
   return { noun: [...nouns][0]!, letters };
 }
 
+/** One option that is a letter name: alone, after its noun, or a pair ("B",
+ * "Set $B$", "Number line C", "A and C", "A, the bottle"). A choice list that holds one draws
+ * no A, B, C, D badges of its own: the badge A beside the option "B" names
+ * two things. A sentence, a unit ("110 N") or a formula that ends in a
+ * letter ($\tan A$) is not a name. */
+export function namesLetter(label: string): boolean {
+  const text = label.trim();
+  return (
+    optionLabel.test(text) ||
+    /^\$?[A-Z]\$? (?:and|or) \$?[A-Z]\$?$/.test(text) ||
+    // The letter, then what it names: "A, the bottle".
+    /^[A-Z], (?:the|a|an) /.test(text)
+  );
+}
+
 /** The panel letters a figure draws, and what one panel is called when the
  * options do not say. */
 function figurePanels(
@@ -73,6 +89,8 @@ function figurePanels(
             ? [lettered(e.candidates, "Piece")]
             : [],
       );
+      const boxed = [...boxedPanels(figure.scene.elements).values()];
+      if (boxed.length >= 2) groups.push({ letters: boxed, noun: "Shape" });
       return groups.length === 1 ? groups[0]! : null;
     }
     default:

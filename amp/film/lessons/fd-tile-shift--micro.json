@@ -1,0 +1,2874 @@
+{
+  "id": "fd-tile-shift--micro",
+  "title": "Slide until the colors click",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {
+          "G": [
+            0,
+            6
+          ],
+          "M": [
+            4,
+            6.75
+          ],
+          "a00": [
+            0,
+            0
+          ],
+          "a10": [
+            1,
+            0
+          ],
+          "a20": [
+            2,
+            0
+          ],
+          "a30": [
+            3,
+            0
+          ],
+          "a40": [
+            4,
+            0
+          ],
+          "a50": [
+            5,
+            0
+          ],
+          "a60": [
+            6,
+            0
+          ],
+          "a70": [
+            7,
+            0
+          ],
+          "a80": [
+            8,
+            0
+          ],
+          "a01": [
+            0,
+            1
+          ],
+          "a11": [
+            1,
+            1
+          ],
+          "a21": [
+            2,
+            1
+          ],
+          "a31": [
+            3,
+            1
+          ],
+          "a41": [
+            4,
+            1
+          ],
+          "a51": [
+            5,
+            1
+          ],
+          "a61": [
+            6,
+            1
+          ],
+          "a71": [
+            7,
+            1
+          ],
+          "a81": [
+            8,
+            1
+          ],
+          "a02": [
+            0,
+            2
+          ],
+          "a12": [
+            1,
+            2
+          ],
+          "a22": [
+            2,
+            2
+          ],
+          "a32": [
+            3,
+            2
+          ],
+          "a42": [
+            4,
+            2
+          ],
+          "a52": [
+            5,
+            2
+          ],
+          "a62": [
+            6,
+            2
+          ],
+          "a72": [
+            7,
+            2
+          ],
+          "a82": [
+            8,
+            2
+          ],
+          "a03": [
+            0,
+            3
+          ],
+          "a13": [
+            1,
+            3
+          ],
+          "a23": [
+            2,
+            3
+          ],
+          "a33": [
+            3,
+            3
+          ],
+          "a43": [
+            4,
+            3
+          ],
+          "a53": [
+            5,
+            3
+          ],
+          "a63": [
+            6,
+            3
+          ],
+          "a73": [
+            7,
+            3
+          ],
+          "a83": [
+            8,
+            3
+          ],
+          "n00": [
+            0.18,
+            0.82
+          ],
+          "n10": [
+            1.18,
+            0.82
+          ],
+          "n20": [
+            2.18,
+            0.82
+          ],
+          "n30": [
+            3.18,
+            0.82
+          ],
+          "n40": [
+            4.18,
+            0.82
+          ],
+          "n50": [
+            5.18,
+            0.82
+          ],
+          "n60": [
+            6.18,
+            0.82
+          ],
+          "n70": [
+            7.18,
+            0.82
+          ],
+          "n01": [
+            0.18,
+            1.82
+          ],
+          "n11": [
+            1.18,
+            1.82
+          ],
+          "n21": [
+            2.18,
+            1.82
+          ],
+          "n31": [
+            3.18,
+            1.82
+          ],
+          "n41": [
+            4.18,
+            1.82
+          ],
+          "n51": [
+            5.18,
+            1.82
+          ],
+          "n61": [
+            6.18,
+            1.82
+          ],
+          "n71": [
+            7.18,
+            1.82
+          ],
+          "n02": [
+            0.18,
+            2.82
+          ],
+          "n12": [
+            1.18,
+            2.82
+          ],
+          "n22": [
+            2.18,
+            2.82
+          ],
+          "n32": [
+            3.18,
+            2.82
+          ],
+          "n42": [
+            4.18,
+            2.82
+          ],
+          "n52": [
+            5.18,
+            2.82
+          ],
+          "n62": [
+            6.18,
+            2.82
+          ],
+          "n72": [
+            7.18,
+            2.82
+          ],
+          "s1a": [
+            0.5,
+            1.12
+          ],
+          "s1b": [
+            2.5,
+            1.12
+          ],
+          "s2a": [
+            0.5,
+            2.12
+          ],
+          "s2b": [
+            4.5,
+            2.12
+          ],
+          "s3a": [
+            0.5,
+            3.12
+          ],
+          "s3b": [
+            6.5,
+            3.12
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "grid": [
+              8,
+              6
+            ],
+            "at": "G",
+            "start": true,
+            "text": "m",
+            "cells": [
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2"
+            ],
+            "fills": [
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill"
+            ]
+          },
+          {
+            "id": "d5",
+            "dim": [
+              "a00",
+              "a01"
+            ],
+            "side": "w",
+            "tex": "5\\text{ cm}"
+          },
+          {
+            "id": "dcy",
+            "dim": [
+              "a00",
+              "a60"
+            ],
+            "side": "s",
+            "tex": "\\text{one cycle: 6 tiles}",
+            "ink": "accent"
+          },
+          {
+            "id": "d15",
+            "dim": [
+              "a00",
+              "a03"
+            ],
+            "side": "w",
+            "tex": "15\\text{ cm}",
+            "ink": "accent"
+          },
+          {
+            "id": "k00",
+            "poly": [
+              "a00",
+              "a10",
+              "a11",
+              "a01"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k10",
+            "poly": [
+              "a10",
+              "a20",
+              "a21",
+              "a11"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k20",
+            "poly": [
+              "a20",
+              "a30",
+              "a31",
+              "a21"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k30",
+            "poly": [
+              "a30",
+              "a40",
+              "a41",
+              "a31"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k40",
+            "poly": [
+              "a40",
+              "a50",
+              "a51",
+              "a41"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k50",
+            "poly": [
+              "a50",
+              "a60",
+              "a61",
+              "a51"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k60",
+            "poly": [
+              "a60",
+              "a70",
+              "a71",
+              "a61"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k70",
+            "poly": [
+              "a70",
+              "a80",
+              "a81",
+              "a71"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k01",
+            "poly": [
+              "a01",
+              "a11",
+              "a12",
+              "a02"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k11",
+            "poly": [
+              "a11",
+              "a21",
+              "a22",
+              "a12"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k21",
+            "poly": [
+              "a21",
+              "a31",
+              "a32",
+              "a22"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k31",
+            "poly": [
+              "a31",
+              "a41",
+              "a42",
+              "a32"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k41",
+            "poly": [
+              "a41",
+              "a51",
+              "a52",
+              "a42"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k51",
+            "poly": [
+              "a51",
+              "a61",
+              "a62",
+              "a52"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k61",
+            "poly": [
+              "a61",
+              "a71",
+              "a72",
+              "a62"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k71",
+            "poly": [
+              "a71",
+              "a81",
+              "a82",
+              "a72"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k02",
+            "poly": [
+              "a02",
+              "a12",
+              "a13",
+              "a03"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k12",
+            "poly": [
+              "a12",
+              "a22",
+              "a23",
+              "a13"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k22",
+            "poly": [
+              "a22",
+              "a32",
+              "a33",
+              "a23"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k32",
+            "poly": [
+              "a32",
+              "a42",
+              "a43",
+              "a33"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k42",
+            "poly": [
+              "a42",
+              "a52",
+              "a53",
+              "a43"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k52",
+            "poly": [
+              "a52",
+              "a62",
+              "a63",
+              "a53"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k62",
+            "poly": [
+              "a62",
+              "a72",
+              "a73",
+              "a63"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "k72",
+            "poly": [
+              "a72",
+              "a82",
+              "a83",
+              "a73"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "copy"
+          },
+          {
+            "id": "l00",
+            "label": "1",
+            "at": "n00",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l10",
+            "label": "2",
+            "at": "n10",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l20",
+            "label": "3",
+            "at": "n20",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l30",
+            "label": "4",
+            "at": "n30",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l40",
+            "label": "5",
+            "at": "n40",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l50",
+            "label": "6",
+            "at": "n50",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l60",
+            "label": "1",
+            "at": "n60",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l70",
+            "label": "2",
+            "at": "n70",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l01",
+            "label": "5",
+            "at": "n01",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l11",
+            "label": "6",
+            "at": "n11",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l21",
+            "label": "1",
+            "at": "n21",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l31",
+            "label": "2",
+            "at": "n31",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l41",
+            "label": "3",
+            "at": "n41",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l51",
+            "label": "4",
+            "at": "n51",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l61",
+            "label": "5",
+            "at": "n61",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l71",
+            "label": "6",
+            "at": "n71",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l02",
+            "label": "3",
+            "at": "n02",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l12",
+            "label": "4",
+            "at": "n12",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l22",
+            "label": "5",
+            "at": "n22",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l32",
+            "label": "6",
+            "at": "n32",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l42",
+            "label": "1",
+            "at": "n42",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l52",
+            "label": "2",
+            "at": "n52",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l62",
+            "label": "3",
+            "at": "n62",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "l72",
+            "label": "4",
+            "at": "n72",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "copy"
+          },
+          {
+            "id": "clash",
+            "label": "\\text{clash}",
+            "at": "M",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "match",
+            "label": "\\text{match!}",
+            "at": "M",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "w1",
+            "vector": [
+              "s1a",
+              "s1b"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "w2",
+            "vector": [
+              "s2a",
+              "s2b"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "w3",
+            "vector": [
+              "s3a",
+              "s3b"
+            ],
+            "ink": "accent",
+            "w": 7
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This floor of square tiles goes on forever. Every tile is five centimeters on a side.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "header",
+              "text": "Shortest slide straight up?",
+              "label": "A floor that goes on forever"
+            },
+            {
+              "do": "text",
+              "text": "Square tiles, $5$ cm on a side",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": "d5",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Along each row, six colors repeat in the same order. That run of six is called a cycle. The numbers one to six name the colors.",
+          "pause": 0.94,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.41-46",
+              "at": "six",
+              "until": "numbers"
+            },
+            {
+              "do": "draw",
+              "target": "dcy",
+              "at": "Along"
+            },
+            {
+              "do": "term",
+              "word": "Cycle",
+              "meaning": "the run of 6 colors before it starts over",
+              "at": "cycle"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.6",
+              "at": "numbers"
+            },
+            {
+              "do": "text",
+              "text": "The numbers $1$ to $6$ name the colors",
+              "at": "numbers"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each row is the row below it, pushed two tiles to the right. Watch the one move over.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Each row: shifted $2$ tiles right"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.5",
+              "at": "pushed"
+            },
+            {
+              "do": "highlight",
+              "target": "t.41",
+              "at": "Watch",
+              "hold": 1
+            },
+            {
+              "do": "highlight",
+              "target": "t.35",
+              "at": "over",
+              "hold": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The question: what is the shortest slide straight up that preserves the pattern? Preserves means that after the slide, it looks as if nothing moved. A slide like this is called a translation. Guess how many rows it takes.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.cells",
+              "at": "pattern",
+              "until": "Preserves",
+              "untilNth": 2
+            },
+            {
+              "do": "clear",
+              "at": "Preserves",
+              "nth": 2
+            },
+            {
+              "do": "term",
+              "word": "Preserves",
+              "meaning": "after the slide, it looks as if nothing moved",
+              "at": "Preserves",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "A slide is called a translation",
+              "at": "slide",
+              "nth": 3
+            },
+            {
+              "do": "text",
+              "text": "Guess: how many rows?",
+              "at": "Guess"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay a see-through copy exactly on top. Now slide the copy up one row. Every tile lands on another color: a clash.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Slide a see-through copy up",
+              "at": "Lay"
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "copy"
+            },
+            {
+              "do": "slide",
+              "target": "copy",
+              "by": [
+                0,
+                1
+              ],
+              "at": "slide",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "clash",
+              "at": "clash"
+            },
+            {
+              "do": "text",
+              "text": "Up $1$ row: clash",
+              "at": "clash"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Up a second row. Clash again, everywhere.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "clash"
+            },
+            {
+              "do": "slide",
+              "target": "copy",
+              "by": [
+                0,
+                1
+              ],
+              "at": "Up",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "clash",
+              "at": "Clash"
+            },
+            {
+              "do": "text",
+              "text": "Up $2$ rows: clash",
+              "at": "Clash"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Up a third row. Click! Every tile sits on its own color.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "clash"
+            },
+            {
+              "do": "slide",
+              "target": "copy",
+              "by": [
+                0,
+                1
+              ],
+              "at": "Up",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "match",
+              "at": "Click"
+            },
+            {
+              "do": "text",
+              "text": "Up $3$ rows: match!",
+              "at": "Click"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three rows, five centimeters each. Three times five is fifteen centimeters.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Up $3$ rows: match",
+              "at": "rows"
+            },
+            {
+              "do": "hide",
+              "target": "d5",
+              "at": "rows"
+            },
+            {
+              "do": "show",
+              "target": "d15",
+              "at": "rows"
+            },
+            {
+              "do": "write",
+              "tex": "3 \\times 5 = 15",
+              "at": "times"
+            },
+            {
+              "do": "answer",
+              "tex": "15\\text{ cm}",
+              "at": "fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why three? Follow the one. One row up, it is two places to the right.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "copy",
+                "match",
+                "d15"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Follow the $1$ up the rows",
+              "at": "Follow"
+            },
+            {
+              "do": "highlight",
+              "target": "t.41",
+              "at": "Follow",
+              "hold": 3
+            },
+            {
+              "do": "draw",
+              "target": "w1",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "t.35",
+              "at": "right",
+              "hold": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two rows up, four places. Three rows up, six places.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "w2",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "t.29",
+              "at": "four",
+              "hold": 2
+            },
+            {
+              "do": "draw",
+              "target": "w3",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "t.23",
+              "at": "six",
+              "hold": 2
+            },
+            {
+              "do": "write",
+              "tex": "2,\\ 4,\\ 6",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two and four places are less than a cycle, so another color stands above the first. Six places is one full cycle, so another one stands straight above the first.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "w1",
+                "w2"
+              ],
+              "at": "Two",
+              "until": "Six"
+            },
+            {
+              "do": "text",
+              "text": "$2$ and $4$: less than a cycle",
+              "at": "less"
+            },
+            {
+              "do": "highlight",
+              "target": "t.17-22",
+              "at": "cycle",
+              "nth": 2,
+              "until": "another",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "$6$: one full cycle",
+              "at": "cycle",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "t.17",
+              "at": "above",
+              "hold": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every row has the same six colors in the same order, so when the ones line up, every color does.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "When one color matches, they all match",
+              "at": "same"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "G": [
+            0,
+            6
+          ],
+          "M": [
+            4,
+            6.75
+          ],
+          "b00": [
+            0,
+            0
+          ],
+          "b10": [
+            1,
+            0
+          ],
+          "b20": [
+            2,
+            0
+          ],
+          "b01": [
+            0,
+            1
+          ],
+          "b11": [
+            1,
+            1
+          ],
+          "b21": [
+            2,
+            1
+          ],
+          "b02": [
+            0,
+            2
+          ],
+          "b12": [
+            1,
+            2
+          ],
+          "b22": [
+            2,
+            2
+          ],
+          "b03": [
+            0,
+            3
+          ],
+          "b13": [
+            1,
+            3
+          ],
+          "b23": [
+            2,
+            3
+          ],
+          "b04": [
+            0,
+            4
+          ],
+          "b14": [
+            1,
+            4
+          ],
+          "b24": [
+            2,
+            4
+          ],
+          "b05": [
+            0,
+            5
+          ],
+          "b15": [
+            1,
+            5
+          ],
+          "b25": [
+            2,
+            5
+          ],
+          "b06": [
+            0,
+            6
+          ],
+          "b16": [
+            1,
+            6
+          ],
+          "b26": [
+            2,
+            6
+          ],
+          "m00": [
+            0.2,
+            0.8
+          ],
+          "m10": [
+            1.2,
+            0.8
+          ],
+          "m01": [
+            0.2,
+            1.8
+          ],
+          "m11": [
+            1.2,
+            1.8
+          ],
+          "m02": [
+            0.2,
+            2.8
+          ],
+          "m12": [
+            1.2,
+            2.8
+          ],
+          "m03": [
+            0.2,
+            3.8
+          ],
+          "m13": [
+            1.2,
+            3.8
+          ],
+          "m04": [
+            0.2,
+            4.8
+          ],
+          "m14": [
+            1.2,
+            4.8
+          ],
+          "m05": [
+            0.2,
+            5.8
+          ],
+          "m15": [
+            1.2,
+            5.8
+          ],
+          "e0": [
+            0,
+            -0.1
+          ],
+          "e6": [
+            6,
+            -0.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "grid": [
+              8,
+              6
+            ],
+            "at": "G",
+            "start": true,
+            "text": "l",
+            "cells": [
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1",
+              "2"
+            ],
+            "fills": [
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "warm-fill",
+              "gold-fill"
+            ]
+          },
+          {
+            "id": "d5",
+            "dim": [
+              "b00",
+              "b01"
+            ],
+            "side": "w",
+            "tex": "5\\text{ cm}",
+            "start": true
+          },
+          {
+            "id": "d30",
+            "dim": [
+              "e0",
+              "e6"
+            ],
+            "side": "s",
+            "tex": "6 \\text{ tiles} = 30\\text{ cm}",
+            "ink": "accent"
+          },
+          {
+            "id": "j00",
+            "poly": [
+              "b00",
+              "b10",
+              "b11",
+              "b01"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "band"
+          },
+          {
+            "id": "j10",
+            "poly": [
+              "b10",
+              "b20",
+              "b21",
+              "b11"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "band"
+          },
+          {
+            "id": "j01",
+            "poly": [
+              "b01",
+              "b11",
+              "b12",
+              "b02"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "band"
+          },
+          {
+            "id": "j11",
+            "poly": [
+              "b11",
+              "b21",
+              "b22",
+              "b12"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "band"
+          },
+          {
+            "id": "j02",
+            "poly": [
+              "b02",
+              "b12",
+              "b13",
+              "b03"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "band"
+          },
+          {
+            "id": "j12",
+            "poly": [
+              "b12",
+              "b22",
+              "b23",
+              "b13"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "band"
+          },
+          {
+            "id": "j03",
+            "poly": [
+              "b03",
+              "b13",
+              "b14",
+              "b04"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "band"
+          },
+          {
+            "id": "j13",
+            "poly": [
+              "b13",
+              "b23",
+              "b24",
+              "b14"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "band"
+          },
+          {
+            "id": "j04",
+            "poly": [
+              "b04",
+              "b14",
+              "b15",
+              "b05"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "band"
+          },
+          {
+            "id": "j14",
+            "poly": [
+              "b14",
+              "b24",
+              "b25",
+              "b15"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "band"
+          },
+          {
+            "id": "j05",
+            "poly": [
+              "b05",
+              "b15",
+              "b16",
+              "b06"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "band"
+          },
+          {
+            "id": "j15",
+            "poly": [
+              "b15",
+              "b25",
+              "b26",
+              "b16"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "sheer": true,
+            "group": "band"
+          },
+          {
+            "id": "g00",
+            "label": "1",
+            "at": "m00",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "band"
+          },
+          {
+            "id": "g10",
+            "label": "2",
+            "at": "m10",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "band"
+          },
+          {
+            "id": "g01",
+            "label": "5",
+            "at": "m01",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "band"
+          },
+          {
+            "id": "g11",
+            "label": "6",
+            "at": "m11",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "band"
+          },
+          {
+            "id": "g02",
+            "label": "3",
+            "at": "m02",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "band"
+          },
+          {
+            "id": "g12",
+            "label": "4",
+            "at": "m12",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "band"
+          },
+          {
+            "id": "g03",
+            "label": "1",
+            "at": "m03",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "band"
+          },
+          {
+            "id": "g13",
+            "label": "2",
+            "at": "m13",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "band"
+          },
+          {
+            "id": "g04",
+            "label": "5",
+            "at": "m04",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "band"
+          },
+          {
+            "id": "g14",
+            "label": "6",
+            "at": "m14",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "band"
+          },
+          {
+            "id": "g05",
+            "label": "3",
+            "at": "m05",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "band"
+          },
+          {
+            "id": "g15",
+            "label": "4",
+            "at": "m15",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "ink": "violet",
+            "group": "band"
+          },
+          {
+            "id": "clash",
+            "label": "\\text{clash}",
+            "at": "M",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "match",
+            "label": "\\text{match!}",
+            "at": "M",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the shortest slide straight right. Lay a see-through copy at the left edge.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Shortest slide straight right?",
+              "label": "The same floor"
+            },
+            {
+              "do": "text",
+              "text": "Slide a see-through copy right"
+            },
+            {
+              "do": "show",
+              "target": "band",
+              "at": "copy"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One tile: clash. Two, three, four, five: clash, clash, clash, clash. Six tiles: match!",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "slide",
+              "target": "band",
+              "by": [
+                1,
+                0
+              ],
+              "at": "One",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "clash",
+              "at": "clash"
+            },
+            {
+              "do": "slide",
+              "target": "band",
+              "by": [
+                1,
+                0
+              ],
+              "at": "Two",
+              "dur": 0.5
+            },
+            {
+              "do": "slide",
+              "target": "band",
+              "by": [
+                1,
+                0
+              ],
+              "at": "three",
+              "dur": 0.5
+            },
+            {
+              "do": "slide",
+              "target": "band",
+              "by": [
+                1,
+                0
+              ],
+              "at": "four",
+              "dur": 0.5
+            },
+            {
+              "do": "slide",
+              "target": "band",
+              "by": [
+                1,
+                0
+              ],
+              "at": "five",
+              "dur": 0.5
+            },
+            {
+              "do": "hide",
+              "target": "clash",
+              "at": "Six"
+            },
+            {
+              "do": "slide",
+              "target": "band",
+              "by": [
+                1,
+                0
+              ],
+              "at": "Six",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "match",
+              "at": "match"
+            },
+            {
+              "do": "text",
+              "text": "$1$ to $5$ tiles: clash. $6$ tiles: match!",
+              "at": "match"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Along a row, one full cycle brings every color back. Six tiles of five centimeters is thirty centimeters. Going right, the row shift plays no part.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "d30",
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "6 \\times 5 = 30",
+              "at": "thirty"
+            },
+            {
+              "do": "answer",
+              "tex": "30\\text{ cm}",
+              "at": "thirty"
+            },
+            {
+              "do": "text",
+              "text": "The row shift does not matter",
+              "at": "Going"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "G": [
+            0,
+            2
+          ],
+          "f00": [
+            0,
+            0
+          ],
+          "f80": [
+            8,
+            0
+          ],
+          "f01": [
+            0,
+            1
+          ],
+          "u0": [
+            0.5,
+            1
+          ],
+          "u6": [
+            6.5,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "f",
+            "grid": [
+              8,
+              2
+            ],
+            "at": "G",
+            "start": true,
+            "text": "m",
+            "cells": [
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "1",
+              "2",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8"
+            ],
+            "fills": [
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "walnut",
+              "paper",
+              "warm-fill",
+              "gold-fill",
+              "warm-fill",
+              "gold-fill",
+              "accent-fill",
+              "blue-fill",
+              "violet-fill",
+              "wood",
+              "walnut",
+              "paper"
+            ]
+          },
+          {
+            "id": "fcy",
+            "dim": [
+              "f00",
+              "f80"
+            ],
+            "side": "s",
+            "tex": "\\text{one cycle: 8 tiles}",
+            "ink": "accent"
+          },
+          {
+            "id": "f10",
+            "dim": [
+              "f00",
+              "f01"
+            ],
+            "side": "w",
+            "tex": "10\\text{ cm}"
+          },
+          {
+            "id": "fw",
+            "vector": [
+              "u0",
+              "u6"
+            ],
+            "ink": "accent",
+            "w": 7
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new floor: a cycle of eight colors, each row pushed six tiles right, and tiles ten centimeters.",
+          "pause": 1.13,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Shortest slide straight up?",
+              "label": "A new floor",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "Cycle: $8$ colors",
+              "at": "eight"
+            },
+            {
+              "do": "draw",
+              "target": "fcy",
+              "at": "eight"
+            },
+            {
+              "do": "text",
+              "text": "Each row: shifted $6$ tiles right",
+              "at": "pushed"
+            },
+            {
+              "do": "highlight",
+              "target": "f.9",
+              "at": "pushed",
+              "until": "and"
+            },
+            {
+              "do": "draw",
+              "target": "fw",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "f.7",
+              "at": "right",
+              "until": "centimeters"
+            },
+            {
+              "do": "text",
+              "text": "Tiles: $10$ cm on a side",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "f10",
+              "at": "ten"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "RN": [
+            12,
+            -11.5
+          ],
+          "PA": [
+            12,
+            -9
+          ],
+          "p0": [
+            0,
+            0
+          ],
+          "p6": [
+            6,
+            0
+          ],
+          "p12": [
+            12,
+            0
+          ],
+          "p18": [
+            18,
+            0
+          ],
+          "p24": [
+            24,
+            0
+          ],
+          "h1": [
+            3,
+            2.4
+          ],
+          "h2": [
+            9,
+            2.4
+          ],
+          "h3": [
+            15,
+            2.4
+          ],
+          "h4": [
+            21,
+            2.4
+          ],
+          "r1": [
+            3,
+            1.1
+          ],
+          "r2": [
+            9,
+            1.1
+          ],
+          "r3": [
+            15,
+            1.1
+          ],
+          "r4": [
+            21,
+            1.1
+          ],
+          "c8a": [
+            8,
+            0
+          ],
+          "c8b": [
+            8,
+            -4.6
+          ],
+          "c16a": [
+            16,
+            0
+          ],
+          "c16b": [
+            16,
+            -4.6
+          ],
+          "c24a": [
+            24,
+            0
+          ],
+          "c24b": [
+            24,
+            -4.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 50,
+            "xrange": [
+              0,
+              25
+            ],
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "pa",
+            "label": "\\text{places to the right of the first 1}",
+            "at": "PA",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "w8",
+            "seg": [
+              "c8a",
+              "c8b"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "w16",
+            "seg": [
+              "c16a",
+              "c16b"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "w24",
+            "seg": [
+              "c24a",
+              "c24b"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "wl8",
+            "label": "8",
+            "at": "c8b",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "wl16",
+            "label": "16",
+            "at": "c16b",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "wl24",
+            "label": "24",
+            "at": "c24b",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "hop1",
+            "curve": [
+              "p0",
+              "h1",
+              "p6"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "hop2",
+            "curve": [
+              "p6",
+              "h2",
+              "p12"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "hop3",
+            "curve": [
+              "p12",
+              "h3",
+              "p18"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "hop4",
+            "curve": [
+              "p18",
+              "h4",
+              "p24"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "rl1",
+            "label": "1",
+            "at": "r1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "rl2",
+            "label": "2",
+            "at": "r2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "rl3",
+            "label": "3",
+            "at": "r3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "rl4",
+            "label": "4",
+            "at": "r4",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lp6",
+            "label": "6",
+            "at": "p6",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lp12",
+            "label": "12",
+            "at": "p12",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lp18",
+            "label": "18",
+            "at": "p18",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "rowsN",
+            "label": "4\\text{ rows}",
+            "at": "RN",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "dot0",
+            "dot": "p0",
+            "start": true
+          },
+          {
+            "id": "dot6",
+            "dot": "p6",
+            "ink": "warm"
+          },
+          {
+            "id": "dot12",
+            "dot": "p12",
+            "ink": "warm"
+          },
+          {
+            "id": "dot18",
+            "dot": "p18",
+            "ink": "warm"
+          },
+          {
+            "id": "dot24",
+            "dot": "p24",
+            "ink": "accent",
+            "r": 14
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Pushes of six, cycles of eight. Guess how many rows it takes.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Push $6$ per row, cycle of $8$",
+              "at": "Pushes"
+            },
+            {
+              "do": "text",
+              "text": "Guess: how many rows?",
+              "at": "Guess"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Follow the one. Each row up pushes it six more places: six, twelve, eighteen, twenty-four.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dot0",
+              "at": "Follow",
+              "until": "six",
+              "untilNth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hop1",
+                "dot6"
+              ],
+              "at": "six",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "rl1",
+                "lp6"
+              ],
+              "at": "six",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hop2",
+                "dot12"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rl2",
+                "lp12"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hop3",
+                "dot18"
+              ],
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rl3",
+                "lp18"
+              ],
+              "at": "eighteen"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hop4",
+                "dot24"
+              ],
+              "at": "twenty-four"
+            },
+            {
+              "do": "show",
+              "target": "rl4",
+              "at": "twenty-four"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "w24",
+                "wl24"
+              ],
+              "at": "twenty-four"
+            },
+            {
+              "do": "text",
+              "text": "$6,\\ 12,\\ 18,\\ 24$",
+              "at": "six",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the first row, the ones sit at the multiples of eight: eight, sixteen, twenty-four. Six, twelve and eighteen fall between them. Twenty-four is a multiple: three full cycles.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "w8",
+                "wl8"
+              ],
+              "at": "eight",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "w16",
+                "wl16"
+              ],
+              "at": "sixteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w24",
+                "wl24"
+              ],
+              "at": "twenty-four",
+              "hold": 1
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dot6",
+                "dot12",
+                "dot18"
+              ],
+              "at": "Six",
+              "until": "Twenty-four",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dot24",
+              "at": "multiple",
+              "hold": 1
+            },
+            {
+              "do": "text",
+              "text": "$24 = 3 \\times 8$",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That took four rows. Count the rows, not the twenty-four places across. Four rows of ten centimeters is forty centimeters.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "hop1",
+                "hop2",
+                "hop3",
+                "hop4"
+              ],
+              "at": "four",
+              "until": "Count",
+              "ink": "own"
+            },
+            {
+              "do": "show",
+              "target": "rowsN",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rl1",
+                "rl2",
+                "rl3",
+                "rl4"
+              ],
+              "at": "Count"
+            },
+            {
+              "do": "write",
+              "tex": "4 \\times 10 = 40",
+              "at": "Four",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "40\\text{ cm}",
+              "at": "forty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Going right, slide one full cycle. Going up, climb row by row until the total push is a multiple of the cycle. Count those rows, and multiply by the tile size.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Right: slide one full cycle.",
+              "at": "right"
+            },
+            {
+              "do": "text",
+              "text": "Up: climb until the total push is a multiple of the cycle.",
+              "at": "Going",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Count those rows, times the tile size.",
+              "at": "Count"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

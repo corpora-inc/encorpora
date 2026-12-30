@@ -468,30 +468,24 @@ test("what creating the invoice gives is the account's: practice at once, or onc
     expect((await tab("Education funds")).getAttribute("aria-checked")).toBe(
       "true",
     );
+    // The account's program is known: it opens on the plan, which says it.
+    expect(
+      funds().querySelector("[data-pay-plan-starts]")?.textContent,
+    ).toBe(
+      reached
+        ? "Arizona ESA can take a few days to pay. Full access starts when it does."
+        : "Full access starts as soon as you create the invoice. Arizona ESA pays it after.",
+    );
     fireEvent.click(
       within(funds()).getByRole("button", { name: "Continue", hidden: true }),
     );
     await waitFor(() => expect(stepNow()).toBe("Step 3 of 3"));
-    const strip = within(funds())
-      .getAllByRole("listitem", { hidden: true })
-      .filter((item) => item.closest("[data-pay-instant]"))
-      .map((item) => item.textContent?.replace(/\s+/g, " ").trim());
     const note = funds().querySelector("[data-pay-starts]")?.textContent;
     if (reached) {
-      expect(strip).toEqual([
-        "Create the invoice",
-        "Your program pays",
-        "Full access starts",
-      ]);
       expect(note).toBe(
         "We email the invoice to dana@example.test. Arizona ESA can take a few days to pay. Full access starts when it does.",
       );
     } else {
-      expect(strip).toEqual([
-        "Create the invoice",
-        "Start right away",
-        "Your program pays",
-      ]);
       expect(note).toBe(
         "Pip gets full access as soon as it’s created. We email the invoice to dana@example.test.",
       );

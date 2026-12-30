@@ -6,6 +6,20 @@
   gap: var(--space-1);
   outline: none;
 }
+/* A named run of rows in a long list: the name is quiet, set off from the
+   rows above it, and is not a row. */
+.group {
+  display: grid;
+  gap: var(--space-1);
+}
+.groupName {
+  padding: var(--space-3) var(--space-3) var(--space-1) var(--space-2);
+  color: var(--color-muted-text);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+  user-select: none;
+}
 /* The trigger's selectors carry the disclosure's class too, so a screen's
    element rules (e.g. ".pathways button") cannot restyle it. */
 .option,

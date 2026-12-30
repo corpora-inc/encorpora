@@ -13,6 +13,7 @@ import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { SchoolRepository } from "../src/schools/repository.js";
 import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
+import { ensureFamilyClass } from "../src/family/family-class.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
 
 /* A school decides about AI help for its students: district, school, class,
@@ -319,6 +320,54 @@ test(
     assert.equal(await tap(ada), false, "a teacher turns it off");
     await inClass(null);
     assert.equal(await tap(ada), true);
+
+    // A tutoring group's teacher has the ready-made tasks, never questions
+    // over its records, and nobody else has either.
+    const tutor = `amp|tutor-${randomUUID()}`;
+    const client = await db.connect();
+    const group = (await ensureFamilyClass(client, db, tutor, {
+      converting: false,
+      withoutChildren: true,
+    }).finally(() => client.release()))!;
+    const inGroup = async (account: string) =>
+      (
+        await app.inject({
+          method: "GET",
+          url: `/api/v1/school/classes/${group.classId}/today`,
+          headers: { authorization: `Bearer ${account}` },
+        })
+      ).json();
+    const today = await inGroup(tutor);
+    assert.equal(today.canAsk, true, JSON.stringify(today));
+    assert.equal(today.canAskRecords, false);
+    const before = prompts.length;
+    const task = await post(
+      `school/classes/${group.classId}/insights`,
+      tutor,
+      question,
+    );
+    assert.equal(task.body.status, "answered", JSON.stringify(task.body));
+    // The very request a school's teacher sends: public curriculum text.
+    assert.equal(prompts.pop(), prompts[0]);
+    assert.equal(prompts.length, before);
+    assert.equal(
+      (
+        await post(`school/classes/${group.classId}/questions`, tutor, {
+          question: "How is everyone doing?",
+        })
+      ).status,
+      404,
+    );
+    assert.equal(
+      (
+        await post(
+          `school/classes/${group.classId}/insights`,
+          teacher,
+          question,
+        )
+      ).status,
+      404,
+    );
 
     // Off for everyone until a teacher chooses it, then held off.
     await inDistrict({ values: { aiHelp: "off" } });

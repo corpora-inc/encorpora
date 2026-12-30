@@ -98,19 +98,19 @@ export const satGeometryAdvancedMethods: Record<string, ProblemMethod> = {
       "Equal angles come from vertical pairs and matching-spot pairs. Supplementary angles come from straight lines and same-side interior pairs. Decide which before writing the equation.",
   },
   "angle-claim-reasoning": {
-    goal: "Decide which angle measure is possible, how two angles compare, or which expression cannot be an angle sum.",
+    goal: "Decide how two angles compare, or which expression cannot be the sum of two angles where lines cross.",
     senses: sensesWithout(GEO_SENSES, "side"),
     noLink: GEO_NOLINK.filter((w) => !["more than"].includes(w)),
     intuition:
-      "Some angle questions have a set of possible values rather than one answer. Every angle of a triangle is more than $0^\\circ$, and the three add to $180^\\circ$. So each angle is less than $180^\\circ$ minus any other angle. Two crossing lines make at most two sizes of angle: a given angle and its supplement, the angle that adds with it to $180^\\circ$.",
+      "Two crossing lines make four angles. Angles across from each other are equal. Angles side by side make a straight line, so they add to $180^\\circ$. So two crossing lines make at most two sizes of angle: a given angle and its supplement, the angle that adds with it to $180^\\circ$.",
     terms: ["supplementary"],
     method: [
-      "For a triangle, subtract the known angle from 180°. The other two angles are positive and add to that amount, so each is smaller than it.",
-      "For two crossing lines, the four angles are two equal to the given angle and two equal to its supplement.",
+      "Find how the two angles sit: across the crossing from each other, or side by side on a line.",
+      "List all four angles. They are two equal to the given angle and two equal to its supplement.",
       "Add every possible pair of angles or compare the two angles named, then pick the choice that the list allows or rules out.",
     ],
     watch:
-      "An angle equal to the whole remaining sum would leave 0° for the third angle, so it is not possible. A choice that names one angle is not a sum of two of the angles.",
+      "Side-by-side angles add to 180°. They are equal only when each is 90°. A choice that names one angle is not a sum of two of the angles.",
   },
   "circle-radii-triangle": {
     goal: "Use equal radii to find an angle or length in the triangle formed by two radii and a chord.",
@@ -194,7 +194,7 @@ export const satGeometryAdvancedPrinciples: Record<string, string> = {
   "angle-chase-chain":
     "Vertical angles are equal. Angles on a straight line add to 180°. When a transversal crosses parallel lines, corresponding angles are equal and same-side interior angles add to 180°. The angles of a triangle add to 180°.",
   "angle-claim-reasoning":
-    "In a triangle each angle is positive and the three add to 180°, so each is less than 180° minus either of the others. Two crossing lines form angles of measure $\\theta$ and $180°-\\theta$ only.",
+    "Two crossing lines form angles of measure $\\theta$ and $180°-\\theta$ only.",
   "circle-radii-triangle":
     "All radii of a circle are equal, so a triangle formed by two radii and a chord is isosceles, and angles opposite equal sides are equal. A central angle has the same measure as its minor arc.",
   "shifted-polynomial-features":

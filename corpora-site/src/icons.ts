@@ -3,14 +3,14 @@ import { Resvg } from "@resvg/resvg-js";
 import type { SiteConfig } from "./config.js";
 
 /** Browser bar colors, matching the page in each theme. */
-export const lightSurface = "#f7f6f0";
-export const darkSurface = "#122522";
+export const lightSurface = "#f6f8fb";
+export const darkSurface = "#0c2340";
 
-// Corpora's "c." mark, in the same tile and glow as AMP's wave icon.
+// Corpora's "c." mark, white on the site's ink.
 const defs =
-  '<defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2f33"/><stop offset="1" stop-color="#17685f"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fe6c6"/><stop offset="1" stop-color="#f2fff9"/></linearGradient></defs>';
+  '<defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c2340"/><stop offset="1" stop-color="#0c2340"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>';
 const mark =
-  '<path d="M42 21.5a16.5 16.5 0 1 0 0 21" fill="none" stroke="url(#w)" stroke-width="7" stroke-linecap="round"/><circle cx="48.5" cy="47" r="4.2" fill="#f2fff9"/>';
+  '<path d="M42 21.5a16.5 16.5 0 1 0 0 21" fill="none" stroke="url(#w)" stroke-width="7" stroke-linecap="round"/><circle cx="48.5" cy="47" r="4.2" fill="#ffffff"/>';
 const svg = (tile: string, content: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}${tile}${content}</svg>`;
 const rounded = '<rect width="64" height="64" rx="15" fill="url(#t)"/>';
@@ -113,6 +113,7 @@ export function siteStructuredData(config: SiteConfig) {
         "@type": "Organization",
         "@id": organization,
         name: "Corpora Inc",
+        description: "Corpora makes learning software for mathematics, languages and manuals.",
         url: config.siteUrl,
         logo: new URL("/icon-512.png", config.siteUrl).href,
         email: config.supportEmail,

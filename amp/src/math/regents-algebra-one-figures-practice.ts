@@ -45,7 +45,7 @@ export const inequalityBothSidesLineTemplate: TemplateMetadata = {
     "Solve an inequality with the variable on both sides and choose its number line",
   skillId: "linear-inequalities",
   gradeBand: "9–12",
-  difficultyOffset: 0.5,
+  difficultyOffset: 1,
   ...figures,
   description:
     "Collect the variable terms on one side of an inequality, divide by a positive or negative coefficient, and choose the number line whose boundary is a halfway value, among graphs with the direction not reversed, the circle open or closed wrongly, or the boundary sign lost.",

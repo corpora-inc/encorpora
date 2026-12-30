@@ -4,20 +4,31 @@
 // merged field by field when two devices both saved.
 
 import { baseOf, GLOW, SPECIES } from "./core/creatures.ts"
-import type { GameData } from "./core/game.ts"
+import { type Treasure, TREASURES, treasuresAt } from "./core/treasures.ts"
+import type { GameData, Mode } from "./core/game.ts"
 import { firstGoals, nextGoal, readGoal, type RunGoal } from "./core/goals.ts"
-import { LEVELS } from "./core/levels.ts"
+import { LEVELS, LEVELS_PER_WORLD } from "./core/levels.ts"
 
 /** One level: shells (0: never won), fewest moves to win. */
 export type LevelRecord = { s: number; m: number }
 
-export type Resume =
-  | { mode: "level"; level: number; game: GameData }
-  | { mode: "endless"; seed: number; game: GameData }
-  | { mode: "daily"; date: string; game: GameData }
+export type LevelResume = { mode: "level"; level: number; game: GameData }
 
+export type Resume =
+  | LevelResume
+  | { mode: "endless"; seed: number; game: GameData }
+  /** `seed` and `par` make that day's pool again whatever today is; a save from before version 2 has neither. */
+  | { mode: "daily"; date: string; seed?: number; par?: number; game: GameData }
+
+/** A pool in progress of each kind: starting one never costs another. */
+export type Pools = { level: Resume | null; endless: Resume | null; daily: Resume | null }
+
+/**
+ * Version 2 keeps a pool in progress of each kind (`pools`, and `last`: the one
+ * Continue opens). Version 1 had one, `resume`; `readSave` moves it across.
+ */
 export type SaveData = {
-  v: 1
+  v: 2
   lv: Record<string, LevelRecord>
   /** Endless: the best score and runs played. */
   best: number
@@ -25,42 +36,66 @@ export type SaveData = {
   /** Friends freed, by species; and how many of each were shimmering. */
   cove: number[]
   glow: number[]
-  /** Endless goals: the three now, which of them this run has met (replaced when it ends), and how many have been done. */
-  goals: { list: RunGoal[]; met: boolean[]; done: number }
+  /** Endless goals: the three now, which of them this run has met (replaced when it ends), how many have been done, the runs each has waited, and how many were swapped unmet. */
+  goals: { list: RunGoal[]; met: boolean[]; done: number; age: number[]; swaps: number }
   pearls: number
   /** The daily pool: the last day won (YYYY-MM-DD), its shells, the streak of days, days won ever. */
   daily: { date: string; shells: number; streak: number; days: number }
   own: string[]
   gifts: string[]
   chests: number
+  /** Pools won since a clam was last answered: a child of one pool a visit meets one too. */
+  clam: number
   seen: number
   pieces: string
   pool: string
   splash: string
-  resume: Resume | null
+  pools: Pools
+  last: Mode | null
+  /** Other levels left part way, the newest first: the map carries them on. */
+  aside: LevelResume[]
+  /** Pools of the levels won, all told; those since Play last went elsewhere; and how often it has. Play goes by them (`nextUp`). */
+  rounds: number
+  since: number
+  sides: number
+  /** New things no card has shown yet, the oldest first (`News` in `game/desk.ts`). */
+  untold: string[]
+  /** Treasures the tide left in a visit that had brought nothing else: they come before their time. */
+  washed: number
 }
 
 export const START_PEARLS = 3
 
 export const emptySave = (): SaveData => ({
-  v: 1,
+  v: 2,
   lv: {},
   best: 0,
   runs: 0,
   cove: SPECIES.map(() => 0),
   glow: SPECIES.map(() => 0),
-  goals: { list: firstGoals(), met: [false, false, false], done: 0 },
+  goals: { list: firstGoals(), met: [false, false, false], done: 0, age: [0, 0, 0], swaps: 0 },
   pearls: START_PEARLS,
   daily: { date: "", shells: 0, streak: 0, days: 0 },
   own: [],
   gifts: [],
   chests: 0,
+  clam: 0,
   seen: 0,
   pieces: "seaglass",
   pool: "sandy",
   splash: "bubbles",
-  resume: null,
+  pools: { level: null, endless: null, daily: null },
+  last: null,
+  aside: [],
+  rounds: 0,
+  since: 0,
+  sides: 0,
+  untold: [],
+  washed: 0,
 })
+
+/** Levels kept part way beside the last one. */
+export const ASIDE_MOST = 5
 
 const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
 const str = (v: unknown, fallback: string) => (typeof v === "string" && /^[a-z0-9-]{1,32}$/.test(v) ? v : fallback)
@@ -80,7 +115,9 @@ function readResume(v: unknown): Resume | null {
   if (r["mode"] === "endless") return { mode: "endless", seed: int(r["seed"], 0xffffffff), game: game as GameData }
   if (r["mode"] === "daily") {
     const d = date(r["date"])
-    return d ? { mode: "daily", date: d, game: game as GameData } : null
+    if (!d) return null
+    const known = typeof r["seed"] === "number" && typeof r["par"] === "number"
+    return { mode: "daily", date: d, ...(known ? { seed: int(r["seed"], 0xffffffff), par: int(r["par"], 999) } : {}), game: game as GameData }
   }
   return null
 }
@@ -111,7 +148,10 @@ export function readSave(data: unknown): SaveData {
     const g = goals as Record<string, unknown>
     const list = Array.isArray(g["list"]) ? g["list"].map(readGoal) : []
     const met = Array.isArray(g["met"]) ? [0, 1, 2].map((i) => (g["met"] as unknown[])[i] === true) : [false, false, false]
-    if (list.length === 3 && list.every((x) => x !== null)) save.goals = { list: list as RunGoal[], met, done: int(g["done"], 1e6) }
+    if (list.length === 3 && list.every((x) => x !== null)) {
+      const age = Array.isArray(g["age"]) ? g["age"] : []
+      save.goals = { list: list as RunGoal[], met, done: int(g["done"], 1e6), age: [0, 1, 2].map((i) => int(age[i], 99)), swaps: int(g["swaps"], 1e6) }
+    }
   }
   save.pearls = typeof d["pearls"] === "number" ? int(d["pearls"], 9999) : START_PEARLS
   const daily = d["daily"]
@@ -122,34 +162,115 @@ export function readSave(data: unknown): SaveData {
   save.own = strs(d["own"])
   save.gifts = strs(d["gifts"])
   save.chests = int(d["chests"])
+  save.clam = int(d["clam"], 99)
   save.seen = int(d["seen"], 2 ** 30)
   save.pieces = str(d["pieces"], save.pieces)
   save.pool = str(d["pool"], save.pool)
   save.splash = str(d["splash"], save.splash)
-  save.resume = readResume(d["resume"])
+  const pools = d["pools"]
+  // Version 1 kept one pool in progress, of any kind.
+  const kept = typeof pools === "object" && pools !== null ? Object.values(pools as Record<string, unknown>) : [d["resume"]]
+  for (const one of kept) {
+    const resume = readResume(one)
+    if (!resume) continue
+    save.pools[resume.mode] = resume
+    save.last = resume.mode
+  }
+  const aside = d["aside"]
+  if (Array.isArray(aside)) save.aside = aside.map(readResume).filter((r): r is LevelResume => r?.mode === "level").slice(0, ASIDE_MOST)
+  save.rounds = int(d["rounds"])
+  save.since = int(d["since"], 99)
+  save.sides = int(d["sides"])
+  save.washed = int(d["washed"], WASHED_MOST)
+  save.untold = strs(d["untold"])
+  const last = d["last"]
+  if (last === "level" || last === "endless" || last === "daily") save.last = save.pools[last] ? last : null
   return save
 }
 
-/** Two saves of one child (another device saved first): the better of each, the choices of `mine`. */
-export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
+/** A copy that shares nothing. */
+export const copySave = (save: SaveData): SaveData => JSON.parse(JSON.stringify(save)) as SaveData
+
+/**
+ * Two saves of one child, `mine` in play and `theirs` from the host. `base` is
+ * the last save the two had in common: with it, only what `mine` did since is
+ * laid over `theirs`, so what a visit has not touched (the look worn, pearls
+ * spent, a pool in progress) is exactly as it was kept. Without it, the better
+ * of each and the choices of `mine`.
+ */
+export function mergeSaves(mine: SaveData, theirs: SaveData, base?: SaveData): SaveData {
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+  const choose = <T>(m: T, t: T, b: T | undefined): T => (base && same(m, b) ? t : m)
+  const sum = (m: number, t: number, b: number | undefined, max: number) => (base ? Math.max(0, Math.min(max, t + m - (b ?? 0))) : Math.max(m, t))
   const out: SaveData = { ...mine, lv: { ...theirs.lv } }
   for (const [key, a] of Object.entries(mine.lv)) {
     const b = theirs.lv[key]
     out.lv[key] = b ? { s: Math.max(a.s, b.s), m: a.m === 0 ? b.m : b.m === 0 ? a.m : Math.min(a.m, b.m) } : { ...a }
   }
   out.best = Math.max(mine.best, theirs.best)
-  out.runs = Math.max(mine.runs, theirs.runs)
-  out.cove = mine.cove.map((n, i) => Math.max(n, theirs.cove[i] ?? 0))
-  out.glow = mine.glow.map((n, i) => Math.max(n, theirs.glow[i] ?? 0))
-  out.goals = mine.goals.done >= theirs.goals.done ? mine.goals : theirs.goals
-  out.pearls = Math.max(mine.pearls, theirs.pearls)
-  out.daily = mine.daily.date >= theirs.daily.date ? { ...mine.daily, days: Math.max(mine.daily.days, theirs.daily.days) } : { ...theirs.daily, days: Math.max(mine.daily.days, theirs.daily.days) }
+  out.runs = sum(mine.runs, theirs.runs, base?.runs, 1e9)
+  out.cove = mine.cove.map((n, i) => sum(n, theirs.cove[i] ?? 0, base?.cove[i], 1e6))
+  out.glow = mine.glow.map((n, i) => sum(n, theirs.glow[i] ?? 0, base?.glow[i], 1e6))
+  out.goals = base && same(mine.goals, base.goals) ? theirs.goals : mine.goals.done >= theirs.goals.done ? mine.goals : theirs.goals
+  out.pearls = sum(mine.pearls, theirs.pearls, base?.pearls, 9999)
+  const newer = mine.daily.date >= theirs.daily.date ? mine.daily : theirs.daily
+  // The same day won on both devices is one day.
+  const twice = base && mine.daily.date === theirs.daily.date && mine.daily.days > base.daily.days && theirs.daily.days > base.daily.days ? 1 : 0
+  out.daily = { ...newer, days: sum(mine.daily.days, theirs.daily.days, base?.daily.days, 99999) - twice }
+  if (mine.daily.date === theirs.daily.date) out.daily.shells = Math.max(mine.daily.shells, theirs.daily.shells)
   out.own = [...new Set([...mine.own, ...theirs.own])]
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
-  out.chests = Math.max(mine.chests, theirs.chests)
+  out.chests = sum(mine.chests, theirs.chests, base?.chests, 1e9)
+  out.clam = base ? choose(mine.clam, theirs.clam, base.clam) : Math.max(mine.clam, theirs.clam)
   out.seen = mine.seen | theirs.seen
-  out.resume = mine.resume ?? theirs.resume
+  out.rounds = sum(mine.rounds, theirs.rounds, base?.rounds, 1e9)
+  out.since = base ? choose(mine.since, theirs.since, base.since) : Math.max(mine.since, theirs.since)
+  out.sides = sum(mine.sides, theirs.sides, base?.sides, 1e9)
+  // Two devices were each given the same next treasure, not two.
+  out.washed = Math.max(mine.washed, theirs.washed)
+  // What either has shown is shown.
+  const shown = (base?.untold ?? []).filter((x) => !mine.untold.includes(x) || !theirs.untold.includes(x))
+  out.untold = [...new Set([...theirs.untold, ...mine.untold])].filter((x) => !shown.includes(x))
+  // One the tide gave on either device stays, though a friend was put back on the other; and one that both together bring is still to be told.
+  const most = Math.max(treasuresOf(mine).length, treasuresOf(theirs).length)
+  if (out.washed > (base?.washed ?? 0)) out.washed = Math.min(WASHED_MOST, out.washed + Math.max(0, most - treasuresOf(out).length))
+  for (const t of treasuresOf(out).slice(most)) if (!out.untold.includes(`treasure:${t.key}`)) out.untold.push(`treasure:${t.key}`)
+  out.pieces = choose(mine.pieces, theirs.pieces, base?.pieces)
+  out.pool = choose(mine.pool, theirs.pool, base?.pool)
+  out.splash = choose(mine.splash, theirs.splash, base?.splash)
+  const pool = (mode: Mode) => (base ? choose(mine.pools[mode], theirs.pools[mode], base.pools[mode]) : (mine.pools[mode] ?? theirs.pools[mode]))
+  out.pools = { level: pool("level"), endless: pool("endless"), daily: pool("daily") }
+  const last = base ? choose(mine.last, theirs.last, base.last) : (mine.last ?? theirs.last)
+  out.last = last && out.pools[last] ? last : null
+  // Every level part way on either side waits, once each, the newest here first. One this visit finished or let go stays gone.
+  const gone = new Set((base ? [base.pools.level, ...base.aside] : []).flatMap((r) => (r?.mode === "level" ? [r.level] : [])))
+  for (const r of [mine.pools.level, ...mine.aside]) if (r?.mode === "level") gone.delete(r.level)
+  const seen = new Set<number>(out.pools.level?.mode === "level" ? [out.pools.level.level] : [])
+  out.aside = []
+  for (const r of [mine.pools.level, ...mine.aside, theirs.pools.level, ...theirs.aside]) {
+    if (r?.mode !== "level" || seen.has(r.level) || gone.has(r.level)) continue
+    seen.add(r.level)
+    out.aside.push(r)
+  }
+  out.aside = out.aside.slice(0, ASIDE_MOST)
   return out
+}
+
+/**
+ * The pool Continue opens. A level part way, or what was left last if it was
+ * played in this visit (`here`). A new visit goes on with the pools: a run or a
+ * day's pool from before waits behind its own button.
+ */
+export function waiting(save: SaveData, here: ReadonlySet<Mode>): Resume | null {
+  const last = save.last !== null && (save.last === "level" || here.has(save.last)) ? save.pools[save.last] : null
+  return last ?? save.pools.level
+}
+
+/** A level left part way, if this one was. */
+export function levelWaiting(save: SaveData, level: number): LevelResume | null {
+  const last = save.pools.level
+  if (last?.mode === "level" && last.level === level) return last
+  return save.aside.find((r) => r.level === level) ?? null
 }
 
 /** A level won: keep the best. Whether the shells went up. */
@@ -181,32 +302,76 @@ export function meetGoal(save: SaveData, slot: number): boolean {
   return true
 }
 
-/** A run ended: each goal it met makes way for the next. */
+/** Runs a goal may wait unmet before another takes its place. */
+export const GOAL_WAITS = 3
+
+/** A run ended: each goal it met makes way for the next, and one that has waited long enough for a different one. */
 export function turnGoals(save: SaveData): number {
   let turned = 0
+  const goals = save.goals
   for (let i = 0; i < 3; i++) {
-    if (!save.goals.met[i]) continue
-    const others = save.goals.list.filter((_, j) => j !== i)
-    save.goals.list[i] = nextGoal(save.goals.done + i, others)
-    save.goals.met[i] = false
+    const old = goals.list[i] as RunGoal
+    if (!goals.met[i]) {
+      goals.age[i] = (goals.age[i] ?? 0) + 1
+      if ((goals.age[i] as number) < GOAL_WAITS) continue
+      goals.swaps += 1
+    }
+    // Not the one just here, nor either of those beside it.
+    goals.list[i] = nextGoal(goals.done + i, [...goals.list.filter((_, j) => j !== i), old], goals.swaps)
+    goals.met[i] = false
+    goals.age[i] = 0
     turned += 1
   }
   return turned
 }
+
 export const won = (save: SaveData, index: number) => (save.lv[String(index)]?.s ?? 0) > 0
 
 /** A level is open when it is the first or the one before it is won. */
 export const levelOpen = (save: SaveData, index: number) => index === 0 || won(save, index - 1)
 
-/** The level to play next: the first not won, else the last. */
-export function nextLevelIndex(save: SaveData): number {
-  for (let i = 0; i < LEVELS.length; i++) if (!won(save, i)) return i
-  return LEVELS.length - 1
-}
-
 /** Endless and the daily pool open once the first world's third level is won. */
 export const OPEN_AFTER = 3
 export const endlessOpen = (save: SaveData) => won(save, OPEN_AFTER - 1)
+
+/** Play goes elsewhere after this many pools of the levels at least. */
+export const TOUR = 3
+
+/** Places from one turn elsewhere to the next. */
+const PLACES_APART = 3
+
+export type NextUp = { readonly kind: "level"; readonly index: number } | { readonly kind: "endless" } | { readonly kind: "daily" }
+
+/**
+ * Where Play goes: a tour. The next pools not won yet, and now and then the
+ * day's pool or the open sea, in turn: the one when the two have just opened, the
+ * other when the first place is done, and so on at the end of every third place
+ * after it. More often, and a child who only taps Play sees far fewer new pools. `day`: today's pool, once it has
+ * been found. With every pool won the turn comes after every three, and the
+ * tour goes on through all of them, dealt anew: those still short of three
+ * shells first, never the same one over and over.
+ */
+export function nextUp(save: SaveData, day: string | null = null): NextUp {
+  const index = nextPool(save)
+  // The last place whose end is a turn, if it was finished since the last one: a visit that began with a level has not lost it.
+  const end = index - (index % (PLACES_APART * LEVELS_PER_WORLD)) + LEVELS_PER_WORLD
+  const finished = [end, end - PLACES_APART * LEVELS_PER_WORLD].some((at) => at > 0 && at <= index && at > index - save.since)
+  const due = endlessOpen(save) && save.since >= TOUR && (save.sides === 0 || won(save, index) || finished)
+  if (due) return save.sides % 2 === 0 && day !== null && day > save.daily.date ? { kind: "daily" } : { kind: "endless" }
+  return { kind: "level", index }
+}
+
+/** The first pool not won; then one after another from all over the sea. */
+export function nextPool(save: SaveData): number {
+  const fresh = LEVELS.findIndex((_, i) => !won(save, i))
+  if (fresh >= 0) return fresh
+  const order = ROUND.map((_, k) => ROUND[(save.rounds * STRIDE + k) % ROUND.length] as number)
+  return order.find((i) => (save.lv[String(i)]?.s ?? 0) < 3) ?? (order[0] as number)
+}
+/** All but the pools that teach. */
+const ROUND: readonly number[] = LEVELS.filter((l) => l.data.teach !== true).map((l) => l.index)
+/** From one place to another: it shares no factor with the number of pools, so it comes to them all. */
+const STRIDE = 27
 
 /** A local calendar day, as the daily pool's key. */
 export function today(now = new Date()): string {
@@ -221,12 +386,29 @@ export function dayBefore(day: string): string {
   return today(new Date(y, m - 1, d - 1))
 }
 
-/** The daily pool won today: the streak grows if yesterday was won too. */
+/** Friends freed ever, of every kind: what the cove's treasures come by. */
+export const friendsFreed = (save: SaveData): number => save.cove.reduce((n, c) => n + c, 0)
+
+/** So many treasures at most come by visits, not by friends, and only before friends have brought this many: more, and a long career would run out of them sooner. */
+export const WASHED_MOST = 3
+export const WASHED_EARLY = 4
+/** The treasures in the cove: by friends freed, and those the tide left. */
+export const treasuresOf = (save: SaveData): readonly Treasure[] => TREASURES.slice(0, treasuresAt(friendsFreed(save)).length + save.washed)
+
+/** A friend put back to sleep (an undo). */
+export function dropFriend(save: SaveData, id: number): void {
+  const base = baseOf(id)
+  if (base < 0 || base >= save.cove.length) return
+  save.cove[base] = Math.max(0, (save.cove[base] ?? 0) - 1)
+  if (id >= GLOW) save.glow[base] = Math.max(0, (save.glow[base] ?? 0) - 1)
+}
+
+/** A day's pool won, once a day. An older day's pool, kept and finished late, counts only if no later one was won since. */
 export function recordDaily(save: SaveData, day: string, shells: number): { first: boolean } {
-  const first = save.daily.date !== day
+  const first = day > save.daily.date
   if (first) {
     const streak = save.daily.date === dayBefore(day) ? save.daily.streak + 1 : 1
     save.daily = { date: day, shells, streak, days: save.daily.days + 1 }
-  } else save.daily.shells = Math.max(save.daily.shells, shells)
+  } else if (day === save.daily.date) save.daily.shells = Math.max(save.daily.shells, shells)
   return { first }
 }

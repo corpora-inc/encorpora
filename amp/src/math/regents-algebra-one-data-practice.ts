@@ -63,7 +63,7 @@ export const quartileListTemplate = meta({
   id: "quartile-list",
   title: "Find the upper or lower quartile of a listed data set",
   skillId: "signed-data-summaries",
-  difficultyOffset: 0.35,
+  difficultyOffset: -0.8,
   description:
     "Order a listed set of 8, 10 or 12 whole numbers with repeats, split it at the median, and find the median of the upper or lower half.",
 });

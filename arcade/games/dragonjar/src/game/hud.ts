@@ -1,6 +1,6 @@
 // What sits over a run: the menu button, the score, the jar's three goals,
 // what comes next, the power (or the magic filling toward one), calls
-// ("Chain ×4!"), and on a first run a finger that shows what to do. No play
+// ("Tumble! 4 in a chain"), and on a first run a finger that shows what to do. No play
 // clock: the host's bar shows the time left.
 
 import type { PowerKind } from "../sim/game.ts"
@@ -10,10 +10,10 @@ import { SPRITE_SPAN } from "./creatures.ts"
 import { h, picture } from "./dom.ts"
 import type { Layout, Rect } from "./layout.ts"
 
-/** A goal as shown: its words, and the creature it asks for as a picture (made fresh each time it is drawn). */
-export type GoalShown = { readonly text: string; readonly art: (() => HTMLElement) | null }
+/** A goal as shown: its words, its picture (made fresh each time it is drawn, `size` px), and the number that goes with the picture. */
+export type GoalShown = { readonly text: string; readonly count: string | null; readonly art: (size: number) => HTMLElement }
 
-const POWER_NAMES: Record<PowerKind, string> = { pop: "Pop", rainbow: "Rainbow", shrink: "Shrink" }
+const POWER_NAMES: Record<PowerKind, string> = { pop: "Pop", rainbow: "Rainbow", shrink: "Shrink", flame: "Dragon flame", petals: "Dragon petals", moonlight: "Moonlight", spark: "Dragon spark", honey: "Dragon honey", snow: "Dragon snow" }
 
 export class Hud {
   readonly root: HTMLElement
@@ -56,18 +56,21 @@ export class Hud {
   place(layout: Layout): void {
     this.mode = layout.mode
     this.root.dataset["mode"] = layout.mode
-    const put = (el: HTMLElement, r: Rect) => {
+    const put = (el: HTMLElement, r: Rect, k = layout.k) => {
       el.style.left = `${Math.round(r.x)}px`
       el.style.top = `${Math.round(r.y)}px`
-      el.style.width = `${Math.round(r.w)}px`
-      el.style.height = `${Math.round(r.h)}px`
+      // What is in it is drawn for a phone, and enlarged with its box.
+      el.style.width = `${Math.round(r.w / k)}px`
+      el.style.height = `${Math.round(r.h / k)}px`
+      el.style.scale = String(k)
     }
     put(this.menu, layout.menu)
     put(this.scoreBox, layout.score)
     put(this.goalsBox, layout.goals)
     put(this.nextBox, layout.next)
     put(this.powerSlot, layout.power)
-    put(this.call, layout.call)
+    // Its letters are sized by the screen already, and it pops about its own middle.
+    put(this.call, layout.call, 1)
     const jarLeft = layout.ox - layout.scale * 0.6
     const jarW = layout.width - jarLeft * 2
     put(this.banner, { x: Math.max(8, jarLeft), y: layout.oy + layout.scale * 3.2, w: Math.min(layout.width - 16, Math.max(jarW, 220)), h: 0 })
@@ -79,13 +82,13 @@ export class Hud {
     this.renderGoals(bits)
   }
 
-  show(best: number): void {
+  show(best: number, format: (n: number) => string): void {
     this.root.hidden = false
     this.call.style.opacity = "0"
     this.shownScore = -1
     this.shownNext = -1
     this.shownPower = ""
-    this.bestText.textContent = best > 0 ? `Best ${best.toLocaleString()}` : ""
+    this.bestText.textContent = best > 0 ? `Best ${format(best)}` : ""
   }
 
   hide(): void {
@@ -99,7 +102,7 @@ export class Hud {
     this.renderGoals(bits)
     if (banner && goals.length > 0) {
       this.banner.replaceChildren(
-        ...goals.map((goal, i) => h("span", { class: `banner-goal${(bits >> i) & 1 ? " done" : ""}` }, h("span", { class: (bits >> i) & 1 ? "star on" : "star" }), goal.art?.() ?? null, h("span", { text: goal.text }))),
+        ...goals.map((goal, i) => h("span", { class: `banner-goal${(bits >> i) & 1 ? " done" : ""}` }, h("span", { class: (bits >> i) & 1 ? "star on" : "star" }), goal.art(28), h("span", { text: goal.text }))),
       )
       this.bannerUntil = performance.now() + 3200
       this.banner.style.opacity = "1"
@@ -116,12 +119,16 @@ export class Hud {
     }
     if (this.mode === "tall") {
       this.goalsBox.replaceChildren(
-        h("span", { class: "stars", label: this.goals.map((g, i) => `${g.text}${(bits >> i) & 1 ? ", done" : ""}`).join("; ") }, ...this.goals.map((_, i) => h("span", { class: (bits >> i) & 1 ? "star on" : "star" }))),
+        h("span", { class: "stars", label: this.goals.map((g, i) => `${g.text}${(bits >> i) & 1 ? ", done" : ""}`).join("; ") }, ...this.goals.map((goal, i) =>
+            // Won: its star. Not yet: what it asks for.
+            (bits >> i) & 1 ? h("span", { class: "star on" }) : h("span", { class: "goal-mini" }, goal.art(22), goal.count !== null && goal.count.length <= 2 ? h("b", { text: goal.count }) : null),
+          ),
+        ),
       )
     } else {
       this.goalsBox.replaceChildren(
         ...this.goals.map((goal, i) =>
-          h("div", { class: `goal-row${(bits >> i) & 1 ? " done" : ""}` }, h("span", { class: (bits >> i) & 1 ? "star on" : "star" }), goal.art?.() ?? null, h("span", { class: "goal-text", text: goal.text })),
+          h("div", { class: `goal-row${(bits >> i) & 1 ? " done" : ""}` }, h("span", { class: (bits >> i) & 1 ? "star on" : "star" }), goal.art(24), h("span", { class: "goal-text", text: goal.text })),
         ),
       )
     }
@@ -190,6 +197,15 @@ export class Hud {
     this.powerSlot.replaceChildren(h("div", { class: "magic", label: "Magic", attrs: { role: "img", style: `--fill:${Math.round(magic * 100)}%` } }, h("span", { class: "magic-core" })))
   }
 
+  /** The power cannot help just now: its button shakes its head. */
+  refuse(): void {
+    const button = this.powerButton()
+    if (!button) return
+    button.classList.remove("no")
+    void button.offsetWidth
+    button.classList.add("no")
+  }
+
   /** The power button, for the first-power hint. */
   powerButton(): HTMLElement | null {
     return this.powerSlot.querySelector("button")
@@ -211,8 +227,9 @@ export class Hud {
     }
   }
 
-  shout(text: string, now: number, big = false): void {
-    this.call.textContent = text
+  /** `more`: a small line under it. `gold`: what was called was aimed, and paid for it. */
+  shout(text: string, now: number, { big = false, more = "", gold = false }: { big?: boolean; more?: string; gold?: boolean } = {}): void {
+    this.call.replaceChildren(h("span", { class: `call-plate${gold ? " gold" : ""}${more ? " two" : ""}` }, h("span", { text }), more ? h("span", { class: "call-more", text: more }) : null))
     this.call.classList.toggle("big", big)
     this.callStart = now
     this.callUntil = now + (big ? 1600 : 1000)

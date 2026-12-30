@@ -470,7 +470,7 @@ const legacyPrinciples: Record<string, string> = {
   "geometric-sequence":
     "Geometric sequence: $a_n = a_1 \\times r^{n - 1}$. Here $a_n$ is term $n$, $a_1$ is the first term, and $r$ is the common ratio, the number other than 0 that each term is multiplied by. The small letter or number below $a$ gives the term's position.",
   "quadratic-vertex":
-    "Vertex form: $f(x) = a(x - h)^2 + k$. The square $(x - h)^2$ is never negative, and it is 0 at $x = h$. So when $a > 0$ ($a$ is positive), the minimum value of $f$ is $k$, reached at $x = h$. The point $(h, k)$ is called the vertex. When $a > 0$, it is the lowest point of the graph.",
+    "Vertex form: $f(x) = a(x - h)^2 + k$. The square $(x - h)^2$ is never negative, and it is 0 at $x = h$. So when $a > 0$ ($a$ is positive), the minimum value of $f$ is $k$, reached at $x = h$. The point $(h, k)$ is called the vertex. When $a > 0$, it is the lowest point of the graph. When $a < 0$ ($a$ is negative), $k$ is the maximum value and the vertex is the highest point. For $f(x) = ax^2 + bx + c$ with $a \\ne 0$, $h = -\\frac{b}{2a}$ and $k = f(h)$.",
   "logarithm-integer":
     "Definition of a logarithm: $\\log_b N = p$ exactly when $b^p = N$, where $b > 0$, $b \\neq 1$ ($\\neq$ means is not equal to) and $N > 0$.",
 };

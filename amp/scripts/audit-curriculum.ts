@@ -1,4 +1,7 @@
 import { parseArgs } from "node:util";
+import { archetypes } from "../src/curriculum/archetypes";
+import { auditCurriculum, auditGraph } from "../src/curriculum/audit";
+import { templateArchetypes } from "../src/curriculum/template-archetypes";
 import { editionSources } from "../src/curriculum/alignment/catalog";
 import { skills, standards } from "../src/curriculum/catalog";
 import { templates } from "../src/math/engine";
@@ -6,10 +9,25 @@ import { templates } from "../src/math/engine";
 const { values } = parseArgs({
   options: {
     edition: { type: "string" },
+    /** The skill graph itself, without the editions built on it. */
+    graph: { type: "boolean" },
     json: { type: "boolean" },
     "require-ready": { type: "boolean" },
   },
 });
+if (values.graph) {
+  const report = {
+    errors: auditCurriculum().errors,
+    ...auditGraph({ templates, archetypes, templateArchetypes }),
+  };
+  if (values.json) console.log(JSON.stringify(report, null, 1));
+  else
+    for (const [check, faults] of Object.entries(report)) {
+      console.log(`\n${check}: ${faults.length}`);
+      for (const fault of faults) console.log(`  ${fault}`);
+    }
+  process.exit(0);
+}
 const sources = (await editionSources()).filter(
   ({ edition: e }) => !values.edition || e.id === values.edition,
 );

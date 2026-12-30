@@ -1,0 +1,301 @@
+{
+  "id": "dm-conditional-witness--micro",
+  "title": "Turn the rule around",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-0.4, -9.0, 10.4, 0.4],
+        "points": {
+          "T": [0, 0],
+          "R": [0.5, -6.4],
+          "p7": { "cell": ["s", 7] },
+          "p14": { "cell": ["s", 14] },
+          "p21": { "cell": ["s", 21] },
+          "p28": { "cell": ["s", 28] },
+          "p35": { "cell": ["s", 35] },
+          "p42": { "cell": ["s", 42] },
+          "p49": { "cell": ["s", 49] },
+          "p56": { "cell": ["s", 56] },
+          "p63": { "cell": ["s", 63] },
+          "p70": { "cell": ["s", 70] }
+        },
+        "parts": [
+          {
+            "id": "s", "grid": [10, 8], "at": "T", "size": [1, 0.7], "start": true,
+            "cells": ["1","2","3","4","5","6","","8","9","10",
+                      "11","12","13","","15","16","17","18","19","20",
+                      "","22","23","24","25","26","27","","29","30",
+                      "31","32","33","34","","36","37","38","39","40",
+                      "41","","43","44","45","46","47","48","","50",
+                      "51","52","53","54","55","","57","58","59","60",
+                      "61","62","","64","65","66","67","68","69","",
+                      "71","72","73","74"]
+          },
+          { "id": "r", "grid": [5, 2], "at": "R", "size": [1.8, 1.1] },
+          { "id": "n7", "label": "7", "at": "p7", "dir": "c", "flies": true, "start": true },
+          { "id": "n14", "label": "14", "at": "p14", "dir": "c", "flies": true, "start": true },
+          { "id": "n21", "label": "21", "at": "p21", "dir": "c", "flies": true, "start": true },
+          { "id": "n28", "label": "28", "at": "p28", "dir": "c", "flies": true, "start": true },
+          { "id": "n35", "label": "35", "at": "p35", "dir": "c", "flies": true, "start": true },
+          { "id": "n42", "label": "42", "at": "p42", "dir": "c", "flies": true, "start": true },
+          { "id": "n49", "label": "49", "at": "p49", "dir": "c", "flies": true, "start": true },
+          { "id": "n56", "label": "56", "at": "p56", "dir": "c", "flies": true, "start": true },
+          { "id": "n63", "label": "63", "at": "p63", "dir": "c", "flies": true, "start": true },
+          { "id": "n70", "label": "70", "at": "p70", "dir": "c", "flies": true, "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "For integers from one through seventy-four, divisibility by thirty-five implies divisibility by seven. How many integers disprove the converse?",
+          "pause": 0.6,
+          "do": [
+            { "do": "problem", "text": "For integers from 1 through 74, divisibility by 35 implies divisibility by 7. How many integers disprove the converse?" },
+            { "do": "highlight", "target": "s.74", "at": "seventy-four", "until": "divisibility" },
+            { "do": "highlight", "target": "n35", "at": "thirty-five", "until": "seven" },
+            { "do": "highlight", "target": "n7", "at": "seven", "until": "How" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Implies means: if the first is true, so is the second. A number divisible by thirty-five is divisible by seven. That rule is true.",
+          "pause": 0.5,
+          "do": [
+            { "do": "text", "text": "Rule: if divisible by 35, then divisible by 7.", "at": "If" },
+            { "do": "highlight", "target": ["n35", "n70"], "at": "thirty-five", "until": "true", "untilNth": 2 },
+            { "do": "tint", "target": ["s.35", "s.70"], "fill": "accent-fill", "at": "seven" },
+            { "do": "highlight", "target": ["n7", "n14", "n21", "n28", "n35", "n42", "n49", "n56", "n63", "n70"], "at": "rule" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The converse turns it around: if divisible by seven, then divisible by thirty-five. A true rule can have a false converse.",
+          "pause": 0.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "label": "The rule, true", "text": "If divisible by 35, then divisible by 7." },
+            { "do": "term", "word": "Converse", "meaning": "The rule turned around: if divisible by 7, then divisible by 35.", "at": "converse" },
+            { "do": "highlight", "target": ["n7", "n14", "n21", "n28", "n35", "n42", "n49", "n56", "n63", "n70"], "at": "seven", "until": "then" },
+            { "do": "highlight", "target": ["n35", "n70"], "at": "thirty-five" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A number that breaks a rule is a counterexample: it passes the rule's if part, and fails its then part.",
+          "pause": 0.5,
+          "do": [
+            { "do": "term", "word": "Counterexample", "meaning": "Passes the if part, fails the then part.", "at": "counterexample" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The converse's if part needs a multiple of seven. Ten fails it, so the converse promises nothing about ten.",
+          "pause": 0.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "label": "Converse. A counterexample passes the if part, fails the then part.", "text": "If divisible by 7, then divisible by 35." },
+            { "do": "highlight", "target": ["n7", "n14", "n21", "n28", "n35", "n42", "n49", "n56", "n63", "n70"], "at": "multiple", "until": "Ten" },
+            { "do": "highlight", "target": "s.10", "ink": "warm", "at": "Ten", "until": "nothing" },
+            { "do": "dim", "target": "s.10", "at": "nothing" },
+            { "do": "text", "text": "Not a multiple of 7: no promise.", "at": "multiple" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every other non-multiple is out too. Left: seven, fourteen, on up to seventy.",
+          "pause": 0.6,
+          "do": [
+            { "do": "dim", "target": ["s.1-6", "s.8-13", "s.15-20", "s.22-27", "s.29-34", "s.36-41", "s.43-48", "s.50-55", "s.57-62", "s.64-69", "s.71-74"], "at": "Every" },
+            { "do": "tint", "target": ["s.7", "s.14", "s.21", "s.28", "s.35", "s.42", "s.49", "s.56", "s.63", "s.70"], "fill": "gold-fill", "at": "Left" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten sevens make seventy; the next, seventy-seven, is past seventy-four. So ten numbers are in the running.",
+          "pause": 0.6,
+          "do": [
+            { "do": "highlight", "target": "s.70", "at": "seventy", "until": "next" },
+            { "do": "highlight", "target": "s.77", "ink": "warm", "at": "seventy-seven", "until": "seventy-four" },
+            { "do": "highlight", "target": "s.74", "at": "seventy-four", "until": "So" },
+            { "do": "highlight", "target": ["n7", "n14", "n21", "n28", "n35", "n42", "n49", "n56", "n63", "n70"], "at": "So" },
+            { "do": "write", "tex": "7\\times10\\le74<7\\times11", "at": "Ten" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The converse says each is divisible by thirty-five. Five sevens make thirty-five, so set them five to a row.",
+          "pause": 1.2,
+          "do": [
+            { "do": "write", "tex": "5\\times7=35", "fresh": true, "at": "Five" },
+            { "do": "show", "target": "r", "at": "Five" },
+            { "do": "dim", "target": "s", "at": "row" },
+            {
+              "do": "move", "at": "row", "dur": 1.6,
+              "points": {
+                "p7": { "cell": ["r", 1] }, "p14": { "cell": ["r", 2] }, "p21": { "cell": ["r", 3] },
+                "p28": { "cell": ["r", 4] }, "p35": { "cell": ["r", 5] }, "p42": { "cell": ["r", 6] },
+                "p49": { "cell": ["r", 7] }, "p56": { "cell": ["r", 8] }, "p63": { "cell": ["r", 9] },
+                "p70": { "cell": ["r", 10] }
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-five and seventy pass: every fifth multiple of seven is a multiple of thirty-five.",
+          "pause": 0.8,
+          "do": [
+            { "do": "tint", "target": ["r.5", "r.10"], "fill": "accent-fill", "at": "pass" },
+            { "do": "highlight", "target": ["n35", "n70"], "at": "Every" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other eight are not divisible by thirty-five: all eight break the converse.",
+          "pause": 0.6,
+          "do": [
+            { "do": "tint", "target": ["r.1-4", "r.6-9"], "fill": "warm-fill", "at": "eight" },
+            { "do": "highlight", "target": ["n7", "n14", "n21", "n28", "n42", "n49", "n56", "n63"], "at": "break" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten minus two: eight counterexamples.",
+          "pause": 2.2,
+          "do": [
+            { "do": "write", "tex": "10-2=8", "fresh": true, "at": "Ten" },
+            { "do": "answer", "tex": "8", "at": "eight" }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "For integers from one through one hundred thirty-three, divisibility by twenty-four implies divisibility by twelve. How many integers disprove the converse?",
+          "pause": 0.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "For integers from 1 through 133, divisibility by 24 implies divisibility by 12. How many integers disprove the converse?" },
+            { "do": "text", "text": "Rule: if divisible by 24, then divisible by 12.", "at": "implies" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.4, -6.0, 6.4, 0.4],
+        "points": { "A": [0.5, 0] },
+        "parts": [
+          { "id": "g", "grid": [2, 6], "at": "A", "size": [2.5, 0.95], "cells": { "from": 12, "to": 132, "by": 12 }, "text": "l", "later": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The converse: if divisible by twelve, then by twenty-four. Anything else fails the if part, so only multiples of twelve can break it.",
+          "pause": 0.4,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "label": "Converse, 1 through 133: how many break it?", "text": "If divisible by 12, then by 24." },
+            { "do": "show", "target": ["g", "g.cells"], "at": "twelve" },
+            { "do": "highlight", "target": "g.cells", "at": "only" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eleven twelves make one hundred thirty-two; the next, one hundred forty-four, is past the end.",
+          "pause": 0.4,
+          "do": [
+            { "do": "write", "tex": "11\\times12=132", "at": "Eleven" },
+            { "do": "highlight", "target": "g.11", "at": "thirty-two", "until": "next" },
+            { "do": "highlight", "target": "g.12", "ink": "warm", "at": "forty-four" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two twelves make twenty-four, so two to a row. The second column passes; that is five.",
+          "pause": 0.8,
+          "do": [
+            { "do": "tint", "target": ["g.2", "g.4", "g.6", "g.8", "g.10"], "fill": "accent-fill", "at": "second" },
+            { "do": "tint", "target": ["g.1", "g.3", "g.5", "g.7", "g.9", "g.11"], "fill": "warm-fill", "at": "five" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way: whole twelves in the range, minus whole twenty-fours. Eleven minus five: six counterexamples.",
+          "pause": 2.2,
+          "do": [
+            { "do": "write", "tex": "\\left\\lfloor\\frac{133}{12}\\right\\rfloor-\\left\\lfloor\\frac{133}{24}\\right\\rfloor", "fresh": true, "at": "quick" },
+            { "do": "write", "tex": "11-5=6", "fresh": true, "at": "Eleven" },
+            { "do": "answer", "tex": "6", "at": "six" }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "For integers from one through twenty-two, divisibility by four implies divisibility by two. What is the smallest counterexample to the converse?",
+          "pause": 0.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "For integers from 1 through 22, divisibility by 4 implies divisibility by 2. What is the smallest counterexample to the converse?" },
+            { "do": "text", "text": "Rule: if divisible by 4, then divisible by 2.", "at": "implies" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.4, -6.0, 6.4, 0.4],
+        "points": { "A": [0.5, 0] },
+        "parts": [
+          { "id": "g", "grid": [2, 6], "at": "A", "size": [2.5, 0.95], "cells": { "from": 2, "to": 22, "by": 2 }, "text": "l", "later": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The converse: if divisible by two, then by four. List the multiples of two, two to a row. The right column passes; the left does not.",
+          "pause": 0.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "label": "Converse, 1 through 22: the smallest that breaks it?", "text": "If divisible by 2, then divisible by 4." },
+            { "do": "show", "target": ["g", "g.cells"], "at": "List" },
+            { "do": "tint", "target": ["g.2", "g.4", "g.6", "g.8", "g.10"], "fill": "accent-fill", "at": "right" },
+            { "do": "tint", "target": "g.col.1", "fill": "warm-fill", "at": "left" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first, two, is even, but the multiples of four jump from zero to four, past two. It is the smallest counterexample.",
+          "pause": 2.2,
+          "do": [
+            { "do": "highlight", "target": "g.1", "ink": "warm", "at": "first", "until": "smallest" },
+            { "do": "write", "tex": "4\\times0<2<4\\times1", "fresh": true, "at": "jump" },
+            { "do": "answer", "tex": "2", "at": "smallest" }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Turn the rule around. List only what passes its if part. Count what fails its then part: those are the counterexamples.",
+          "pause": 1.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "1. Turn the rule around." },
+            { "do": "text", "text": "2. List only what passes its if part.", "at": "List" },
+            { "do": "text", "text": "3. Count what fails its then part: those are the counterexamples.", "at": "Count" }
+          ]
+        }
+      ]
+    }
+  ]
+}

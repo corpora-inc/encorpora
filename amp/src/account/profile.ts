@@ -107,6 +107,41 @@ export async function accountProfile(
     displayName: name ?? rostered ?? signedIn,
   };
 }
+/** One typed name as given and family names: its last word is the family's. */
+export function nameParts(name: string): {
+  givenName: string;
+  familyName: string | null;
+} {
+  const words = name.trim().split(/\s+/);
+  return words.length > 1
+    ? { givenName: words.slice(0, -1).join(" "), familyName: words.at(-1)! }
+    : { givenName: words[0]!, familyName: null };
+}
+/** Gives an account that has no name the one its person just typed. A name
+ * they already have, or cleared, is never changed. */
+export async function nameAccountOnce(
+  client: Database,
+  account: string,
+  name: string,
+) {
+  if (
+    isSchoolAccount(account) ||
+    !name.trim() ||
+    (await accountProfile(client, account)).displayName
+  )
+    return;
+  const { givenName, familyName } = nameParts(name);
+  const saved = await client.query(
+    `INSERT INTO amp_account_profiles(account_id,given_name,family_name) VALUES($1,$2,$3)
+     ON CONFLICT(account_id) DO NOTHING RETURNING account_id`,
+    [account, givenName, familyName],
+  );
+  if (saved.rows.length && account.startsWith("amp|"))
+    await client.query(
+      'UPDATE amp_auth_users SET name=$2,"updatedAt"=now() WHERE id=$1',
+      [account.slice(4), [givenName, familyName].filter(Boolean).join(" ")],
+    );
+}
 export async function setAccountProfile(
   pool: Pool,
   account: string,

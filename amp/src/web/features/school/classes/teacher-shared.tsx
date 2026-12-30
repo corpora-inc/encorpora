@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type FocusEvent,
+  type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
@@ -32,7 +33,7 @@ import styles from "./Teacher.module.css";
 export const classUrl = (
   org: string,
   id: string,
-  tab: ClassTabId | "start" | "report-cards",
+  tab: ClassTabId | "start" | "report-cards" | "import",
 ) => `school/${org}/classes/${id}/${tab}`;
 export { buttonClass };
 
@@ -83,9 +84,11 @@ export const fullDay = (iso: string) => WEEKDAY.format(dayAt(iso));
 const YEAR_DAY = inUtc({ month: "long", day: "numeric", year: "numeric" });
 /** "July 1 to November 14"; a range across a new year names both years. */
 export const dayRange = (from: string, to: string) =>
-  from.slice(0, 4) === to.slice(0, 4)
-    ? `${longDay(from)} to ${longDay(to)}`
-    : `${YEAR_DAY.format(dayAt(from))} to ${YEAR_DAY.format(dayAt(to))}`;
+  from === to
+    ? longDay(from)
+    : from.slice(0, 4) === to.slice(0, 4)
+      ? `${longDay(from)} to ${longDay(to)}`
+      : `${YEAR_DAY.format(dayAt(from))} to ${YEAR_DAY.format(dayAt(to))}`;
 export const number = (value: number) => value.toLocaleString("en-US");
 /** A tip that is a small designed card rather than a line of text: a title,
  * one large figure, the distribution behind it, and a share with its bar.
@@ -167,13 +170,43 @@ const boxOf = (target: HTMLElement) => {
   return { left: box.left, top: box.top, bottom: box.bottom, width: box.width };
 };
 
+/**
+ * What makes a row of marks one control (put it on the row, inside a
+ * `TipZone`): for marks too narrow for a finger to press one by one, as a
+ * chart's days are on a phone. A finger pressed anywhere on the row shows the
+ * tip of the mark nearest it, and slid along the row moves the tip with it;
+ * the row is one keyboard stop, and the arrow keys, Home and End walk its
+ * marks. The marks themselves are then no stops.
+ */
+export const tipRow = { "data-tip-row": "", tabIndex: 0 } as const;
+const rowOf = (element: Element | null) =>
+  element?.closest<HTMLElement>("[data-tip-row]") ?? null;
+const marksOf = (row: HTMLElement) => [
+  ...row.querySelectorAll<HTMLElement>("[data-tip]"),
+];
+/** The mark of a row nearest a point across it. */
+function nearestMark(row: HTMLElement, x: number) {
+  let best: HTMLElement | null = null;
+  let least = Infinity;
+  for (const mark of marksOf(row)) {
+    const box = mark.getBoundingClientRect();
+    const away = Math.abs(box.left + box.width / 2 - x);
+    if (away < least) [best, least] = [mark, away];
+  }
+  return best;
+}
+/** How far across, in px, a finger moves before it is sliding along a row
+ * and no longer tapping it. */
+const SLIDE = 6;
+
 /** Hover (a mouse), tap (a finger) or keyboard focus shows an element's
  * `data-tip`, floating over the content without moving it: above the element,
  * or below it when there's more room there, never over it when either side
  * fits, and always inside the viewport. It is the app's one open popover
  * (`ui/popover-owner`): opening it closes any other, and a tap anywhere
  * outside, a scroll, Escape or Back closes it. A tap on the same element
- * again closes it; a tap on another moves it. */
+ * again closes it; a tap on another moves it. A row of small marks answers
+ * as one control (`tipRow`). */
 export function TipZone({
   className,
   children,
@@ -189,6 +222,17 @@ export function TipZone({
   const [place, setPlace] = useState<{ x: number; y: number } | null>(null);
   // The last press's pointer: a tap's click opens a tip, a mouse's hover does.
   const pressedWith = useRef("mouse");
+  // A finger down on a row of marks: which pointer, where it went down, and
+  // whether it has slid along the row since.
+  const press = useRef<{
+    id: number;
+    row: HTMLElement;
+    x: number;
+    slid: boolean;
+  } | null>(null);
+  // The press that just lifted was a slide: its click, if the browser sends
+  // one, is not a tap.
+  const slid = useRef(false);
   const tipId = useId();
   const open = tip !== null;
   usePopover(open, {
@@ -204,8 +248,10 @@ export function TipZone({
       return true;
     },
   });
-  // A tip opened by focus describes its target to a screen reader.
-  const described = tip?.via === "focus" ? tip.target : null;
+  // A tip opened by focus describes its target to a screen reader: the
+  // row, where focus is, for a mark of one.
+  const described =
+    tip?.via === "focus" ? (rowOf(tip.target) ?? tip.target) : null;
   useEffect(() => {
     if (!described) return;
     described.setAttribute("aria-describedby", tipId);
@@ -253,9 +299,47 @@ export function TipZone({
   return (
     <div
       ref={zone}
-      className={className}
+      className={className ? `${styles.tipZone} ${className}` : styles.tipZone}
       onPointerDown={(event: PointerEvent) => {
         pressedWith.current = event.pointerType;
+        slid.current = false;
+        // A second finger is no part of the first one's press. (A press whose
+        // lift never came here, a pen let go outside, is replaced by the
+        // next.)
+        if (!event.isPrimary) return;
+        const row =
+          event.pointerType === "mouse" ? null : rowOf(event.target as Element);
+        press.current = row
+          ? { id: event.pointerId, row, x: event.clientX, slid: false }
+          : null;
+      }}
+      // A finger sliding along a row of marks takes the tip with it. Up and
+      // down the page scrolls (the row's `touch-action`), which ends the
+      // press.
+      onPointerMove={(event: PointerEvent) => {
+        const held = press.current;
+        if (!held || held.id !== event.pointerId) return;
+        // Let go outside the row, the lift never came here: it hovers now.
+        if (event.buttons === 0) {
+          press.current = null;
+          return;
+        }
+        if (!held.slid && Math.abs(event.clientX - held.x) < SLIDE) return;
+        held.slid = true;
+        const mark = nearestMark(held.row, event.clientX);
+        if (mark && shown.current?.target !== mark) show(mark, "pointer");
+      }}
+      onPointerUp={(event: PointerEvent) => {
+        if (press.current?.id !== event.pointerId) return;
+        slid.current = press.current.slid;
+        press.current = null;
+      }}
+      // The browser took the press (the page scrolls): a tip the slide had
+      // shown goes with it.
+      onPointerCancel={(event: PointerEvent) => {
+        if (press.current?.id !== event.pointerId) return;
+        if (press.current.slid) setTip(null);
+        press.current = null;
       }}
       onPointerOver={(event: PointerEvent) =>
         event.pointerType === "mouse" &&
@@ -268,7 +352,15 @@ export function TipZone({
       // A tap, not a press: a finger that goes on to scroll never opens one.
       onClick={(event: MouseEvent) => {
         if (pressedWith.current === "mouse" || event.detail === 0) return;
-        const target = tipOf(event.target as Element);
+        // The slide showed its tip already; lifting the finger keeps it.
+        if (slid.current) {
+          slid.current = false;
+          return;
+        }
+        const row = rowOf(event.target as Element);
+        const target = row
+          ? nearestMark(row, event.clientX)
+          : tipOf(event.target as Element);
         if (target && shown.current?.target === target) setTip(null);
         else show(target, "pointer");
       }}
@@ -279,9 +371,37 @@ export function TipZone({
         show(
           element.matches("[data-tip]")
             ? element
-            : element.querySelector<HTMLElement>("[data-tip]"),
+            : element.matches("[data-tip-row]")
+              ? // The latest mark: a chart's most recent day.
+                (marksOf(element).at(-1) ?? null)
+              : element.querySelector<HTMLElement>("[data-tip]"),
           "focus",
         );
+      }}
+      onKeyDown={(event: KeyboardEvent) => {
+        const row = event.target as HTMLElement;
+        if (!row.matches?.("[data-tip-row]")) return;
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const marks = marksOf(row);
+        const at = shown.current ? marks.indexOf(shown.current.target) : -1;
+        const last = marks.length - 1;
+        const to =
+          event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? last
+              : event.key === "ArrowLeft" || event.key === "ArrowUp"
+                ? at < 0
+                  ? last
+                  : Math.max(0, at - 1)
+                : event.key === "ArrowRight" || event.key === "ArrowDown"
+                  ? at < 0
+                    ? last
+                    : Math.min(last, at + 1)
+                  : null;
+        if (to === null || !marks[to]) return;
+        event.preventDefault();
+        show(marks[to], "focus");
       }}
       onBlur={() => shown.current?.via === "focus" && setTip(null)}
     >
@@ -298,6 +418,11 @@ export function TipZone({
           id={tipId}
           role="tooltip"
           aria-hidden={tip.via === "focus" ? undefined : true}
+          // Walked with the arrow keys along a row, each mark's words are
+          // said as they change. Any other tip describes what has the focus.
+          aria-live={
+            tip.via === "focus" && rowOf(tip.target) ? "polite" : undefined
+          }
           data-tip-open=""
         >
           {tip.card ? <TipCardView card={tip.card} /> : tip.text}
@@ -415,14 +540,24 @@ export function WorkList({
   return (
     <ul className={styles.problems}>
       {work.map((item) => {
+        // What they wrote, then the key where it differs, a line each.
+        // Marked from paper with nothing typed: what they wrote isn't known
+        // here, so the key is only ever called the key.
         const answered =
           item.answer === null
-            ? null
-            : `Answered ${promptLine(
-                item.result === "missed" && item.response !== null
-                  ? `${item.response}, correct answer ${item.answer}`
-                  : item.answer,
-              )}${item.review ? ", spaced review" : ""}`;
+            ? []
+            : [
+                ...(item.response !== null
+                  ? [
+                      `Answered ${promptLine(item.result === "missed" ? item.response : item.answer)}`,
+                    ]
+                  : []),
+                ...(item.response === null || item.result === "missed"
+                  ? [`Correct answer ${promptLine(item.answer)}`]
+                  : []),
+              ].map((line) => line.replace(/\.$/, ""));
+        if (answered.length && item.review)
+          answered[answered.length - 1] += " · spaced review";
         const body = (
           <>
             <span className={styles.when}>
@@ -453,9 +588,11 @@ export function WorkList({
                 Problem text not stored
               </span>
             )}
-            {answered && (
-              <span className={styles.answered} title={answered}>
-                {answered}
+            {answered.length > 0 && (
+              <span className={styles.answered}>
+                {answered.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
               </span>
             )}
           </>

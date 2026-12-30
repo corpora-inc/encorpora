@@ -7,13 +7,14 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { strandNames } from "../../BirthYearPrompt";
+import { strandNames } from "../../lib/curriculum-names";
 import { skillCatalogOptions, useLearningView } from "../../lib/learning-view";
 import { useSession } from "../../lib/session";
 import { Button, buttonClass } from "../../ui/Button";
 import { familyOptions, familyPlacesOptions } from "../family/api";
 import { useStartOwnPractice } from "../me/api";
 import { useHandOver } from "../school/classes/today/use-hand-over";
+import { usePracticeStarting } from "../../lib/practice-starting";
 import type { PracticeFilter } from "./curriculum-filter";
 
 export function PracticeLabel() {
@@ -268,6 +269,7 @@ function FamilyPractice({
   const location = useLocation();
   const data = useQuery(familyOptions(session, family)).data;
   const { handOver, starting, error } = useHandOver(session);
+  const elsewhere = usePracticeStarting();
   const focus = useFocusTitle(filter, detailed);
   // Only this family's own children, whatever the address names.
   const children = data?.familyId === family ? data.children : [];
@@ -294,6 +296,8 @@ function FamilyPractice({
             : `Practice with ${child.name}`
         }
         aria-busy={!!starting || undefined}
+        // Another child's practice is on its way from the screen under this.
+        disabled={elsewhere && !starting}
         onClick={() => {
           if (!starting) void handOver(child.id, filter, location.href);
         }}

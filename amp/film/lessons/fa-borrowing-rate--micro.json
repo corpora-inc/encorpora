@@ -1,0 +1,778 @@
+{
+  "id": "fa-borrowing-rate--micro",
+  "title": "A 15% loan that costs 25%",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "unit": "$",
+            "start": true,
+            "rows": [
+              {
+                "id": "deal",
+                "name": "On the contract",
+                "pieces": [
+                  {
+                    "id": "face",
+                    "n": 5000,
+                    "name": "face",
+                    "ink": "blue"
+                  }
+                ]
+              },
+              {
+                "id": "got",
+                "name": "You get",
+                "start": false,
+                "pieces": []
+              },
+              {
+                "id": "back",
+                "name": "You pay back",
+                "pieces": [
+                  {
+                    "id": "face",
+                    "n": 5000,
+                    "name": "face",
+                    "ink": "blue"
+                  }
+                ]
+              }
+            ],
+            "limits": [
+              {
+                "id": "edge",
+                "n": 4600,
+                "rows": [
+                  "got",
+                  "back"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This one-year loan's interest looks like fifteen percent. What does it really cost?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "problem",
+              "text": "A one-year loan has a face amount of 5,000 dollars. A fee of 400 dollars is withheld. A single payment one year later covers the face amount plus 750 dollars of interest. Count the fee as part of the cost. What is the APR as a percent?"
+            },
+            {
+              "do": "highlight",
+              "target": "m.deal",
+              "ink": "own",
+              "at": "loan's",
+              "until": "cost"
+            },
+            {
+              "do": "highlight",
+              "target": "m.back",
+              "ink": "own",
+              "at": "cost"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The face amount, five thousand dollars, is the number on the contract.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.deal.face",
+              "ink": "own",
+              "at": "face"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A four hundred dollar fee is withheld: the lender keeps it up front.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.deal.face",
+              "ink": "own",
+              "at": "withheld"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "APR, the annual percentage rate, is a year's cost, all you pay beyond the cash you got, as a percent of that cash.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Face, fee, interest. Find the APR.",
+              "tex": "\\$5{,}000 \\quad \\cw{\\$400} \\quad \\cv{\\$750}",
+              "at": "APR"
+            },
+            {
+              "do": "term",
+              "word": "APR",
+              "meaning": "annual percentage rate: a year's cost (all you pay beyond the cash you got), as a percent of that cash",
+              "at": "annual"
+            },
+            {
+              "do": "highlight",
+              "target": "m.back",
+              "ink": "own",
+              "at": "beyond"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A year later you pay back the five thousand plus seven hundred fifty of interest: five thousand seven hundred fifty.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "grow",
+              "target": "m.back",
+              "by": 750,
+              "as": "interest",
+              "name": "interest",
+              "ink": "violet",
+              "at": "plus"
+            },
+            {
+              "do": "clear",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "5{,}000 + \\cv{750} = 5{,}750",
+              "fresh": true,
+              "id": "pay",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Interest alone is seven hundred fifty out of five thousand: fifteen percent.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.back.interest",
+              "ink": "own",
+              "at": "Interest",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "m.deal.face",
+              "ink": "own",
+              "at": "five",
+              "until": "fifteen"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\cv{750}}{5{,}000\\ \\text{face}} = 15\\%",
+              "id": "naive",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But watch what really changes hands. The fee breaks off and stays with the lender.",
+          "do": [
+            {
+              "do": "show",
+              "target": "m.got",
+              "at": "changes"
+            },
+            {
+              "do": "copy",
+              "target": "m.deal",
+              "to": "m.got",
+              "as": "face",
+              "at": "changes"
+            },
+            {
+              "do": "show",
+              "target": "m.got.face",
+              "at": "changes"
+            },
+            {
+              "do": "split",
+              "target": "m.got.face",
+              "into": {
+                "cash": {
+                  "n": 4600,
+                  "name": "cash",
+                  "ink": "blue"
+                },
+                "fee": {
+                  "n": 400,
+                  "name": "fee",
+                  "ink": "warm"
+                }
+              },
+              "at": "fee"
+            },
+            {
+              "do": "leave",
+              "target": "m.got.fee",
+              "toward": "n",
+              "at": "stays"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five thousand minus four hundred: only four thousand six hundred reaches you.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5{,}000 - \\cw{400} = 4{,}600",
+              "fresh": true,
+              "id": "get",
+              "at": "Five"
+            },
+            {
+              "do": "highlight",
+              "target": "m.got",
+              "ink": "own",
+              "at": "only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "You still pay back all five thousand seven hundred fifty. Your cash stops here; the bottom bar sticks out past it by two pieces, not one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pay",
+              "at": "all",
+              "until": "cash"
+            },
+            {
+              "do": "show",
+              "target": "m.edge",
+              "at": "stops"
+            },
+            {
+              "do": "split",
+              "target": "m.back.face",
+              "into": {
+                "same": {
+                  "n": 4600,
+                  "ink": "blue"
+                },
+                "fee": {
+                  "n": 400,
+                  "name": "fee",
+                  "ink": "warm"
+                }
+              },
+              "at": "sticks"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m.back.fee",
+                "m.back.interest"
+              ],
+              "ink": "own",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The fee, four hundred, plus the interest, seven hundred fifty: eleven hundred fifty dollars. That overhang, paid back but never received, is the whole cost.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.back.fee",
+              "ink": "own",
+              "at": "fee",
+              "until": "interest"
+            },
+            {
+              "do": "highlight",
+              "target": "m.back.interest",
+              "ink": "own",
+              "at": "interest",
+              "until": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{400} + \\cv{750} = 1{,}150",
+              "fresh": true,
+              "id": "cost",
+              "at": "eleven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m.back.fee",
+                "m.back.interest"
+              ],
+              "ink": "own",
+              "at": "overhang"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now lay copies of that cost along your cash, end to end. Exactly four fit.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "partition",
+              "target": "m.got.cash",
+              "size": 1150,
+              "name": "copies of the cost",
+              "at": "lay"
+            },
+            {
+              "do": "highlight",
+              "target": "m.got",
+              "ink": "own",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the cost is one quarter of the cash you got.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "m.back.fee",
+                "m.back.interest"
+              ],
+              "ink": "own",
+              "at": "cost",
+              "until": "cash"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{1{,}150}{4{,}600} = \\dfrac{1}{4}",
+              "fresh": true,
+              "id": "ratio",
+              "at": "quarter"
+            },
+            {
+              "do": "highlight",
+              "target": "m.got",
+              "ink": "own",
+              "at": "cash"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One quarter is twenty-five percent: the APR, on a loan whose interest looked like fifteen.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{APR} = \\tfrac{1}{4} = 25\\%",
+              "id": "ans1",
+              "at": "twenty-five"
+            },
+            {
+              "do": "highlight",
+              "target": "naive",
+              "at": "fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The fee did two things. It shrank the cash in your hand, and it became part of the cost.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.got",
+              "ink": "own",
+              "at": "shrank",
+              "until": "became"
+            },
+            {
+              "do": "highlight",
+              "target": "get",
+              "at": "shrank",
+              "until": "became"
+            },
+            {
+              "do": "highlight",
+              "target": "m.back.fee",
+              "ink": "own",
+              "at": "became"
+            },
+            {
+              "do": "highlight",
+              "target": "cost",
+              "at": "became"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "unit": "$",
+            "start": true,
+            "rows": [
+              {
+                "id": "deal",
+                "name": "On the contract",
+                "pieces": [
+                  {
+                    "id": "face",
+                    "n": 3636,
+                    "name": "face",
+                    "ink": "blue"
+                  }
+                ]
+              },
+              {
+                "id": "got",
+                "name": "You get",
+                "start": false,
+                "pieces": []
+              },
+              {
+                "id": "back",
+                "name": "You pay back",
+                "pieces": [
+                  {
+                    "id": "face",
+                    "n": 3636,
+                    "name": "face",
+                    "ink": "blue"
+                  }
+                ]
+              }
+            ],
+            "limits": [
+              {
+                "id": "edge",
+                "n": 3600,
+                "rows": [
+                  "got",
+                  "back"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Second loan, one year: face three thousand six hundred thirty-six, fee thirty-six withheld, interest five hundred seventy-six. What is the APR?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Face, fee, interest. Find the APR.",
+              "tex": "\\$3{,}636 \\quad \\cw{\\$36} \\quad \\cv{\\$576}"
+            },
+            {
+              "do": "highlight",
+              "target": "m.back",
+              "ink": "own",
+              "at": "interest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The fee breaks off the face, so you get three thousand six hundred.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "m.got",
+              "at": "fee"
+            },
+            {
+              "do": "copy",
+              "target": "m.deal",
+              "to": "m.got",
+              "as": "face",
+              "at": "fee"
+            },
+            {
+              "do": "show",
+              "target": "m.got.face",
+              "at": "fee"
+            },
+            {
+              "do": "split",
+              "target": "m.got.face",
+              "into": {
+                "cash": {
+                  "n": 3600,
+                  "name": "cash",
+                  "ink": "blue"
+                },
+                "fee": {
+                  "n": 36,
+                  "name": "fee",
+                  "ink": "warm"
+                }
+              },
+              "at": "fee"
+            },
+            {
+              "do": "leave",
+              "target": "m.got.fee",
+              "toward": "n",
+              "at": "face"
+            },
+            {
+              "do": "write",
+              "tex": "3{,}636 - \\cw{36} = 3{,}600",
+              "fresh": true,
+              "at": "get"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "You pay back the face plus the interest: four thousand two hundred twelve.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "grow",
+              "target": "m.back",
+              "by": 576,
+              "as": "interest",
+              "name": "interest",
+              "ink": "violet",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "3{,}636 + \\cv{576} = 4{,}212",
+              "fresh": true,
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Your cash stops here. The overhang, fee plus interest, is six hundred twelve: the whole cost.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "m.edge",
+              "at": "stops"
+            },
+            {
+              "do": "split",
+              "target": "m.back.face",
+              "into": {
+                "same": {
+                  "n": 3600,
+                  "ink": "blue"
+                },
+                "fee": {
+                  "n": 36,
+                  "name": "fee",
+                  "ink": "warm"
+                }
+              },
+              "at": "overhang"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m.back.fee",
+                "m.back.interest"
+              ],
+              "ink": "own",
+              "at": "fee"
+            },
+            {
+              "do": "write",
+              "tex": "4{,}212 - 3{,}600 = \\cw{36} + \\cv{576} = 612",
+              "fresh": true,
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare it with your cash: six hundred twelve out of three thousand six hundred.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.got",
+              "ink": "own",
+              "at": "cash"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m.back.fee",
+                "m.back.interest"
+              ],
+              "ink": "own",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Your cash is thirty-six hundreds.",
+          "do": [
+            {
+              "do": "partition",
+              "target": "m.got.cash",
+              "into": 36,
+              "name": "hundreds",
+              "at": "thirty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both by thirty-six: six hundred twelve becomes seventeen, and the cash, one hundred.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\dfrac{612 \\div 36}{3{,}600 \\div 36} = \\dfrac{17}{100}",
+              "fresh": true,
+              "id": "frac2",
+              "at": "Divide"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m.back.fee",
+                "m.back.interest"
+              ],
+              "ink": "own",
+              "at": "seventeen",
+              "until": "cash"
+            },
+            {
+              "do": "highlight",
+              "target": "m.got",
+              "ink": "own",
+              "at": "cash"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seventeen dollars of cost per hundred received: the APR is seventeen percent.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.got",
+              "ink": "own",
+              "at": "hundred",
+              "until": "percent"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{APR} = 17\\%",
+              "at": "percent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The cost is everything you pay back beyond what you received.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{cost} = \\text{paid back} - \\text{received}",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For a one-year loan, the APR is that cost as a percent of what you received.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{APR} = \\dfrac{\\text{cost}}{\\text{received}} \\times 100\\%",
+              "fresh": true,
+              "at": "APR"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way: six hundred twelve divided by three thousand six hundred is zero point one seven, seventeen percent.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{APR} = \\dfrac{612}{3{,}600} \\times 100\\%",
+              "fresh": true,
+              "at": "six"
+            },
+            {
+              "do": "answer",
+              "tex": "0.17 \\times 100\\% = 17\\%",
+              "at": "seventeen"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

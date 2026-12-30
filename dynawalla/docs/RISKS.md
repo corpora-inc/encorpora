@@ -1,7 +1,9 @@
 # Dynawalla — Risk register
 
+> **Record of the July 2026 plan.** Written before the app shipped and not updated since. It is kept because code and decision records cite its item ids. For the current state see [README.md](README.md).
+
 Every risk has a mitigation and an owner. **Owners here are roles.** The person
-holding each role is named in [STATUS.md](STATUS.md); a role with no name is itself an
+holding each role is named in `STATUS.md` (removed); a role with no name is itself an
 open risk (R-44).
 
 Roles: **Program** (program lead) · **Native** (Rust/Tauri/plugins) ·
@@ -64,7 +66,7 @@ plan does not get to ratify that for itself.
 **Breadth planned as manifest rows produces unmergeable PRs.** A `SkillNode` literal is
 30–40 lines; "42 families in six PRs" is 5–20× the diff cap. Either the cap gets raised
 until it means nothing, or the milestone silently becomes ~120 PRs against a list that
-names 22. **Mitigation:** [MASTER_PLAN.md](MASTER_PLAN.md) states M4 and M7 at their
+names 22. **Mitigation:** `MASTER_PLAN.md` (removed) states M4 and M7 at their
 honest granularity — one family per PR, one domain per promotion PR, 17 and 20 PRs — and
 the PR budget table (~122) is the number to plan against.
 
@@ -450,7 +452,7 @@ still unassigned, and two acceptance items name a person as their pass condition
 `A-19` (nightly harness owner) and `Q-14` (art director). `Q-14`'s is now filled — the
 art director is the founder
 ([ADR-0017](DECISIONS/ADR-0017-human-evaluation-resourcing.md)) — and `A-19`'s is not.
-**Mitigation:** [STATUS.md](STATUS.md) carries the role→person table and is updated in
+**Mitigation:** `STATUS.md` (removed) carries the role→person table and is updated in
 the PR that changes it.
 
 ### R-45 · M · Founder + Program

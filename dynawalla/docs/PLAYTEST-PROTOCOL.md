@@ -1,5 +1,7 @@
 # Dynawalla — Playtest protocol
 
+> **Record of the July 2026 plan.** Written before the app shipped and not updated since. It is kept because code and decision records cite its item ids. For the current state see [README.md](README.md).
+
 Three gates use this protocol: **M2** (`T-01`, `T-02`, `T-03`), **M6** (`T-04`), **M8**
 (`T-05`). Each produces a committed report — `PLAYTEST-M2.md`, `PLAYTEST-M6.md`,
 `PLAYTEST-M8.md` — in this directory. **None may be waived** (`T-06`).

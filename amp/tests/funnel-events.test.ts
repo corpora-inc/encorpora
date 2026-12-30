@@ -204,6 +204,18 @@ test("joining the study carries only its step, never an answer", () => {
       },
     ]).success,
   );
+  // Where an application stopped: the question's name, never its answer.
+  assert.ok(
+    batch(
+      ["age", "learners", "grades", "setting", "state", "continue"].map(
+        (question, at) => ({
+          event: "research_join",
+          at: at + 1,
+          props: { step: "stop", question },
+        }),
+      ),
+    ).success,
+  );
   // A partner network's link to the study's page, a known campaign.
   assert.ok(
     batch([
@@ -221,6 +233,10 @@ test("joining the study carries only its step, never an answer", () => {
     { step: "apply", place: "AZ" },
     { step: "apply", campaign: "someone@example.com" },
     { step: "apply", campaign: "made-up" },
+    { step: "stop" },
+    { step: "stop", question: "3-5" },
+    { step: "stop", question: "age", age: "18+" },
+    { step: "apply", question: "state" },
   ])
     assert.equal(
       batch([{ event: "research_join", at: 1, ...(props ? { props } : {}) }])

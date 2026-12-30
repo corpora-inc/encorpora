@@ -42,6 +42,8 @@ const vite = await createServer({
     ? { cacheDir: process.env.AMP_VITE_CACHE_DIR }
     : {}),
   server: {
+    // Edits elsewhere in the tree never reload a page mid-check.
+    hmr: false,
     host: "127.0.0.1",
     port,
     strictPort: true,
@@ -112,7 +114,7 @@ try {
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       buffer: workbook(`00${width}`),
     });
-    await page.getByRole("button", { name: "Sheet", exact: true }).click();
+    await page.getByRole("button", { name: /^Sheet / }).click();
     await page.getByRole("option", { name: /^Support · / }).click();
     await page.getByRole("button", { name: "Use this sheet" }).click();
     await page
@@ -149,7 +151,10 @@ try {
     await page.getByRole("button", { name: "Check for changes" }).click();
     await page.waitForURL(/\/import\/review$/);
     // The review arrives after the address: wait for its rows, then count.
-    await page.getByText(/Two students share this name/).first().waitFor();
+    await page
+      .getByText(/Two students share this name/)
+      .first()
+      .waitFor();
     assert.equal(
       await page.getByText(/Two students share this name/).count(),
       2,

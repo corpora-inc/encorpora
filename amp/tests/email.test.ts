@@ -85,10 +85,12 @@ test("every provider call is a known transport", () => {
 });
 
 test("every email composer has a preview", () => {
-  // The automatic follow-up mail's grid is its own file, included by
-  // email-previews.ts.
+  // The automatic follow-up mail's grid and the weekly's are their own
+  // files, included by email-previews.ts.
   const previews =
-    read("scripts/email-previews.ts") + read("scripts/followup-previews.ts");
+    read("scripts/email-previews.ts") +
+    read("scripts/followup-previews.ts") +
+    read("scripts/weekly-previews.ts");
   const composers = files.filter(
     (path) =>
       path !== "src/email/email.ts" &&
@@ -156,10 +158,31 @@ const REMOTE = [
 
 test("no mail loads anything from a server", () => {
   // Opening a mail fetches nothing: no image (the mark is a table cell), no
-  // stylesheet, no font. Links the reader clicks are the only URLs.
-  for (const { id, email } of emailPreviews())
+  // stylesheet, no font. Links the reader clicks are the only URLs. The one
+  // exception is AMP Weekly's lead picture: at most one, from our own site,
+  // the same address in every reader's copy, so it says nothing about them.
+  const pictures = new Map<string, string>();
+  for (const { id, email } of emailPreviews()) {
+    let { html } = email;
+    const issue = /^weekly-(?:sample|\d{4}-\d{2}-\d{2})/.exec(id)?.[0];
+    if (issue) {
+      const [picture, ...more] = html.match(/<img [^>]*>/g) ?? [];
+      assert.equal(more.length, 0, id);
+      if (picture) {
+        assert.match(
+          picture,
+          /^<img src="https:\/\/amp\.corpora\.inc\/email\/weekly\/[a-z0-9./-]+" width="534" alt="[^"]+"/,
+          id,
+        );
+        assert.equal(picture, pictures.get(issue) ?? picture, id);
+        pictures.set(issue, picture);
+      }
+      html = html.replace(/<img [^>]*>/, "");
+    }
     for (const [what, pattern] of REMOTE)
-      assert.doesNotMatch(email.html, pattern, `${id}: ${what}`);
+      assert.doesNotMatch(html, pattern, `${id}: ${what}`);
+  }
+  assert.ok(pictures.size > 0, "the weekly's sample has a picture");
   // The patterns catch what they are for.
   const caught = (html: string) =>
     REMOTE.filter(([, pattern]) => pattern.test(html)).length;

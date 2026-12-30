@@ -5,8 +5,10 @@ import { z } from "zod";
 import { skills } from "../src/curriculum/catalog";
 import { templates } from "../src/math/engine";
 import { semanticFigureSchema, type SemanticFigure } from "../src/math/contracts";
-import { scriptSchema, type Script } from "./schema";
+import { scriptSchema, type Part, type Script } from "./schema";
 import { displayScript } from "./letters";
+import { needsParam } from "./param";
+import { UNLINKED } from "./unlinked";
 import { APPROVED, requireVoices, resolveCast, templateOf, voiceBindings } from "./cast";
 import {
   FILM_CAPABILITY,
@@ -19,17 +21,32 @@ import {
 } from "../src/content/lesson-films";
 
 /** Figure parts that players before v6 do not draw, by the field that names each. */
-const NEEDS_V6 = ["tape"];
+const NEEDS_V6 = ["tape", "matrix", "network", "cards", "sets"];
+/** Figure actions that arrived with v6. */
+const V6_ACTIONS = new Set(["tint", "dim"]);
+const v6Part = (p: Part): boolean =>
+  NEEDS_V6.some((part) => part in p) ||
+  needsParam(p) ||
+  // a solid names its kind; a polygon tile's `"solid": true` is older
+  ("solid" in p && typeof p.solid === "string") || ("grid" in p && (p.cells !== undefined || p.fills !== undefined));
+/** Whether a shot uses anything of v6: a part, an action, or a grid named by its cells or restricted. */
+function needsV6(shot: Script["shots"][number]): boolean {
+  const parts = shot.figure && "parts" in shot.figure ? shot.figure.parts : [];
+  if (parts.some(v6Part)) return true;
+  const grids = new Set(parts.filter((p) => "grid" in p).map((p) => p.id));
+  return shot.beats.some((b) => (b.do ?? []).some((a) => {
+    if (V6_ACTIONS.has(a.do)) return true;
+    if (!("target" in a)) return false;
+    return [a.target].flat().some((x) => !!x && grids.has(x.split(".")[0]!) && (a.do === "given" || x.includes(".")));
+  }));
+}
 
 /**
- * The oldest player that can draw the film: a figure part in
- * `NEEDS_V6` needs v6, a bill v5, a board header
- * v4, a shot's own scene v3. Check example figures too when a shot uses one.
+ * The oldest player that can draw the film: a newer part or action needs v6, a bill v5, a board
+ * header v4, a shot's own scene v3. Check example figures too when a shot uses one.
  */
 export function filmCapability(script: Script, example?: SemanticFigure | null): LessonFilm["capability"] {
-  if (script.shots.some(({ figure }) =>
-    !!figure && "parts" in figure && figure.parts.some((p) => NEEDS_V6.some((part) => part in p))))
-    return FILM_CAPABILITY;
+  if (script.shots.some(needsV6)) return FILM_CAPABILITY;
   if (script.shots.some((shot) => {
     const figure = shot.figure;
     const scene = figure && "scene" in figure ? figure.scene
@@ -512,7 +529,8 @@ export function planFilm(
  * each one it teaches, then fills gaps with the skill's uniquely claimed film.
  * Conflicting teaches or skill claims are reported and do not supply that route.
  */
-export function filmManifest(plans: readonly Publication[]) {
+export function filmManifest(plans: readonly Publication[], unlinked = UNLINKED) {
+  const serves = (film: LessonFilm, type: string) => !unlinked[film.id]?.includes(type);
   const conflicts: string[] = [];
   const claimed = new Map<string, Publication[]>();
   for (const plan of plans)
@@ -531,6 +549,7 @@ export function filmManifest(plans: readonly Publication[]) {
     (plan.skill === undefined ? undefined : skillFilms.get(plan.skill)) ?? plan.film;
   const manifest: Record<string, LessonFilm> = {};
   for (const plan of plans) {
+    if (!serves(plan.film, plan.templateId)) continue;
     if (manifest[plan.templateId])
       throw new Error(
         `Multiple approved editions for ${plan.templateId}; choose one on the review page`,
@@ -540,7 +559,7 @@ export function filmManifest(plans: readonly Publication[]) {
   const taught = new Map<string, LessonFilm[]>();
   for (const plan of plans)
     for (const type of plan.teaches)
-      if (!manifest[type]) taught.set(type, [...(taught.get(type) ?? []), routedFilm(plan)]);
+      if (!manifest[type] && serves(plan.film, type)) taught.set(type, [...(taught.get(type) ?? []), routedFilm(plan)]);
   for (const [type, films] of taught) {
     if (films.length === 1) manifest[type] = films[0]!;
     else
@@ -551,7 +570,7 @@ export function filmManifest(plans: readonly Publication[]) {
   let skillProblemTypes = 0;
   for (const [type, skill] of templateSkills) {
     const film = skillFilms.get(skill);
-    if (!manifest[type] && film) {
+    if (!manifest[type] && film && serves(film, type)) {
       manifest[type] = film;
       skillProblemTypes++;
     }

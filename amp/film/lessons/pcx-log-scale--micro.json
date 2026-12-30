@@ -1,0 +1,2326 @@
+{
+  "id": "pcx-log-scale--micro",
+  "title": "Count the triplings",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.9,
+          -0.5,
+          9.4,
+          7.5
+        ],
+        "points": {
+          "C1": [
+            0,
+            0
+          ],
+          "C2": [
+            1.2,
+            0
+          ],
+          "C3": [
+            1.2,
+            6.6
+          ],
+          "C4": [
+            0,
+            6.6
+          ],
+          "B1": [
+            0,
+            1.6
+          ],
+          "B2": [
+            1.2,
+            1.6
+          ],
+          "K1": [
+            0,
+            3.0
+          ],
+          "K2": [
+            1.2,
+            3.0
+          ],
+          "K3": [
+            0,
+            4.4
+          ],
+          "K4": [
+            1.2,
+            4.4
+          ],
+          "K5": [
+            0,
+            5.8
+          ],
+          "K6": [
+            1.2,
+            5.8
+          ],
+          "T8a": [
+            -0.35,
+            1.6
+          ],
+          "T8b": [
+            0,
+            1.6
+          ],
+          "T15a": [
+            -0.35,
+            3.0
+          ],
+          "T15b": [
+            0,
+            3.0
+          ],
+          "T22a": [
+            -0.35,
+            4.4
+          ],
+          "T22b": [
+            0,
+            4.4
+          ],
+          "T29a": [
+            -0.35,
+            5.8
+          ],
+          "T29b": [
+            0,
+            5.8
+          ],
+          "R8": [
+            -0.45,
+            1.6
+          ],
+          "R15": [
+            -0.45,
+            3.0
+          ],
+          "R22": [
+            -0.45,
+            4.4
+          ],
+          "R29": [
+            -0.45,
+            5.8
+          ],
+          "MA": [
+            0.6,
+            0.8
+          ],
+          "M1": [
+            0.6,
+            2.3
+          ],
+          "M2": [
+            0.6,
+            3.7
+          ],
+          "M3": [
+            0.6,
+            5.1
+          ],
+          "PA": [
+            1.25,
+            1.6
+          ],
+          "PB": [
+            2.0,
+            1.95
+          ],
+          "PC": [
+            2.0,
+            1.25
+          ],
+          "DF": [
+            6.0,
+            0.2
+          ],
+          "GN": [
+            0.6,
+            7.05
+          ],
+          "W1": [
+            2.9,
+            2.2
+          ],
+          "W2": [
+            9.1,
+            2.2
+          ],
+          "W3": [
+            9.1,
+            4.4
+          ],
+          "W4": [
+            2.9,
+            4.4
+          ],
+          "L1": [
+            3.4,
+            3.9
+          ],
+          "L2": [
+            4.0,
+            3.9
+          ],
+          "L3": [
+            4.6,
+            3.9
+          ],
+          "L4": [
+            3.4,
+            3.3
+          ],
+          "L5": [
+            4.0,
+            3.3
+          ],
+          "L6": [
+            4.6,
+            3.3
+          ],
+          "L7": [
+            3.4,
+            2.7
+          ],
+          "L8": [
+            4.0,
+            2.7
+          ],
+          "L9": [
+            4.6,
+            2.7
+          ],
+          "L10": [
+            5.4,
+            3.9
+          ],
+          "L11": [
+            6.0,
+            3.9
+          ],
+          "L12": [
+            6.6,
+            3.9
+          ],
+          "L13": [
+            5.4,
+            3.3
+          ],
+          "L14": [
+            6.0,
+            3.3
+          ],
+          "L15": [
+            6.6,
+            3.3
+          ],
+          "L16": [
+            5.4,
+            2.7
+          ],
+          "L17": [
+            6.0,
+            2.7
+          ],
+          "L18": [
+            6.6,
+            2.7
+          ],
+          "L19": [
+            7.4,
+            3.9
+          ],
+          "L20": [
+            8.0,
+            3.9
+          ],
+          "L21": [
+            8.6,
+            3.9
+          ],
+          "L22": [
+            7.4,
+            3.3
+          ],
+          "L23": [
+            8.0,
+            3.3
+          ],
+          "L24": [
+            8.6,
+            3.3
+          ],
+          "L25": [
+            7.4,
+            2.7
+          ],
+          "L26": [
+            8.0,
+            2.7
+          ],
+          "L27": [
+            8.6,
+            2.7
+          ],
+          "LN": [
+            6.0,
+            5.0
+          ],
+          "NL": [
+            6.0,
+            1.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "col",
+            "poly": [
+              "C1",
+              "C2",
+              "C3",
+              "C4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "base",
+            "poly": [
+              "C1",
+              "C2",
+              "B2",
+              "B1"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "poly": [
+              "B1",
+              "B2",
+              "K2",
+              "K1"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 2,
+            "group": "steps"
+          },
+          {
+            "id": "k2",
+            "poly": [
+              "K1",
+              "K2",
+              "K4",
+              "K3"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 2,
+            "group": "steps"
+          },
+          {
+            "id": "k3",
+            "poly": [
+              "K3",
+              "K4",
+              "K6",
+              "K5"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 2,
+            "group": "steps"
+          },
+          {
+            "id": "t8",
+            "seg": [
+              "T8a",
+              "T8b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t15",
+            "seg": [
+              "T15a",
+              "T15b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t22",
+            "seg": [
+              "T22a",
+              "T22b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t29",
+            "seg": [
+              "T29a",
+              "T29b"
+            ],
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "r8",
+            "label": "8",
+            "at": "R8",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "r15",
+            "label": "15",
+            "at": "R15",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "r22",
+            "label": "22",
+            "at": "R22",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "r29",
+            "label": "29",
+            "at": "R29",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "a",
+            "at": "MA",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "s1",
+            "label": "+7",
+            "at": "M1",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "sevens"
+          },
+          {
+            "id": "s2",
+            "label": "+7",
+            "at": "M2",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "sevens"
+          },
+          {
+            "id": "s3",
+            "label": "+7",
+            "at": "M3",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "sevens"
+          },
+          {
+            "id": "ptr",
+            "poly": [
+              "PA",
+              "PB",
+              "PC"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gname",
+            "label": "\\text{gauge}",
+            "at": "GN",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tray",
+            "poly": [
+              "W1",
+              "W2",
+              "W3",
+              "W4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "lt1",
+            "dot": "L1",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "lt2",
+            "dot": "L2",
+            "ink": "gold",
+            "r": 13,
+            "group": "add1"
+          },
+          {
+            "id": "lt3",
+            "dot": "L3",
+            "ink": "gold",
+            "r": 13,
+            "group": "add1"
+          },
+          {
+            "id": "lt4",
+            "dot": "L4",
+            "ink": "gold",
+            "r": 13,
+            "group": "add2"
+          },
+          {
+            "id": "lt5",
+            "dot": "L5",
+            "ink": "gold",
+            "r": 13,
+            "group": "add2"
+          },
+          {
+            "id": "lt6",
+            "dot": "L6",
+            "ink": "gold",
+            "r": 13,
+            "group": "add2"
+          },
+          {
+            "id": "lt7",
+            "dot": "L7",
+            "ink": "gold",
+            "r": 13,
+            "group": "add2"
+          },
+          {
+            "id": "lt8",
+            "dot": "L8",
+            "ink": "gold",
+            "r": 13,
+            "group": "add2"
+          },
+          {
+            "id": "lt9",
+            "dot": "L9",
+            "ink": "gold",
+            "r": 13,
+            "group": "add2"
+          },
+          {
+            "id": "lt10",
+            "dot": "L10",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt11",
+            "dot": "L11",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt12",
+            "dot": "L12",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt13",
+            "dot": "L13",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt14",
+            "dot": "L14",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt15",
+            "dot": "L15",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt16",
+            "dot": "L16",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt17",
+            "dot": "L17",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt18",
+            "dot": "L18",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt19",
+            "dot": "L19",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt20",
+            "dot": "L20",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt21",
+            "dot": "L21",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt22",
+            "dot": "L22",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt23",
+            "dot": "L23",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt24",
+            "dot": "L24",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt25",
+            "dot": "L25",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt26",
+            "dot": "L26",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lt27",
+            "dot": "L27",
+            "ink": "gold",
+            "r": 13,
+            "group": "add3"
+          },
+          {
+            "id": "lname",
+            "label": "\\text{lights (the input)}",
+            "at": "LN",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "1\\text{ light}",
+            "at": "NL",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "n3",
+            "label": "3\\text{ lights}",
+            "at": "NL",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "n9",
+            "label": "9\\text{ lights}",
+            "at": "NL",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "n27",
+            "label": "27\\text{ lights}",
+            "at": "NL",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "def",
+            "label": "\\log_3 x=\\text{triplings from 1 to }x",
+            "at": "DF",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This gauge follows the rule L of *x* equals *a* plus *b* times log base three of *x*, where *x* counts the lights in this tray. One light: it reads eight. Twenty-seven lights: twenty-nine. What does it read at eighty-one?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "header",
+              "tex": "L(x)=a+b\\log_3 x",
+              "label": "L(1) = 8 and L(27) = 29. Find L(81).",
+              "keep": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "col",
+                "ptr"
+              ],
+              "at": "gauge",
+              "until": "rule"
+            },
+            {
+              "do": "problem",
+              "text": "$L(1)=8,\\ L(27)=29$. Find $L(81)$.",
+              "at": "where"
+            },
+            {
+              "do": "highlight",
+              "target": "tray",
+              "at": "tray",
+              "until": "One"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lt1",
+                "n1"
+              ],
+              "at": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "r8",
+              "at": "eight",
+              "until": "twenty-seven"
+            },
+            {
+              "do": "highlight",
+              "target": "r29",
+              "at": "twenty-nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Log base three of *x* counts triplings: start at one and triple until you reach *x*. Twenty-seven takes three: one, three, nine, twenty-seven. Three cubed is twenty-seven, so log base three of twenty-seven is three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "term",
+              "word": "log base 3 of x",
+              "meaning": "how many times you triple 1 to reach $x$",
+              "at": "counts"
+            },
+            {
+              "do": "show",
+              "target": "def",
+              "at": "start"
+            },
+            {
+              "do": "write",
+              "tex": "1\\xrightarrow{\\times3}3\\xrightarrow{\\times3}9\\xrightarrow{\\times3}27",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "3^3=27",
+              "fresh": true,
+              "at": "cubed"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_3 27=3",
+              "fresh": true,
+              "at": "so"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with one light. The gauge reads eight.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Start: 1 light, reading 8",
+              "at": "Start"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tray",
+                "lt1"
+              ],
+              "at": "light",
+              "until": "gauge"
+            },
+            {
+              "do": "highlight",
+              "target": "base",
+              "at": "eight",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Triple the lights, to three. The gauge climbs one notch.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "n1",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "add1",
+                "n3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "k1",
+              "at": "climbs",
+              "dur": 1.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "PA": [
+                  1.25,
+                  3.0
+                ],
+                "PB": [
+                  2.0,
+                  3.35
+                ],
+                "PC": [
+                  2.0,
+                  2.65
+                ]
+              },
+              "at": "climbs",
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "text": "$\\times3$: one notch",
+              "at": "notch"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Triple again, to nine. One more notch, exactly the same size.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "n3",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "add2",
+                "n9"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "draw",
+              "target": "k2",
+              "at": "notch",
+              "dur": 1.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "PA": [
+                  1.25,
+                  4.4
+                ],
+                "PB": [
+                  2.0,
+                  4.75
+                ],
+                "PC": [
+                  2.0,
+                  4.05
+                ]
+              },
+              "at": "notch",
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "text": "$\\times3$: one notch",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Triple again, to twenty-seven, and the gauge reads twenty-nine.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "hide",
+              "target": "n9",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "add3",
+                "n27"
+              ],
+              "at": "twenty-seven"
+            },
+            {
+              "do": "draw",
+              "target": "k3",
+              "at": "gauge",
+              "dur": 1.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "PA": [
+                  1.25,
+                  5.8
+                ],
+                "PB": [
+                  2.0,
+                  6.15
+                ],
+                "PC": [
+                  2.0,
+                  5.45
+                ]
+              },
+              "at": "gauge",
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "text": "$\\times3$: one notch, reading 29",
+              "at": "reads"
+            },
+            {
+              "do": "highlight",
+              "target": "r29",
+              "at": "twenty-nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at what each tripling added: two lights, then six, then eighteen. Which tripling moved the gauge the most?",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "two"
+            },
+            {
+              "do": "text",
+              "text": "Lights added: $2,\\ 6,\\ 18$",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "add1",
+              "ink": "warm",
+              "at": "two",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "add2",
+              "ink": "warm",
+              "at": "six",
+              "until": "eighteen"
+            },
+            {
+              "do": "highlight",
+              "target": "add3",
+              "ink": "warm",
+              "at": "eighteen",
+              "until": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "col",
+                "ptr"
+              ],
+              "at": "gauge"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "None. Each moved it one equal step.",
+          "pause": 1.46,
+          "do": [
+            {
+              "do": "text",
+              "text": "Gauge: one equal step each",
+              "at": "equal"
+            },
+            {
+              "do": "highlight",
+              "target": "steps",
+              "ink": "own",
+              "at": "None"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The reading rose from eight to twenty-nine: twenty-one in all. Three equal steps share it, so each step is seven.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "29-8=21",
+              "at": "rose"
+            },
+            {
+              "do": "highlight",
+              "target": "steps",
+              "ink": "own",
+              "at": "Three",
+              "until": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "21\\div3=7",
+              "at": "share"
+            },
+            {
+              "do": "show",
+              "target": "sevens",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Do not divide by twenty-six, the lights added. The gauge never counted lights. It counted triplings.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "watch",
+              "text": "Divide by the 3 triplings, not by $27-1=26$.",
+              "at": "divide"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "add1",
+                "add2",
+                "add3"
+              ],
+              "ink": "warm",
+              "at": "lights",
+              "until": "counted",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "steps",
+              "ink": "own",
+              "at": "triplings"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The gauge marks read eight, fifteen, twenty-two, twenty-nine.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "8,\\ 15,\\ 22,\\ 29",
+              "at": "marks"
+            },
+            {
+              "do": "show",
+              "target": "r15",
+              "at": "fifteen"
+            },
+            {
+              "do": "show",
+              "target": "r22",
+              "at": "twenty-two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *a* is eight, the reading at one, which takes zero triplings. And *b* is the step: eight plus three *b* is twenty-nine, so three *b* is twenty-one, and *b* is seven.",
+          "pause": 1.79,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "la",
+              "at": "a"
+            },
+            {
+              "do": "highlight",
+              "target": "base",
+              "ink": "own",
+              "at": "a",
+              "until": "And"
+            },
+            {
+              "do": "write",
+              "tex": "a=8",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "sevens",
+              "at": "step",
+              "until": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "8+3b=29",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "3b=21",
+              "note": "-8",
+              "at": "twenty-one"
+            },
+            {
+              "do": "write",
+              "tex": "b=7",
+              "note": "\\div3",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "sevens",
+              "at": "seven"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.0,
+          -0.7,
+          5.6,
+          8.3
+        ],
+        "points": {
+          "HX": [
+            0,
+            7.7
+          ],
+          "HL": [
+            3.6,
+            7.7
+          ],
+          "X0": [
+            0,
+            0
+          ],
+          "X1": [
+            0,
+            1.6
+          ],
+          "X2": [
+            0,
+            3.2
+          ],
+          "X3": [
+            0,
+            4.8
+          ],
+          "X4": [
+            0,
+            6.4
+          ],
+          "Y0": [
+            3.6,
+            0
+          ],
+          "Y1": [
+            3.6,
+            1.6
+          ],
+          "Y2": [
+            3.6,
+            3.2
+          ],
+          "Y3": [
+            3.6,
+            4.8
+          ],
+          "Y4": [
+            3.6,
+            6.4
+          ],
+          "a0": [
+            0,
+            0.4
+          ],
+          "b0": [
+            0,
+            1.2
+          ],
+          "a1": [
+            0,
+            2.0
+          ],
+          "b1": [
+            0,
+            2.8
+          ],
+          "a2": [
+            0,
+            3.6
+          ],
+          "b2": [
+            0,
+            4.4
+          ],
+          "a3": [
+            0,
+            5.2
+          ],
+          "b3": [
+            0,
+            6.0
+          ],
+          "c0": [
+            3.6,
+            0.4
+          ],
+          "d0": [
+            3.6,
+            1.2
+          ],
+          "c1": [
+            3.6,
+            2.0
+          ],
+          "d1": [
+            3.6,
+            2.8
+          ],
+          "c2": [
+            3.6,
+            3.6
+          ],
+          "d2": [
+            3.6,
+            4.4
+          ],
+          "c3": [
+            3.6,
+            5.2
+          ],
+          "d3": [
+            3.6,
+            6.0
+          ],
+          "U0": [
+            -0.95,
+            0.8
+          ],
+          "U1": [
+            -0.95,
+            2.4
+          ],
+          "U2": [
+            -0.95,
+            4.0
+          ],
+          "U3": [
+            -0.95,
+            5.6
+          ],
+          "V0": [
+            4.5,
+            0.8
+          ],
+          "V1": [
+            4.5,
+            2.4
+          ],
+          "V2": [
+            4.5,
+            4.0
+          ],
+          "V3": [
+            4.5,
+            5.6
+          ],
+          "e0": [
+            0.7,
+            0
+          ],
+          "f0": [
+            2.9,
+            0
+          ],
+          "e1": [
+            0.7,
+            1.6
+          ],
+          "f1": [
+            2.9,
+            1.6
+          ],
+          "e2": [
+            0.7,
+            3.2
+          ],
+          "f2": [
+            2.9,
+            3.2
+          ],
+          "e3": [
+            0.7,
+            4.8
+          ],
+          "f3": [
+            2.9,
+            4.8
+          ],
+          "e4": [
+            0.7,
+            6.4
+          ],
+          "f4": [
+            2.9,
+            6.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "hx",
+            "label": "x",
+            "at": "HX",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "hl",
+            "label": "L(x)",
+            "at": "HL",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "x0",
+            "label": "1",
+            "at": "X0",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x1",
+            "label": "3",
+            "at": "X1",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x2",
+            "label": "9",
+            "at": "X2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x3",
+            "label": "27",
+            "at": "X3",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x4",
+            "label": "81",
+            "at": "X4",
+            "dir": "c",
+            "size": "l",
+            "group": "last"
+          },
+          {
+            "id": "y0",
+            "label": "8",
+            "at": "Y0",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "y1",
+            "label": "15",
+            "at": "Y1",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "y2",
+            "label": "22",
+            "at": "Y2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "y3",
+            "label": "29",
+            "at": "Y3",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "y4",
+            "label": "36",
+            "at": "Y4",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "v0",
+            "seg": [
+              "e0",
+              "f0"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "v1",
+            "seg": [
+              "e1",
+              "f1"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "v2",
+            "seg": [
+              "e2",
+              "f2"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "v3",
+            "seg": [
+              "e3",
+              "f3"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "v4",
+            "seg": [
+              "e4",
+              "f4"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true
+          },
+          {
+            "id": "h0",
+            "vector": [
+              "a0",
+              "b0"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "group": "tops"
+          },
+          {
+            "id": "h1",
+            "vector": [
+              "a1",
+              "b1"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "group": "tops"
+          },
+          {
+            "id": "h2",
+            "vector": [
+              "a2",
+              "b2"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "group": "tops"
+          },
+          {
+            "id": "h3",
+            "vector": [
+              "a3",
+              "b3"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "m0",
+            "label": "\\times3",
+            "at": "U0",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "tops"
+          },
+          {
+            "id": "m1",
+            "label": "\\times3",
+            "at": "U1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "tops"
+          },
+          {
+            "id": "m2",
+            "label": "\\times3",
+            "at": "U2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "tops"
+          },
+          {
+            "id": "m3",
+            "label": "\\times3",
+            "at": "U3",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "g0",
+            "vector": [
+              "c0",
+              "d0"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "lows"
+          },
+          {
+            "id": "g1",
+            "vector": [
+              "c1",
+              "d1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "lows"
+          },
+          {
+            "id": "g2",
+            "vector": [
+              "c2",
+              "d2"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "lows"
+          },
+          {
+            "id": "g3",
+            "vector": [
+              "c3",
+              "d3"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "p0",
+            "label": "+7",
+            "at": "V0",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "lows"
+          },
+          {
+            "id": "p1",
+            "label": "+7",
+            "at": "V1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "lows"
+          },
+          {
+            "id": "p2",
+            "label": "+7",
+            "at": "V2",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "lows"
+          },
+          {
+            "id": "p3",
+            "label": "+7",
+            "at": "V3",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The quick sketch: each hop up the inputs is times three; each hop up the readings, plus seven.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$\\times3$ on $x$ gives $+7$ on $L(x)$",
+              "at": "sketch"
+            },
+            {
+              "do": "draw",
+              "target": "tops",
+              "at": "times",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "lows",
+              "at": "plus",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One more hop in both columns. Twenty-seven times three is eighty-one. Twenty-nine plus seven is thirty-six.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "h3",
+                "m3"
+              ],
+              "at": "Twenty-seven",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": "x4",
+              "at": "eighty-one"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "g3",
+                "p3"
+              ],
+              "at": "Twenty-nine",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "y4",
+                "v4"
+              ],
+              "at": "thirty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rule agrees: eighty-one is four triplings, so the reading is eight plus seven times four, eight plus twenty-eight.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_3 81=4",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "L(81)=8+7\\cdot4",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "L(81)=8+28",
+              "at": "twenty-eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x4",
+                "y4"
+              ],
+              "at": "reading"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So L of eighty-one is thirty-six. Multiplying on the left is adding on the right.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "L(81)=36",
+              "at": "thirty-six"
+            },
+            {
+              "do": "text",
+              "text": "$\\times3$ on the left is $+7$ on the right",
+              "at": "Multiplying"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h0",
+                "h1",
+                "h2",
+                "h3",
+                "m0",
+                "m1",
+                "m2",
+                "m3"
+              ],
+              "ink": "own",
+              "at": "Multiplying",
+              "until": "adding"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g0",
+                "g1",
+                "g2",
+                "g3",
+                "p0",
+                "p1",
+                "p2",
+                "p3"
+              ],
+              "ink": "own",
+              "at": "adding"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.3,
+          -0.8,
+          5.6,
+          6.0
+        ],
+        "points": {
+          "HX": [
+            0,
+            5.0
+          ],
+          "HL": [
+            3.6,
+            5.0
+          ],
+          "X0": [
+            0,
+            0
+          ],
+          "X1": [
+            0,
+            1.9
+          ],
+          "X2": [
+            0,
+            3.8
+          ],
+          "Y0": [
+            3.6,
+            0
+          ],
+          "Y1": [
+            3.6,
+            1.9
+          ],
+          "Y2": [
+            3.6,
+            3.8
+          ],
+          "a0": [
+            0,
+            0.4
+          ],
+          "b0": [
+            0,
+            1.5
+          ],
+          "a1": [
+            0,
+            2.3
+          ],
+          "b1": [
+            0,
+            3.4
+          ],
+          "c0": [
+            3.6,
+            0.4
+          ],
+          "d0": [
+            3.6,
+            1.5
+          ],
+          "c1": [
+            3.6,
+            2.3
+          ],
+          "d1": [
+            3.6,
+            3.4
+          ],
+          "U0": [
+            -0.95,
+            0.95
+          ],
+          "U1": [
+            -0.95,
+            2.85
+          ],
+          "V0": [
+            4.5,
+            0.95
+          ],
+          "V1": [
+            4.5,
+            2.85
+          ],
+          "D0": [
+            -1.9,
+            0
+          ],
+          "D1": [
+            -1.9,
+            3.8
+          ],
+          "e0": [
+            0.7,
+            0
+          ],
+          "f0": [
+            2.9,
+            0
+          ],
+          "e1": [
+            0.7,
+            1.9
+          ],
+          "f1": [
+            2.9,
+            1.9
+          ],
+          "e2": [
+            0.7,
+            3.8
+          ],
+          "f2": [
+            2.9,
+            3.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "hx",
+            "label": "x",
+            "at": "HX",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "hl",
+            "label": "L(x)",
+            "at": "HL",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "x0",
+            "label": "1",
+            "at": "X0",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "x1",
+            "label": "4",
+            "at": "X1",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "x2",
+            "label": "16",
+            "at": "X2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "y0",
+            "label": "7",
+            "at": "Y0",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "y1",
+            "label": "9",
+            "at": "Y1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "y2",
+            "label": "11",
+            "at": "Y2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "v0",
+            "seg": [
+              "e0",
+              "f0"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "v1",
+            "seg": [
+              "e1",
+              "f1"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true
+          },
+          {
+            "id": "v2",
+            "seg": [
+              "e2",
+              "f2"
+            ],
+            "ink": "muted",
+            "w": 1.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "h0",
+            "vector": [
+              "a0",
+              "b0"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "h1",
+            "vector": [
+              "a1",
+              "b1"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "m0",
+            "label": "\\times4",
+            "at": "U0",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "m1",
+            "label": "\\times4",
+            "at": "U1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "g0",
+            "vector": [
+              "c0",
+              "d0"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "lows"
+          },
+          {
+            "id": "g1",
+            "vector": [
+              "c1",
+              "d1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "lows"
+          },
+          {
+            "id": "p0",
+            "label": "+2",
+            "at": "V0",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "lows"
+          },
+          {
+            "id": "p1",
+            "label": "+2",
+            "at": "V1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "lows"
+          },
+          {
+            "id": "far",
+            "dim": [
+              "D0",
+              "D1"
+            ],
+            "side": "w",
+            "tex": "+15",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Another gauge: L of *x* equals *a* plus *b* times log base four of *x*. It reads seven at one and eleven at sixteen. What is *b*?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "L(x)=a+b\\log_4 x",
+              "label": "L(1) = 7 and L(16) = 11. Find b."
+            },
+            {
+              "do": "problem",
+              "text": "$L(1)=7,\\ L(16)=11$. Find $b$.",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x0",
+                "y0"
+              ],
+              "at": "seven",
+              "until": "eleven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "x2",
+                "y2"
+              ],
+              "at": "eleven",
+              "until": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Base four: one, times four, is four. Times four again is sixteen: two hops.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "h0",
+                "m0"
+              ],
+              "at": "One",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": "x1",
+              "at": "four",
+              "nth": 3
+            },
+            {
+              "do": "draw",
+              "target": [
+                "h1",
+                "m1"
+              ],
+              "at": "again",
+              "dur": 1
+            },
+            {
+              "do": "write",
+              "tex": "\\log_4 16=2",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The reading rose four, from seven to eleven, and two equal hops share it. So *b* is two, and the reading at four is nine.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "b=(11-7)\\div2",
+              "fresh": true,
+              "at": "share"
+            },
+            {
+              "do": "answer",
+              "tex": "b=2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "lows",
+              "at": "two",
+              "nth": 2,
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "y1",
+                "v1"
+              ],
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The input gap of fifteen never mattered. Only the count of hops did.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "far",
+              "at": "gap"
+            },
+            {
+              "do": "hide",
+              "target": "far",
+              "at": "Only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h0",
+                "h1",
+                "m0",
+                "m1"
+              ],
+              "ink": "own",
+              "at": "hops"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Count the hops, not the distance. Each time you multiply the input by the base, *c*, the reading adds the same step, *b*.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "L(x)=a+b\\log_c x",
+              "label": "Any base c",
+              "at": "Count"
+            },
+            {
+              "do": "text",
+              "text": "Count the hops, not the distance.",
+              "at": "Count"
+            },
+            {
+              "do": "text",
+              "text": "Each $\\times c$ on $x$ adds $b$ to $L(x)$.",
+              "at": "Each"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

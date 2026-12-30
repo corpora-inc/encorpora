@@ -46,7 +46,7 @@ export const geometryModelingMethods: Record<string, ProblemMethod> = {
       "Volume is the amount of space inside a solid. It is counted in unit cubes, the cubes that are 1 unit long, wide and tall, such as cubic centimeters (cm³). A cylinder, shaped like a can, or a prism is a stack of identical layers. So its volume is the area of one layer, the base, times the height. A cone or pyramid with the same base and height holds exactly one third as much. A sphere (a ball) of radius $r$ holds $\\tfrac43\\pi r^3$. The center is the middle point of the sphere. The radius is the distance from the center to the curved surface, $r^3$ means $r \\times r \\times r$, and $\\pi$ (pi) is about 3.14. In a story, first name the solid. Then decide what the question asks for: the volume, a different unit, a number of fill-ups, or a missing length.",
     terms: ["capacity", "radius", "diameter", "composite-figure"],
     method: [
-      "Name the solid or solids, and write the volume formula for each.",
+      "Name the solid or solids, and write the volume formula for each. Add the volumes of solids joined together. Subtract the volume of a hollow.",
       "Find the radius by halving the diameter, the distance straight across through the center. Substitute, keeping $\\pi$ as a symbol unless the problem says to use 3.14.",
       "Convert units only at the end. Round, meaning replace a number with a nearby simpler one, only at the end too.",
       "For a missing length, write the formula with the known volume and solve for the unknown.",
@@ -430,7 +430,7 @@ export const geometryModelingMethods: Record<string, ProblemMethod> = {
 
 export const geometryModelingPrinciples: Record<string, string> = {
   "solid-volume-context":
-    "For a cylinder or prism, $V=Bh$, where $B$ is the base area and $h$ the height. For a cone or pyramid, $V=\\tfrac13Bh$. For a sphere of radius $r$, $V=\\tfrac43\\pi r^3$. The volume of a solid made of parts is the sum of the parts' volumes. One liter is 1000 cm³.",
+    "For a cylinder or prism, $V=Bh$, where $B$ is the base area and $h$ the height. For a cone or pyramid, $V=\\tfrac13Bh$. For a sphere of radius $r$, $V=\\tfrac43\\pi r^3$. The volume of a solid made of parts is the sum of the parts' volumes. When one solid is cut out of another, the volume left is the difference. One liter is 1000 cm³.",
   "density-context":
     "Density is $\\rho=\\tfrac{m}{V}$ for mass $m$ and volume $V$, where $\\rho$ is the Greek letter rho. Population density is $\\tfrac{\\text{population}}{\\text{area}}$. Then $m=\\rho V$ and $V=\\tfrac{m}{\\rho}$. All quantities must use matching units.",
   "geometric-model-choice":

@@ -9,73 +9,83 @@
   gap: var(--space-6);
   min-width: 0;
 }
-.greeting p {
-  margin-top: var(--space-1);
-  color: var(--color-muted-text);
-  font-variant-numeric: var(--numeric);
-}
 .lede {
   max-width: 34em;
 }
 .ledeFigures {
-  font-family: var(--font-display);
-  font-size: clamp(21px, 5.4vw, 28px);
   font-variant-numeric: var(--numeric);
-  letter-spacing: -0.01em;
-  line-height: 1.24;
+  text-wrap: balance;
+}
+.ledeDay {
+  margin-top: var(--space-2);
+  color: var(--color-muted-text);
+  font-variant-numeric: var(--numeric);
+}
+.ledeMore {
+  margin-top: var(--space-4);
+  font-size: 18px;
+  font-variant-numeric: var(--numeric);
+  line-height: 1.45;
   text-wrap: pretty;
 }
-/* On a phone: the sentence, seats, what needs doing, then the charts. Wide: the
-   sentence beside the seats, the charts beside what needs doing. */
+/* On a phone: the sentence, where to look, the weeks. Wide: the weeks sit
+   beside the first two. */
 .read {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   min-width: 0;
 }
-.mainColumn,
-.sideColumn {
+.ledeGrowth {
+  margin-top: var(--space-3);
+  color: var(--color-muted-text);
+  font-variant-numeric: var(--numeric);
+}
+.ledeAction {
+  margin-top: var(--space-4);
+}
+.note {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  gap: var(--space-4);
+}
+.noteActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.look {
   min-width: 0;
 }
-.mainColumn {
-  gap: var(--space-7);
+.lookRules {
+  display: grid;
+  gap: var(--space-3);
+}
+.glance {
+  min-width: 0;
+}
+.glanceTitle {
+  margin-bottom: var(--space-4);
+}
+.chart[data-small] {
+  --plot: 112px;
 }
 @media (min-width: 1024px) {
-  /* Two columns of similar weight: the sentence beside the seats, the trend
-     beside what needs doing, where students stand beside the counts. A side
-     with nothing to say is left out and the chart takes the row. */
   .read {
-    grid-template-columns: minmax(0, 1fr) minmax(264px, 300px);
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    grid-template-rows: auto 1fr;
     column-gap: var(--space-7);
-    row-gap: var(--space-6);
   }
-  .read > .lede,
-  .read > .trend,
-  .read > .standingSection {
+  .read > * {
     grid-column: 1;
   }
-  .read > .seats,
-  .read > .sideColumn,
-  .read > .standingFacts {
+  .read > .glance {
     grid-column: 2;
+    grid-row: 1 / span 2;
   }
-  .read > .trend:has(+ .standingSection) {
-    grid-column: 1 / -1;
-  }
-  /* The figures sit at the top of the standing row, beside its title,
-     never floating at the bottom with an empty column above them. */
-  .read > .standingFacts {
-    align-self: start;
-    margin-top: 0;
-  }
-  .read > .standingFacts > dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-5);
-  }
+}
+.practiceTitle {
+  text-wrap: balance;
 }
 .trendHead {
   display: flex;
@@ -104,7 +114,13 @@
 }
 /* A list's title with how its figures are made a tap away. */
 .usageHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   margin-bottom: var(--space-2);
+}
+.usageHead > :first-child {
+  flex: 1 1 auto;
 }
 .usageTitle {
   margin: 0;
@@ -117,10 +133,6 @@
 }
 .quiet {
   color: var(--color-muted-text);
-}
-.none {
-  color: var(--color-warning-accent);
-  font-weight: 500;
 }
 
 /* Charts. Thin marks rounded at the data end, one baseline, recessive axes. */
@@ -270,29 +282,6 @@
   white-space: nowrap;
   border: 0;
 }
-.standingFacts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: var(--space-4);
-}
-/* Seats and what needs attention, a quiet column beside the charts. */
-.seats {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-  justify-items: start;
-}
-.seats h2 {
-  margin-bottom: var(--space-1);
-}
-.seatFigure {
-  font-size: var(--text-figure);
-  font-variant-numeric: var(--numeric);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-}
 .seatTrack {
   display: block;
   width: 100%;
@@ -307,54 +296,18 @@
   border-radius: 999px;
   background: var(--color-meter);
 }
-.seatFoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 var(--space-3);
-  width: 100%;
-}
-.seatFoot a {
-  margin-inline: calc(-1 * var(--space-3));
-  white-space: nowrap;
-}
-.seatDates {
+
+/* The seats, one quiet line at the page's foot. */
+.seatLine {
   color: var(--color-muted-text);
   font-size: var(--text-table);
   font-variant-numeric: var(--numeric);
 }
-.attention {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin-top: calc(-1 * var(--space-2));
-}
-.attention > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-1);
-  justify-items: start;
-  padding-block: var(--space-4);
-}
-.attention > li + li {
-  box-shadow: inset 0 1px 0 var(--color-border);
-}
-.attention h3 {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 400;
-  letter-spacing: -0.005em;
-  line-height: 1.25;
-  text-wrap: balance;
-}
-.attention p {
-  color: var(--color-muted-text);
-  font-size: var(--text-table);
-  line-height: 1.4;
-  text-wrap: pretty;
-}
-.attentionAction {
-  margin-top: var(--space-2);
+.seatLine a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
 }
 
 /* Usage tables and their phone cards. */
@@ -579,10 +532,6 @@
   gap: var(--space-7);
   min-width: 0;
 }
-.integrations,
-.privacy {
-  margin-top: var(--space-5);
-}
 .integrationList {
   display: grid;
   margin-top: calc(-1 * var(--space-3));
@@ -670,6 +619,9 @@
   justify-items: start;
   min-width: 0;
 }
+.privacySection > details {
+  width: 100%;
+}
 .privacySection > .sectionTitle {
   margin-bottom: var(--space-1);
 }
@@ -679,6 +631,16 @@
 }
 .signed {
   font-variant-numeric: var(--numeric);
+}
+.newerAgreement {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  width: 100%;
+  margin-bottom: var(--space-4);
+}
+.newerDate {
+  white-space: nowrap;
 }
 .promises {
   display: grid;
@@ -695,6 +657,9 @@
   color: var(--color-muted-text);
   font-size: var(--text-table);
   line-height: 1.4;
+}
+.acceptForm > button {
+  justify-self: start;
 }
 .acceptForm {
   display: grid;
@@ -806,7 +771,7 @@ button.danger:disabled {
   gap: var(--space-3);
   align-items: start;
   max-width: var(--page-standard);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
 }
 .filters > .filterField:nth-child(-n + 2) {
   grid-column: 1 / -1;
@@ -945,20 +910,55 @@ button.danger:disabled {
     transition: none;
   }
 }
-
-/* Practice by week: classes (or schools) by week, cold to hot. */
-.practiceHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-4);
-}
-.practiceHead .sectionTitle {
-  margin-bottom: 0;
-}
+/* A leader reads the map as "darker is more practice": one hue, pale at none,
+   the middle at the weekly target. Two hues made the busiest class look like
+   the one in trouble. */
 .heatMap {
+  --color-heat-0: color-mix(
+    in oklab,
+    var(--color-figure-accent) 8%,
+    var(--color-surface)
+  );
+  --color-heat-1: color-mix(
+    in oklab,
+    var(--color-figure-accent) 18%,
+    var(--color-surface)
+  );
+  --color-heat-2: color-mix(
+    in oklab,
+    var(--color-figure-accent) 30%,
+    var(--color-surface)
+  );
+  --color-heat-3: color-mix(
+    in oklab,
+    var(--color-figure-accent) 44%,
+    var(--color-surface)
+  );
+  --color-heat-4: color-mix(
+    in oklab,
+    var(--color-figure-accent) 58%,
+    var(--color-surface)
+  );
+  --color-heat-5: color-mix(
+    in oklab,
+    var(--color-figure-accent) 70%,
+    var(--color-surface)
+  );
+  --color-heat-6: color-mix(
+    in oklab,
+    var(--color-figure-accent) 80%,
+    var(--color-surface)
+  );
+  --color-heat-7: color-mix(
+    in oklab,
+    var(--color-figure-accent) 90%,
+    var(--color-surface)
+  );
+  --color-heat-8: color-mix(
+    in oklab,
+    var(--color-figure-accent) 100%,
+    var(--color-surface)
+  );
   display: grid;
   gap: var(--space-4);
   min-width: 0;
@@ -966,7 +966,7 @@ button.danger:disabled {
 .heatStrip,
 .heatTicks {
   display: grid;
-  grid-template-columns: repeat(var(--heat-columns), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--heat-columns), minmax(0, 32px));
   gap: 2px;
   width: 100%;
 }
@@ -1000,14 +1000,55 @@ button.danger:disabled {
   justify-content: space-between;
   gap: var(--space-3);
 }
-.practiceSkeleton {
-  border-radius: var(--radius-small);
-  background: var(--color-surface-sunken);
-}
 
 /* Does more practice go with more growth: two figures, side by side when
    there is room. */
 .dose {
+  --color-heat-0: color-mix(
+    in oklab,
+    var(--color-figure-accent) 32%,
+    var(--color-surface)
+  );
+  --color-heat-1: color-mix(
+    in oklab,
+    var(--color-figure-accent) 40%,
+    var(--color-surface)
+  );
+  --color-heat-2: color-mix(
+    in oklab,
+    var(--color-figure-accent) 48%,
+    var(--color-surface)
+  );
+  --color-heat-3: color-mix(
+    in oklab,
+    var(--color-figure-accent) 56%,
+    var(--color-surface)
+  );
+  --color-heat-4: color-mix(
+    in oklab,
+    var(--color-figure-accent) 64%,
+    var(--color-surface)
+  );
+  --color-heat-5: color-mix(
+    in oklab,
+    var(--color-figure-accent) 73%,
+    var(--color-surface)
+  );
+  --color-heat-6: color-mix(
+    in oklab,
+    var(--color-figure-accent) 82%,
+    var(--color-surface)
+  );
+  --color-heat-7: color-mix(
+    in oklab,
+    var(--color-figure-accent) 91%,
+    var(--color-surface)
+  );
+  --color-heat-8: color-mix(
+    in oklab,
+    var(--color-figure-accent) 100%,
+    var(--color-surface)
+  );
   display: grid;
   /* One shrinkable column: a chart measured at a wider width (a rotated
      tablet, a narrowed window) never holds the page open sideways. */
@@ -1187,18 +1228,46 @@ button.danger:disabled {
   border-radius: 2px;
   vertical-align: middle;
 }
-.practiceFailed {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
+
+/* Growth by practice time: one bar a quarter of the students. */
+.growthLead {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
   color: var(--color-muted-text);
 }
-/* Practice by week sits inside Weekly practice, under its trend: one
-   Minutes/Problems toggle governs both. */
-.practiceMapBlock {
-  margin-top: var(--space-6);
+.growthBars {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--page-standard);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: var(--numeric);
 }
-.practiceMapBlock > h3 {
-  margin-bottom: var(--space-3);
+.growthBars > li {
+  display: grid;
+  grid-template-columns: 12.5em minmax(0, 1fr) 10em;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.growthTrack {
+  display: block;
+  height: 20px;
+}
+.growthTrack > span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-meter);
+}
+.growthFigure {
+  font-weight: 600;
+}
+@media (max-width: 599px) {
+  .growthBars > li {
+    grid-template-columns: minmax(0, 1fr) 10em;
+  }
+  .growthWho {
+    grid-column: 1 / -1;
+  }
 }

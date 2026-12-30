@@ -56,6 +56,8 @@ def handles(public):
         return True
     if public['templateId'] == 'circle-angles' and 'marked' in public['prompt'] and 'nonreflex central angle' in public['prompt']:
         return True
+    if public['templateId'] == 'circle-angles' and 'has all three vertices on a circle' in public['prompt']:
+        return True
     if public['templateId'] == 'circle-segment-lengths' and 'Which other point' in public['prompt']:
         return True
     if public['templateId'] == 'coordinate-distance-exact' and 'correctly locates' in public['prompt']:
@@ -63,8 +65,50 @@ def handles(public):
     return public['templateId'] == 'circle-equation' and any(s in public['prompt'] for s in (
         'Translate it', 'could be the $x$-coordinate', 'every real value',
         'What is its exact radius?', '-axis at exactly one point',
-        'A second circle has the same center',
+        'A second circle has the same center', 'Which equation describes the circle?',
     ))
+
+
+def right_angle_chord(public):
+    """The chord across from a right inscribed angle, from the prompt; the
+    figure's three points must say the same. Reasons are judged by their arcs."""
+    prompt = clean(public['prompt'])
+    names = re.search(r'Triangle ([A-Z]{3}) has all three vertices on a circle', prompt)[1]
+    angles = {k: F(v) for k, v in re.findall(r'\\angle ([A-Z])=(\d+)\^\\circ', prompt)}
+    if len(angles) == 2:
+        angles[(set(names) - set(angles)).pop()] = 180 - sum(angles.values())
+    right = [k for k, v in angles.items() if v == 90]
+    require(len(right) == 1 and set(angles) <= set(names), 'One right angle of the triangle')
+    corner = right[0]
+    across = frozenset(set(names) - {corner})
+    diagram, = public['figure']['scene']['elements']
+    require(diagram['type'] == 'circleDiagram' and not diagram.get('center'), 'The figure does not mark the center')
+    at = {p['name']: F(str(p['at'])) % 360 for p in diagram['points']}
+    require(set(at) == set(names), 'Three named vertices on the circle')
+    def drawn(k):
+        u, v = (at[x] for x in names if x != k)
+        arc = (v - u) % 360
+        return ((360 - arc) if (at[k] - u) % 360 < arc else arc) / 2
+    require(sum(drawn(k) for k in names) == 180, 'Drawn angles fill a triangle')
+    require(all(drawn(k) == v for k, v in angles.items()), 'Drawn angles match the given angles')
+    hits = []
+    for o in public['response']['options']:
+        label = clean(o['label'])
+        m = re.fullmatch(r'\\overline\{([A-Z])([A-Z])\} is (not )?a diameter because (.+)\.', label)
+        require(m is not None, f'Unreviewed statement: {label}')
+        is_diameter = frozenset(m.groups()[:2]) == across
+        half = re.fullmatch(r'\\angle ([A-Z]) is half of an arc of (\d+)\^\\circ', m[4])
+        opens = re.fullmatch(r'\\angle ([A-Z]) opens onto an arc of (\d+)\^\\circ', m[4])
+        side = re.fullmatch(r'it is a side of \\angle [A-Z]', m[4])
+        longest = m[4] == 'the longest side of a triangle inscribed in a circle is always a diameter'
+        require(half or opens or side or longest, f'Unreviewed reason: {m[4]}')
+        # An inscribed angle is half its arc. The other two reasons are false in general.
+        arc = half or opens
+        reason = bool(arc) and arc[1] == corner and F(arc[2]) == 2 * angles[corner]
+        if reason and is_diameter != bool(m[3]):
+            hits.append(o['id'])
+    require(len(hits) == 1, f'Exactly one true statement with a true reason: {hits}')
+    return hits[0]
 
 
 def choose(public, values, predicate):
@@ -124,6 +168,13 @@ def solve(public):
         if public['response']['kind'] == 'number':
             return theta
         return choose(public, [F(o['label'].rstrip('°')) for o in public['response']['options']], lambda n: n == theta)
+    if 'has all three vertices on a circle' in prompt:
+        return right_angle_chord(public)
+    if 'Which equation describes the circle?' in prompt:
+        C, P = [tuple(map(F, p)) for p in re.findall(r'\((-?\d+),(-?\d+)\)', prompt)]
+        # The circle is centered at C and its equation holds at P.
+        return choose(public, [equation(o['label']) for o in public['response']['options']],
+                      lambda c: c[:2] == C and (P[0]-c[0])**2 + (P[1]-c[1])**2 == c[2])
     if 'Which other point' in prompt:
         C, T = [tuple(map(F, p)) for p in re.findall(r'\((-?\d+),(-?\d+)\)', prompt)]
         u, v = (T[i]-C[i] for i in range(2))

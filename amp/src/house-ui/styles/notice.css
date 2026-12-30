@@ -1,0 +1,11 @@
+/* Generated from ui/parts/src/styles/notice.css by `npm run vendor` in ui/parts. Do not edit. */
+/* A notice and an empty place (Notice.tsx). A notice has a ground of its own and no edge; the sign carries the colour, the words stay in ink. */
+[data-ui~="notice"] { --ui-tone: var(--ui-ink); display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2) var(--ui-space-3); padding: var(--ui-space-3) var(--ui-space-4); border-radius: var(--ui-radius-control); background: color-mix(in srgb, var(--ui-tone) 9%, var(--ui-raised)); color: var(--ui-ink); font-size: var(--ui-text-label); line-height: var(--ui-leading); }
+[data-ui~="notice"][data-tone="warning"] { --ui-tone: var(--ui-warning); }
+[data-ui~="notice"][data-tone="wrong"] { --ui-tone: var(--ui-danger); }
+[data-ui~="notice-sign"] { flex: none; display: grid; color: var(--ui-tone); }
+[data-ui~="notice-words"] { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+[data-ui~="notice-words"] > :is(p, ul):first-child { margin-top: 0; }
+[data-ui~="notice-words"] > :is(p, ul):last-child { margin-bottom: 0; }
+[data-ui~="empty"] { display: grid; justify-items: start; gap: var(--ui-space-3); padding-block: var(--ui-space-5); color: var(--ui-ink-2); font-size: var(--ui-text-body); line-height: var(--ui-leading); }
+[data-ui~="empty-title"] { margin: 0; color: var(--ui-ink); font-weight: 600; }

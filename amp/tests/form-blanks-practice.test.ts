@@ -24,7 +24,8 @@ test("fraction, mixed number and conversion keys are exact", () => {
     assert.equal(num(chosen.den!), 10 ** f!.length);
   }
   for (const seed of seeds("cv")) {
-    const { prompt, chosen } = view("conversion-proportion-blanks", seed);
+    // Version 2 varies the units and the unknown: curriculum-audit-68.test.ts.
+    const { prompt, chosen } = view("conversion-proportion-blanks", seed, 1);
     const factor = prompt.match(/is about ([\d.]+) meter/)![1]!;
     const amount = prompt.match(/meters in (\d+) yards/)![1]!;
     assert.deepEqual(

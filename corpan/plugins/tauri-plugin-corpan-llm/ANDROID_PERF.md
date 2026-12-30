@@ -1,6 +1,7 @@
 # Android LLM performance — Qwen3-4B Q4_K_M
 
-Why Tutomaton was ~5 minutes to first token on Android, and the staged plan to fix it.
+Why Tutomaton once took ~5 minutes to its first token on Android, what fixed it, and what was
+measured.
 iOS/iPad uses the Metal GPU and is fast; Android has no comparable GPU path, so the
 Android win is **well-tuned CPU**, not GPU.
 
@@ -82,11 +83,8 @@ messages entirely cut prefill to just the user message.
 ~9-13 tok/s (healthy). So Android is **100% prefill-bound**, not decode-bound.
 
 > **The bare prompt only lifts the per-turn FLOOR.** The real fix is **KV-cache reuse**
-> across turns: `run_chat` currently builds a fresh context and re-prefills system + the
-> ENTIRE history every turn (no reuse), so latency climbs each round and hard-errors once
-> system+history exceeds `n_ctx` 4096. iOS Metal hides this (prefill ~15-20× faster).
-> Persisting the conversation's context and decoding only the NEW tokens each turn makes
-> turn 2+ near-instant regardless of prompt size — the actual Android conversational fix.
+> across turns, which `state.rs` now does: it keeps the conversation's context and decodes
+> only the tokens that differ from the last turn's prompt.
 
 ### ✅ Phase 1.5 — Verified on device + ARM arch bump (DONE, 2026-05-31)
 

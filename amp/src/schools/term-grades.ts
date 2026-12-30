@@ -7,6 +7,7 @@ import type { PoolClient } from "pg";
 import { skills } from "../curriculum/catalog.js";
 import type { GradeBand } from "../curriculum/types.js";
 import { gradeNumber } from "../learning/frontier.js";
+import { practiceSurfaceSql } from "../learning/practice-time.js";
 import { gradeName } from "../learning/level-check.js";
 import { answerText } from "../math/selection-response.js";
 import { displayAnswer } from "../math/polish.js";
@@ -36,6 +37,7 @@ import {
 import type {
   ClassSummary,
   CourseResource,
+  FinalGradeChange,
   SuggestionResource,
   TermResource,
   WorkItem,
@@ -284,6 +286,7 @@ export async function activityBySpan(
          FROM amp_skill_days s WHERE s.learner_id=r.learner_id AND s.day BETWEEN r.day_from AND r.day_to
          UNION ALL
          SELECT day,0,0,0,0,0,active_ms FROM amp_active_days a WHERE a.learner_id=r.learner_id AND a.day BETWEEN r.day_from AND r.day_to
+           AND ${practiceSurfaceSql("a.surface")}
        ) f ON true
        GROUP BY r.person_id,f.day
      )
@@ -720,6 +723,10 @@ export const toSuggestionResource = (
   low: suggestion.low,
   high: suggestion.high,
   letters: rangeLetters(suggestion),
+  letter:
+    suggestion.low === null || suggestion.high === null || !suggestion.letterLow
+      ? null
+      : letterFor(Math.round((suggestion.low + suggestion.high) / 2)),
   components: shownComponents(suggestion).map(({ id, score }) => ({
     id,
     score,
@@ -734,10 +741,15 @@ export const toSuggestionResource = (
     : null,
 });
 
+/** Which save a final grade is: its time, moved forward by every save
+ * (`writeFinal`), so the same letter set twice is two revisions. */
+const REVISION = `(extract(epoch FROM COALESCE(final_at,CASE WHEN final_value IS NOT NULL THEN created_at END))*1000000)::bigint::text`;
 export type GradebookRow = {
   student: Pick<TermStudent, "id" | "name" | "first" | "identifier">;
   suggestion: GradeSuggestion;
   final: string | null;
+  /** Which save `final` is; null when nothing was ever saved. */
+  revision: string | null;
   /** The enrolled days this counted, when they can be read. */
   learnerId: string | null;
   from: string;
@@ -758,8 +770,8 @@ export async function gradebookRows(
   if (term.state === "closed") {
     const { rows } = await db.query(
       `SELECT p.id,${PERSON_NAME} AS name,${PERSON_FIRST} AS first,p.identifier,p.learner_id AS "learnerId",
-         g.suggested,g.final_value AS final
-       FROM amp_term_grades g JOIN amp_people p ON p.id=g.person_id
+         g.suggested,g.final_value AS final,g.revision
+       FROM (SELECT *,${REVISION} AS revision FROM amp_term_grades) g JOIN amp_people p ON p.id=g.person_id
        WHERE g.class_id=$1 AND g.session_id=$2 AND g.frozen_at IS NOT NULL
        ORDER BY lower(${PERSON_NAME}),p.id`,
       [context.id, term.id],
@@ -773,6 +785,7 @@ export async function gradebookRows(
       },
       suggestion: row.suggested,
       final: row.final,
+      revision: row.revision,
       learnerId: row.learnerId,
       from: row.suggested.inputs.enrolled.from,
       to: row.suggested.inputs.enrolled.to,
@@ -783,24 +796,119 @@ export async function gradebookRows(
   const [computed, finals] = await Promise.all([
     computeTerm(db, context, term, target, policy),
     db.query(
-      `SELECT person_id,final_value FROM amp_term_grades
-       WHERE class_id=$1 AND session_id=$2 AND final_value IS NOT NULL`,
+      `SELECT person_id,final_value AS final,${REVISION} AS revision FROM amp_term_grades
+       WHERE class_id=$1 AND session_id=$2`,
       [context.id, term.id],
     ),
   ]);
-  const final = new Map(
-    finals.rows.map((row) => [row.person_id, row.final_value as string]),
+  const saved = new Map(
+    (
+      finals.rows as { person_id: string; final: string; revision: string }[]
+    ).map((row) => [row.person_id, row]),
   );
   return computed.map(({ student, suggestion }) => ({
     student,
     suggestion,
-    final: final.get(student.id) ?? null,
+    final: saved.get(student.id)?.final ?? null,
+    revision: saved.get(student.id)?.revision ?? null,
     learnerId: student.learnerId,
     from: student.from,
     to: student.to,
     beginOn: student.beginOn,
     endOn: student.endOn,
   }));
+}
+
+/** Stores a final grade and answers with its new revision. Under the term's
+ * lock. A change is logged; the same value saved again only moves the
+ * revision, since it is the later decision. */
+async function writeFinal(
+  client: PoolClient,
+  context: Pick<ClassContext, "id" | "orgId">,
+  term: Pick<Term, "id">,
+  personId: string,
+  before: string | null,
+  after: string | null,
+  actorPersonId: string | null,
+): Promise<string> {
+  const { rows } = await client.query(
+    `INSERT INTO amp_term_grades(class_id,session_id,person_id,final_value,final_by,final_at)
+     VALUES($1,$2,$3,$4,$5,clock_timestamp())
+     ON CONFLICT(class_id,session_id,person_id) DO UPDATE
+     SET final_value=EXCLUDED.final_value,final_by=EXCLUDED.final_by,
+       final_at=GREATEST(clock_timestamp(),
+         COALESCE(amp_term_grades.final_at,amp_term_grades.created_at)+interval '1 microsecond')
+     RETURNING ${REVISION} AS revision`,
+    [context.id, term.id, personId, after, actorPersonId],
+  );
+  const revision = rows[0].revision as string;
+  if (before === after) return revision;
+  await recordEvent(client, {
+    orgId: context.orgId,
+    actorPersonId,
+    action: "grade.final-set",
+    targetKind: "person",
+    targetId: personId,
+    detail: {
+      before: { value: before },
+      after: { value: after, classId: context.id, sessionId: term.id },
+    },
+  });
+  return revision;
+}
+
+/** Many final grades in one step: each only where the grade is still the save
+ * the teacher saw (`revision`), so one typed meanwhile stays, the same letter
+ * typed again too. Logged one by one, as single saves are. */
+export async function setFinalGrades(
+  repository: SchoolRepository,
+  context: ClassContext,
+  term: Term,
+  changes: readonly FinalGradeChange[],
+  by: string | null,
+): Promise<{ changed: { student: string; revision: string }[] }> {
+  if (term.state === "upcoming") throw new SchoolError(404, "not_found");
+  if (term.state === "closed") throw new SchoolError(409, "term_closed");
+  const roster = new Set(
+    (
+      await termRoster(repository.pool, context.id, {
+        from: term.startsOn,
+        to: term.endsOn < context.today ? term.endsOn : context.today,
+      })
+    ).map((student) => student.id),
+  );
+  if (changes.some(({ student }) => !roster.has(student)))
+    throw new SchoolError(404, "not_found");
+  return repository.transaction(async (client) => {
+    await lockTerm(client, context.id, term.id);
+    await assertTermOpen(client, context.id, term.id);
+    const { rows } = await client.query(
+      `SELECT person_id,final_value AS final,${REVISION} AS revision FROM amp_term_grades
+       WHERE class_id=$1 AND session_id=$2`,
+      [context.id, term.id],
+    );
+    const now = new Map<string, { final: string | null; revision: string }>(
+      rows.map((row) => [row.person_id, row]),
+    );
+    const changed: { student: string; revision: string }[] = [];
+    for (const { student, revision, to } of changes) {
+      const stored = now.get(student);
+      const before = stored?.final ?? null;
+      if ((stored?.revision ?? null) !== revision || before === to) continue;
+      const next = await writeFinal(
+        client,
+        context,
+        term,
+        student,
+        before,
+        to,
+        by,
+      );
+      now.set(student, { final: to, revision: next });
+      changed.push({ student, revision: next });
+    }
+    return { changed };
+  });
 }
 
 /** Saves a final grade, whatever form the school uses, and logs the change. An
@@ -811,8 +919,8 @@ export async function setFinalGrade(
   term: Term,
   personId: string,
   value: string,
-  actorPersonId: string | null,
-): Promise<{ final: string | null }> {
+  by: string | null,
+): Promise<{ final: string | null; revision: string | null }> {
   if (term.state === "upcoming") throw new SchoolError(404, "not_found");
   if (term.state === "closed") throw new SchoolError(409, "term_closed");
   const students = await termRoster(repository.pool, context.id, {
@@ -824,35 +932,21 @@ export async function setFinalGrade(
   return repository.transaction(async (client) => {
     await lockTerm(client, context.id, term.id);
     await assertTermOpen(client, context.id, term.id);
-    const before =
-      (
-        await client.query(
-          `SELECT final_value FROM amp_term_grades
-           WHERE class_id=$1 AND session_id=$2 AND person_id=$3`,
-          [context.id, term.id, personId],
-        )
-      ).rows[0]?.final_value ?? null;
+    const stored = (
+      await client.query(
+        `SELECT final_value AS final,${REVISION} AS revision FROM amp_term_grades
+         WHERE class_id=$1 AND session_id=$2 AND person_id=$3`,
+        [context.id, term.id, personId],
+      )
+    ).rows[0] as { final: string | null; revision: string } | undefined;
+    const before = stored?.final ?? null;
     const after = value === "" ? null : value;
-    if (before === after) return { final: after };
-    await client.query(
-      `INSERT INTO amp_term_grades(class_id,session_id,person_id,final_value,final_by,final_at)
-       VALUES($1,$2,$3,$4,$5,now())
-       ON CONFLICT(class_id,session_id,person_id) DO UPDATE
-       SET final_value=EXCLUDED.final_value,final_by=EXCLUDED.final_by,final_at=now()`,
-      [context.id, term.id, personId, after, actorPersonId],
-    );
-    await recordEvent(client, {
-      orgId: context.orgId,
-      actorPersonId,
-      action: "grade.final-set",
-      targetKind: "person",
-      targetId: personId,
-      detail: {
-        before: { value: before },
-        after: { value: after, classId: context.id, sessionId: term.id },
-      },
-    });
-    return { final: after };
+    // Blank cleared again is no decision; any other save is the latest one.
+    const revision =
+      before === null && after === null
+        ? (stored?.revision ?? null)
+        : await writeFinal(client, context, term, personId, before, after, by);
+    return { final: after, revision };
   });
 }
 
@@ -992,6 +1086,7 @@ export async function setWeeklyTarget(
 }
 
 export const skillTitleOf = (id: string) => catalog.get(id)?.title ?? id;
+export const skillBandOf = (id: string) => catalog.get(id)?.gradeBand;
 export const skillStrandOf = (id: string) =>
   catalog.get(id)?.strand ?? "number";
 

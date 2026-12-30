@@ -1,0 +1,246 @@
+{
+  "id": "protractor-ray-choice--micro",
+  "title": "Drawing an angle with a protractor",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": { "scene": { "v": 1, "elements": [
+        { "id": "p", "type": "protractor", "rays": [0, 65], "labels": ["A", "B", "D"] },
+        { "id": "follow", "type": "arc", "center": [0, 0], "r": 0.53, "from": 0, "to": 65, "stroke": "accent", "width": 5 },
+        { "id": "slipArc", "type": "arc", "center": [0, 0], "r": 1.035, "from": 180, "to": 115, "stroke": "warm", "width": 5 },
+        { "id": "corner", "type": "segment", "from": [0, 0], "to": [0, 1.12], "stroke": "axis", "width": 2 },
+        { "id": "sq1", "type": "segment", "from": [0.1, 0], "to": [0.1, 0.1], "stroke": "axis", "width": 2 },
+        { "id": "sq2", "type": "segment", "from": [0.1, 0.1], "to": [0, 0.1], "stroke": "axis", "width": 2 },
+        { "id": "rayA", "type": "segment", "from": [0, 0], "to": [1.26, 0], "stroke": "ink", "width": 3, "arrow": "end" },
+        { "id": "rayD", "type": "segment", "from": [0, 0], "to": [0.5325, 1.142], "stroke": "ink", "width": 3, "arrow": "end" },
+        { "id": "rayW", "type": "segment", "from": [0, 0], "to": [-0.5325, 1.142], "stroke": "warm", "width": 3, "arrow": "end" },
+        { "id": "dotW", "type": "circle", "center": [-0.448, 0.9607], "r": 0.028, "fill": "warm", "stroke": "warm", "width": 2 },
+        { "id": "dotD", "type": "circle", "center": [0.448, 0.9607], "r": 0.028, "fill": "accent", "stroke": "accent", "width": 2 },
+        { "id": "vname", "type": "text", "at": [0, -0.29], "text": "vertex", "font": "sans", "size": "md", "align": [0, 0] },
+        { "id": "sweep", "type": "angle", "rays": [0, 65], "length": 1.06, "marksOnly": true,
+          "marks": [ { "from": 0, "to": 1, "measure": true, "color": "accent" } ] },
+        { "id": "nameW", "type": "text", "at": [-0.76, 1.1], "text": "115°", "font": "sans", "size": "md", "bold": true, "align": [0, 0], "halo": true, "color": "warm" }
+      ] } },
+      "beats": [
+        { "speaker": "teacher",
+          "say": "Here is the job: draw an angle of sixty-five degrees. We start with one ray. It begins at its endpoint, *B*, and runs on through *A*. Point *B* will be the vertex: the corner where the angle opens.",
+          "do": [
+            { "do": "header", "text": "Start at the zero on your ray", "keep": true },
+            { "do": "problem", "text": "Draw an angle of $65^\\circ$ on ray $BA$." },
+            { "do": "scene", "at": "draw", "actions": [
+              { "do": "trace", "target": "rayA" },
+              { "do": "trace", "target": "p.ray.0" },
+              { "do": "appear", "target": "p.end.0" },
+              { "do": "appear", "target": "p.label.0" } ] },
+            { "do": "scene", "at": "endpoint", "actions": [
+              { "do": "appear", "target": "p.vertex" },
+              { "do": "appear", "target": "p.label.vertex" },
+              { "do": "highlight", "target": "p.vertex" } ] },
+            { "do": "scene", "at": "vertex", "actions": [
+              { "do": "appear", "target": "vname" },
+              { "do": "highlight", "target": "p.vertex" } ] }
+          ],
+          "pause": 0.3 },
+        { "speaker": "teacher",
+          "say": "Now the protractor, the tool that measures angles in degrees. Lay its center on the vertex and its zero line along the ray.",
+          "do": [
+            { "do": "scene", "at": "protractor", "actions": [
+              { "do": "appear", "target": "p.body" },
+              { "do": "appear", "target": "p.baseline" },
+              { "do": "appear", "target": "p.tick" },
+              { "do": "appear", "target": "p.outer" },
+              { "do": "appear", "target": "p.inner" } ] },
+            { "do": "scene", "at": "center", "actions": [ { "do": "highlight", "target": "p.vertex" } ] },
+            { "do": "scene", "at": "zero", "actions": [ { "do": "highlight", "target": "p.baseline" }, { "do": "highlight", "target": "rayA" } ] }
+          ],
+          "pause": 0.3 },
+        { "speaker": "teacher",
+          "say": "A protractor has two rows of numbers, called scales. One counts up from the right, the other from the left. Only one reads zero on our ray: the inner row. That is the row to follow.",
+          "do": [
+            { "do": "scene", "at": "two", "actions": [ { "do": "highlight", "target": "p.outer" }, { "do": "highlight", "target": "p.inner" } ] },
+            { "do": "scene", "at": "right", "actions": [ { "do": "highlight", "target": "p.inner" } ] },
+            { "do": "scene", "at": "left", "actions": [ { "do": "highlight", "target": "p.outer" } ] },
+            { "do": "scene", "at": "zero", "actions": [ { "do": "highlight", "target": "p.inner.0" } ] },
+            { "do": "text", "text": "Inner row: $0$ is on ray $BA$.", "at": "inner" }
+          ],
+          "pause": 0.4 },
+        { "speaker": "teacher",
+          "say": "From zero, go along the inner row: twenty, forty, sixty, and five small marks more. Sixty-five. Make a dot there.",
+          "do": [
+            { "do": "scene", "at": "go", "actions": [ { "do": "trace", "target": "follow" } ] },
+            { "do": "scene", "at": "twenty", "actions": [ { "do": "highlight", "target": "p.inner.20" } ] },
+            { "do": "scene", "at": "forty", "actions": [ { "do": "highlight", "target": "p.inner.40" } ] },
+            { "do": "scene", "at": "sixty", "actions": [ { "do": "highlight", "target": "p.inner.60" } ] },
+            { "do": "scene", "at": "five", "actions": [
+              { "do": "highlight", "target": "p.tick.61" },
+              { "do": "highlight", "target": "p.tick.62" },
+              { "do": "highlight", "target": "p.tick.63" },
+              { "do": "highlight", "target": "p.tick.64" },
+              { "do": "highlight", "target": "p.tick.65" } ] },
+            { "do": "scene", "at": "Sixty-five", "actions": [ { "do": "highlight", "target": "p.tick.65" } ] },
+            { "do": "scene", "at": "dot", "actions": [ { "do": "appear", "target": "dotD" }, { "do": "appear", "target": "p.end.1" } ] }
+          ],
+          "pause": 0.6 },
+        { "speaker": "teacher",
+          "say": "Lift the protractor, and rule a straight line from the vertex through the dot.",
+          "do": [
+            { "do": "scene", "at": "Lift", "actions": [
+              { "do": "disappear", "target": "p.body" },
+              { "do": "disappear", "target": "p.baseline" },
+              { "do": "disappear", "target": "p.tick" },
+              { "do": "disappear", "target": "p.outer" },
+              { "do": "disappear", "target": "p.inner" },
+              { "do": "disappear", "target": "follow" } ] },
+            { "do": "scene", "at": "rule", "actions": [
+              { "do": "trace", "target": "rayD" },
+              { "do": "trace", "target": "p.ray.1" },
+              { "do": "appear", "target": "p.label.1" } ] }
+          ],
+          "pause": 0.6 },
+        { "speaker": "teacher",
+          "say": "That is an angle of sixty-five degrees. Check it: sixty-five is less than ninety, so it must be narrower than a square corner. It is.",
+          "do": [
+            { "do": "scene", "at": "angle", "actions": [ { "do": "appear", "target": "sweep" } ] },
+            { "do": "answer", "tex": "\\angle ABD = 65^\\circ", "at": "degrees" },
+            { "do": "scene", "at": "ninety", "actions": [
+              { "do": "trace", "target": "corner" },
+              { "do": "appear", "target": "sq1" },
+              { "do": "appear", "target": "sq2" } ] },
+            { "do": "scene", "at": "narrower", "actions": [ { "do": "highlight", "target": "rayD" } ] }
+          ],
+          "pause": 1.4 },
+        { "speaker": "teacher",
+          "say": "The common slip is to use the other sixty-five, on the outer row. But that row starts from zero on the far side. Its dot gives an angle wider than a square corner: one hundred fifteen degrees, not sixty-five.",
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "Why not the other 65, on the outer row?" },
+            { "do": "scene", "at": "slip", "actions": [
+              { "do": "appear", "target": "p.body" },
+              { "do": "appear", "target": "p.baseline" },
+              { "do": "appear", "target": "p.tick" },
+              { "do": "appear", "target": "p.outer" },
+              { "do": "appear", "target": "p.inner" } ] },
+            { "do": "scene", "at": "outer", "actions": [ { "do": "highlight", "target": "p.outer" } ] },
+            { "do": "scene", "at": "zero", "actions": [ { "do": "highlight", "target": "p.outer.0" }, { "do": "trace", "target": "slipArc" } ] },
+            { "do": "scene", "at": "dot", "actions": [ { "do": "appear", "target": "dotW" } ] },
+            { "do": "scene", "at": "gives", "actions": [ { "do": "trace", "target": "rayW" } ] },
+            { "do": "watch", "text": "The outer row's 65 is $115^\\circ$ from ray $BA$.", "at": "wider" },
+            { "do": "scene", "at": "hundred", "actions": [ { "do": "appear", "target": "nameW" } ] }
+          ],
+          "pause": 1.4 }
+      ]
+    },
+    {
+      "figure": { "scene": { "v": 1, "elements": [
+        { "id": "p", "type": "protractor", "rays": [180, 50], "labels": ["P", "Q", "R"] },
+        { "id": "follow", "type": "arc", "center": [0, 0], "r": 1.035, "from": 168, "to": 50, "stroke": "accent", "width": 5 },
+        { "id": "corner", "type": "segment", "from": [0, 0], "to": [0, 1.12], "stroke": "axis", "width": 2 },
+        { "id": "sq1", "type": "segment", "from": [-0.1, 0], "to": [-0.1, 0.1], "stroke": "axis", "width": 2 },
+        { "id": "sq2", "type": "segment", "from": [-0.1, 0.1], "to": [0, 0.1], "stroke": "axis", "width": 2 },
+        { "id": "rayP", "type": "segment", "from": [0, 0], "to": [-1.26, 0], "stroke": "ink", "width": 3, "arrow": "end" },
+        { "id": "rayR", "type": "segment", "from": [0, 0], "to": [0.8099, 0.9652], "stroke": "ink", "width": 3, "arrow": "end" },
+        { "id": "dotR", "type": "circle", "center": [0.6814, 0.812], "r": 0.028, "fill": "accent", "stroke": "accent", "width": 2 },
+        { "id": "sweep", "type": "angle", "rays": [180, 50], "length": 1.06, "marksOnly": true,
+          "marks": [ { "from": 0, "to": 1, "measure": true, "clockwise": true, "color": "accent" } ] }
+      ] } },
+      "beats": [
+        { "speaker": "teacher",
+          "say": "Now draw one hundred thirty degrees, on a ray that points left. Which row do you follow?",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Draw an angle of $130^\\circ$ on ray $QP$." },
+            { "do": "scene", "at": "ray", "actions": [ { "do": "highlight", "target": "rayP" } ] }
+          ],
+          "pause": 1.2 },
+        { "speaker": "teacher",
+          "say": "Find the zero that sits on the ray. This time it is on the outer row.",
+          "do": [
+            { "do": "scene", "at": "zero", "actions": [ { "do": "highlight", "target": "p.outer.0" } ] },
+            { "do": "text", "text": "Outer row: $0$ is on ray $QP$.", "at": "outer" }
+          ],
+          "pause": 0.4 },
+        { "speaker": "teacher",
+          "say": "Follow the outer row from zero: one hundred, one hundred twenty, and ten small marks more. One hundred thirty. Make the dot there.",
+          "do": [
+            { "do": "scene", "at": "Follow", "actions": [ { "do": "trace", "target": "follow" } ] },
+            { "do": "scene", "at": "hundred", "actions": [ { "do": "highlight", "target": "p.outer.100" } ] },
+            { "do": "scene", "at": "twenty", "actions": [ { "do": "highlight", "target": "p.outer.120" } ] },
+            { "do": "scene", "at": "ten", "actions": [ { "do": "highlight", "target": "p.tick.55" }, { "do": "highlight", "target": "p.tick.50" } ] },
+            { "do": "scene", "at": "thirty", "actions": [ { "do": "highlight", "target": "p.tick.50" } ] },
+            { "do": "scene", "at": "dot", "actions": [ { "do": "appear", "target": "dotR" }, { "do": "appear", "target": "p.end.1" } ] }
+          ],
+          "pause": 0.8 },
+        { "speaker": "teacher",
+          "say": "Lift the protractor, and rule from the vertex through the dot.",
+          "do": [
+            { "do": "scene", "at": "Lift", "actions": [
+              { "do": "disappear", "target": "p.body" },
+              { "do": "disappear", "target": "p.baseline" },
+              { "do": "disappear", "target": "p.tick" },
+              { "do": "disappear", "target": "p.outer" },
+              { "do": "disappear", "target": "p.inner" },
+              { "do": "disappear", "target": "follow" } ] },
+            { "do": "scene", "at": "rule", "actions": [
+              { "do": "trace", "target": "rayR" },
+              { "do": "trace", "target": "p.ray.1" },
+              { "do": "appear", "target": "p.label.1" } ] }
+          ],
+          "pause": 0.6 },
+        { "speaker": "teacher",
+          "say": "One hundred thirty is more than ninety, and this angle is wider than a square corner. It checks.",
+          "do": [
+            { "do": "scene", "at": "One", "actions": [ { "do": "appear", "target": "sweep" } ] },
+            { "do": "answer", "tex": "\\angle PQR = 130^\\circ", "at": "thirty" },
+            { "do": "scene", "at": "ninety", "actions": [
+              { "do": "trace", "target": "corner" },
+              { "do": "appear", "target": "sq1" },
+              { "do": "appear", "target": "sq2" } ] },
+            { "do": "scene", "at": "wider", "actions": [ { "do": "highlight", "target": "rayR" } ] }
+          ],
+          "pause": 1.4 }
+      ]
+    },
+    {
+      "figure": { "example": true },
+      "beats": [
+        { "speaker": "teacher",
+          "say": "When the rays are already drawn, it is the same move. Which ray is fifty degrees from ray *B* *A*?",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Which ray is $50^\\circ$ from ray $BA$?" },
+            { "do": "scene", "at": "ray", "nth": 2, "actions": [ { "do": "highlight", "target": "p.ray.0" } ] }
+          ],
+          "pause": 1.2 },
+        { "speaker": "teacher",
+          "say": "Ray *B* *A* sits on the inner zero, so follow the inner row to fifty. That is ray *F*.",
+          "do": [
+            { "do": "scene", "at": "zero", "actions": [ { "do": "highlight", "target": "p.inner.0" } ] },
+            { "do": "scene", "at": "follow", "actions": [ { "do": "highlight", "target": "p.inner.40" } ] },
+            { "do": "scene", "at": "fifty", "actions": [ { "do": "highlight", "target": "p.tick.50" } ] },
+            { "do": "scene", "at": "That", "actions": [ { "do": "highlight", "target": "rayF" }, { "do": "fill", "target": "rayF", "ink": "accent" } ] }
+          ],
+          "pause": 0.5 },
+        { "speaker": "teacher",
+          "say": "Ray *D* is where the outer row says fifty, and it is wider than a square corner. So the answer is ray *F*.",
+          "do": [
+            { "do": "scene", "at": "D", "actions": [ { "do": "highlight", "target": "rayD" } ] },
+            { "do": "scene", "at": "outer", "actions": [ { "do": "fill", "target": "rayD", "ink": "warm" }, { "do": "highlight", "target": "p.outer.40" }, { "do": "highlight", "target": "p.outer.60" } ] },
+            { "do": "scene", "at": "wider", "actions": [ { "do": "highlight", "target": "rayD" } ] },
+            { "do": "scene", "at": "answer", "actions": [ { "do": "highlight", "target": "rayF" } ] },
+            { "do": "answer", "tex": "\\text{ray } F", "at": "answer" }
+          ],
+          "pause": 1.4 },
+        { "speaker": "teacher",
+          "say": "A protractor is like a ruler for angles: you always measure from zero. So find the zero on your ray, follow that row, and check against a square corner.",
+          "do": [
+            { "do": "scene", "at": "ruler", "actions": [ { "do": "highlight", "target": "p.baseline" } ] },
+            { "do": "text", "text": "Measure from the $0$ on your ray.", "at": "measure" },
+            { "do": "scene", "at": "find", "actions": [ { "do": "highlight", "target": "p.inner.0" } ] },
+            { "do": "scene", "at": "follow", "actions": [ { "do": "highlight", "target": "p.inner" } ] },
+            { "do": "scene", "at": "check", "actions": [ { "do": "highlight", "target": "rayF" } ] }
+          ],
+          "pause": 1.5 }
+      ]
+    }
+  ]
+}

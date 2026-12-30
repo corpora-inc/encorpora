@@ -78,14 +78,16 @@ export function GrownUpPlan({
               void takeBackToPay(handed, learner.id, (to) =>
                 navigate({ to: to as never }),
               )
-                .then(() =>
+                .then((parent) => {
+                  // They went elsewhere meanwhile: this is as it was.
+                  if (parent === undefined) return setReturning(false);
                   // The parent's own session by now: theirs to count.
                   track("ask_click", {
                     moment,
                     persona: "parent",
                     to: "pay",
-                  }),
-                )
+                  });
+                })
                 .catch((failure: unknown) => {
                   setReturning(false);
                   errors.report(failure, {

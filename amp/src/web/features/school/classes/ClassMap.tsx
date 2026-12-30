@@ -1,6 +1,6 @@
 import { useSession } from "../../../lib/session";
 import type { SpaceWords } from "../../spaces/words";
-import { measured } from "../../../../learning/level-check";
+import { measured, withoutLevel } from "../../../../learning/level-check";
 import { EntityLink } from "../../../nav/links";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState, type ReactNode } from "react";
@@ -147,9 +147,10 @@ export function ClassMap({
   // its band against an end, with its dot inside.
   const scale = useMemo(() => placedScale(placed, 4), [placed]);
   const starting = placed.every((row) => row.estimated);
-  // Before anyone has answered, each row is a "?" across the whole scale;
-  // after, a learner not started yet is a pill on a scale fitted to the rest.
-  const nobody = placed.every((row) => !row.estimate);
+  // Before anyone has worked, each row is a "?" across the whole scale;
+  // after, a learner with no level is a pill that says why, on a scale
+  // fitted to the rest.
+  const nobody = placed.every((row) => !row.estimate && !row.student.started);
   const sort = parseSort(search.sort);
   const byName = sort?.column === "student";
   const direction = sort?.direction ?? (byName ? "ascending" : "descending");
@@ -179,7 +180,7 @@ export function ClassMap({
     set({ sort: `${column}:${next}` });
   };
   const reading = (row: Placed) => {
-    if (!row.estimate) return "not measured yet";
+    if (!row.estimate) return withoutLevel(row.student.started).toLowerCase();
     const [from, to] = likelyRange(row.estimate);
     if (row.estimated)
       return `a first guess, ${plain ? likelyInWords([from, to]).toLowerCase() : `likely grade ${from.toFixed(1)} to ${to.toFixed(1)}`}`;
@@ -290,7 +291,7 @@ export function ClassMap({
               aria-label={`${row.student.first}: ${reading(row)}`}
             >
               {!row.estimate && !nobody ? (
-                <LevelNotStarted label={NOT_STARTED} />
+                <LevelNotStarted label={withoutLevel(row.student.started)} />
               ) : (
                 <LevelBar
                   estimate={row.estimate}
@@ -330,8 +331,6 @@ export function ClassMap({
   );
 }
 
-/** A learner with no answers among measured ones, in place of a bar. */
-const NOT_STARTED = "Not started";
 /** Up to this many learners, the map shows each one whole. */
 const SMALL_CLASS = 6;
 
@@ -389,7 +388,9 @@ function SmallClassMap({
         })
       : [],
   }));
-  const nobody = learners.every((learner) => !learner.overall.estimate);
+  const nobody = learners.every(
+    ({ overall, student }) => !overall.estimate && !student.started,
+  );
   const scale: RangeScale = placedScale(
     learners.flatMap((learner) => [
       learner.overall,
@@ -441,7 +442,7 @@ function SmallClassMap({
             </div>
             <LevelRows
               overall={overall.estimate}
-              notStarted={nobody ? undefined : NOT_STARTED}
+              notStarted={nobody ? undefined : withoutLevel(student.started)}
               // A pill needs no scale under it.
               axis={!!overall.estimate || nobody}
               // The scale over the rows, so it's on the first screen; a

@@ -20,9 +20,10 @@ const WORD = String.raw`(?:[^\s:,;.!?]|\.(?=\d))+`;
 const BARE_VALUE = new RegExp(`^(?:${VALUE}|\\$${VALUE}\\$)$`);
 // The lead ends with the last label of a label: value list, e.g.
 // "Oak: 4, Pine: 12, Maple:" or "Ones: 6. Tenths:". Pairs are separated by a
-// comma, semicolon or full stop; a label is at most five words.
+// comma, semicolon or full stop; a label is at most five words, and may hold
+// a comma of its own ("Row 2, liters: 4; Row 3, milliliters:").
 const LIST_TAIL = new RegExp(
-  `:\\s*\\$?${VALUE}\\$?\\s*[,;.]\\s+(?:${WORD}\\s+){0,4}${WORD}:$`,
+  `:\\s*\\$?${VALUE}\\$?\\s*[,;.]\\s+(?:${WORD},?\\s+){0,4}${WORD}:$`,
 );
 
 /** The final value of a label: value list belongs to its label. Displaying it

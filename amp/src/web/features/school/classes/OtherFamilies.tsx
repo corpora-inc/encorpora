@@ -8,7 +8,8 @@ import { Button } from "../../../ui/Button";
 import { Sheet } from "../../../ui/Sheet";
 import { TextField } from "../../../ui/TextField";
 import { approvals } from "../../family-approval/api";
-import { CopyButton, FormNote } from "../parts";
+import { CopyButton } from "../../../ui/CopyButton";
+import { FormNote } from "../parts";
 import { freeProblemsLeft } from "../../../lib/free-allowance";
 import { TalkToUsButton } from "../../continue/AllowancePause";
 import school from "../School.module.css";
@@ -33,10 +34,12 @@ const why = (failure: unknown, fallback: string) =>
 export const statusLine = (row: ApprovalRowResource) =>
   row.status === "unnamed"
     ? row.freeLeft === undefined
-      ? "Access active"
-      : row.freeLeft > 0
-        ? freeProblemsLeft(row.freeLeft)
-        : "Used the 100 free problems"
+      ? "Parent not invited yet"
+      : `Parent not invited yet · ${
+          row.freeLeft > 0
+            ? freeProblemsLeft(row.freeLeft)
+            : "used the 100 free problems"
+        }`
     : row.status === "waiting"
       ? "Waiting for their parent"
       : row.status === "expired"
@@ -52,6 +55,19 @@ export const statusLine = (row: ApprovalRowResource) =>
             : isStudyAccessEnd(row.accessEndsAt!)
               ? "Study access"
               : `Access through ${DAY.format(new Date(row.accessEndsAt!))}`;
+
+/** Who needs something first: a link that ran out, a pause, access; then who
+ * waits, who isn't invited, and everyone who is set. */
+const ORDER: Record<ApprovalRowResource["status"], number> = {
+  expired: 0,
+  paused: 1,
+  "needs-access": 2,
+  waiting: 3,
+  unnamed: 4,
+  active: 5,
+};
+export const byNeed = (rows: readonly ApprovalRowResource[]) =>
+  [...rows].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
 
 /** "Add access for Ana": their parent adds it on their own page, so the
  * teacher sends them the link to it. */
@@ -147,7 +163,7 @@ export function OtherFamilyRow({
         {row.status === "unnamed" ? (
           <>
             <Button variant="secondary" onClick={onSend}>
-              Send to their parent
+              Invite parent
             </Button>
             {/* Their free problems are used: a class's access is set up
                 with us. */}
@@ -303,7 +319,8 @@ export function OtherFamilyAddSheet({
           <p className={styles.sheetText}>
             {student?.name
               ? `${student.name}’s parent gets a link to approve and add ${student.name}’s name. ${student.name} keeps practicing meanwhile.`
-              : "Their parent gets a link to approve. The child can sign in and practice once they do."}
+              : "Their parent gets a link to approve. The child can sign in and practice once they do."}{" "}
+            For a child under 13, approving includes buying their license.
           </p>
           <TextField
             label="Their parent’s email"

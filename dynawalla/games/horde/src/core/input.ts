@@ -34,7 +34,10 @@ export class Input {
     active: false, touch: false,
   }
 
+  /** Down now. */
   private keys = new Set<string>()
+  /** Pressed since the last frame looked: a key held down is pressed once. */
+  private presses = new Set<string>()
   private pointerId: number | null = null
   private kx = 0
   private ky = 0
@@ -89,9 +92,14 @@ export class Input {
     }
 
     const kd = (e: KeyboardEvent) => {
+      // One press, one act: a held Enter or Space would press each button that comes up under it.
+      if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault()
       this.keys.add(e.key.toLowerCase())
+      if (!e.repeat) this.presses.add(e.key.toLowerCase())
       this.anyPress = true
-      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) e.preventDefault()
+      // Space on a button is that button's press: preventing it would undo it.
+      const onButton = e.key === " " && e.target instanceof HTMLButtonElement
+      if (!onButton && ["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) e.preventDefault()
     }
     const ku = (e: KeyboardEvent) => this.keys.delete(e.key.toLowerCase())
     const blur = () => this.keys.clear()
@@ -125,9 +133,20 @@ export class Input {
 
   /** Latches: returns true once per press. */
   pressed(k: string): boolean {
-    if (!this.keys.has(k)) return false
-    this.keys.delete(k)
-    return true
+    return this.presses.delete(k)
+  }
+
+  /** Presses nobody asked about. Keys held down are still held. */
+  forget(): void {
+    this.presses.clear()
+  }
+
+  /** Let go of everything: every key, and the finger on the stick. */
+  release(): void {
+    this.keys.clear()
+    this.presses.clear()
+    this.pointerId = null
+    this.stick.active = false
   }
 
   update(dt: number): void {

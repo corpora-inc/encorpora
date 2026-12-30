@@ -12,6 +12,7 @@
 
 import { PROTOCOL_VERSION, awaitPort, createCaller } from "../../../dynawalla/packs/sdk/src/index.ts"
 import { renderCannotStart } from "./card.ts"
+import { createHold } from "./hold.ts"
 import type {
   AwardResult,
   Clock,
@@ -146,7 +147,8 @@ export type Arcade = {
   /**
    * Run `step` once a frame while play runs: never while paused or after time
    * is up. `dt` is in seconds, at most 0.1, and 0 on the first frame after a
-   * pause. Returns a stop function.
+   * pause. Returns a stop function. A frame that throws is logged and the next
+   * one still runs: one bad moment is not the end of a child's game.
    */
   loop(step: (dt: number) => void): () => void
 
@@ -157,6 +159,9 @@ export type Arcade = {
    */
   audio(): AudioContext | null
 }
+
+/** A host puts its question up, and pauses the game under it, at once. One that has not in this long will not: the game answers again. */
+export const QUESTION_MS = 3_000
 
 /** How long to wait for a host before drawing the card. */
 const CONNECT_TIMEOUT_MS = 15_000
@@ -170,13 +175,50 @@ function failure(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
+/** Whether a stylesheet is on the page; `null` while it is on its way. */
+function isStyled(link: HTMLLinkElement): boolean | null {
+  if (!link.sheet) return null
+  try {
+    // A 404 leaves a sheet with no rules in it.
+    return link.sheet.cssRules.length > 0
+  } catch (error) {
+    // Asked for with `crossorigin`, as a build's are, it never came. Asked for without, it can't be told.
+    console.warn(`[arcade] ${link.href} can't be read`, error)
+    return link.crossOrigin === null
+  }
+}
+
+/**
+ * The address of a stylesheet that did not load, or `null`. A game without
+ * one runs, connects and cannot be seen: while a host's release rolls out, a
+ * game's page and script can come from one server and its stylesheet be asked
+ * of another that does not have it.
+ */
+async function unstyled(): Promise<string | null> {
+  if (typeof document === "undefined") return null
+  for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')) {
+    // WebKit runs a module before the stylesheets are in.
+    if (isStyled(link) === null && document.readyState !== "complete")
+      await new Promise((done) => {
+        link.addEventListener("load", done, { once: true })
+        link.addEventListener("error", done, { once: true })
+        window.addEventListener("load", done, { once: true })
+      })
+    if (!isStyled(link)) return link.href
+  }
+  return null
+}
+
 /**
  * Connect to the host. On failure, draw the "cannot start here" card in `root`
- * and resolve `null`.
+ * and resolve `null`. A game whose stylesheet did not load never says it is
+ * ready: to the host it has not started, so the host may frame it again.
  */
 export async function connect(root: HTMLElement | null, options: { timeoutMs?: number } = {}): Promise<Arcade | null> {
   const timeoutMs = options.timeoutMs ?? CONNECT_TIMEOUT_MS
   try {
+    const missing = await unstyled()
+    if (missing !== null) throw new Error(`${missing} did not load; the game cannot start`)
     const { message, port } = await awaitPort({
       accept: isConnect,
       // `input`: this side says when there was input, for a host that
@@ -184,6 +226,8 @@ export async function connect(root: HTMLElement | null, options: { timeoutMs?: n
       ready: { event: "ready", protocol: PROTOCOL_VERSION, contract: CONTRACT, input: true },
       timeoutMs,
       noHost: "this game is not framed by an arcade host",
+      // The second tap of a double tap does not press what the first brought up.
+      refuseTapThrough: true,
     })
     return makeClient(message, port)
   } catch (error) {
@@ -271,9 +315,21 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     root.lang = settings.locale
   }
 
+  // ─── The last round ────────────────────────────────────────────────────────
+
+  /**
+   * A round that ends in its grace ends play, and the host says so a moment
+   * later. A game that deals the next round in that moment is not at fault:
+   * what it says of rounds is held here, in order, and goes to the host only if
+   * time was added after all. `null`: no round has ended in a grace.
+   */
+  let held: { readonly method: "round.begin" | "round.end"; readonly params: Record<string, unknown> }[] | null = null
+
   // ─── Audio ─────────────────────────────────────────────────────────────────
 
   let context: AudioContext | null = null
+  /** The browser would not make one. It is not asked again: a game asks at every tick of its music. */
+  let refused = false
   let unlocked = false
   const syncAudio = () => {
     if (!context) return
@@ -311,11 +367,19 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
       case "resume":
         if (!paused || over) return
         paused = false
+        for (const wait of waits) wait()
         syncAudio()
         fire("resume", undefined)
         return
       case "clock":
         clock = message.data
+        // Time was added after all: the round dealt meanwhile is a round. (With
+        // none left, the grace is over because play is.)
+        if (!clock.grace && clock.remaining !== 0 && held !== null) {
+          const said = held
+          held = null
+          for (const { method, params } of said) send(method, params)
+        }
         fire("clock", clock)
         return
       case "warning":
@@ -324,6 +388,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
       case "time-up":
         if (over) return
         over = true
+        hold.end()
         syncAudio()
         fire("time-up", undefined)
         return
@@ -348,6 +413,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
         return
       case "dispose":
         over = true
+        hold.end()
         stopInput()
         syncAudio()
         caller.close()
@@ -419,6 +485,35 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
           stopInput()
         }
       }, INPUT_EVERY_MS)
+    }
+  }
+
+  // ─── A question of the host's ──────────────────────────────────────────────
+
+  // After the kit's own listeners: a touch under a question is still input.
+  const hold = createHold(typeof window !== "undefined" && typeof window.addEventListener === "function" ? window : null)
+  /** For each question out: begin again to wait for the host to put it up. */
+  const waits = new Set<() => void>()
+  /** A call the host answers by asking the child. Nothing in the game answers a press until its reply is in. */
+  const question = async (method: Method, params: Record<string, unknown>) => {
+    if (over) return await call(method, params)
+    const release = hold.begin()
+    let unasked: ReturnType<typeof setTimeout> | undefined
+    // Play going on and no question up: the host has let it drop, or never took it up. Counted again after each pause.
+    const wait = () => {
+      clearTimeout(unasked)
+      unasked = setTimeout(() => {
+        if (!paused) release()
+      }, QUESTION_MS)
+    }
+    waits.add(wait)
+    wait()
+    try {
+      return await call(method, params)
+    } finally {
+      waits.delete(wait)
+      clearTimeout(unasked)
+      release()
     }
   }
 
@@ -517,8 +612,20 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     },
 
     round: {
-      begin: () => send("round.begin", {}),
-      end: (score) => send("round.end", score === undefined ? {} : { score }),
+      begin() {
+        if (held !== null && !over) held.push({ method: "round.begin", params: {} })
+        else send("round.begin", {})
+      },
+      end(score) {
+        const params = score === undefined ? {} : { score }
+        // After time-up, only the end of a deal the host never heard of is held.
+        if (held !== null && (!over || held.at(-1)?.method === "round.begin")) {
+          held.push({ method: "round.end", params })
+          return
+        }
+        if (clock.grace) held = []
+        send("round.end", params)
+      },
     },
 
     problems: {
@@ -529,7 +636,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
         return problems.remaining
       },
       async ask(reason) {
-        const reply = await call("problem.ask", { reason })
+        const reply = await question("problem.ask", { reason })
         return reply.ok ? (reply.result as ProblemResult) : { outcome: "unavailable", secondsAdded: 0 }
       },
     },
@@ -546,7 +653,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
         return owned !== null
       },
       async spend(sku) {
-        const reply = await call("wallet.spend", { sku })
+        const reply = await question("wallet.spend", { sku })
         return reply.ok ? (reply.result as SpendResult) : { ok: false, code: "unavailable" }
       },
       async award(name) {
@@ -593,6 +700,9 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     loop(step) {
       let stopped = false
       let last: number | null = null
+      let thrown = 0
+      /** The errors already said, by their words: a few, since words can hold a number that never repeats. */
+      const said = new Set<string>()
       const frame = (at: number) => {
         if (stopped || over) return
         if (paused) last = null
@@ -602,9 +712,12 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
           try {
             step(dt)
           } catch (error) {
-            console.error("[arcade] the game's frame threw; the loop stopped", error)
-            stopped = true
-            return
+            const what = String(error)
+            thrown++
+            const first = !said.has(what) && said.size < 10
+            if (first) said.add(what)
+            // A frame that throws every time would fill the console sixty times a second.
+            if (first || Number.isInteger(Math.log2(thrown))) console.error(`[arcade] the game's frame threw (${thrown === 1 ? "the first time" : `${thrown} times now`}); the loop goes on`, error)
           }
         }
         requestAnimationFrame(frame)
@@ -618,8 +731,14 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     audio() {
       if (context) return context
       const Context = globalThis.AudioContext as typeof AudioContext | undefined
-      if (!Context || typeof window === "undefined") return null
-      context = new Context()
+      if (!Context || typeof window === "undefined" || refused) return null
+      try {
+        context = new Context()
+      } catch (error) {
+        refused = true
+        console.error("[arcade] the browser made no audio context; the game plays without sound", error)
+        return null
+      }
       syncAudio()
       return context
     },

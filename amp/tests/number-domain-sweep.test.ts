@@ -22,7 +22,12 @@ import { generateBeforeClauses } from "./helpers/before-clause-variants";
 // This suite audits the original number-domain axes; the independently
 // versioned clause axes are exercised by the clause practice and oracle tests.
 const generateProblem = (id: string, seed: string) =>
-  generateBeforeClauses(id, seed, id in clauseEntries ? 1 : undefined);
+  generateBeforeClauses(
+    id,
+    seed,
+    // Version 2 of the circle areas adds a task: from the area to a length.
+    id in clauseEntries || id === "circle-area-coefficient" ? 1 : undefined,
+  );
 
 /** Digests of the pre-axis surface, seeds legacy:0..299, over canonical JSON
  * (sorted keys, floats to 9 decimals) of the legacy surface

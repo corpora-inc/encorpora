@@ -371,7 +371,7 @@ export const interestGrade8Template: TemplateMetadata = {
   title: "Simple and compound interest in middle school",
   skillId: "percent-change",
   gradeBand: "6–8",
-  difficultyOffset: 0.15,
+  difficultyOffset: 1,
   requiredResponseCapability: "single-choice-v1",
   description:
     "Compare a simple-interest account with a compound-interest account at the same rate, including a half percent. The compound balance may be rounded each year or once from A = P(1 + r)^t. Ask for the balance gap or the interest gap, in exact cents.",

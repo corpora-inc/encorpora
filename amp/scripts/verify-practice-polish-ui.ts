@@ -74,6 +74,10 @@ export const CASES = [
   ["choice-table", "quadratic-from-data"],
   ["choice-radical", "trig-equation-solutions"],
   ["choice-randomization", "randomization-test-decision"],
+  // Options that are one unbroken formula each: an ordered list of four
+  // decimals, and a matrix. Neither may be cut by a half-width column.
+  ["choice-number-list", "staar-order-decimals"],
+  ["choice-matrix", "matrix-data-reading"],
   ["choice-scene", "first-quadrant-locate"],
   ["choice-clocks", "clock-minute-match"],
   ["multi-select", "fact-equation-truth-select"],
@@ -114,6 +118,8 @@ const VERIFY = [
   "choice-table",
   "choice-radical",
   "choice-randomization",
+  "choice-number-list",
+  "choice-matrix",
   "multi-select-figure",
   "parts-inline",
   "parts-cards",
@@ -274,6 +280,9 @@ async function mockApi(
         "quadratic-from-data": "independent-68",
         "trig-equation-solutions": "95d3e70d-9422-4921-b88f-0407b2bb0fad",
         "randomization-test-decision": "tablet-independent-5",
+        // Four two-place decimals in each option; a four-column matrix.
+        "staar-order-decimals": "d-11",
+        "matrix-data-reading": "d-2",
         "order-whole-numbers-slots": "721a617f-1a51-4990-8ce8-4357815eb50e",
         // Five pieces in the tray, the most a stage holds.
         "compose-flat-shape": "polish-compose-flat-shape-8",

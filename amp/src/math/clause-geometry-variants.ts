@@ -13,6 +13,7 @@ import {
   type Rng,
 } from "./number-geometry-clause-kit";
 import { around, scene } from "./scene/author";
+import { wordingSince } from "./variation/axes";
 import type { Element, Point, Scene, PathOp } from "./scene/spec";
 const polar = (angle: number, r = 4): Point => [
   r * Math.cos((angle * Math.PI) / 180),
@@ -179,7 +180,46 @@ function complementary(r: Rng, numericOnly = false): Item {
     ],
   };
 }
+/** Two neighbors on a line give x on one side of the equation; the angle asked
+ * for sits across the crossing from the first. */
+function adjacentVertical(r: Rng): Item {
+  let x: number, a: number, c: number, angle: number, b: number, d: number;
+  do {
+    x = r(4, 25);
+    a = r(1, 5);
+    c = r(1, 5);
+    angle = r(25, 155);
+    b = angle - a * x;
+    d = 180 - angle - c * x;
+  } while (angle === 90 || b < 1 || b > 90 || d < 1 || d > 90);
+  const e1 = expr(a, b),
+    e2 = expr(c, d);
+  return {
+    prompt: `Lines $AC$ and $BD$ cross at $P$. Angle $CPD$ measures $(${e1})$° and angle $APD$ measures $(${e2})$°. What is the measure of angle $APB$ in degrees?`,
+    figure: {
+      kind: "angle-rays",
+      vertex: "P",
+      points: ["C", "D", "A", "B"],
+      rays: [0, angle, 180, 180 + angle],
+      marks: [
+        { from: 0, to: 1, label: e1 },
+        { from: 1, to: 2, label: e2 },
+        { from: 2, to: 3, label: "?" },
+      ],
+    },
+    ...numeric(angle),
+    hint: `The two labeled angles sit side by side on line $AC$, so $(${e1})+(${e2})=180$. Solve for $x$. Then compare angle $APB$ with the angle across the crossing from it.`,
+    explanation: [
+      `Angles $CPD$ and $APD$ are neighbors on the straight line $AC$, so they add to 180°: $(${e1})+(${e2})=180$.`,
+      `Combine like terms: $${a + c}x+${b + d}=180$, so $${a + c}x=${180 - b - d}$ and $x=${x}$.`,
+      `Angle $CPD$ measures $${a === 1 ? "" : `${a}\\cdot `}${x}+${b}=${angle}$°.`,
+      `Angles $APB$ and $CPD$ are vertical angles, across the crossing from each other, so they are equal. Angle $APB$ measures ${angle}°.`,
+      `Check all four angles: $${angle}+${180 - angle}+${angle}+${180 - angle}=360$°.`,
+    ],
+  };
+}
 function verticalAdjacent(r: Rng): Item {
+  if (wordingSince(3)) return adjacentVertical(r);
   const x = r(2, 15);
   let a: number, c: number, angle: number, b: number, d: number;
   do {
@@ -268,6 +308,8 @@ export const triangleConstructionBank = [
 export function constructTriangle(r: Rng): Item {
   const family = r(0, 2);
   let b: number, cx: number, cy: number, condition: string, steps: string[];
+  let hint = "",
+    radii: readonly [number, number] | undefined;
   if (family === 0) {
     const row = pick(r, triangleConstructionBank);
     [b, cx, cy] = row;
@@ -276,6 +318,15 @@ export function constructTriangle(r: Rng): Item {
       `The distances must satisfy $AC^2=${row[3] ** 2}$ and $BC^2=${row[4] ** 2}$.`,
       `A circle about $A$ of radius ${row[3]} and one about $B$ of radius ${row[4]} intersect once above the base.`,
     ];
+    if (wordingSince(2)) {
+      radii = [row[3], row[4]];
+      condition += ` The grid shows part of the circle about $A$ with radius ${row[3]} and part of the circle about $B$ with radius ${row[4]}.`;
+      hint = `Every point on the circle about $A$ is ${row[3]} units from $A$. Every point on the circle about $B$ is ${row[4]} units from $B$. Where is a point that is both?`;
+      steps = [
+        `$AC=${row[3]}$, so $C$ is on the circle about $A$ with radius ${row[3]}. $BC=${row[4]}$, so $C$ is also on the circle about $B$ with radius ${row[4]}.`,
+        `Only a point on both circles has both distances. The circles cross once above the base.`,
+      ];
+    }
   } else if (family === 1) {
     b = r(3, 16);
     cy = r(3, 15);
@@ -286,6 +337,7 @@ export function constructTriangle(r: Rng): Item {
       `A 90° angle makes the requested side perpendicular to the horizontal base, so it runs vertically.`,
       `Measure ${cy} units upward from $${atA ? "A" : "B"}$.`,
     ];
+    hint = `A 90° angle at $${atA ? "A" : "B"}$ makes side $${atA ? "AC" : "BC"}$ go straight up from $${atA ? "A" : "B"}$. Count its ${cy} units along the grid.`;
   } else {
     const equal = r(0, 1) === 0;
     b = equal ? 2 * r(2, 8) : r(3, 15);
@@ -300,6 +352,9 @@ export function constructTriangle(r: Rng): Item {
         ? "The two 45° rays meet over the midpoint of the base."
         : "The perpendicular at $B$ meets the 45° ray from $A$.",
     ];
+    hint = equal
+      ? `A 45° side goes up 1 unit for each unit across. Follow one from $A$ toward $B$ and one from $B$ toward $A$ until they meet.`
+      : `The 90° angle at $B$ makes side $BC$ go straight up. The 45° side from $A$ goes up 1 unit for each unit across. Where do they meet?`;
   }
   const reflect = r(0, 1) === 1,
     ax = reflect ? b : 0,
@@ -329,17 +384,29 @@ export function constructTriangle(r: Rng): Item {
           { x: bx, y: 0, label: "B" },
         ],
         closed: false,
+        ...(radii
+          ? {
+              circles: [
+                { x: ax, y: 0, r: radii[0] },
+                { x: bx, y: 0, r: radii[1] },
+              ],
+            }
+          : {}),
       },
     },
     pointGrading: { mode: "exact" },
     answer: JSON.stringify([[x, cy]]),
-    hint: `Use the conditions at the named endpoints of the ${b}-unit base. The requested vertex must have a positive height.`,
+    hint: wordingSince(2)
+      ? hint
+      : `Use the conditions at the named endpoints of the ${b}-unit base. The requested vertex must have a positive height.`,
     explanation: [
       ...steps,
       `The point is $C(${x},${cy})$.`,
-      family === 0
-        ? `Check both squared distances: $(${x}-${ax})^2+${cy}^2=${(x - ax) ** 2 + cy ** 2}$ and $(${x}-${bx})^2+${cy}^2=${(x - bx) ** 2 + cy ** 2}$.`
-        : "Reflecting below the base gives the same shape, but this task requests the vertex above it.",
+      family === 0 && wordingSince(2)
+        ? "The circles also cross below the base, but the task asks for the point above it."
+        : family === 0
+          ? `Check both squared distances: $(${x}-${ax})^2+${cy}^2=${(x - ax) ** 2 + cy ** 2}$ and $(${x}-${bx})^2+${cy}^2=${(x - bx) ** 2 + cy ** 2}$.`
+          : "Reflecting below the base gives the same shape, but this task requests the vertex above it.",
     ],
   };
 }

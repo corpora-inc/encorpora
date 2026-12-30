@@ -154,7 +154,7 @@ const definitions = [
     "Find the next count",
     "skip-counting",
     "2",
-    "Continue a count by fives, tens, or hundreds within one thousand, including tens and hundreds off a multiple.",
+    "Continue a count by twos, fives, tens, or hundreds within one thousand, including tens and hundreds off a multiple.",
   ],
   [
     "continue-count-to-120",
@@ -179,7 +179,8 @@ export const elementaryTemplates: readonly TemplateMetadata[] = definitions.map(
     title,
     skillId,
     description,
-    version: clauseVersion.has(id) ? 2 : 1,
+    // 3: counting by twos (clause-gap.ts).
+    version: id === "skip-count-missing" ? 3 : clauseVersion.has(id) ? 2 : 1,
     ...(clauseVersion.has(id) ? { reprintsFrom: 1 as const } : {}),
     gradeBand: "K–2",
   }),
@@ -384,8 +385,8 @@ export function generateElementaryProblemLegacy(
       explanation = [
         `A full ten-frame always holds 10 counters, so you do not need to count it.`,
         `Say 10, then count on the ${extra} in the other frame.`,
-        `10 + ${extra} = ${answer}: a teen number is 1 ten and some ones.`,
-        `There are ${answer} counters altogether.`,
+        `10 + ${extra} = ${answer}, so there are ${answer} counters altogether.`,
+        `The number shows both frames: in ${answer}, the first digit is one ten and the last digit is ${count(extra, "extra one")}.`,
       ];
       break;
     }

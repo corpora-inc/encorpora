@@ -8,7 +8,8 @@ import { Button } from "../../ui/Button";
 import { Sheet } from "../../ui/Sheet";
 import { TextField } from "../../ui/TextField";
 import { Toast } from "../../ui/Toast";
-import { CopyButton, FormNote } from "../school/parts";
+import { CopyButton } from "../../ui/CopyButton";
+import { FormNote } from "../school/parts";
 import school from "../school/School.module.css";
 import styles from "../school/classes/Family.module.css";
 import {

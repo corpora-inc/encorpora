@@ -47,4 +47,10 @@ export const family = {
       extent: "partial",
     },
   ],
+  archetypeLinks: {
+    "define-unit-square": ["measure.unit-square"],
+    "which-is-a-unit-square": ["measure.unit-square"],
+    "count-square-units": ["measure.area"],
+    "gaps-overlaps": ["measure.unit-square"],
+  },
 } satisfies ContentFamily;

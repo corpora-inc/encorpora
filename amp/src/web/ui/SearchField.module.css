@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   width: 100%;
-  /* A product-wide search sets these: its own width and phone-safe text. */
+  /* A product-wide search sets these: its own width and height. */
   max-width: var(--search-field-max, 320px);
   height: var(--search-field-height, var(--field-height));
   border: 1px solid var(--field-border);
@@ -35,7 +35,8 @@
   border-radius: 0;
   background: transparent;
   color: inherit;
-  font-size: var(--search-field-text, var(--text-dense));
+  /* 16 px at least, or an iPhone zooms the page as the field takes focus. */
+  font-size: var(--ui-text-field);
   outline: none;
 }
 .field input.input:focus-visible {

@@ -1,0 +1,325 @@
+{
+  "id": "matrix-transformation--micro",
+  "title": "Read a matrix as a motion",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [-2.4, -1.7, 2.4, 2.1],
+        "points": {
+          "O": [0, 0],
+          "E1": [1, 0],
+          "E2": [0, 1],
+          "W": [-1, 0],
+          "F0": [1.4, 0.6],
+          "F1": [1.4, 1.6],
+          "F2": [1.9, 1.6],
+          "F3": [1.4, 1.1],
+          "F4": [1.75, 1.1]
+        },
+        "parts": [
+          { "id": "ax", "axes": true, "step": 1, "every": 1, "size": "m", "start": true },
+          { "id": "g1", "vector": ["O", "E1"], "ink": "muted", "dash": true, "w": 4 },
+          { "id": "g2", "vector": ["O", "E2"], "ink": "muted", "dash": true, "w": 4 },
+          { "id": "gs", "seg": ["F0", "F1"], "ink": "muted", "w": 7, "group": "ghost" },
+          { "id": "gt", "seg": ["F1", "F2"], "ink": "muted", "w": 7, "group": "ghost" },
+          { "id": "gm", "seg": ["F3", "F4"], "ink": "muted", "w": 7, "group": "ghost" },
+          { "id": "fs", "seg": ["F0", "F1"], "ink": "gold", "w": 8, "group": "frame" },
+          { "id": "ft", "seg": ["F1", "F2"], "ink": "gold", "w": 8, "group": "frame" },
+          { "id": "fm", "seg": ["F3", "F4"], "ink": "gold", "w": 8, "group": "frame" },
+          { "id": "e1", "vector": ["O", "E1"], "ink": "accent", "w": 8, "group": "frame" },
+          { "id": "e2", "vector": ["O", "E2"], "ink": "warm", "w": 8, "group": "frame" },
+          { "id": "o", "dot": "O", "ink": "ink", "start": true },
+          { "id": "L10", "label": "(1,0)", "at": "E1", "dir": "ne", "ink": "accent", "size": "m" },
+          { "id": "L01", "label": "(0,1)", "at": "E2", "dir": "e", "ink": "warm", "size": "m" },
+          { "id": "c1", "label": "\\begin{bmatrix}0\\\\1\\end{bmatrix}", "at": "E2", "dir": "e", "ink": "accent", "size": "m" },
+          { "id": "c2", "label": "\\begin{bmatrix}-1\\\\0\\end{bmatrix}", "at": "W", "dir": "nw", "ink": "warm", "size": "m" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Which matrix rotates points ninety degrees counterclockwise about the origin, when it multiplies the column *x*, *y*?",
+          "pause": 0.6,
+          "do": [
+            { "do": "header", "text": "Which matrix rotates points $90^\\circ$ counterclockwise about the origin?", "label": "Problem" },
+            { "do": "problem", "text": "It multiplies the column $\\begin{bmatrix}x\\\\y\\end{bmatrix}$.", "at": "multiplies" },
+            { "do": "show", "target": ["gs", "gt", "gm", "fs", "ft", "fm"], "at": "points" },
+            { "do": "highlight", "target": "o", "at": "origin" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A matrix is a grid of numbers. Multiplying by it moves points; the origin stays put. Counterclockwise means against the clock. We want a quarter turn: ninety degrees.",
+          "pause": 0.8,
+          "do": [
+            { "do": "term", "word": "matrix", "meaning": "a grid of numbers that moves points", "at": "grid" },
+            { "do": "term", "word": "counterclockwise", "meaning": "turning against the clock", "at": "Counterclockwise" },
+            { "do": "turn", "target": "ghost", "about": "O", "deg": 90, "at": "quarter", "dur": 2.2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Call the matrix *M*. To multiply, take each row times the column: *a* *x* plus *b* *y* on top, and *c* *x* plus *d* *y* below.",
+          "pause": 0.5,
+          "do": [
+            { "do": "clear", "at": "Call" },
+            { "do": "hide", "target": "ghost", "at": "Call" },
+            { "do": "write", "tex": "M=\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}", "fresh": true, "at": "Call" },
+            { "do": "write", "tex": "M\\begin{bmatrix}x\\\\y\\end{bmatrix}=\\begin{bmatrix}ax+by\\\\cx+dy\\end{bmatrix}", "fresh": true, "at": "row" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So one, zero comes out as *a*, *c*: the first column. Zero, one comes out as *b*, *d*: the second.",
+          "pause": 0.6,
+          "do": [
+            { "do": "draw", "target": "e1", "at": "one" },
+            { "do": "show", "target": "L10", "at": "one" },
+            { "do": "clear", "at": "So" },
+            { "do": "write", "tex": "M\\ca{\\begin{bmatrix}1\\\\0\\end{bmatrix}}=\\ca{\\begin{bmatrix}a\\\\c\\end{bmatrix}}", "fresh": true, "at": "one" },
+            { "do": "draw", "target": "e2", "at": "Zero", "nth": 2 },
+            { "do": "show", "target": "L01", "at": "Zero", "nth": 2 },
+            { "do": "write", "tex": "M\\cw{\\begin{bmatrix}0\\\\1\\end{bmatrix}}=\\cw{\\begin{bmatrix}b\\\\d\\end{bmatrix}}", "fresh": true, "at": "Zero", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every point is *x* of the first arrow plus *y* of the second. So these two landings decide where every point goes.",
+          "pause": 0.6,
+          "do": [
+            { "do": "write", "tex": "(x,y)\\ \\to\\ x\\,\\ca{(a,c)}+y\\,\\cw{(b,d)}", "fresh": true, "at": "Every" },
+            { "do": "highlight", "target": "e1", "at": "first", "until": "second" },
+            { "do": "highlight", "target": "e2", "at": "second" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now turn the plane a quarter turn counterclockwise. The F turns with it.",
+          "pause": 1.2,
+          "do": [
+            { "do": "clear", "at": "Now" },
+            { "do": "text", "text": "Turn the plane $90^\\circ$ counterclockwise.", "tone": "muted", "at": "turn" },
+            { "do": "hide", "target": ["L10", "L01"], "at": "Now" },
+            { "do": "show", "target": ["g1", "g2"], "at": "Now" },
+            { "do": "turn", "target": "frame", "about": "O", "deg": 90, "at": "quarter", "dur": 2.6 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The arrow that pointed right lands on zero, one: the first column.",
+          "pause": 0.6,
+          "do": [
+            { "do": "highlight", "target": "e1", "at": "arrow" },
+            { "do": "show", "target": "c1", "at": "lands" },
+            { "do": "write", "tex": "\\ca{(1,0)\\ \\to\\ (0,1)}", "at": "lands" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The arrow that pointed up lands on negative one, zero: the second column.",
+          "pause": 0.6,
+          "do": [
+            { "do": "highlight", "target": "e2", "at": "arrow" },
+            { "do": "show", "target": "c2", "at": "lands" },
+            { "do": "write", "tex": "\\cw{(0,1)\\ \\to\\ (-1,0)}", "at": "lands" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side by side, they are the matrix: zero, negative one on top, and one, zero below.",
+          "pause": 1.6,
+          "do": [
+            { "do": "highlight", "target": ["c1", "c2"], "at": "Side", "until": "matrix" },
+            { "do": "answer", "tex": "\\begin{bmatrix}\\ca{0}&\\cw{-1}\\\\\\ca{1}&\\cw{0}\\end{bmatrix}", "at": "matrix" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful: each landing is a column. Written as rows, the same numbers turn the plane clockwise.",
+          "pause": 1.2,
+          "do": [
+            { "do": "watch", "text": "Rows $\\begin{bmatrix}0&1\\\\-1&0\\end{bmatrix}$ turn clockwise.", "at": "rows" },
+            { "do": "highlight", "target": ["c1", "c2"], "at": "column", "until": "rows" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-3.3, -5.0, 4.6, 2.6],
+        "points": {
+          "O": [0, 0],
+          "E1": [1, 0],
+          "E2": [0, 1],
+          "A": [-2, 0],
+          "P": [-2, 1],
+          "P0": [-2, 1]
+        },
+        "parts": [
+          { "id": "ax", "axes": true, "step": 1, "every": 1, "start": true },
+          { "id": "back", "vector": ["O", "A"], "ink": "accent", "dash": true, "w": 7 },
+          { "id": "upstep", "vector": ["A", "P"], "ink": "warm", "dash": true, "w": 7 },
+          { "id": "e1", "vector": ["O", "E1"], "ink": "accent", "w": 8, "start": true },
+          { "id": "e2", "vector": ["O", "E2"], "ink": "warm", "w": 8, "start": true },
+          { "id": "ghost", "dot": "P0", "ink": "muted" },
+          { "id": "p", "dot": "P", "ink": "ink", "start": true },
+          { "id": "Lp", "label": "(-2,1)", "at": "P0", "dir": "nw", "size": "m", "start": true },
+          { "id": "L1", "label": "(0,2)", "at": "E1", "dir": "e", "ink": "accent", "size": "m" },
+          { "id": "L2", "label": "(3,1)", "at": "E2", "dir": "ne", "ink": "warm", "size": "m" },
+          { "id": "Lq", "label": "(3,-3)", "at": "P", "dir": "e", "size": "m" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the other way. Where does this matrix send the point negative two, one?",
+          "pause": 0.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Where does $\\begin{bmatrix}\\ca{0}&\\cw{3}\\\\\\ca{2}&\\cw{1}\\end{bmatrix}$ send the point $(-2,1)$?" },
+            { "do": "highlight", "target": ["p", "Lp"], "at": "point" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way is row times column. Zero times negative two, plus three times one, is three. Two times negative two, plus one, is negative three.",
+          "pause": 1.4,
+          "do": [
+            { "do": "write", "tex": "0(-2)+3(1)=3", "fresh": true, "at": "Zero" },
+            { "do": "write", "tex": "2(-2)+1(1)=-3", "fresh": true, "at": "two", "nth": 2 },
+            { "do": "answer", "tex": "(3,-3)", "at": "negative", "nth": 3 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The picture shows why. The point is two steps back along the first arrow, then one step along the second.",
+          "pause": 0.5,
+          "do": [
+            { "do": "write", "tex": "-2\\,\\ca{(1,0)}+1\\,\\cw{(0,1)}=(-2,1)", "fresh": true, "at": "point" },
+            { "do": "draw", "target": "back", "at": "two" },
+            { "do": "draw", "target": "upstep", "at": "one" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The columns send those arrows to zero, two and three, one. Grid lines stay straight and evenly spaced, so the same steps land at three, negative three.",
+          "pause": 1.6,
+          "do": [
+            { "do": "show", "target": "ghost", "at": "columns" },
+            { "do": "move", "points": { "E1": [0, 2], "E2": [3, 1], "A": [0, -4], "P": [3, -3] }, "at": "send", "dur": 2.6 },
+            { "do": "show", "target": "L1", "at": "zero" },
+            { "do": "show", "target": "L2", "at": "three" },
+            { "do": "highlight", "target": ["back", "upstep"], "at": "same", "until": "land" },
+            { "do": "write", "tex": "-2\\,\\ca{(0,2)}+1\\,\\cw{(3,1)}=(3,-3)", "fresh": true, "at": "same" },
+            { "do": "show", "target": "Lq", "at": "land" },
+            { "do": "highlight", "target": ["p", "Lq"], "at": "land" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.3, -0.9, 2.5, 1.9],
+        "points": {
+          "O": [0, 0],
+          "E1": [1, 0],
+          "E2": [0, 1],
+          "Q": [1, 1],
+          "X4": [1, 0],
+          "G": [0, 0],
+          "C": [0.5, 0.5]
+        },
+        "parts": [
+          { "id": "ax", "axes": true, "step": 1, "every": 10, "start": true },
+          { "id": "sq", "poly": ["O", "E1", "Q", "E2"], "fill": "gold-fill", "ink": "gold", "start": true },
+          { "id": "t1", "poly": ["O", "E1", "E2"], "fill": "gold-fill", "ink": "gold" },
+          { "id": "t2", "poly": ["E2", "E1", "Q"], "fill": "gold-fill", "ink": "gold", "solid": true },
+          { "id": "cells", "grid": [4, 3], "at": "G", "size": 1, "fill": "none", "ink": "gold" },
+          { "id": "e1", "vector": ["O", "E1"], "ink": "accent", "w": 8, "start": true },
+          { "id": "e2", "vector": ["O", "E2"], "ink": "warm", "w": 8, "start": true },
+          { "id": "U1", "label": "(1,0)", "at": "E1", "dir": "se", "ink": "accent", "size": "m" },
+          { "id": "U2", "label": "(0,1)", "at": "E2", "dir": "nw", "ink": "warm", "size": "m" },
+          { "id": "Ua", "label": "\\text{area } 1", "at": "C", "dir": "c", "size": "m", "halo": true },
+          { "id": "L1", "label": "(4,-3)", "at": "E1", "dir": "e", "ink": "accent", "size": "m" },
+          { "id": "L2", "label": "(0,-3)", "at": "E2", "dir": "w", "ink": "warm", "size": "m" },
+          { "id": "d3", "dim": ["O", "E2"], "side": "w", "tex": "3" },
+          { "id": "d4", "dim": ["O", "X4"], "side": "n", "tex": "4" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A matrix changes areas too. The two arrows are the sides of the unit square, with area one.",
+          "pause": 0.8,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "The unit square (area 1) is transformed by $M=\\begin{bmatrix}\\ca{4}&\\cw{0}\\\\\\ca{-3}&\\cw{-3}\\end{bmatrix}$. What is the area of its image?" },
+            { "do": "show", "target": ["U1", "U2"], "at": "arrows" },
+            { "do": "show", "target": "Ua", "at": "area" },
+            { "do": "highlight", "target": "sq", "at": "square" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This matrix sends the arrows to four, negative three, and zero, negative three.",
+          "pause": 0.8,
+          "do": [
+            { "do": "hide", "target": ["U1", "U2", "Ua"], "at": "This" },
+            { "do": "view", "to": [-1.6, -6.9, 5.6, 1.8], "at": "This", "dur": 1.6 },
+            { "do": "move", "points": { "E1": [4, -3], "E2": [0, -3], "Q": [4, -6], "X4": [4, 0] }, "at": "sends", "dur": 2.6 },
+            { "do": "show", "target": "L1", "at": "four" },
+            { "do": "show", "target": "L2", "at": "zero" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The square becomes a parallelogram: its upright sides are three long, and it reaches four across.",
+          "pause": 0.6,
+          "do": [
+            { "do": "show", "target": "d3", "at": "three" },
+            { "do": "show", "target": "d4", "at": "four" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut off the bottom piece and slide it up. Now it is a rectangle, four by three: area twelve.",
+          "pause": 1.6,
+          "do": [
+            { "do": "show", "target": ["t1", "t2"], "at": "Cut" },
+            { "do": "hide", "target": "sq", "at": "Cut" },
+            { "do": "slide", "target": "t2", "by": [0, 3], "at": "slide", "dur": 1.8 },
+            { "do": "show", "target": "cells", "at": "rectangle" },
+            { "do": "write", "tex": "4\\times 3=12", "at": "four" },
+            { "do": "answer", "tex": "12", "at": "twelve" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The determinant is top-left times bottom-right, minus top-right times bottom-left: negative twelve. The minus means the square flipped over: the second arrow is now clockwise of the first. Area is its size: twelve.",
+          "pause": 1.4,
+          "do": [
+            { "do": "write", "tex": "\\det M=\\ca{4}(\\cw{-3})-\\cw{0}(\\ca{-3})", "fresh": true, "at": "determinant" },
+            { "do": "write", "tex": "\\det M=-12", "at": "twelve" },
+            { "do": "highlight", "target": "e2", "at": "second", "until": "Area" },
+            { "do": "text", "text": "Negative: flipped over. Area $=12$.", "tone": "muted", "at": "flipped" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: the columns are where one, zero and zero, one land. And areas are multiplied by the determinant's size.",
+          "pause": 1.8,
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "Column 1: where $\\ca{(1,0)}$ lands. Column 2: where $\\cw{(0,1)}$ lands.", "at": "columns" },
+            { "do": "highlight", "target": ["e1", "L1"], "at": "one", "until": "zero", "untilNth": 2 },
+            { "do": "highlight", "target": ["e2", "L2"], "at": "zero", "nth": 2, "until": "And", "untilNth": 2 },
+            { "do": "text", "text": "Areas are multiplied by $|\\det M|$.", "at": "areas" }
+          ]
+        }
+      ]
+    }
+  ]
+}

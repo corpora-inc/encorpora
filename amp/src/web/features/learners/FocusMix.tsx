@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import styles from "./FocusMix.module.css";
+import { PlayGlyph } from "../../ui/PlayGlyph";
 
 /** Why AMP chose a problem, as a dashboard groups them. */
 export type FocusKey =
@@ -16,102 +17,89 @@ export const FOCUS_WORDS: Record<FocusKey, string> = {
   "catching-up": "Catching up",
   reviewing: "Reviewing",
   "checking-earlier": "Checking earlier skills",
-  "new-ground": "New ground",
+  "new-ground": "New",
   chosen: "Chosen practice",
 };
 
-/** The four reasons AMP chooses by, in the order the line names them. A
- * learner's line names all four whatever their counts (a 0 is a 0), so every
- * learner's line is the same shape and the counts line up down a list. */
-export const LINE_REASONS = [
+/** What a parent wants to hear first: what needs catching up, then what is
+ * new. Reviewing and checking speak only when neither is there. */
+const LEADS = [
   "catching-up",
+  "new-ground",
   "reviewing",
   "checking-earlier",
-  "new-ground",
+  "chosen",
 ] as const satisfies readonly FocusKey[];
-/** The line's words: the reason's own, the longest short enough to keep
- * four on a line. */
-const LINE_WORDS: Record<(typeof LINE_REASONS)[number], string> = {
-  "catching-up": FOCUS_WORDS["catching-up"],
-  reviewing: FOCUS_WORDS.reviewing,
-  "checking-earlier": "Checking earlier",
-  "new-ground": FOCUS_WORDS["new-ground"],
+const LEAD_WORDS: Record<FocusKey, string> = {
+  "catching-up": "Catching up",
+  "new-ground": "New",
+  reviewing: "Reviewing",
+  "checking-earlier": "Checking",
+  chosen: "Chosen",
 };
 
-const countOf = (mix: readonly FocusEntry[], key: FocusKey) =>
-  mix.find((entry) => entry.key === key)?.count ?? 0;
-
 /**
- * What AMP has been working on with a learner, as one line: their last
- * answered problems counted by the reason each was chosen (catching up an
- * earlier skill, reviewing, checking earlier skills, new ground), and how
- * many someone chose, when any. Words and numbers only; the skills behind
- * each are a tap away (`FocusSkills`, in the sheet `onOpen` opens).
- *
- * The whole line is one control of a fixed height: 44 px on one line with
- * room, 60 px on two under it, 80 px on a phone (the label, then the four
- * reasons two to a line). Nothing in it depends on the counts.
+ * What a learner is working on, by name: the skill they are catching up on
+ * and the newest one (at most two, each the most practiced of its reason).
+ * Each is its own practice, one tap away; plain words where they can't
+ * practice now. Every skill behind their last problems is a link of theirs
+ * (`FocusSkills`, in a sheet).
  */
 export function FocusLine({
   answered,
   mix,
-  label,
-  openLabel,
-  onOpen,
+  name,
+  disabled = false,
+  onPractice,
 }: {
   answered: number;
   mix: readonly FocusEntry[];
-  /** What is counted: "Last 20 problems". */
-  label: string;
-  /** The control, for assistive technology: "Pip’s last 20 problems". */
-  openLabel: string;
-  onOpen: () => void;
+  /** Whose practice it is, for assistive technology. */
+  name: string;
+  /** A practice is already starting. */
+  disabled?: boolean;
+  /** Starts practice on that skill, with them. */
+  onPractice?: (skill: string) => void;
 }) {
-  if (!answered || !mix.length) return null;
-  const chosen = countOf(mix, "chosen");
-  const counts = LINE_REASONS.map((key) => ({
-    key,
-    words: LINE_WORDS[key],
-    count: countOf(mix, key),
-  }));
+  if (!answered) return null;
+  // A skill is said once: what is caught up on is not also "new".
+  const leads: { key: FocusKey; skill: FocusSkill }[] = [];
+  for (const key of LEADS) {
+    const skill = mix
+      .find((entry) => entry.key === key)
+      ?.skills.find(({ id }) => !leads.some((lead) => lead.skill.id === id));
+    if (skill && leads.length < 2) leads.push({ key, skill });
+  }
+  if (!leads.length) return null;
   return (
-    <div className={styles.focus} data-focus-mix="">
-      <button
-        type="button"
-        className={styles.line}
-        data-focus-line=""
-        aria-haspopup="dialog"
-        aria-label={`${openLabel}: ${[
-          ...counts.map((entry) => `${FOCUS_WORDS[entry.key]} ${entry.count}`),
-          ...(chosen > 0 ? [`${FOCUS_WORDS.chosen} ${chosen}`] : []),
-        ].join(", ")}. See the skills`}
-        onClick={onOpen}
-      >
-        <span className={styles.label}>
-          {label}
-          {chosen > 0 && (
-            <span data-focus="chosen">
-              <span aria-hidden="true"> · </span>
-              {chosen} chosen
-            </span>
-          )}
-        </span>
-        <span className={styles.reasons}>
-          {counts.map((entry) => (
-            <span
-              key={entry.key}
-              className={styles.reason}
-              data-focus={entry.key}
-              data-zero={entry.count === 0 || undefined}
-            >
-              {entry.words} <strong>{entry.count}</strong>
-            </span>
-          ))}
-        </span>
-        <svg className={styles.chevron} viewBox="0 0 12 12" aria-hidden="true">
-          <path d="m4.5 2.5 3.5 3.5-3.5 3.5" />
-        </svg>
-      </button>
+    <div className={styles.lines} data-focus-mix="">
+      {leads.map(({ key, skill }) => {
+        const words = (
+          <>
+            <span className={styles.label}>{LEAD_WORDS[key]}</span>{" "}
+            <span>{skill.title}</span>
+          </>
+        );
+        return onPractice ? (
+          <button
+            key={key}
+            type="button"
+            className={styles.line}
+            data-focus={key}
+            data-practice-skill={skill.id}
+            disabled={disabled}
+            aria-label={`${LEAD_WORDS[key]}: practice ${skill.title} with ${name}`}
+            onClick={() => onPractice(skill.id)}
+          >
+            {words}
+            <PlayGlyph className={styles.play} />
+          </button>
+        ) : (
+          <p key={key} className={styles.line} data-focus={key}>
+            {words}
+          </p>
+        );
+      })}
     </div>
   );
 }

@@ -138,6 +138,14 @@ export function displayAnswer(value: string): string {
     .replace(/\.?0+$/, "");
 }
 
+/** The worked answer as its topic writes it: a fraction stays a fraction in
+ * the fractions strand; elsewhere tenths and hundredths read as decimals. */
+export const workedAnswer = (value: string, strand?: string) =>
+  strand === "fractions" ? value : displayAnswer(value);
+
+/** "You entered 4/100": what the learner typed, never rewritten. */
+export const enteredAnswer = (typed: string) => typed.trim();
+
 /** A plain formula ("y < −1/2x − 2") as explicit TeX for both typesetters. A
  * fraction that multiplies a letter or a group is set as \tfrac, so 1/2x reads
  * as one half of x. */

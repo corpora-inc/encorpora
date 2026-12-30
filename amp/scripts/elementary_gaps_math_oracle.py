@@ -200,6 +200,7 @@ def solve_classify(public):
         require(max(ratios) - min(ratios) < 0.01 * max(ratios), 'Triangle is not drawn to scale')
         kind = triangle_kind(sides, 0)
         want = {'equilateral': 'Equilateral', 'isosceles': 'Isosceles', 'scalene': 'Scalene', 'right': 'Right'}
+        require('most exact name' in prompt or kind != 'equilateral', 'Isosceles is true of this triangle too')
         flags = [o['label'].startswith(want[kind]) for o in options]
         require(sum(1 for o in options if o['label'].startswith('Right')) <= 1, 'One right-triangle decoy at most')
         return only(options, flags, 'triangle kind')
@@ -215,7 +216,8 @@ def solve_classify(public):
         kinds.append(triangle_kind([dist(pts[i], pts[(i + 1) % 3]) for i in range(3)]))
     for o, item in zip(options, figure['items']):
         require(o['label'] == f"Triangle ${item['label']}$" or o['label'] == f"Triangle {item['label']}", 'Choice must name its triangle')
-    flags = [k == want for k in kinds]
+    # At least two equal sides: an equilateral triangle is isosceles too.
+    flags = [k == want or (want == 'isosceles' and k == 'equilateral') for k in kinds]
     return only(options, flags, 'drawn triangle')
 
 

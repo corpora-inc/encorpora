@@ -46,11 +46,6 @@ const READABLE_SCALE = 7;
 const COMFORTABLE_SCALE = 15;
 
 const tangent = Math.tan(((FOV / 2) * Math.PI) / 180);
-
-/** Pixels per world unit at a depth in front of the camera. */
-export function pixelsPerUnit(height: number, depth: number) {
-  return height / (2 * tangent * depth);
-}
 /**
  * Skill names show when the camera is closer to its target than this; farther
  * out, the map names its areas. A taller map shows more, so it is farther.

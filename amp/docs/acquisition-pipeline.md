@@ -131,7 +131,7 @@ audit history. Never fabricate mail evidence or an approval reference.
 
 ### A mailing: reserve, send, confirm
 
-A hand mailing (a welcome batch, the weekly) is not a reviewed outreach draft,
+A hand mailing (a welcome batch, a weekly sent by hand) is not a reviewed outreach draft,
 so it does not `claim`. Each message is recorded before it leaves, so the
 automatic follow-up job sees it at once (docs/parent-signup.md, "One message at
 a time"):
@@ -154,6 +154,29 @@ a time"):
    `reconcile-unsent`). Until then it holds the person.
 
 `claim` holds the same rule, after its other checks.
+
+### AMP Weekly
+
+The follow-up job sends it ([weekly-mail.md](weekly-mail.md)). `hold-weekly`
+with a reason stops it at once, in the middle of an issue too, and
+`release-weekly` with a reason lets it go on; neither names an issue or an
+account. `weekly-count <date>` says how many people an issue would reach now
+and why the others are held, in numbers only.
+
+### The study's places
+
+`study-places` says what the AMP study's place rule would do if the job ran
+now: who would be told, reminded and lapsed, who is left alone and why, who is
+stuck for a person to look at, who is told only in the app and has not seen
+it, how many the day's cap alone would send a second notice, and the earliest
+day each place could lapse, in numbers only
+([research-join.md](research-join.md), "The counts"). It reads and changes
+nothing, and works whether or not the job's stages name `study_lapse`.
+
+`hold-study-places` with a reason stops the rule at once (no notice, reminder,
+lapse or mail, in the middle of a run too), and `release-study-places` with a
+reason lets it go on; neither names an account. The report shows the hold as
+`held` ("Stopping it" in the same document).
 
 `record-event` with `hold` or `release` requires a reason and can set
 nextContactAt. A release removes only a manual hold; it cannot reverse opt-outs

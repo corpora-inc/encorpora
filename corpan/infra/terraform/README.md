@@ -1,55 +1,30 @@
-# Terraform — Corpan Infrastructure
+# Terraform: Corpán infrastructure
 
-## State Management
+The S3 bucket and CDN for content, the purchase-verification Lambda and its API, the code and purchase table, store notifications, analytics, alarms, and the Corpan City presence server.
 
-**State is local-only** — `terraform.tfstate` is gitignored and lives only on the machine that last ran `terraform apply`.
-
-**Authoritative machine**: DGX Spark (`next-dgx` / this repo). Serial 56, last applied 2026-04-16.
-
-If you're on a different machine and need to run terraform:
-1. Do NOT run `terraform apply` without the current state — you'll create duplicate resources
-2. Copy `terraform.tfstate` from the authoritative machine, or
-3. (Better) Migrate to S3 remote backend (see TODO below)
-
-If you find a stale `terraform.tfstate` on your machine, **delete it** rather than risk reading wrong values from it.
-
-## Canonical Production URLs
-
-These are the live, deployed values. Use these directly — don't rely on tfstate for URL lookups.
-
-| Resource | Value |
-|----------|-------|
-| Verify API (Lambda) | `https://dzxrs4szm7.execute-api.us-east-2.amazonaws.com/prod` |
-| CDN (CloudFront) | `https://d38iwc9748jekz.cloudfront.net` |
-| CloudFront Distribution ID | `E1RDNUCVE70SCI` |
-| CloudFront Key Pair ID | `K2RX7CC6JLAZPW` |
-| S3 Bucket | `corpan-prod` (us-east-2) |
-| Secrets Manager | `corpan/content-packs/verify` (us-east-2) |
-| AWS Profile | `corpan-publisher` |
-
-> **WARNING**: A stale API Gateway `https://2rd7w09q7e...` existed from an earlier deployment. It returns "Internal Server Error" on all requests. Always use `dzxrs4szm7`.
-
-## Reader Pack Build Env
-
-Required at build time for premium content downloads:
-```bash
-VITE_GAME_VERIFY_URL=https://dzxrs4szm7.execute-api.us-east-2.amazonaws.com/prod
-```
-
-## TODO
-
-- [ ] Migrate to S3 remote backend (`terraform { backend "s3" { ... } }`) so all machines share one state
-- [ ] Add state locking via DynamoDB table
-
-## Quick Reference
+State is in S3 (`backend.tf`). There is no lock, so only one person may apply at a time.
 
 ```bash
-# Plan changes (read-only, safe)
+cd corpan/infra/terraform
+(cd lambda && npm ci)     # the archive includes node_modules; without it the Lambda cannot start
+terraform init
 terraform plan
-
-# Apply changes (destructive — only from authoritative machine)
 terraform apply
-
-# Check what's deployed without tfstate
-# See IAP_IMPLEMENTATION_STATE.md → Infrastructure Verification Commands
 ```
+
+You need AWS credentials for the account that holds the state bucket, and Google Cloud credentials for `rtdn.tf`.
+
+- `enable_cdn` and `enable_premium_content` are **off by default**. Set them as production has them, or a plan will propose to remove live resources. Read the plan before you apply.
+- The presence server has its own steps: [server/DEPLOY.md](../../packs/corpan-city/server/DEPLOY.md).
+- Secret values are not in Terraform. The secret `corpan/content-packs/verify` ignores changes to its value, so an apply does not overwrite it.
+- Lambda trust store: [tls-trust/README.md](tls-trust/README.md).
+
+## Live endpoints
+
+| What | Value |
+|---|---|
+| Verify API | `https://dzxrs4szm7.execute-api.us-east-2.amazonaws.com/prod` |
+| CDN | `https://d38iwc9748jekz.cloudfront.net` |
+| Bucket | `corpan-prod` (us-east-2) |
+
+`terraform output` prints the rest.

@@ -48,10 +48,16 @@ test("place statements and select-every stay exact across 200 seeds", () => {
       assert.equal(new Set(options.map((o) => o.label)).size, 4);
       const key = options.findIndex((o) => o.id === problem.answer);
       slots[key]!++;
+      // "has" is the shorter sentence for the two longest place names.
       const factors = options.map((o) => {
-        const frac = o.label.match(/is \$\\frac\{1\}\{(\d+)\}\$ of the value/);
+        assert.ok(o.label.length <= 120, o.label);
+        const frac = o.label.match(
+          /(?:is|has) \$\\frac\{1\}\{(\d+)\}\$ of the value/,
+        );
         if (frac) return 1 / Number(frac[1]);
-        return Number(o.label.match(/is \$(\d+)\$ times the value/)![1]);
+        return Number(
+          o.label.match(/(?:is|has) \$(\d+)\$ times the value/)![1],
+        );
       });
       // Independent: the power of ten of each named place, from the prompt.
       const power: Record<string, number> = {

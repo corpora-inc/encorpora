@@ -15,7 +15,6 @@ import {
   type ExperiencePreset,
 } from "../../../../schools/setup-contracts";
 import { Button } from "../../../ui/Button";
-import { Chips } from "../../../ui/Chips";
 import { Segmented } from "../../../ui/Segmented";
 import { Switch } from "../../../ui/Switch";
 import { Toast } from "../../../ui/Toast";
@@ -29,6 +28,7 @@ import {
   type ExperienceScope,
 } from "./api";
 import { orgOptions } from "../api";
+import { LeaveOffRow } from "./LeaveOffRow";
 import styles from "./Experience.module.css";
 
 const presets: Record<ExperiencePreset, { title: string; detail: string }> = {
@@ -129,7 +129,7 @@ const deviceRow: Row<"deviceMode"> = {
 };
 /** The same description for both values keeps the row steady. */
 const AI_LINE =
-  "Students can ask for an explanation after answering. In school classes, teachers can ask for teaching ideas. Neither request sends names or IDs.";
+  "Students can ask for an explanation after answering, and teachers for teaching ideas. No names or IDs are sent.";
 const aiHelpRow: Row<"aiHelp"> = {
   key: "aiHelp",
   title: "AI help",
@@ -176,15 +176,23 @@ function AllowColorful({
         label="Allow Colorful"
         checked={!lockedBy}
         disabled={!experience.canEdit || above}
-        detail={above ? `Set by ${lockedBy.name}` : undefined}
+        detail={
+          above
+            ? `Set by ${lockedBy.name}`
+            : "Each student picks Calm or Colorful in their own menu. Off is Calm."
+        }
         onChange={onChange}
       />
     </section>
   );
 }
 
-function SettingRow<K extends ChoiceKey>({
+/** One setting as a row: its choices, who set or locked it, the way back to
+ * the value above, and an admin's lock. */
+export function SettingRow({
   row,
+  setting,
+  lockable,
   experience,
   disabled,
   note,
@@ -192,29 +200,62 @@ function SettingRow<K extends ChoiceKey>({
   onFollow,
   onLock,
 }: {
-  row: Row<K>;
-  experience: Experience;
+  row: {
+    key: string;
+    title: string;
+    options: { value: string; label: string }[];
+    describe: Record<string, string>;
+  };
+  setting: {
+    value: string;
+    own: boolean;
+    setBy: NamedScope | null;
+    lockedBy: NamedScope | null;
+    inherited: { value: string; from: NamedScope | null };
+  };
+  /** This person may lock it here. */
+  lockable: boolean;
+  experience: Pick<Experience, "scope" | "canEdit" | "standingsOptions">;
   disabled: boolean;
   note?: string;
   onValue: (value: string) => void;
   onFollow: () => void;
   onLock: (locked: boolean) => void;
 }) {
-  const setting = experience.settings[row.key];
   const lockedAbove =
     !!setting.lockedBy && setting.lockedBy.id !== experience.scope.id;
   const lockedHere =
     !!setting.lockedBy && setting.lockedBy.id === experience.scope.id;
   const fixed = !experience.canEdit || lockedAbove;
-  const value = setting.value as string;
-  const options = (row.options as { value: string; label: string }[]).filter(
+  const { value } = setting;
+  const options = row.options.filter(
     (option) =>
       row.key !== "standings" ||
       experience.standingsOptions.includes(option.value as never) ||
       option.value === value,
   );
-  const describe = row.describe as Record<string, string>;
-  const said = note ?? describe[value];
+  const said = note ?? row.describe[value];
+  const inClass = experience.scope.kind === "class";
+  const canLock = lockable && !lockedAbove;
+  const lock = (
+    <Button
+      variant="quiet"
+      className={styles.lock}
+      aria-pressed={lockedHere}
+      aria-label={
+        inClass
+          ? undefined
+          : `Lock ${row.title} for ${experience.scope.name}’s classes`
+      }
+      disabled={disabled}
+      onClick={() => onLock(!lockedHere)}
+    >
+      <LockMark open={!lockedHere} />
+      {lockedHere ? "Locked" : "Lock"}
+      {/* A class has only its students below it. */}
+      {inClass && " for students"}
+    </Button>
+  );
   return (
     <section className={styles.row} aria-labelledby={`setting-${row.key}`}>
       <div className={styles.rowText}>
@@ -240,40 +281,28 @@ function SettingRow<K extends ChoiceKey>({
           lockedAbove={lockedAbove ? (setting.lockedBy?.name ?? null) : null}
           disabled={disabled}
           reset={
-            !fixed && setting.own
+            // Nothing to go back to on the same value, or where nobody above
+            // set one: the choice beside it does the same.
+            !fixed &&
+            setting.own &&
+            setting.inherited.from !== null &&
+            value !== setting.inherited.value
               ? {
-                  label: `Use ${
+                  label: `${inClass ? "Use the school’s:" : "Reset to"} ${
                     options.find(
-                      (option) =>
-                        option.value === (setting.inherited.value as string),
+                      (option) => option.value === setting.inherited.value,
                     )?.label ?? "the default"
                   }`,
                   onClick: onFollow,
                 }
               : undefined
           }
-        />
-        {/* The lock on a line of its own, always there for whoever can
-            lock: beside "Use …" it would not fit the action column, and a
-            label that wraps or a row that grows moves the controls. */}
-        {experience.lockable.includes(row.key) && !lockedAbove && (
-          <div className={styles.lockRow}>
-            <Button
-              variant="quiet"
-              className={styles.lock}
-              aria-pressed={lockedHere}
-              disabled={disabled}
-              onClick={() => onLock(!lockedHere)}
-            >
-              <LockMark open={!lockedHere} />
-              {/* A class has only its students below it. */}
-              {lockedHere ? "Locked" : "Lock"} for{" "}
-              {experience.scope.kind === "class"
-                ? "students"
-                : "everyone below"}
-            </Button>
-          </div>
-        )}
+        >
+          {!inClass && canLock && lock}
+        </SettingMeta>
+        {/* A class's lock is a line of its own: beside "Use the school’s" its
+            words would not fit the action column. */}
+        {inClass && canLock && <div className={styles.lockRow}>{lock}</div>}
       </div>
     </section>
   );
@@ -341,6 +370,8 @@ export function ExperienceSettings({
       <SettingRow
         key={key}
         row={rowOf[key] as Row<ChoiceKey>}
+        setting={settings[key]}
+        lockable={experience.lockable.includes(key)}
         experience={experience}
         disabled={false}
         {...(key === "measure" &&
@@ -413,8 +444,8 @@ export function ExperienceSettings({
             ? // A teacher's own school has no admin to point to: each class
               // chooses for itself.
               solo
-              ? "Each class chooses its own from its Student experience tab."
-              : "A school admin changes these. Each class can choose its own from its Student experience tab, unless it’s locked here."
+              ? "Each class chooses its own in its Settings."
+              : "A school admin changes these. Each class can choose its own in its Settings, unless it’s locked here."
             : "This class’s teacher changes these."}
         </p>
       )}
@@ -444,10 +475,36 @@ export function ExperienceSettings({
           );
         })}
       </div>
-      <div className={styles.rows}>
+      {experience.scope.kind === "org" && experience.lockable.length > 0 && (
+        <p className={styles.readOnly}>
+          A class can choose its own, unless you lock the setting here.
+        </p>
+      )}
+      <div className={styles.rows} data-rows-end="">
         {row("levels")}
         {row("standings")}
         {row("measure")}
+        {experience.students && (
+          <Reveal open={shows(STANDINGS_ON, experience)}>
+            <LeaveOffRow
+              id="left-off"
+              title="Leave off standings"
+              label="Students left off standings"
+              none="Students added to this class show here."
+              students={experience.students}
+              disabled={!experience.canEdit}
+              onChange={(change) =>
+                leaveOff.mutate(change, {
+                  onError: (failure) =>
+                    setError(say(failure, "That change didn’t save.")),
+                })
+              }
+            >
+              Students left off see no board and appear on none. Practice and
+              grades don’t change.
+            </LeaveOffRow>
+          </Reveal>
+        )}
         {teacherRow}
         <AllowColorful
           experience={experience}
@@ -464,50 +521,6 @@ export function ExperienceSettings({
         {row("aiHelp")}
         {row("deviceMode")}
       </div>
-      {experience.students && (
-        <Reveal open={shows(STANDINGS_ON, experience)}>
-          <section className={styles.leftOff} aria-labelledby="left-off">
-            <div className={styles.rowText}>
-              <h2 id="left-off">Leave off standings</h2>
-              <p>
-                Students left off see no board and appear on none. Practice and
-                grades don’t change.
-              </p>
-            </div>
-            {experience.students.length ? (
-              <Chips
-                label="Students left off standings"
-                disabled={!experience.canEdit}
-                options={experience.students.map((student) => ({
-                  value: student.id,
-                  label: student.name,
-                }))}
-                value={experience.students
-                  .filter((student) => student.leftOff)
-                  .map((student) => student.id)}
-                onChange={(next) => {
-                  const chosen = new Set(next);
-                  const changed = experience.students!.find(
-                    (student) => student.leftOff !== chosen.has(student.id),
-                  );
-                  if (changed)
-                    leaveOff.mutate(
-                      { id: changed.id, leftOff: chosen.has(changed.id) },
-                      {
-                        onError: (failure) =>
-                          setError(say(failure, "That change didn’t save.")),
-                      },
-                    );
-                }}
-              />
-            ) : (
-              <p className={styles.none}>
-                Students added to this class show here.
-              </p>
-            )}
-          </section>
-        </Reveal>
-      )}
       <Toast message={error} onDismiss={() => setError("")} />
     </div>
   );

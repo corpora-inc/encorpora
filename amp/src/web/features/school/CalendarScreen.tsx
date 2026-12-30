@@ -31,8 +31,15 @@ import {
 } from "./api";
 import { FormNote, PageHead } from "./parts";
 import { orgPath } from "./paths";
+import { overSchools } from "./school-names";
 import { YearRibbon } from "./YearRibbon";
-import { gradingChoices, gradingWords } from "../school-year/model";
+import {
+  gradingChoices,
+  gradingWords,
+  todayIn,
+  yearAfter,
+  yearOf,
+} from "../school-year/model";
 import styles from "./School.module.css";
 
 /** The term choice of a small class: None is the whole year, no terms. */
@@ -136,7 +143,8 @@ export function YearCalendar({
   const org = useQuery(orgOptions(session, orgId)).data;
   const calendar = useQuery(calendarOptions(session, orgId));
   const sessions = calendar.data ?? [];
-  const year = sessions.find((entry) => entry.kind === "year");
+  const year = yearOf(sessions, todayIn(org?.timezone));
+  const next = yearAfter(sessions, year);
   const kinds = divisionKinds.filter((kind) =>
     sessions.some(
       (entry) => entry.kind === kind && entry.parentId === year?.id,
@@ -180,7 +188,7 @@ export function YearCalendar({
         variant={compact ? "quiet" : "secondary"}
         onClick={() => sheets.show(`edit:${year.id}`)}
       >
-        Change year dates
+        {compact ? "Change dates" : "Change year dates"}
       </Button>
     ) : null;
   const body = calendar.isError ? (
@@ -193,7 +201,22 @@ export function YearCalendar({
       }
     />
   ) : !year ? (
-    calendar.isPending ? null : (
+    calendar.isPending ? null : overSchools(org) ? (
+      <EmptyState
+        title="Each school keeps its own year"
+        action={
+          <Link
+            to="/$"
+            params={{ _splat: orgPath(orgId) }}
+            className={buttonClass("secondary")}
+          >
+            See schools
+          </Link>
+        }
+      >
+        Its dates, terms and grading periods are in that school’s Settings.
+      </EmptyState>
+    ) : (
       <EmptyState title="No school year yet">
         A default year appears when the first class is added.
       </EmptyState>
@@ -273,15 +296,18 @@ export function YearCalendar({
         <div className={styles.settingsHead}>
           <div>
             <h2 id="school-year">School year and terms</h2>
-            <p className={styles.quiet}>
-              {year
-                ? `${formatDay(year.startsOn)} to ${formatDay(year.endsOn)}`
-                : "\u00a0"}
-            </p>
+            {/* A district has none of its own: what is below says so. */}
+            {(year || !overSchools(org)) && (
+              <p className={styles.quiet}>
+                {year
+                  ? `${year.name}, ${formatDay(year.startsOn)} to ${formatDay(year.endsOn)}`
+                  : "\u00a0"}
+              </p>
+            )}
           </div>
           {canEdit && year && (
             <div className={styles.settingsActions}>
-              {org?.can?.includes("year.rollover") && (
+              {!next && org?.can?.includes("year.rollover") && (
                 <Link
                   to="/$"
                   params={{ _splat: orgPath(orgId, "year") }}
@@ -298,6 +324,9 @@ export function YearCalendar({
           body
         ) : (
           <div className={styles.calendarBody}>
+            {/* The choice first: what it draws below changes height, and the
+                control under a finger never moves. */}
+            <SchoolGradingPicker orgId={orgId} />
             {kinds.length === 0 ? (
               <>
                 <YearRibbon
@@ -317,7 +346,8 @@ export function YearCalendar({
                 );
                 return (
                   <div key={kind} className={styles.termSet}>
-                    <h3>{divisionLabels[kind].plural}</h3>
+                    {/* Named only where there are several sets. */}
+                    {kinds.length > 1 && <h3>{divisionLabels[kind].plural}</h3>}
                     <YearRibbon
                       startsOn={year.startsOn}
                       endsOn={year.endsOn}
@@ -350,7 +380,35 @@ export function YearCalendar({
                 );
               })
             )}
-            {section && <SchoolGradingPicker orgId={orgId} />}
+          </div>
+        )}
+        {/* Set up ahead of time: said to be next year's, never this one's. */}
+        {next && (
+          <div className={styles.settingsHead}>
+            <div>
+              <h3>Next year is set up</h3>
+              <p className={styles.quiet}>
+                {next.name}, {formatDay(next.startsOn)} to{" "}
+                {formatDay(next.endsOn)}
+              </p>
+            </div>
+            <div className={styles.settingsActions}>
+              <ViewLink
+                to={orgPath(orgId, "classes")}
+                view={{ year: next.id }}
+                className={buttonClass("quiet")}
+              >
+                See its classes
+              </ViewLink>
+              {canEdit && !next.inherited && (
+                <Button
+                  variant="secondary"
+                  onClick={() => sheets.show(`edit:${next.id}`)}
+                >
+                  Change its dates
+                </Button>
+              )}
+            </div>
           </div>
         )}
         {editing && (

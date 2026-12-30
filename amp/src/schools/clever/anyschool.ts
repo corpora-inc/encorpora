@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
-import { AGREEMENT_VERSION } from "../agreement.js";
+import { AGREEMENT_VERSION, agreements } from "../agreement.js";
+import { agreementInForce } from "../agreement-in-force.js";
 import { can, loadActor } from "../authz.js";
 import { SchoolError } from "../contracts.js";
 import { anySchoolRequestSchema } from "../org-contracts.js";
@@ -36,6 +37,20 @@ const OPEN = ["requested", "invited"];
  * per school: asking again before the invitation corrects the setup email;
  * once invited or connected, the request stands as sent. Only a signed
  * request (this one, never the unsigned legacy contact form) is the school's. */
+/** This very agreement, if it is the one in force for the school, held
+ * until the transaction ends so it cannot end meanwhile. */
+async function stillInForce(
+  db: PoolClient,
+  orgId: string,
+  agreementId: string,
+) {
+  await db.query("SELECT 1 FROM amp_data_agreements WHERE id=$1 FOR SHARE", [
+    agreementId,
+  ]);
+  const inForce = await agreementInForce(db, orgId);
+  return inForce?.id === agreementId ? inForce : null;
+}
+
 export async function requestAnySchool(
   repo: SchoolRepository,
   input: { orgId: string; accountId: string; actorPersonId?: string | null },
@@ -59,7 +74,7 @@ export async function requestAnySchool(
       throw new SchoolError(409, "anyschool_root_school_required");
     const open = (
       await db.query(
-        `SELECT r.id,r.status FROM amp_school_connection_requests r
+        `SELECT r.id,r.status,r.agreement_id FROM amp_school_connection_requests r
          WHERE r.org_id=$1 AND r.method='anyschool' AND r.signer_name IS NOT NULL
            AND (r.status = ANY($2::text[]) OR r.status='connected' AND EXISTS(
              SELECT 1 FROM amp_clever_connections c WHERE c.id=r.connection_id AND c.status='active'))
@@ -67,36 +82,69 @@ export async function requestAnySchool(
         [input.orgId, OPEN],
       )
     ).rows[0];
-    if (open && open.status !== "requested")
+    const inForce = await agreementInForce(db, input.orgId);
+    // Once invited, a request stands as sent, unless the agreement it was
+    // made under is no longer in force: then only that part is asked again.
+    const lapsed = open?.agreement_id && open.agreement_id !== inForce?.id;
+    if (
+      open &&
+      open.status !== "requested" &&
+      !(lapsed && OPEN.includes(open.status))
+    )
       return { id: open.id as string, status: open.status, created: false };
+    // Coverage by the agreement in force, or a person's own acceptance of the
+    // current one. The first is never read as the second.
+    let terms: { agreementId: string | null; signer: string; version: string };
+    if ("agreementId" in body) {
+      const covering = await stillInForce(db, input.orgId, body.agreementId);
+      if (!covering) throw new SchoolError(409, "agreement_required");
+      terms = {
+        agreementId: covering.id,
+        signer: covering.signerName,
+        version: covering.version,
+      };
+    } else {
+      if (body.agreementVersion !== AGREEMENT_VERSION)
+        throw new SchoolError(409, "agreement_changed");
+      terms = {
+        agreementId: null,
+        signer: body.signerName,
+        version: body.agreementVersion,
+      };
+    }
     const email = body.setupEmail.toLowerCase();
     if (open) {
+      // Clever's invitation already went to an invited request's address.
       await db.query(
-        `UPDATE amp_school_connection_requests SET contact_email=$2,signer_name=$3,agreement_version=$4,
-         institution_name=$5,account_id=$6,updated_at=now() WHERE id=$1`,
+        `UPDATE amp_school_connection_requests SET
+         contact_email=CASE WHEN status='requested' THEN $2 ELSE contact_email END,
+         signer_name=$3,agreement_version=$4,agreement_id=$5,
+         institution_name=$6,account_id=$7,updated_at=now() WHERE id=$1`,
         [
           open.id,
           email,
-          body.signerName,
-          body.agreementVersion,
+          terms.signer,
+          terms.version,
+          terms.agreementId,
           org.name,
           input.accountId,
         ],
       );
-      return { id: open.id as string, status: "requested", created: false };
+      return { id: open.id as string, status: open.status, created: false };
     }
     const id = randomUUID();
     await db.query(
-      `INSERT INTO amp_school_connection_requests(id,account_id,org_id,institution_name,contact_email,method,signer_name,agreement_version)
-       VALUES($1,$2,$3,$4,$5,'anyschool',$6,$7)`,
+      `INSERT INTO amp_school_connection_requests(id,account_id,org_id,institution_name,contact_email,method,signer_name,agreement_version,agreement_id)
+       VALUES($1,$2,$3,$4,$5,'anyschool',$6,$7,$8)`,
       [
         id,
         input.accountId,
         input.orgId,
         org.name,
         email,
-        body.signerName,
-        body.agreementVersion,
+        terms.signer,
+        terms.version,
+        terms.agreementId,
       ],
     );
     await recordEvent(db, {
@@ -118,7 +166,7 @@ export async function anySchoolState(pool: Pool, orgId: string) {
   const row = (
     await pool.query(
       `SELECT o.kind='school' AND o.parent_id IS NULL AND NOT o.demo AS eligible,
-        r.status,r.contact_email,r.created_at,r.invited_at,c.tenant_id AS district_org_id,
+        r.status,r.agreement_id,r.contact_email,r.created_at,r.invited_at,c.tenant_id AS district_org_id,
         c.last_sync_at IS NOT NULL AS imported
        FROM amp_orgs o LEFT JOIN LATERAL (
          SELECT * FROM amp_school_connection_requests WHERE org_id=o.id AND method='anyschool'
@@ -132,6 +180,7 @@ export async function anySchoolState(pool: Pool, orgId: string) {
   // A school adopted into its AnySchool district reads its connection from
   // the district; the request stays with the school that asked.
   if (!row || (!row.status && !row.eligible)) return null;
+  const agreement = await agreementInForce(pool, orgId);
   return {
     status: (row.status ?? "none") as
       "none" | "requested" | "invited" | "connected",
@@ -140,6 +189,11 @@ export async function anySchoolState(pool: Pool, orgId: string) {
     invitedAt: row.invited_at?.toISOString() ?? null,
     districtOrgId: (row.district_org_id as string | null) ?? null,
     imported: !!row.imported,
+    agreement,
+    askAgain:
+      OPEN.includes(row.status) &&
+      !!row.agreement_id &&
+      row.agreement_id !== agreement?.id,
   };
 }
 
@@ -254,7 +308,13 @@ export async function connectAnySchool(
   // The district goes to the request it was made for, and no other.
   if ((await claimed(districtId)).rowCount)
     throw new SchoolError(409, "anyschool_district_already_requested");
-  if (!request.signer_name || request.agreement_version !== AGREEMENT_VERSION)
+  // One made under the school's agreement is checked in the transaction
+  // below. Otherwise its signer accepted a published version with it, though
+  // a newer one may have come out while it waited.
+  if (
+    !request.agreement_id &&
+    (!request.signer_name || !agreements.has(request.agreement_version))
+  )
     throw new SchoolError(409, "anyschool_agreement_required");
   if (!request.org_id) throw new SchoolError(409, "anyschool_school_required");
   // The requester must still administer the school that asked.
@@ -296,12 +356,25 @@ export async function connectAnySchool(
     ]);
     const locked = (
       await db.query(
-        "SELECT status,connection_id FROM amp_school_connection_requests WHERE id=$1 FOR UPDATE",
+        "SELECT status,connection_id,account_id,signer_name,agreement_version,agreement_id FROM amp_school_connection_requests WHERE id=$1 FOR UPDATE",
         [input.id],
       )
     ).rows[0];
     if (locked.connection_id || !OPEN.includes(locked.status))
       throw new SchoolError(409, "anyschool_request_not_open");
+    // The school asked again since it was read: check that request afresh.
+    if (
+      locked.account_id !== request.account_id ||
+      locked.signer_name !== request.signer_name ||
+      locked.agreement_version !== request.agreement_version ||
+      locked.agreement_id !== request.agreement_id
+    )
+      throw new SchoolError(409, "anyschool_request_changed");
+    if (
+      request.agreement_id &&
+      !(await stillInForce(db, school.id, request.agreement_id))
+    )
+      throw new SchoolError(409, "anyschool_agreement_required");
     // Again under the lock: an invitation recorded meanwhile wins.
     if (
       (
@@ -326,14 +399,27 @@ export async function connectAnySchool(
       "INSERT INTO amp_orgs(id,kind,path,name,timezone,setup_pending) VALUES($1,'district',ARRAY[$1]::uuid[],$2,$3,false)",
       [orgId, school.name, school.timezone],
     );
-    const agreementId = await repo.acceptAgreement(db, orgId, {
-      version: request.agreement_version,
-      signerName: request.signer_name,
-    });
-    await db.query(
-      "UPDATE amp_data_agreements SET signer_account_id=$2 WHERE id=$1",
-      [agreementId, request.account_id],
-    );
+    if (request.agreement_id)
+      // The district's roster is under the school's own agreement: the same
+      // signer, version and date, copied from it. No one accepts anything,
+      // and the copy ends when its source does (migration 0198).
+      await db.query(
+        `INSERT INTO amp_data_agreements(id,org_id,version,signer_name,signer_title,signer_account_id,accepted_at,source_agreement_id)
+         SELECT $1,$2,a.version,a.signer_name,a.signer_title,
+           COALESCE(a.signer_account_id,(SELECT p.account_id FROM amp_people p WHERE p.id=a.signer_person_id)),a.accepted_at,a.id
+         FROM amp_data_agreements a WHERE a.id=$3`,
+        [randomUUID(), orgId, request.agreement_id],
+      );
+    else {
+      const agreementId = await repo.acceptAgreement(db, orgId, {
+        version: request.agreement_version,
+        signerName: request.signer_name,
+      });
+      await db.query(
+        "UPDATE amp_data_agreements SET signer_account_id=$2 WHERE id=$1",
+        [agreementId, request.account_id],
+      );
+    }
     // The requester administers the district by AMP's grant, not Clever's:
     // adoption accepts an independent administrator (adoption.ts), and no
     // roster removal ends it.
@@ -351,7 +437,11 @@ export async function connectAnySchool(
       [
         personId,
         orgId,
-        name?.given_name ?? request.signer_name.slice(0, 100),
+        name?.given_name ??
+          // A carried request's signer may be someone else.
+          (request.agreement_id
+            ? "Administrator"
+            : request.signer_name.slice(0, 100)),
         name?.family_name ?? null,
         generateHandle(),
         request.account_id,

@@ -51,7 +51,7 @@ for (const offer of [
   test(
     `submitted ${offer.termPolicy} reminder uses its actual access deadline and preserves retries`,
     { skip: !process.env.AMP_TEST_DATABASE_URL },
-    async () => {
+    async (t) => {
       const url = process.env.AMP_TEST_DATABASE_URL!;
       const schema = `amp_reminder_term_${randomUUID().replaceAll("-", "")}`;
       const admin = new Pool({ connectionString: url, max: 1 });
@@ -130,17 +130,23 @@ for (const offer of [
         const created =
           offer.termPolicy === "one-month-from-invoice"
             ? Array.from(
-                { length: 7 },
-                (_, i) => new Date(Date.now() - (26 + i) * day),
+                { length: 8 },
+                // A month is 28 to 31 days, so its last three days begin 25 to 29 days in.
+                (_, i) => new Date(Date.now() - (24 + i) * day),
               ).find((at) => {
                 const remaining =
                   Date.parse(fundedTermEnd(at.toISOString(), 1)) - Date.now();
                 // Its three-days-before stage came due within the last day:
                 // a stage a day late is never sent.
                 return remaining > 2 * day && remaining <= 3 * day;
-              })!
+              })
             : new Date(Date.now() - 57.5 * day);
-        assert.ok(created);
+        if (!created) {
+          // On December 28 the invoice would have to end on December 31, and
+          // no one-month invoice does: November has no 31st.
+          t.skip("No one-month invoice ends three days from today");
+          return;
+        }
         const invoice = await createSubmitted(created);
         const fixed = fundedInvoiceTerm(invoice);
         const end = new Date(

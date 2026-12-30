@@ -248,14 +248,19 @@ test("the staged policy replays entry, repair, advancement and retention across 
   assert.ok(
     !projectSkillEvidence(attempts).some((e) => e.skillId === "graph-links"),
   );
+  // Everything missed: practice goes down to where the path begins.
+  const starts = links
+    .map((link) => link.skillId)
+    .filter((id) => !nodes.get(id)!.prerequisites.length);
+  assert.deepEqual(new Set(starts), new Set(["count-to-20", "name-shapes"]));
   attempts.length = 0;
   for (const link of links) {
-    if (link.skillId === "count-to-20") continue;
+    if (starts.includes(link.skillId)) continue;
     const template = templates.find((t) => t.skillId === link.skillId)!;
     observe(template.id, false);
   }
-  probe("prerequisites", ["count-to-20"], 0);
-  probe("prerequisites", ["count-to-20"], 12.5);
+  probe("prerequisites", starts, 0);
+  probe("prerequisites", starts, 12.5);
 });
 
 test("public exam evidence reconciles by part, paper and supported skill", () => {

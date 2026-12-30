@@ -2,8 +2,13 @@
 
 An independent, local-first adaptive math tutor. Free2Z owns authentication, balance and metered inference; Corpora operates no app backend. Learner evidence stays in native SQLite; minimized learning context goes to Free2Z for teaching.
 
-Start a continuation session with [HANDOFF.md](HANDOFF.md): delivered builds,
-remaining acceptance, follow-up issues and the private operational boundary.
+| Document | What it holds |
+|---|---|
+| [RELEASE.md](RELEASE.md) | The release workflow and its checks |
+| [aha-app/src-tauri/NATIVE.md](aha-app/src-tauri/NATIVE.md), [STORAGE.md](aha-app/src-tauri/STORAGE.md) | Native build conventions; the local database |
+| [aha-app/src/learning/README.md](aha-app/src/learning/README.md), [aha-app/src/activity/README.md](aha-app/src/activity/README.md) | The learning engine; AI-authored activities |
+| [curriculum/README.md](curriculum/README.md) | The standards graph |
+| [INTEGRATION_STATUS.md](INTEGRATION_STATUS.md), [ACCEPTANCE.md](ACCEPTANCE.md) | Dated evidence from the Free2Z integration and native testing |
 
 ## Development
 
@@ -34,15 +39,15 @@ Screenshots come from `adb screencap`, so they include system bars and safe area
 
 #### Reviewing flagged AI activities
 
-When a learner taps Report on an AI activity and picks a reason (incorrect, inappropriate, unsafe, something else), the app sets it aside with a dispute next to the exact spec it showed, and records a report (activity, spec id, operation, Free2Z call and receipt ids, model, reason) in the account journal `aha-ai-reports`. Each one is then sent to Free2Z with the SDK's `reportCall(callId, reason)` (reason only, never a detail). A report that cannot go now (offline, Free2Z busy) waits and goes on the next connect; see `flushReports` in `src/application/aiReports.ts` and INTEGRATION_STATUS.md. To review those on a debug build attached over USB:
+When a learner taps Report on an AI activity and picks a reason (incorrect, inappropriate, unsafe, something else), the app sets it aside with a dispute next to the exact spec it showed, and records a report (activity, spec id, operation, Free2Z call and receipt ids, model, reason) in the account journal `aha-ai-reports`. Each one is then sent to Free2Z with the SDK's `reportCall(callId, reason)` (reason only, never a detail). A report that cannot go now (offline, Free2Z busy) waits and goes on the next connect; see `flushReports` in `src/application/aiReports.ts`. To review those on a debug build attached over USB:
 
 ```sh
 npm run flag-review                                  # every flag; or: -- --serial R3GL80264RZ (or ANDROID_SERIAL)
 npm run flag-review -- --all-ai --since 2026-10-05   # every AI activity since that time, flagged or not
 ```
 
-It copies `learning.sqlite3` (+ `-wal`, `-shm`) off the device with `adb exec-out run-as inc.corpora.aha cat` and opens the copy read-only; it never writes to, taps or launches anything on the device. Each flagged spec is re-rendered in the focus stage (`src/activity/gallery/stage.html`, via a dev-only `window.__stageSpec`) at 384×832 light. Output goes to `.flag-review/<timestamp>/` (gitignored): one PNG per activity, `index.html` (screenshot beside the spec, flag time, model and skill) and `flags.json` (raw specs for the must-reject corpus). The model is recorded only for activities shown after #905. Flags on local tasks are listed but not rendered.
+It copies `learning.sqlite3` (+ `-wal`, `-shm`) off the device with `adb exec-out run-as inc.corpora.aha cat` and opens the copy read-only; it never writes to, taps or launches anything on the device. Each flagged spec is re-rendered in the focus stage (`src/activity/gallery/stage.html`, via a dev-only `window.__stageSpec`) at 384×832 light. Output goes to `.flag-review/<timestamp>/` (gitignored): one PNG per activity, `index.html` (screenshot beside the spec, flag time, model and skill) and `flags.json` (raw specs for the must-reject corpus).  Flags on local tasks are listed but not rendered.
 
-The browser preview is temporary; closing it loses preview progress. Native SQLite records remain local across restarts. Local practice is clearly labeled while live Free2Z readiness is pending.
+The browser preview is temporary; closing it loses preview progress. Native SQLite records remain local across restarts. Practice made on the device is labeled as local whenever AI is not connected.
 
-See BUILD_STATUS.md for the issue queue and actual completion status. The standards graph and evidence model are independent of Dynawalla's adaptive engine.
+The standards graph and evidence model are independent of Dynawalla's adaptive engine.

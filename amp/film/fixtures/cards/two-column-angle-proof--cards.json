@@ -1,0 +1,114 @@
+{
+  "id": "two-column-angle-proof--cards",
+  "title": "Write a two-column parallel-line angle proof",
+  "shots": [
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "p",
+            "start": true,
+            "heads": [
+              "Statement",
+              "Reason"
+            ],
+            "slots": [
+              "$\\ell\\parallel m$",
+              "$\\angle 1\\cong\\angle 4$",
+              "$\\angle 4\\cong\\angle 8$",
+              "$\\angle 1\\cong\\angle 8$"
+            ],
+            "cards": {
+              "given": "Given",
+              "linear": "Linear pair",
+              "vertical": "Vertical angles are congruent",
+              "corr": "Corresponding angles, parallel lines",
+              "trans": "Transitive property"
+            }
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Every statement in a proof needs its reason. The parallel lines are given.",
+          "do": [
+            {
+              "do": "send",
+              "target": "p.given",
+              "to": "p.slot.1",
+              "at": "given"
+            }
+          ]
+        },
+        {
+          "say": "Angles one and four. Do they make a linear pair?",
+          "do": [
+            {
+              "do": "send",
+              "target": "p.linear",
+              "to": "p.slot.2",
+              "at": "linear"
+            }
+          ]
+        },
+        {
+          "say": "No. A linear pair adds to a straight angle. It does not make two angles equal.",
+          "do": [
+            {
+              "do": "strike",
+              "target": "p.linear",
+              "at": "adds"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "say": "One and four sit opposite each other, so they are vertical angles.",
+          "do": [
+            {
+              "do": "send",
+              "target": "p.linear",
+              "to": "p.tray",
+              "at": "One"
+            },
+            {
+              "do": "send",
+              "target": "p.vertical",
+              "to": "p.slot.2",
+              "at": "vertical"
+            }
+          ]
+        },
+        {
+          "say": "Four and eight are in matching corners, and the lines are parallel.",
+          "do": [
+            {
+              "do": "send",
+              "target": "p.corr",
+              "to": "p.slot.3",
+              "at": "matching"
+            }
+          ]
+        },
+        {
+          "say": "One equals four, and four equals eight, so one equals eight.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "p.slot.2",
+              "until": "so",
+              "at": "One"
+            },
+            {
+              "do": "send",
+              "target": "p.trans",
+              "to": "p.slot.4",
+              "at": "so"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

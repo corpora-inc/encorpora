@@ -1,0 +1,49 @@
+{
+  "id": "cone-section-name--solid",
+  "title": "Name the curve a plane cuts from a cone",
+  "shots": [
+    {
+      "figure": {
+        "points": { "O": [0, 0], "S": [13.5, 0], "nk": [0, -9.4], "ns": [13.5, -9.4] },
+        "parts": [
+          { "id": "k", "solid": "double-cone", "at": "O", "alpha": 39, "h": 6, "start": true },
+          { "id": "s", "solid": "double-cone", "at": "S", "alpha": 39, "h": 6, "side": true, "dims": { "alpha": "39^\\circ", "beta": "@b^\\circ" }, "later": ["alpha", "beta"], "start": true },
+          { "id": "seen", "label": "\\text{the cone}", "at": "nk", "dir": "c", "size": "s", "start": true },
+          { "id": "level", "label": "\\text{from the side}", "at": "ns", "dir": "c", "size": "s", "start": true }
+        ]
+      },
+      "beats": [
+        { "say": "Here is a double cone. Its sides make an angle of thirty nine degrees with its axis, the line through the middle.", "do": [
+          { "do": "problem", "text": "The sides of a double cone make an angle of $39^\\circ$ with its axis. A plane that misses the vertex cuts it at $45^\\circ$ to the axis. What curve is it?", "choices": ["A parabola", "A circle", "A hyperbola", "An ellipse"] },
+          { "do": "highlight", "target": "k", "at": "double" },
+          { "do": "show", "target": "s.alpha", "at": "angle" },
+          { "do": "highlight", "target": "s.axis", "at": "axis" }
+        ] },
+        { "say": "Cut it with a level plane, ninety degrees to the axis. The edge of the cut is a circle.", "do": [
+          { "do": "slice", "target": ["k", "s"], "h": 1, "at": "Cut" },
+          { "do": "show", "target": "s.beta", "at": "ninety" },
+          { "do": "highlight", "target": "k.slice", "at": "circle" },
+          { "do": "write", "tex": "90^\\circ:\\ \\text{circle}", "fresh": true, "at": "circle" }
+        ] },
+        { "say": "Now tilt the plane to forty five degrees. The circle stretches, but it still closes: an ellipse.", "do": [
+          { "do": "slice", "target": ["k", "s"], "deg": 45, "at": "tilt", "dur": 2.6 },
+          { "do": "highlight", "target": "k.slice", "at": "ellipse" },
+          { "do": "write", "tex": "45^\\circ > 39^\\circ:\\ \\text{ellipse}", "fresh": true, "at": "ellipse" }
+        ] },
+        { "say": "Tilt it to thirty nine, the same as the side. Now it never meets the far side, and the curve stays open: a parabola.", "do": [
+          { "do": "slice", "target": ["k", "s"], "deg": 39, "at": "thirty", "dur": 1.6 },
+          { "do": "highlight", "target": ["s.alpha", "s.beta"], "at": "same" },
+          { "do": "write", "tex": "39^\\circ = 39^\\circ:\\ \\text{parabola}", "fresh": true, "at": "parabola" }
+        ] },
+        { "say": "Steeper still, and the plane cuts both halves: a hyperbola.", "do": [
+          { "do": "slice", "target": ["k", "s"], "deg": 17, "at": "Steeper", "dur": 1.6 },
+          { "do": "write", "tex": "17^\\circ < 39^\\circ:\\ \\text{hyperbola}", "fresh": true, "at": "hyperbola" }
+        ] },
+        { "say": "Our plane is at forty five, between the side and level. It is an ellipse.", "do": [
+          { "do": "slice", "target": ["k", "s"], "deg": 45, "at": "forty", "dur": 1.6 },
+          { "do": "answer", "tex": "\\text{An ellipse}", "at": "ellipse" }
+        ] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1051 @@
+{
+  "id": "fd-inference-chain--micro",
+  "title": "Outside means outside them all",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.9,
+          -3.5,
+          4.9,
+          3.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "LB": [
+            0,
+            2.5
+          ],
+          "LA": [
+            0,
+            1.5
+          ],
+          "LF": [
+            0,
+            0.2
+          ],
+          "X": [
+            3.75,
+            -1.3
+          ],
+          "Y": [
+            -4.3,
+            0.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "cB",
+            "circle": "O",
+            "r": 3,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "cA",
+            "circle": "O",
+            "r": 2.1,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "cF",
+            "circle": "O",
+            "r": 0.85,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "nF",
+            "label": "F",
+            "at": "LF",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "dX",
+            "dot": "X",
+            "ink": "warm",
+            "r": 11,
+            "group": "gX"
+          },
+          {
+            "id": "lX",
+            "label": "x",
+            "at": "X",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "group": "gX"
+          },
+          {
+            "id": "dY",
+            "dot": "Y",
+            "ink": "violet",
+            "r": 11,
+            "group": "gY"
+          },
+          {
+            "id": "lY",
+            "label": "y",
+            "at": "Y",
+            "dir": "nw",
+            "size": "l",
+            "ink": "violet",
+            "flies": true,
+            "group": "gY"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Three circles, each inside the next: *F* inside *A*, and *A* inside *B*. Each circle is a wall: a point is inside it, or outside it. The point *x* sits outside *B*.",
+          "do": [
+            {
+              "do": "header",
+              "label": "Which rule do the circles prove?",
+              "text": "$F$ inside $A$ inside $B$.",
+              "at": "Three"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cB",
+                "nB"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cA",
+                "nA"
+              ],
+              "at": "inside"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cF",
+                "nF"
+              ],
+              "at": "next"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cF",
+                "nF"
+              ],
+              "at": "F",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "nA"
+              ],
+              "at": "A",
+              "nth": 2,
+              "until": "each",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "wall",
+              "until": "point",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": "gX",
+              "at": "point",
+              "nth": 2
+            },
+            {
+              "do": "header",
+              "label": "Which rule do the circles prove?",
+              "text": "$F$ inside $A$ inside $B$. $x$ outside $B$.",
+              "at": "sits"
+            },
+            {
+              "do": "highlight",
+              "target": "gX",
+              "at": "sits"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The question: which rule is true for every point, and what does it tell us about *x*? A rule is an if-then, drawn as an arrow. Card three: if *y* is outside *B*, then *y* is outside *F*. Card nine swaps the if and the then.",
+          "do": [
+            {
+              "do": "text",
+              "id": "c3",
+              "text": "[3]  $y$ outside $B$ $\\to$ $y$ outside $F$",
+              "at": "rule"
+            },
+            {
+              "do": "text",
+              "id": "c9",
+              "text": "[9]  $y$ outside $F$ $\\to$ $y$ outside $B$",
+              "at": "rule"
+            },
+            {
+              "do": "highlight",
+              "target": "gX",
+              "at": "x",
+              "until": "rule",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c3",
+                "c9"
+              ],
+              "at": "arrow",
+              "until": "Card"
+            },
+            {
+              "do": "highlight",
+              "target": "c3",
+              "at": "Card",
+              "until": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "c9",
+              "at": "nine"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cards two and four are facts about *x*. The answer is two digits: the rule that is always true, then the fact it proves about *x*.",
+          "do": [
+            {
+              "do": "text",
+              "id": "c2",
+              "text": "[2]  $x$ outside $A$",
+              "at": "two"
+            },
+            {
+              "do": "text",
+              "id": "c4",
+              "text": "[4]  $x$ outside $F$",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "gX",
+              "at": "facts",
+              "until": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c3",
+                "c9"
+              ],
+              "at": "rule",
+              "until": "proves"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c2",
+                "c4"
+              ],
+              "at": "proves"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test card three. Put *y* outside *B*, and let it try to reach *F*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "c3",
+              "at": "Test"
+            },
+            {
+              "do": "show",
+              "target": "gY",
+              "at": "Put"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cF",
+                "nF"
+              ],
+              "at": "reach"
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "From the left, it hits the wall of *B*. From above, the wall of *B* again.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "Y": [
+                  -3.14,
+                  0.05
+                ]
+              },
+              "at": "hits",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "wall",
+              "until": "From",
+              "untilNth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "Y": [
+                  -3.2,
+                  2.7
+                ]
+              },
+              "at": "From",
+              "nth": 2,
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "Y": [
+                  -2.24,
+                  2.12
+                ]
+              },
+              "at": "wall",
+              "nth": 2,
+              "dur": 0.9
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "again"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Wherever it starts, the wall of *B* comes first. To reach *F*, it would have to stop being outside *B*. So outside *B* always means outside *F*. Card three holds.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "Wherever",
+              "until": "To"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Y": [
+                  -1.1,
+                  1.0
+                ]
+              },
+              "at": "stop",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cF",
+                "nF"
+              ],
+              "at": "reach",
+              "until": "So"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Y": [
+                  -3.3,
+                  1.6
+                ]
+              },
+              "at": "always",
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "id": "v3",
+              "text": "[3] holds for every $y$.",
+              "at": "holds"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now card nine. This time, *y* only has to be outside *F*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "c9",
+              "at": "nine"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Y": [
+                  -4.2,
+                  -1.8
+                ]
+              },
+              "at": "This",
+              "dur": 1.2
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Out here, it is outside everything. Let it drift in, through the wall of *B*, through the wall of *A*, and stop in the ring around *F*.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "Y": [
+                  -3.6,
+                  -3.0
+                ]
+              },
+              "at": "Out",
+              "dur": 1.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "Y": [
+                  -1.1,
+                  -0.75
+                ]
+              },
+              "at": "drift",
+              "dur": 3.2
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "B",
+              "until": "through",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "cA",
+              "at": "A",
+              "until": "stop"
+            },
+            {
+              "do": "highlight",
+              "target": "gY",
+              "at": "ring"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is still outside *F*, so it meets the if. But it is inside *B*, and card nine says outside *F* means outside *B*. One point breaks the rule.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cF",
+                "nF"
+              ],
+              "at": "outside",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cB",
+                "nB"
+              ],
+              "at": "inside",
+              "until": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "gY",
+              "at": "One"
+            },
+            {
+              "do": "strike",
+              "target": "c9",
+              "at": "breaks"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swapping the if and the then gives the converse. Every cat is an animal; not every animal is a cat. Turn a true rule around, and it can fail.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c3",
+                "c9"
+              ],
+              "at": "Swapping",
+              "until": "Every"
+            },
+            {
+              "do": "highlight",
+              "target": "c3",
+              "at": "Every",
+              "until": "not"
+            },
+            {
+              "do": "highlight",
+              "target": "c9",
+              "at": "not",
+              "until": "Turn"
+            },
+            {
+              "do": "text",
+              "id": "t1",
+              "text": "Converse: if and then swapped.",
+              "at": "converse"
+            },
+            {
+              "do": "highlight",
+              "target": "t1",
+              "at": "fail"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the rule is card three. Use it on *x*: *x* is outside *B*, just as the rule begins, so the rule finishes the sentence: *x* is outside *F*. That is card four.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": "gY",
+              "at": "rule"
+            },
+            {
+              "do": "text",
+              "id": "r1",
+              "text": "Rule [3], used on $x$:",
+              "at": "rule"
+            },
+            {
+              "do": "text",
+              "id": "r2",
+              "text": "$x$ outside $B$ $\\to$ $x$ outside $F$",
+              "at": "Use"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gX",
+                "cB"
+              ],
+              "at": "outside",
+              "until": "finishes"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gX",
+                "cF"
+              ],
+              "at": "finishes"
+            },
+            {
+              "do": "text",
+              "id": "r3",
+              "text": "That is card [4]: $x$ outside $F$.",
+              "at": "four"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Card two is true too, but it is about *A*; our rule ends at *F*. Rule, then conclusion: three, four.",
+          "do": [
+            {
+              "do": "text",
+              "id": "r4",
+              "text": "[2] is true, but it is about $A$.",
+              "tone": "muted",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "nA"
+              ],
+              "at": "A",
+              "until": "Rule",
+              "untilNth": 2
+            },
+            {
+              "do": "answer",
+              "id": "a1",
+              "tex": "34",
+              "at": "four"
+            }
+          ],
+          "pause": 2.25
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.7,
+          -3.3,
+          3.7,
+          3.3
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "PE": [
+            0.45,
+            -0.35
+          ],
+          "PC": [
+            0.75,
+            -0.6
+          ],
+          "LF": [
+            -1.6,
+            2.05
+          ],
+          "LE": [
+            -0.15,
+            0.9
+          ],
+          "LC": [
+            0.75,
+            -0.05
+          ],
+          "X": [
+            0.4,
+            -0.85
+          ],
+          "Y": [
+            0.95,
+            -1.25
+          ]
+        },
+        "parts": [
+          {
+            "id": "cF",
+            "circle": "O",
+            "r": 3,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "cE",
+            "circle": "PE",
+            "r": 1.85,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "cC",
+            "circle": "PC",
+            "r": 1.05,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "nF",
+            "label": "F",
+            "at": "LF",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "nE",
+            "label": "E",
+            "at": "LE",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "LC",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "dX",
+            "dot": "X",
+            "ink": "warm",
+            "r": 11,
+            "group": "gX"
+          },
+          {
+            "id": "lX",
+            "label": "x",
+            "at": "X",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "group": "gX"
+          },
+          {
+            "id": "dY",
+            "dot": "Y",
+            "ink": "violet",
+            "r": 11,
+            "group": "gY"
+          },
+          {
+            "id": "lY",
+            "label": "y",
+            "at": "Y",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet",
+            "flies": true,
+            "group": "gY"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now from the inside. Circle *C* is inside *E*, which is inside *F*, and *x* is in *C*. Two rules about every point *y*, and two facts about *x*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Which rule do the circles prove?",
+              "text": "$C$ inside $E$ inside $F$. $x$ in $C$."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cF",
+                "nF"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cE",
+                "nE"
+              ],
+              "at": "inside"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cC",
+                "nC"
+              ],
+              "at": "Circle"
+            },
+            {
+              "do": "show",
+              "target": "gX",
+              "at": "x"
+            },
+            {
+              "do": "text",
+              "id": "d6",
+              "text": "[6]  $y$ in $C$ $\\to$ $y$ in $F$",
+              "at": "rules"
+            },
+            {
+              "do": "text",
+              "id": "d8",
+              "text": "[8]  $y$ in $F$ $\\to$ $y$ in $C$",
+              "at": "point"
+            },
+            {
+              "do": "text",
+              "id": "d1",
+              "text": "[1]  $x$ in $E$",
+              "at": "facts"
+            },
+            {
+              "do": "text",
+              "id": "d3",
+              "text": "[3]  $x$ in $F$",
+              "at": "facts"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Card six. Put *y* in *C*. *C* is inside *E*, and *E* is inside *F*, so *y* is in *F* too. Card six holds.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "d6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "gY",
+              "at": "Put"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cC",
+                "nC"
+              ],
+              "at": "C",
+              "nth": 2,
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cE",
+                "nE"
+              ],
+              "at": "E",
+              "nth": 2,
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cF",
+                "nF"
+              ],
+              "at": "F",
+              "until": "Card",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "id": "v6",
+              "text": "[6] holds for every $y$.",
+              "at": "holds"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Card eight is its converse. Move *y* to the outer ring of *F*. It is in *F*, but not in *C*. Card eight breaks.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "d8",
+              "at": "eight"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Y": [
+                  -1.9,
+                  0.9
+                ]
+              },
+              "at": "Move",
+              "dur": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cF",
+                "nF"
+              ],
+              "at": "in",
+              "nth": 1,
+              "until": "but"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cC",
+                "nC"
+              ],
+              "at": "not"
+            },
+            {
+              "do": "strike",
+              "target": "d8",
+              "at": "breaks"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the rule is six. *x* is in *C*, so *x* is in *F*: card three. Card one is true too, but it is about *E*. Rule, then conclusion: six, three.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "gY",
+              "at": "rule"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gX",
+                "cC"
+              ],
+              "at": "C",
+              "until": "card"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gX",
+                "cF"
+              ],
+              "at": "F",
+              "until": "Card",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "d3",
+              "at": "three",
+              "until": "Card",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "cE",
+                "nE"
+              ],
+              "at": "one",
+              "until": "rule",
+              "untilNth": 2
+            },
+            {
+              "do": "answer",
+              "id": "a2",
+              "tex": "63",
+              "at": "three",
+              "nth": 2
+            }
+          ],
+          "pause": 2.56
+        },
+        {
+          "speaker": "teacher",
+          "say": "Outside the biggest wall: outside them all. Inside the smallest: inside them all. Turn either rule around, and one point in between breaks it.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Remember",
+              "text": "Circles inside circles are walls inside walls."
+            },
+            {
+              "do": "text",
+              "id": "s1",
+              "text": "Outside the biggest: outside them all."
+            },
+            {
+              "do": "highlight",
+              "target": "cF",
+              "at": "biggest",
+              "until": "Inside"
+            },
+            {
+              "do": "text",
+              "id": "s2",
+              "text": "Inside the smallest: inside them all.",
+              "at": "Inside"
+            },
+            {
+              "do": "highlight",
+              "target": "cC",
+              "at": "smallest",
+              "until": "Turn"
+            },
+            {
+              "do": "text",
+              "id": "s3",
+              "text": "Turned around: one point in between breaks it.",
+              "at": "Turn"
+            },
+            {
+              "do": "highlight",
+              "target": "cE",
+              "at": "between"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

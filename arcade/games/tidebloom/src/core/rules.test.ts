@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { BUD, PEARL, SLEEPER } from "./board.ts"
-import { Game, SWELL_MAX, TIDE } from "./game.ts"
+import { Game, SWELL_MAX, TIDE, LINE_ENDLESS } from "./game.ts"
 import { parsePool } from "./pool.ts"
 import { CRUST, POOLS, PUFFER, SHAPES, shapeByName } from "./shapes.ts"
 
@@ -99,8 +99,13 @@ test("a puffer sweeps the 3×3 around it: tiles, kelp, friends, buds and pearls"
   for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) assert.equal(b.grid.isSolid(x, y), false, `${x},${y}`)
 })
 
-test("the swell rises with each clear and falls after a tray without one", () => {
-  const g = game(["........", "........", "........", "........", "........", "........", "........", "........"])
+/** A line's points: in a level, and in endless, where the sea star has its share. */
+const LINES = [["level", 10], ["endless", LINE_ENDLESS]] as const
+/** An empty goal far off, so that a level goes on. */
+const open = (mode: "level" | "endless", art: string[]) => new Game({ mode, board: parsePool(art), goals: mode === "level" ? [{ kind: "score", need: 1e6 }] : [], budget: null, pool: POOLS.full, seed: 7 })
+
+for (const [mode, line] of LINES) test(`the swell rises with each clear and falls after a tray without one: ${mode}`, () => {
+  const g = open(mode, ["........", "........", "........", "........", "........", "........", "........", "........"])
   // Fill row 0 bit by bit, using whatever the tray holds, through the public play API.
   const rowClear = (y: number) => {
     for (let x = 0; x < 8; x++) g.board.setTile(x, y, 1)
@@ -115,10 +120,10 @@ test("the swell rises with each clear and falls after a tray without one", () =>
   }
   const a = clearOnce()
   assert.equal(a.swell, 1)
-  assert.equal(a.clearPoints, 10)
+  assert.equal(a.clearPoints, line)
   const b = clearOnce()
   assert.equal(b.swell, 2)
-  assert.equal(b.clearPoints, 20)
+  assert.equal(b.clearPoints, line * 2)
   for (let i = 0; i < TIDE; i++) {
     g.tray = [shapeByName("pebble").id, null, null]
     g.play(0, i, 0)
@@ -128,12 +133,12 @@ test("the swell rises with each clear and falls after a tray without one", () =>
   assert.equal(g.swell, SWELL_MAX)
 })
 
-test("two lines at once are worth four times one", () => {
-  const g = game(["........", "........", "1111111.", "1111111.", "........", "........", "........", "........"])
+for (const [mode, line] of LINES) test(`two lines at once are worth four times one: ${mode}`, () => {
+  const g = open(mode, ["........", "........", "1111111.", "1111111.", "........", "........", "........", "........"])
   g.tray = [shapeByName("twin-v").id, null, null]
   const r = g.play(0, 7, 2)
   assert.equal(r.outcome.rows.length, 2)
-  assert.equal(r.clearPoints, 40)
+  assert.equal(r.clearPoints, line * 4)
 })
 
 test("undo takes a placement back, friends and all", () => {

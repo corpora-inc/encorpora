@@ -1,13 +1,18 @@
 import type { GeneratedProblem } from "./contracts.js";
 import { buildAdditionClause } from "./clause-gap-addition.js";
 import { buildMoreClause } from "./clause-gap-more.js";
+import { buildK5Clause } from "./clause-gap-k5.js";
 import { clauseRandom, type ClauseCtx } from "./clause-gap-kit.js";
 import { forcingLegacySurfaces } from "./number-domain-axes.js";
 import { chooseAxes, defineAxis } from "./variation/axes.js";
 
 /** Clause tasks added to an existing problem type. `legacy` keeps the
- * generator that shipped before the clause, byte for byte. */
-const families: Record<string, { tasks: readonly string[]; weights: readonly number[] }> = {
+ * generator that shipped before the clause, byte for byte. `since` is the
+ * template version that added the tasks, 2 unless stated. */
+const families: Record<
+  string,
+  { tasks: readonly string[]; weights: readonly number[]; since?: number }
+> = {
   "add-ones-regroup": { tasks: ["add-tens", "blocks-to-stack"], weights: [8, 2, 2] },
   "three-addend-story": { tasks: ["which-equation"], weights: [8, 2] },
   "add-within-20": { tasks: ["near-double", "within-10-fluency"], weights: [8, 2, 2] },
@@ -27,11 +32,21 @@ const families: Record<string, { tasks: readonly string[]; weights: readonly num
   "money-total-dollars": { tasks: ["write-with-symbols"], weights: [8, 2] },
   "order-lengths": { tasks: ["full-order"], weights: [8, 2] },
   "staar-nested-grouping": { tasks: ["brace-nesting"], weights: [8, 2] },
+  "whole-unit-groups": { tasks: ["bare-quotient"], weights: [3, 1], since: 3 },
+  "unit-fraction-share": { tasks: ["bare-quotient"], weights: [3, 1] },
+  "improper-whole-part": { tasks: ["name-from-model"], weights: [3, 1], since: 3 },
+  "pairing-leftover": {
+    tasks: ["odd-or-even", "select-odd-or-even"],
+    weights: [4, 2, 1],
+    since: 3,
+  },
+  "skip-count-missing": { tasks: ["by-twos"], weights: [3, 1], since: 3 },
 };
 
 function build(ctx: ClauseCtx): GeneratedProblem {
   if (additionIds.has(ctx.id)) return buildAdditionClause(ctx);
   if (moreIds.has(ctx.id)) return buildMoreClause(ctx);
+  if (k5Ids.has(ctx.id)) return buildK5Clause(ctx);
   throw new Error(`No clause builder for ${ctx.id}`);
 }
 
@@ -54,6 +69,13 @@ const additionIds = new Set([
   "ten-frame-complement",
 ]);
 const moreIds = new Set(["money-total-dollars", "order-lengths", "staar-nested-grouping"]);
+const k5Ids = new Set([
+  "whole-unit-groups",
+  "unit-fraction-share",
+  "improper-whole-part",
+  "pairing-leftover",
+  "skip-count-missing",
+]);
 
 function axisOf(id: string) {
   const family = families[id]!;
@@ -62,7 +84,7 @@ function axisOf(id: string) {
       legacy: "legacy",
       weights: family.weights,
       silentLegacy: true,
-      since: 2,
+      since: family.since ?? 2,
     }),
   };
 }

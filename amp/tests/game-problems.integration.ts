@@ -1,4 +1,4 @@
-import test, { mock } from "node:test";
+import { mock } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
@@ -26,6 +26,7 @@ import {
   PostgresRepository,
   type SavedProblem,
 } from "../src/server/repository.js";
+import { testBothStarts, turnStarts } from "./helpers/rewards-start.js";
 
 /* A problem inside a game (docs/rewards.md, "A problem inside a game"): a
    paused game gets practice's next problem by practice's own planner, the
@@ -53,10 +54,14 @@ const capabilities = {
   figureCapabilities: [...figureCapabilities],
 };
 
-test(
+/** Off until turned on, whatever the product's start is
+ * (rewards/settings.ts): tests/rewards-own.integration.ts holds the starts. */
+const rewardsStart = { own: false, family: false, school: false };
+
+testBothStarts(
   "a problem inside a game is practice's next problem, answered as practice answers it",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
-  async (t) => {
+  async (t, starts) => {
     const url = process.env.AMP_TEST_DATABASE_URL!;
     const schema = `amp_game_problems_${randomUUID().replaceAll("-", "")}`;
     const admin = new Pool({ connectionString: url, max: 1 });
@@ -64,6 +69,7 @@ test(
     scoped.searchParams.set("options", `-c search_path=${schema}`);
     await admin.query(`CREATE SCHEMA ${schema}`);
     await migrate(scoped.href);
+    await turnStarts(admin, starts, schema);
     const authenticate = refuseStudentTokens(async (request) => {
       const header = request.headers.authorization;
       if (header?.startsWith("Bearer amp|")) return header.slice(7);
@@ -89,7 +95,7 @@ test(
       gameProblems: GameProblemGate | null = gate,
     ) => {
       const learning = new PostgresRepository(scoped.href, {
-        ...(rewards ? { rewards } : {}),
+        ...(rewards ? { rewards, rewardsStart } : {}),
       });
       const app = buildApp({
         repository: learning,
@@ -103,7 +109,7 @@ test(
           secret: randomUUID(),
           origin: "https://amp.example.test",
           mail: async () => {},
-          ...(rewards ? { rewards } : {}),
+          ...(rewards ? { rewards, rewardsStart } : {}),
         },
       });
       await app.ready();

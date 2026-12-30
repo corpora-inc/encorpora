@@ -510,7 +510,7 @@ export const areaVolumeLessons: Lesson[] = [
     id: "composite-face-prism-volume",
     title: "Volume of a composite prism",
     summary:
-      "A solid is a shape that takes up space, and its faces are its flat outside surfaces. A right prism is a solid whose front face and back face match, joined by rectangles that run straight back. Area is the amount of flat surface a shape covers. The prism's volume, the space it fills, is the area of the front face times its depth, the distance from front to back. The front face can be L-shaped or T-shaped, so first find its area by splitting it into rectangles.",
+      "A solid is a shape that takes up space, and its faces are its flat outside surfaces. A right prism is a solid whose front face and back face match, joined by rectangles that run straight back. Area is the amount of flat surface a shape covers. The prism's volume, the space it fills, is the area of the front face times its depth, the distance from front to back. The front face can be a triangle, a trapezoid, or an L- or T-shape, so first find its area.",
     templateIds: ["composite-face-prism-volume"],
     senses: {
       face: "face-solid",
@@ -527,7 +527,7 @@ export const areaVolumeLessons: Lesson[] = [
     noLink: ["opposite", "whole", "parts"],
     includeGeneratedRepresentation: false,
     objectives: [
-      "Find the area of an L-shaped or T-shaped face by splitting it into rectangles.",
+      "Find the area of a triangle, a trapezoid, or an L- or T-shaped face.",
       "Find the volume of a right prism as front-face area × depth.",
     ],
     sections: [
@@ -549,6 +549,13 @@ export const areaVolumeLessons: Lesson[] = [
           "Slice the prism into layers 1 unit deep. Each layer is a copy of the front face, 1 unit thick. It holds as many unit cubes as the face has unit squares. With a face of 26 square units and a depth of 4, there are 4 layers of 26 cubes: 26 × 4 = 104 cubic units. So volume = area of the front face × depth.",
         ],
         illustration: "av-prism-layers",
+      },
+      {
+        title: "A triangle or a trapezoid in front",
+        paragraphs: [
+          "The front face does not need square corners. A triangle is half of a rectangle with the same base and height. A face 6 wide and 4 high has area 6 × 4 ÷ 2 = 12. A trapezoid is a four-sided shape with one pair of parallel sides, sides that never meet. Average those two sides, then multiply by the height. With parallel sides 7 and 3 and height 4, the area is (7 + 3) ÷ 2 × 4 = 20.",
+          "The rest does not change. Every slice is a copy of the front face, so volume = area of the front face × depth. The triangle above with a depth of 5 gives 12 × 5 = 60 cubic units.",
+        ],
       },
       {
         title: "Two ways to the same volume",
@@ -879,7 +886,8 @@ export const areaVolumeMethods: Record<string, ProblemMethod> = {
       "Find each triangle as half of base times height.",
       "Add the pieces, or halve the rectangle, for the whole area.",
     ],
-    watch: "Halve each end triangle. The box around a trapezoid is not its area.",
+    watch:
+      "Halve each end triangle. The box around a trapezoid is not its area.",
   },
   "polygon-which-expression": {
     goal: "Choose the expression that adds a trapezoid's rectangle and its two end triangles.",
@@ -889,7 +897,8 @@ export const areaVolumeMethods: Record<string, ProblemMethod> = {
       "Each end triangle is half of the overhang times the height.",
       "Add the rectangle and both triangles.",
     ],
-    watch: "Do not multiply the two bases, and do not use the long base times the height.",
+    watch:
+      "Do not multiply the two bases, and do not use the long base times the height.",
   },
   "net-surface-area": {
     goal: "Find a solid's surface area by adding the areas of all the faces in its net.",
@@ -1019,7 +1028,7 @@ export const areaVolumeMethods: Record<string, ProblemMethod> = {
       "Give each rectangle its own length and width; never multiply labels from different parts.",
   },
   "composite-face-prism-volume": {
-    goal: "Find the volume of a right prism with an L- or T-shaped face.",
+    goal: "Find the volume of a right prism from its depth and its front face: a triangle, a trapezoid, an L-shape or a T-shape.",
     senses: {
       face: "face-solid",
       solid: "solid-shape",
@@ -1041,8 +1050,8 @@ export const areaVolumeMethods: Record<string, ProblemMethod> = {
       ],
     ],
     method: [
-      "Find the unlabeled sides of the front face.",
-      "Split the face into rectangles and add their areas.",
+      "Name the shape of the front face.",
+      "Find its area. A triangle is half of base × height. A trapezoid is the average of its parallel sides × height. For an L-shape or a T-shape, find the unlabeled sides, split it into rectangles and add.",
       "Multiply the face area by the depth.",
     ],
     watch:

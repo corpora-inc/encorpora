@@ -112,6 +112,13 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* A detail line that is a control (a child's settings: Progress) is there
+     from the start and is 44 px high: cut to a line of text, only its
+     middle answered a finger. */
+  .tall .description:has(a, button),
+  .sheet:has(> * > [data-sheet-tall]) .description:has(a, button) {
+    overflow: visible;
+  }
   .body {
     padding-inline: var(--space-4);
   }

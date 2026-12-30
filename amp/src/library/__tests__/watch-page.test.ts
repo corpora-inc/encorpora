@@ -30,6 +30,7 @@ import {
   type SkillPage,
 } from "../catalog";
 import { DATA } from "../contract";
+import { SLUG_PINS } from "../films";
 import type { LibraryAssets } from "../shell";
 import { renderSkillPage } from "../skill-page";
 import { renderWatchPage } from "../watch-page";
@@ -106,9 +107,15 @@ describe("the catalog", () => {
     for (const film of films) {
       expect(film.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
       // The film id without its `--variant`, unless pinned.
-      if (film.id !== "add-fractions--sa")
-        expect(film.slug).toBe(film.id.replace(/--[a-z0-9-]+$/, ""));
+      expect(film.slug).toBe(
+        SLUG_PINS[film.id] ?? film.id.replace(/--[a-z0-9-]+$/, ""),
+      );
     }
+    // A later film of the same name takes a pinned slug; the page that was
+    // there first keeps its address.
+    expect(libraryFilms().find((film) => film.slug === "unit-rename-larger")?.id).toBe(
+      "unit-rename-larger--su",
+    );
     // The first watch page of fraction addition keeps its address.
     expect(libraryFilms().find((film) => film.id === "add-fractions--sa")?.slug).toBe(
       "fraction-addition",

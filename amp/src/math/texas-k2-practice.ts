@@ -172,8 +172,7 @@ export const texasK2Templates: readonly TemplateMetadata[] = [
     previousSkillId: "clock-five-minutes",
     title: "Clocks to the minute",
     skillId: "clock-minutes",
-    gradeBand: "K–2",
-    difficultyOffset: 0.35,
+    gradeBand: "3–5",
     ...choice,
     description:
       "Read an analog clock to the minute and match it with a digital time, in either direction, and count the minutes after the hour.",

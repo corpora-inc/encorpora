@@ -1,6 +1,6 @@
 import { withArticle } from "./agreement";
 import type { TemplateMetadata } from "./contracts";
-import { defineAxis, type Random } from "./variation/axes";
+import { defineAxis, wordingSince, type Random } from "./variation/axes";
 import {
   chainFamily,
   choiceSurface,
@@ -35,7 +35,8 @@ export const elapsedTimeHmTemplate: TemplateMetadata = {
 };
 export const objectForMeasureTemplate: TemplateMetadata = {
   id: "object-for-measure",
-  version: 1,
+  version: 2,
+  reprintsFrom: 1,
   title: "The object that matches a measure",
   skillId: "unit-conversion",
   gradeBand: "3–5",
@@ -412,6 +413,9 @@ function objectModel(
         ? capacityMetric
         : capacityCustomary;
   const target = pick(r, pool);
+  // "Closest to 1 teaspoon?" names its own answer.
+  if (wordingSince(2) && target.name === `a ${target.measure[2]}`)
+    throw new Error("Need three retries");
   const far = pool.filter(
     (t) =>
       t !== target &&

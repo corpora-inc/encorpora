@@ -1,0 +1,101 @@
+{
+  "id": "fd-venn-bound--sets",
+  "title": "How small can the overlap be?",
+  "shots": [
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "v",
+            "start": true,
+            "sets": [
+              "Art",
+              "Band"
+            ],
+            "sizes": {
+              "Art": 47,
+              "Band": 48
+            },
+            "total": 71,
+            "both": 47,
+            "counts": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Forty-seven in art, forty-eight in band, and only seventy-one students. How small can the overlap be?",
+          "do": [
+            {
+              "do": "problem",
+              "text": "Of 71 students, 47 are in art and 48 in band. What is the smallest possible number in both?",
+              "at": "Forty-seven"
+            },
+            {
+              "do": "highlight",
+              "target": "v.both",
+              "at": "overlap"
+            }
+          ]
+        },
+        {
+          "say": "Slide the circles apart.",
+          "do": [
+            {
+              "do": "move",
+              "target": "v",
+              "both": 24,
+              "dur": 5,
+              "at": "Slide"
+            }
+          ]
+        },
+        {
+          "say": "Fewer are in both, and the ones in neither get used up.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "v.both",
+              "until": "neither",
+              "at": "both"
+            },
+            {
+              "do": "highlight",
+              "target": "v.neither",
+              "ink": "warm",
+              "at": "neither"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "say": "Now nobody is in neither. The circles can go no further.",
+          "do": [
+            {
+              "do": "tint",
+              "target": "v.both",
+              "fill": "gold-fill",
+              "at": "neither"
+            },
+            {
+              "do": "write",
+              "tex": "47+48-71=24",
+              "at": "further"
+            }
+          ]
+        },
+        {
+          "say": "So at least twenty-four are in both.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "24",
+              "at": "twenty-four"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

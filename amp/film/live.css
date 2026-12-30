@@ -77,10 +77,31 @@ html:has(.live-index), html:has(.live-index) body { overflow: auto; }
 .live-fullscreen:hover { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }
 .live-fullscreen svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+/* Captions: a switch in the bar, and the narration's words in a band under the
+   picture. The band keeps its height (two lines, three on a narrow phone), so
+   the picture holds still as the words change; it grows only for words that
+   would not fit (a reader's own wider text spacing). */
+.live-cc { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--color-border-strong); border-radius: 50%; box-sizing: border-box; background: transparent; color: var(--color-on-surface); font: 700 13px/1 system-ui, sans-serif; letter-spacing: 0.02em; cursor: pointer; }
+.live-cc:hover { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }
+.live-cc[aria-pressed="true"] { border-color: var(--color-on-surface); background: var(--color-on-surface); color: var(--color-surface); }
+.live-captions { flex: none; display: grid; place-items: center; box-sizing: border-box; min-height: var(--live-captions-band); margin: 0; padding: 6px max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left)); text-align: center; text-wrap: balance; font: 600 clamp(16px, 2.2vw, 22px)/1.35 var(--font-body, system-ui); color: var(--color-on-surface); }
+/* The band's height, where a page that boxes the player can read it (the library grows its box by it). */
+:root { --live-captions-band: calc(2.7 * clamp(16px, 2.2vw, 22px) + 12px); }
+@media (max-width: 480px) { :root { --live-captions-band: calc(4.05 * 16px + 12px); } }
+
 /* A phone on its side: the picture takes the whole screen and the bar floats over its foot. */
 @media (orientation: landscape) and (max-height: 500px) {
   .live-bar { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--color-surface) 92%, transparent) 40%); transition: opacity 0.4s; }
   .live.playing.idle .live-bar { opacity: 0; pointer-events: none; }
+  /* The words float over the picture's foot too, above the bar while it shows. */
+  .live-captions { position: absolute; z-index: 2; left: 0; right: 0; bottom: 60px; min-height: 0; background: color-mix(in srgb, var(--color-surface) 96%, transparent); pointer-events: none; transition: bottom 0.4s; }
+  .live-captions:empty { visibility: hidden; }
+  .live.playing.idle .live-captions { bottom: 0; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+}
+/* A small phone on its side: the bar is two rows there (below). */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 600px) {
+  .live-captions { bottom: 110px; }
+  .live.playing.idle .live-captions { bottom: 0; }
 }
 
 .live-index { max-width: 720px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-7); font: 16px/1.5 system-ui, sans-serif; color: var(--color-on-surface); }

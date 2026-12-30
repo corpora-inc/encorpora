@@ -1,0 +1,134 @@
+{
+  "id": "fd-assemble-proof--cards",
+  "title": "Build an argument step by step",
+  "shots": [
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "p",
+            "start": true,
+            "cards": {
+              "write": {
+                "tag": "1",
+                "text": "Write $x=9m$ for an integer $m$."
+              },
+              "since": {
+                "tag": "2",
+                "text": "Since $5m$ is an integer, $5x$ is a multiple of 9."
+              },
+              "take": {
+                "tag": "5",
+                "text": "Take an arbitrary multiple $x$ of 9."
+              },
+              "then": {
+                "tag": "8",
+                "text": "Then $5x=9(5m)$."
+              }
+            }
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "Five times a multiple of nine is a multiple of nine. Order the proof.",
+          "do": [
+            {
+              "do": "problem",
+              "text": "Prove: multiplying a multiple of 9 by 5 gives a multiple of 9.",
+              "at": "Five"
+            }
+          ]
+        },
+        {
+          "say": "Every line uses *x*. Only one says what *x* is.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "p",
+              "at": "Every",
+              "until": "Only"
+            },
+            {
+              "do": "highlight",
+              "target": "p.take",
+              "at": "Only"
+            }
+          ]
+        },
+        {
+          "say": "So it goes first, and the others move down.",
+          "do": [
+            {
+              "do": "send",
+              "target": "p.take",
+              "to": "p.slot.1",
+              "at": "first"
+            },
+            {
+              "do": "text",
+              "text": "Say what $x$ is.",
+              "at": "others"
+            }
+          ]
+        },
+        {
+          "say": "Next, write *x* as nine *m*. That is what a multiple of nine means.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "p.write",
+              "at": "write"
+            },
+            {
+              "do": "write",
+              "tex": "x=9m",
+              "fresh": true,
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "say": "Now multiply by five. This line has to come before the conclusion, so the last two trade places.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "5x=9(5m)",
+              "fresh": true,
+              "at": "multiply"
+            },
+            {
+              "do": "swap",
+              "target": [
+                "p.since",
+                "p.then"
+              ],
+              "at": "trade"
+            }
+          ]
+        },
+        {
+          "say": "Five *m* is an integer, so five *x* is a multiple of nine.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "p.since",
+              "at": "Five"
+            }
+          ]
+        },
+        {
+          "say": "Read the card numbers down: five, one, eight, two.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "5182",
+              "at": "five"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

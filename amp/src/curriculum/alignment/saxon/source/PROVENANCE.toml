@@ -1,0 +1,7 @@
+# Lesson numbers and lesson titles of Saxon Math books, used as references. Each file's `source` names
+# the public page they were read from. Nothing else from the books is here. No license is claimed for
+# the titles; see ../README.md.
+owner = "HMH Education Company (lesson titles); Corpora Inc (this compilation)"
+license = "NOASSERTION"
+origin = "vendored: lesson numbers and titles from the public lists named in each file's `source`, read 2026-12-23"
+agents = ["claude"]

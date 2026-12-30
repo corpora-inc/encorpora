@@ -16,7 +16,7 @@ import {
   type ProfileLevels,
   type ProfilePace,
 } from "../../../learning/practice-profiles";
-import { strandNames } from "../../BirthYearPrompt";
+import { strandNames } from "../../lib/curriculum-names";
 import { AppError } from "../../lib/AppError";
 import { meOptions } from "../../lib/query";
 import { Button, buttonClass } from "../../ui/Button";

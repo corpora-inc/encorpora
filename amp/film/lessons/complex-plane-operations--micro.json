@@ -1,0 +1,1206 @@
+{
+  "id": "complex-plane-operations--micro",
+  "title": "Multiplying complex numbers: lengths multiply, angles add",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -1.1,
+          2.6,
+          2.7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            -1,
+            0
+          ],
+          "Z": [
+            -1,
+            1.7320508
+          ],
+          "M": {
+            "along": [
+              "O",
+              "Z"
+            ],
+            "t": 0.62
+          },
+          "X": [
+            1.6,
+            0
+          ],
+          "N": [
+            -1.6,
+            0
+          ],
+          "RX": [
+            2.5,
+            0
+          ],
+          "IY": [
+            0,
+            2.6
+          ],
+          "L120": [
+            0.42,
+            0.42
+          ],
+          "L60": [
+            -0.66,
+            0.22
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "reName",
+            "label": "\\text{real}",
+            "at": "RX",
+            "dir": "n",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "imName",
+            "label": "\\text{imaginary}",
+            "at": "IY",
+            "dir": "e",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "legx",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "legy",
+            "seg": [
+              "A",
+              "Z"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "legxL",
+            "label": "1",
+            "at": "legx",
+            "dir": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "legyL",
+            "label": "\\sqrt{3}",
+            "at": "legy",
+            "dir": "w",
+            "ink": "blue"
+          },
+          {
+            "id": "zdot",
+            "dot": "Z",
+            "ink": "warm"
+          },
+          {
+            "id": "zName",
+            "label": "z",
+            "at": "Z",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "O",
+              "Z"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "lenL",
+            "label": "2",
+            "at": "M",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "arg",
+            "angle": [
+              "X",
+              "O",
+              "Z"
+            ],
+            "ink": "accent",
+            "fill": "accent-fill",
+            "r": 40
+          },
+          {
+            "id": "argL",
+            "label": "120^\\circ",
+            "at": "L120",
+            "dir": "e",
+            "ink": "accent"
+          },
+          {
+            "id": "sixty",
+            "angle": [
+              "Z",
+              "O",
+              "N"
+            ],
+            "ink": "violet",
+            "fill": "violet-fill",
+            "r": 62
+          },
+          {
+            "id": "sixtyL",
+            "label": "60^\\circ",
+            "at": "L60",
+            "dir": "c",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What is negative one plus root three i, cubed? You could multiply it out, but a picture makes it quick.",
+          "do": [
+            {
+              "do": "header",
+              "tex": "(-1+\\sqrt{3}\\,i)^3",
+              "label": "Find",
+              "keep": true,
+              "at": "What"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "ink": "own",
+              "at": "multiply",
+              "until": "picture"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "reName",
+                "imName"
+              ],
+              "ink": "own",
+              "at": "picture"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every complex number is a point: the real part across, the imaginary part up. This one, call it *z*, is one to the left and root three up.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "reName",
+              "ink": "own",
+              "at": "real",
+              "until": "imaginary"
+            },
+            {
+              "do": "highlight",
+              "target": "imName",
+              "ink": "own",
+              "at": "imaginary",
+              "until": "This"
+            },
+            {
+              "do": "write",
+              "tex": "z=-1+\\sqrt{3}\\,i",
+              "at": "call"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "legx",
+                "legxL"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "legy",
+                "legyL"
+              ],
+              "at": "up",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "zdot",
+                "zName"
+              ],
+              "at": "up",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The arrow from zero to *z* has a length, called the modulus. By Pythagoras, it is the square root of one squared plus root three squared. That is the square root of four, which is two.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "arrow",
+              "at": "arrow"
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "ink": "own",
+              "at": "modulus",
+              "until": "Pythagoras"
+            },
+            {
+              "do": "write",
+              "tex": "|z|=\\sqrt{1^2+(\\sqrt{3})^2}",
+              "note": "modulus",
+              "at": "Pythagoras"
+            },
+            {
+              "do": "write",
+              "tex": "|z|=\\sqrt{4}=2",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "legx",
+              "ink": "own",
+              "at": "one",
+              "until": "root",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "legy",
+              "ink": "own",
+              "at": "root",
+              "nth": 2,
+              "until": "That"
+            },
+            {
+              "do": "show",
+              "target": "lenL",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The arrow's angle, turning counterclockwise from the positive real axis, is called the argument.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "arg",
+              "at": "angle"
+            },
+            {
+              "do": "highlight",
+              "target": "arg",
+              "ink": "own",
+              "at": "argument"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Legs of one and root three make a thirty sixty ninety triangle. The sixty degree angle is across from the longer leg, root three, so it sits at zero: the arrow is sixty degrees up from the negative real axis. The argument is one hundred eighty minus sixty, which is one hundred twenty degrees.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "legx",
+                "legy"
+              ],
+              "ink": "own",
+              "at": "Legs",
+              "until": "sixty",
+              "untilNth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sixty",
+                "sixtyL"
+              ],
+              "at": "sixty",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "legy",
+              "ink": "own",
+              "at": "longer",
+              "until": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "ink": "own",
+              "at": "arrow",
+              "until": "argument"
+            },
+            {
+              "do": "write",
+              "tex": "\\arg z=180^\\circ-60^\\circ=120^\\circ",
+              "note": "argument",
+              "at": "argument"
+            },
+            {
+              "do": "show",
+              "target": "argL",
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "arg",
+              "ink": "own",
+              "at": "twenty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "E": [
+            1,
+            0
+          ],
+          "Z1": [
+            -1,
+            1.7320508
+          ],
+          "Z2": [
+            -2,
+            -3.4641016
+          ],
+          "Z3": [
+            8,
+            0
+          ],
+          "L3": [
+            4.6,
+            1.5
+          ],
+          "P": {
+            "on": "spiral",
+            "t": 0
+          }
+        },
+        "parts": [
+          {
+            "id": "pax",
+            "axes": "polar",
+            "r": 8,
+            "step": 2,
+            "rays": 60,
+            "angles": "deg",
+            "start": true
+          },
+          {
+            "id": "spiral",
+            "plot": {
+              "r": "2^(0.47746483*t)"
+            },
+            "from": 0,
+            "to": "2pi",
+            "upto": "P",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "one",
+            "dot": "E",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "oneL",
+            "label": "1",
+            "at": "E",
+            "dir": "se",
+            "start": true
+          },
+          {
+            "id": "zghost",
+            "vector": [
+              "O",
+              "Z1"
+            ],
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "arm",
+            "vector": [
+              "O",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "Z1",
+            "ink": "warm"
+          },
+          {
+            "id": "d1L",
+            "label": "z",
+            "at": "Z1",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "d2",
+            "dot": "Z2",
+            "ink": "warm"
+          },
+          {
+            "id": "d2L",
+            "label": "z^2",
+            "at": "Z2",
+            "dir": "sw",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "d3",
+            "dot": "Z3",
+            "ink": "warm"
+          },
+          {
+            "id": "d3L",
+            "label": "z^3=8",
+            "at": "L3",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Cubing *z* means multiplying by *z* three times. Write *z* as two at one hundred twenty: modulus two, argument one hundred twenty degrees. Where will the arrow end up?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "draw",
+              "target": "zghost",
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "d1L"
+              ],
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "zghost",
+              "ink": "own",
+              "at": "modulus",
+              "until": "argument"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d1L"
+              ],
+              "ink": "own",
+              "at": "argument",
+              "until": "Where"
+            },
+            {
+              "do": "highlight",
+              "target": "arm",
+              "ink": "own",
+              "at": "Where"
+            },
+            {
+              "do": "write",
+              "tex": "z:\\ \\ 2 \\text{ at } 120^\\circ",
+              "at": "Cubing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start at one. Multiplying one by *z* gives *z*: the length doubles, and the arrow turns one hundred twenty degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "one",
+                "oneL"
+              ],
+              "ink": "own",
+              "at": "Start"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "t": "2pi/3",
+              "at": "Multiplying",
+              "dur": 2.8
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d1L"
+              ],
+              "ink": "own",
+              "at": "doubles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiplying by *z* does the same to every arrow: double the length, add one hundred twenty degrees. So multiply again: two times two is four, and one twenty plus one twenty is two forty. That is *z* squared.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "arm",
+              "ink": "own",
+              "at": "every"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "t": "4pi/3",
+              "at": "again",
+              "dur": 2.6
+            },
+            {
+              "do": "write",
+              "tex": "z^2:\\ \\ 4 \\text{ at } 240^\\circ",
+              "at": "four",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "d2",
+                "d2L"
+              ],
+              "at": "squared"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Once more: four times two is eight, and two forty plus one twenty is three hundred sixty, one full turn, the same direction as zero degrees. *z* cubed lands on the positive real axis. It is the real number eight.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "t": "2pi",
+              "at": "Once",
+              "dur": 2.8
+            },
+            {
+              "do": "answer",
+              "tex": "z^3:\\ \\ 8 \\text{ at } 360^\\circ=8",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "spiral",
+              "ink": "own",
+              "at": "turn"
+            },
+            {
+              "do": "highlight",
+              "target": "arm",
+              "ink": "own",
+              "at": "same"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d3",
+                "d3L"
+              ],
+              "at": "lands"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X": [
+            1,
+            0
+          ],
+          "W": [
+            0.5176381,
+            1.9318517
+          ],
+          "Z": [
+            0,
+            3
+          ],
+          "PR": [
+            -5.7955541,
+            1.5529143
+          ],
+          "Q": {
+            "on": "turn",
+            "t": "5pi/12"
+          },
+          "L75": [
+            0.95,
+            0.73
+          ],
+          "L90": [
+            -0.3,
+            1.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "pax",
+            "axes": "polar",
+            "r": 6,
+            "step": 1,
+            "rays": 90,
+            "angles": "deg",
+            "start": true
+          },
+          {
+            "id": "vz",
+            "vector": [
+              "O",
+              "Z"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "vzL",
+            "label": "z",
+            "at": "Z",
+            "dir": "ne",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "vw",
+            "vector": [
+              "O",
+              "W"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "vwL",
+            "label": "w",
+            "at": "W",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "a75",
+            "angle": [
+              "X",
+              "O",
+              "W"
+            ],
+            "ink": "warm",
+            "fill": "warm-fill",
+            "r": 45
+          },
+          {
+            "id": "a75L",
+            "label": "75^\\circ",
+            "at": "L75",
+            "dir": "e",
+            "ink": "warm"
+          },
+          {
+            "id": "a90",
+            "angle": [
+              "W",
+              "O",
+              "PR"
+            ],
+            "ink": "blue",
+            "fill": "blue-fill",
+            "r": 70
+          },
+          {
+            "id": "a90L",
+            "label": "+90^\\circ",
+            "at": "L90",
+            "dir": "w",
+            "ink": "blue"
+          },
+          {
+            "id": "turn",
+            "plot": {
+              "r": "2*3^(0.63661977*t-0.83333333)"
+            },
+            "from": "5pi/12",
+            "to": "11pi/12",
+            "upto": "Q",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "arm",
+            "vector": [
+              "O",
+              "Q"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "pr",
+            "dot": "PR",
+            "ink": "accent"
+          },
+          {
+            "id": "prL",
+            "label": "zw",
+            "at": "PR",
+            "dir": "w",
+            "ink": "accent",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a product. *z* has modulus three and argument ninety degrees. *w* has modulus two and argument seventy-five degrees. Find *z* times *w*.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Now"
+            },
+            {
+              "do": "header",
+              "tex": "z=3 \\text{ at } 90^\\circ,\\ \\ w=2 \\text{ at } 75^\\circ",
+              "label": "Find zw",
+              "at": "Now"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "vz",
+                "vzL"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "vw",
+                "vwL"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "a75",
+                "a75L"
+              ],
+              "at": "seventy-five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vz",
+                "vw"
+              ],
+              "ink": "own",
+              "at": "Find"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply the lengths: three times two is six.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "|zw|=3\\cdot 2=6",
+              "at": "Multiply"
+            },
+            {
+              "do": "highlight",
+              "target": "vz",
+              "ink": "own",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "vw",
+              "ink": "own",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the angles: seventy-five plus ninety is one hundred sixty-five degrees.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\arg(zw)=75^\\circ+90^\\circ=165^\\circ",
+              "at": "Add"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "a90",
+                "a90L"
+              ],
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch it happen: multiplying by *z* triples *w* and turns it ninety degrees.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "turn",
+                "arm"
+              ],
+              "at": "Watch"
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "t": "11pi/12",
+              "at": "multiplying",
+              "dur": 3
+            },
+            {
+              "do": "show",
+              "target": [
+                "pr",
+                "prL"
+              ],
+              "at": "degrees"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *z* times *w* has modulus six and argument one hundred sixty-five degrees.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "zw=6 \\text{ at } 165^\\circ",
+              "at": "modulus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pr",
+                "prL"
+              ],
+              "ink": "own",
+              "at": "modulus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To multiply complex numbers, multiply the moduli and add the arguments. Remember it as: lengths multiply, angles add.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "vz",
+                "vw",
+                "arm"
+              ],
+              "ink": "own",
+              "at": "moduli"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a75",
+                "a90"
+              ],
+              "ink": "own",
+              "at": "arguments"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Lengths multiply, angles add.}",
+              "fresh": true,
+              "at": "Remember"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "E": [
+            1,
+            0
+          ],
+          "Z1": [
+            -1,
+            1.7320508
+          ],
+          "Z2": [
+            -2,
+            -3.4641016
+          ],
+          "Z3": [
+            8,
+            0
+          ],
+          "L3": [
+            4.6,
+            1.5
+          ],
+          "P": {
+            "on": "spiral",
+            "t": "2pi"
+          }
+        },
+        "parts": [
+          {
+            "id": "pax",
+            "axes": "polar",
+            "r": 8,
+            "step": 2,
+            "rays": 60,
+            "angles": "deg",
+            "start": true
+          },
+          {
+            "id": "spiral",
+            "plot": {
+              "r": "2^(0.47746483*t)"
+            },
+            "from": 0,
+            "to": "2pi",
+            "upto": "P",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "one",
+            "dot": "E",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "oneL",
+            "label": "1",
+            "at": "E",
+            "dir": "se",
+            "start": true
+          },
+          {
+            "id": "arm",
+            "vector": [
+              "O",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "Z1",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "d1L",
+            "label": "z",
+            "at": "Z1",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "Z2",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "d2L",
+            "label": "z^2",
+            "at": "Z2",
+            "dir": "sw",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "Z3",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "d3L",
+            "label": "z^3=8",
+            "at": "L3",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So, back to negative one plus root three i, cubed. Its length, two, cubed, is eight. Its angle, one hundred twenty, tripled, is a full turn.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "header",
+              "tex": "(-1+\\sqrt{3}\\,i)^3",
+              "label": "Find",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "2^3=8,\\quad 3\\cdot 120^\\circ=360^\\circ",
+              "at": "length"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d3L"
+              ],
+              "ink": "own",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "spiral",
+              "ink": "own",
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cubing cubes the length and triples the angle. So negative one plus root three i, cubed, is exactly eight.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d3L"
+              ],
+              "ink": "own",
+              "at": "length",
+              "until": "angle"
+            },
+            {
+              "do": "highlight",
+              "target": "spiral",
+              "ink": "own",
+              "at": "angle",
+              "until": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "(-1+\\sqrt{3}\\,i)^3=8",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "arm",
+              "ink": "own",
+              "at": "exactly"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

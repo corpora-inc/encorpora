@@ -1,4 +1,4 @@
-import { strandNames } from "../../../BirthYearPrompt";
+import { strandNames } from "../../../lib/curriculum-names";
 import {
   byArea,
   fitScale,

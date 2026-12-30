@@ -50,6 +50,9 @@ const scrub = (reply: InsightReply, sheet: Sheet): InsightReply => {
 const ID = /\{?\b(as|[fsa])(\d+)\b\}?/gi;
 const BRACED = /\{([^{}]*(?:\b(?:as|[fsa])\d+\b|Student \d+)[^{}]*)\}/gi;
 
+const NUMBERS = "one two three four five six seven eight nine ten".split(" ");
+const SPELLED = new RegExp(`\\bStudent (${NUMBERS.join("|")})\\b`, "gi");
+
 /** Labels back to names, and ids to AMP's own values. Each value is joined to
  * the words around it, and an id AMP does not know goes: none is ever shown. */
 export function fillIn(
@@ -69,7 +72,15 @@ export function fillIn(
     ),
   ]);
   const written = text
+    // A dash between clauses is a comma here, whatever the model writes: a
+    // title's own hyphens and ranges come from AMP, below.
+    .replace(/\s*—\s*|\s+[–-]\s+/g, ", ")
     .replace(BRACED, "$1")
+    // "Student Three": the prompt asks for no digits, so a label is spelled.
+    .replace(
+      SPELLED,
+      (_, word: string) => `Student ${NUMBERS.indexOf(word.toLowerCase()) + 1}`,
+    )
     // "Students 3 and 5" are two labels.
     .replace(/\bStudents \d+(?:(?:,? and |, )\d+)*/g, (list) =>
       list.slice("Students ".length).replace(/\d+/g, "Student $&"),
@@ -106,10 +117,7 @@ export function fillIn(
     // "Two students have tried it: 2 of 24 students have tried it: Ana and
     // Ben": the names are all that is left to say.
     const [head, tail] = value.split(/: (.*)/s, 2) as [string, string?];
-    if (
-      tail &&
-      wordsOf(head).slice(-4).join(" ") === wordsOf(said).slice(-4).join(" ")
-    ) {
+    if (tail && lastWords(head) === lastWords(said)) {
       out = `${said}: ${tail}`;
       continue;
     }
@@ -133,14 +141,82 @@ export function fillIn(
       .replace(/\(\s*\)/g, "")
       .replace(/[^\S\n]+(?=[.,;:!?)])/g, "")
       .replace(/[^\S\n]{2,}/g, " ");
-  return out
-    .trim()
-    .replace(/Student \d+/g, (label) => names.get(label) ?? "a student");
+  const said = new Set<string>();
+  return onePeriod(oneLevelList(out.trim())).replace(
+    /Student \d+/g,
+    (label) => {
+      const name = names.get(label);
+      if (!name) return "a student";
+      // Their whole name once; from then on the first, as a person writes.
+      const short = said.has(label) ? firstName(name, sheet.people) : name;
+      said.add(label);
+      return short;
+    },
+  );
+}
+
+/** Someone's first name, where it can be no one else's here: any part of
+ * another's name would make a question about it ask about both
+ * (`hideNames`). Else the whole name. */
+function firstName(name: string, people: Sheet["people"]): string {
+  const [first = name, ...rest] = name.split(" ");
+  const part = first.toLowerCase();
+  return rest.length &&
+    first.length > 1 &&
+    !people.some(
+      (other) =>
+        other.name !== name &&
+        `${other.name} ${other.also ?? ""}`
+          .toLowerCase()
+          .split(/[\s-]+/)
+          .includes(part),
+    )
+    ? first
+    : name;
+}
+
+/** A level in each part of math, each value with its own verb ("has a likely
+ * level of Grade 4 in Data, has a likely level of Grade 3 in Ratios"): the
+ * verb once, then the levels. Kindergarten is said by name. */
+function oneLevelList(text: string): string {
+  const level = "has a likely level of ";
+  return text
+    .replace(/\blikely level of K\b/g, "likely level of Kindergarten")
+    .replace(
+      /has a likely level of [^.,;:()\n]+? in [^.;:()\n]+/g,
+      (run) => level + run.slice(level.length).replaceAll(level, ""),
+    );
+}
+
+/** "In the last 28 days, the class did 40 problems in the last 28 days": the
+ * time once in a sentence. The model's own opening goes, since the value says
+ * it; then every one after the first. */
+function onePeriod(text: string): string {
+  return text.replace(/[^.!?\n]+/g, (sentence) => {
+    if ((sentence.match(/\bthe last 28 days\b/gi)?.length ?? 0) < 2)
+      return sentence;
+    const said = sentence.replace(
+      /^(\s*)(?:in|over|during) the last 28 days,?\s+(\S)/i,
+      (_, space: string, first: string) => space + first.toUpperCase(),
+    );
+    const once = said.search(/\bthe last 28 days\b/i) + 1;
+    return (
+      said.slice(0, once) +
+      said.slice(once).replace(/\s+(?:in|over|during) the last 28 days\b/gi, "")
+    );
+  });
 }
 
 const VERB = /^(?:did|has|is|got|spent|keeps|last practiced|could) /;
 const wordsOf = (text: string) =>
   text.toLowerCase().match(/[\p{L}\p{N}’'-]+/gu) ?? [];
+
+/** The last four words, apart from the time: "levels moved in the last 28
+ * days" has not said "2 of 24 students went up in the last 28 days". */
+const lastWords = (text: string) =>
+  wordsOf(text.replace(/\s+(?:in|over|during) the last 28 days\W*$/i, ""))
+    .slice(-4)
+    .join(" ");
 
 /** A value has no full stop of its own, and the model can leave it off. */
 export const closed = (text: string) => text.replace(/[\p{L}\p{N})]$/u, "$&.");

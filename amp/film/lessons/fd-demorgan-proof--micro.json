@@ -1,0 +1,1870 @@
+{
+  "id": "fd-demorgan-proof--micro",
+  "title": "Not in both, or in neither?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {
+          "U1": [
+            -6.6,
+            -4
+          ],
+          "U2": [
+            6.6,
+            -4
+          ],
+          "U3": [
+            6.6,
+            4
+          ],
+          "U4": [
+            -6.6,
+            4
+          ],
+          "CA": [
+            -2,
+            0
+          ],
+          "CB": [
+            2,
+            0
+          ],
+          "T": [
+            0,
+            2.236
+          ],
+          "Bo": [
+            0,
+            -2.236
+          ],
+          "i1": [
+            -0.598,
+            1.5
+          ],
+          "i2": [
+            -0.898,
+            0.776
+          ],
+          "i3": [
+            -1,
+            0
+          ],
+          "i4": [
+            -0.898,
+            -0.776
+          ],
+          "i5": [
+            -0.598,
+            -1.5
+          ],
+          "j1": [
+            0.598,
+            1.5
+          ],
+          "j2": [
+            0.898,
+            0.776
+          ],
+          "j3": [
+            1,
+            0
+          ],
+          "j4": [
+            0.898,
+            -0.776
+          ],
+          "j5": [
+            0.598,
+            -1.5
+          ],
+          "a1": [
+            -0.5,
+            2.598
+          ],
+          "a2": [
+            -1.479,
+            2.954
+          ],
+          "a3": [
+            -2.521,
+            2.954
+          ],
+          "a4": [
+            -3.5,
+            2.598
+          ],
+          "a5": [
+            -4.298,
+            1.928
+          ],
+          "a6": [
+            -4.819,
+            1.026
+          ],
+          "a7": [
+            -5,
+            0
+          ],
+          "a8": [
+            -4.819,
+            -1.026
+          ],
+          "a9": [
+            -4.298,
+            -1.928
+          ],
+          "a10": [
+            -3.5,
+            -2.598
+          ],
+          "a11": [
+            -2.521,
+            -2.954
+          ],
+          "a12": [
+            -1.479,
+            -2.954
+          ],
+          "a13": [
+            -0.5,
+            -2.598
+          ],
+          "b1": [
+            0.5,
+            2.598
+          ],
+          "b2": [
+            1.479,
+            2.954
+          ],
+          "b3": [
+            2.521,
+            2.954
+          ],
+          "b4": [
+            3.5,
+            2.598
+          ],
+          "b5": [
+            4.298,
+            1.928
+          ],
+          "b6": [
+            4.819,
+            1.026
+          ],
+          "b7": [
+            5,
+            0
+          ],
+          "b8": [
+            4.819,
+            -1.026
+          ],
+          "b9": [
+            4.298,
+            -1.928
+          ],
+          "b10": [
+            3.5,
+            -2.598
+          ],
+          "b11": [
+            2.521,
+            -2.954
+          ],
+          "b12": [
+            1.479,
+            -2.954
+          ],
+          "b13": [
+            0.5,
+            -2.598
+          ],
+          "PA": [
+            -3.2,
+            -1.1
+          ],
+          "PAB": [
+            0,
+            -0.6
+          ],
+          "PB": [
+            3.2,
+            -1.1
+          ],
+          "PN": [
+            -5.6,
+            -3.2
+          ],
+          "NA": [
+            -5.3,
+            3.3
+          ],
+          "NB": [
+            5.05,
+            3.3
+          ],
+          "NI": [
+            0,
+            3.4
+          ],
+          "NU": [
+            0,
+            3.45
+          ],
+          "NS": [
+            4.4,
+            -4.6
+          ],
+          "NN": [
+            -3.75,
+            -3.45
+          ],
+          "W": [
+            -5.6,
+            1.1
+          ],
+          "L1": [
+            -5.6,
+            6.9
+          ],
+          "L2": [
+            -5.6,
+            5.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "univ",
+            "poly": [
+              "U1",
+              "U2",
+              "U3",
+              "U4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "crescA",
+            "poly": [
+              "T",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6",
+              "a7",
+              "a8",
+              "a9",
+              "a10",
+              "a11",
+              "a12",
+              "a13",
+              "Bo",
+              "i5",
+              "i4",
+              "i3",
+              "i2",
+              "i1"
+            ],
+            "fill": "paper",
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "crescB",
+            "poly": [
+              "T",
+              "b1",
+              "b2",
+              "b3",
+              "b4",
+              "b5",
+              "b6",
+              "b7",
+              "b8",
+              "b9",
+              "b10",
+              "b11",
+              "b12",
+              "b13",
+              "Bo",
+              "j5",
+              "j4",
+              "j3",
+              "j2",
+              "j1"
+            ],
+            "fill": "paper",
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "lens",
+            "poly": [
+              "T",
+              "i1",
+              "i2",
+              "i3",
+              "i4",
+              "i5",
+              "Bo",
+              "j5",
+              "j4",
+              "j3",
+              "j2",
+              "j1"
+            ],
+            "fill": "paper",
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "artC",
+            "circle": "CA",
+            "r": 3,
+            "fill": "none",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "bandC",
+            "circle": "CB",
+            "r": 3,
+            "fill": "none",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "nA",
+            "label": "\\text{Art}",
+            "at": "NA",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "nB",
+            "label": "\\text{Band}",
+            "at": "NB",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "cA",
+            "label": "12",
+            "at": "PA",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "cAB",
+            "label": "8",
+            "at": "PAB",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "cB",
+            "label": "14",
+            "at": "PB",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "cN",
+            "label": "2",
+            "at": "PN",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "nN",
+            "label": "\\text{in neither}",
+            "at": "NN",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "halo": true
+          },
+          {
+            "id": "nS",
+            "label": "\\text{all 36 students}",
+            "at": "NS",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "tI",
+            "label": "\\text{intersection}",
+            "at": "NI",
+            "dir": "c",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "glow1",
+            "circle": "L1",
+            "r": 0.8,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "glow2",
+            "circle": "L2",
+            "r": 0.8,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "lamp1",
+            "circle": "L1",
+            "r": 0.5,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "lamp2",
+            "circle": "L2",
+            "r": 0.5,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "lab1",
+            "label": "\\text{not in both}",
+            "at": "L1",
+            "dir": "e",
+            "far": 2.2,
+            "size": "l"
+          },
+          {
+            "id": "lab2",
+            "label": "\\text{in neither}",
+            "at": "L2",
+            "dir": "e",
+            "far": 2.2,
+            "size": "l"
+          },
+          {
+            "id": "walker",
+            "dot": "W",
+            "ink": "violet",
+            "r": 20
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two clubs: art and band. There are twelve in art only, fourteen in band only, eight in both, and two in neither.",
+          "do": [
+            {
+              "do": "problem",
+              "text": "There are 12 in art only, 14 in band only, 8 in both and 2 in neither. A student claims that being outside the intersection means exactly the same as being in neither group. How many people disprove the claim?"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "artC",
+                "nA"
+              ],
+              "at": "art"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "bandC",
+                "nB"
+              ],
+              "at": "band"
+            },
+            {
+              "do": "show",
+              "target": "cA",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "cB",
+              "at": "fourteen"
+            },
+            {
+              "do": "show",
+              "target": "cAB",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cN",
+                "nN"
+              ],
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "nS",
+              "at": "neither"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The overlap is the intersection: the students in both clubs. Outside it means not in both: anywhere but the overlap. The claim: that is the same as being in neither group.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "lens",
+              "at": "overlap",
+              "until": "Outside",
+              "ink": "gold"
+            },
+            {
+              "do": "show",
+              "target": "tI",
+              "at": "intersection"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "crescA",
+                "crescB",
+                "univ"
+              ],
+              "at": "anywhere",
+              "until": "claim",
+              "ink": "warm"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cN",
+                "nN"
+              ],
+              "at": "neither"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test it on one student with two lamps, one per phrase. A lamp is on when its phrase is true for her. If her lamps disagree, she is a counterexample.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Not in both = in neither?",
+              "label": "The claim"
+            },
+            {
+              "do": "show",
+              "target": "walker",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lamp1",
+                "lab1",
+                "lamp2",
+                "lab2"
+              ],
+              "at": "lamps"
+            },
+            {
+              "do": "text",
+              "text": "Lamp on: its phrase is true for her.",
+              "at": "on",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Disagree: a counterexample.",
+              "at": "disagree"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "She starts outside both circles. She is not in both, and she is in neither. Both lamps are on: they agree.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "walker",
+              "at": "starts",
+              "until": "not"
+            },
+            {
+              "do": "show",
+              "target": "glow1",
+              "at": "not"
+            },
+            {
+              "do": "tint",
+              "target": "lamp1",
+              "fill": "gold-fill",
+              "at": "not"
+            },
+            {
+              "do": "show",
+              "target": "glow2",
+              "at": "neither"
+            },
+            {
+              "do": "tint",
+              "target": "lamp2",
+              "fill": "gold-fill",
+              "at": "neither"
+            },
+            {
+              "do": "tint",
+              "target": "univ",
+              "fill": "accent-fill",
+              "at": "agree"
+            },
+            {
+              "do": "text",
+              "text": "In neither group: on, on. Agree.",
+              "at": "agree"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now she steps into art. In neither snaps off, because now she has a group. But not in both stays on: she is in only one club. The lamps disagree.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  -3.2,
+                  1.1
+                ]
+              },
+              "at": "steps",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": "glow2",
+              "at": "snaps"
+            },
+            {
+              "do": "tint",
+              "target": "lamp2",
+              "fill": "paper",
+              "at": "snaps"
+            },
+            {
+              "do": "highlight",
+              "target": "lamp1",
+              "at": "stays",
+              "until": "lamps",
+              "ink": "gold"
+            },
+            {
+              "do": "tint",
+              "target": "crescA",
+              "fill": "warm-fill",
+              "at": "disagree"
+            },
+            {
+              "do": "text",
+              "text": "Art only: on, off. Disagree!",
+              "at": "disagree"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "So she is a counterexample, and so is each of the twelve in art only.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "walker",
+              "at": "she",
+              "until": "each"
+            },
+            {
+              "do": "highlight",
+              "target": "crescA",
+              "at": "each",
+              "ink": "warm"
+            },
+            {
+              "do": "highlight",
+              "target": "cA",
+              "at": "twelve"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "On into the overlap. Now she is in both, so not in both goes off too. Both off: they agree again.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  0,
+                  1.1
+                ]
+              },
+              "at": "overlap",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "glow1",
+              "at": "goes"
+            },
+            {
+              "do": "tint",
+              "target": "lamp1",
+              "fill": "paper",
+              "at": "goes"
+            },
+            {
+              "do": "tint",
+              "target": "lens",
+              "fill": "accent-fill",
+              "at": "agree"
+            },
+            {
+              "do": "text",
+              "text": "In both: off, off. Agree.",
+              "at": "agree"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Out into band only: one group again. Not in both comes back on; in neither stays off. They disagree.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  3.2,
+                  1.1
+                ]
+              },
+              "at": "Out",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "glow1",
+              "at": "comes"
+            },
+            {
+              "do": "tint",
+              "target": "lamp1",
+              "fill": "gold-fill",
+              "at": "comes"
+            },
+            {
+              "do": "tint",
+              "target": "crescB",
+              "fill": "warm-fill",
+              "at": "disagree"
+            },
+            {
+              "do": "text",
+              "text": "Band only: on, off. Disagree!",
+              "at": "disagree"
+            }
+          ],
+          "pause": 1.51
+        },
+        {
+          "speaker": "teacher",
+          "say": "Outside the overlap: twelve plus fourteen plus two, twenty-eight. But the two in neither have both lamps on, so they agree.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "crescA",
+                "crescB",
+                "univ"
+              ],
+              "at": "Outside",
+              "until": "But",
+              "ink": "warm"
+            },
+            {
+              "do": "write",
+              "tex": "12 + 14 + 2 = 28",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  -5.6,
+                  1.1
+                ]
+              },
+              "at": "But",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "glow2",
+              "at": "both"
+            },
+            {
+              "do": "tint",
+              "target": "lamp2",
+              "fill": "gold-fill",
+              "at": "both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cN",
+                "nN"
+              ],
+              "at": "agree"
+            },
+            {
+              "do": "text",
+              "text": "In neither: on, on. Agree.",
+              "at": "agree"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only those in exactly one club disprove it: twelve plus fourteen, twenty-six people.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "crescA",
+                "crescB"
+              ],
+              "at": "exactly",
+              "ink": "warm"
+            },
+            {
+              "do": "answer",
+              "tex": "12 + 14 = 26",
+              "at": "twelve"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So not in both is not in neither. Missing means not in a club. Missing at least one lights on, on, off, on: exactly like not in both.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Not in both $\\ne$ in neither"
+            },
+            {
+              "do": "text",
+              "text": "Missing at least one: on, on, off, on",
+              "at": "lights"
+            },
+            {
+              "do": "text",
+              "text": "Not in both = missing at least one",
+              "at": "exactly"
+            }
+          ],
+          "pause": 1.41
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "U1": [
+            -6.6,
+            -4
+          ],
+          "U2": [
+            6.6,
+            -4
+          ],
+          "U3": [
+            6.6,
+            4
+          ],
+          "U4": [
+            -6.6,
+            4
+          ],
+          "CA": [
+            -2,
+            0
+          ],
+          "CB": [
+            2,
+            0
+          ],
+          "T": [
+            0,
+            2.236
+          ],
+          "Bo": [
+            0,
+            -2.236
+          ],
+          "i1": [
+            -0.598,
+            1.5
+          ],
+          "i2": [
+            -0.898,
+            0.776
+          ],
+          "i3": [
+            -1,
+            0
+          ],
+          "i4": [
+            -0.898,
+            -0.776
+          ],
+          "i5": [
+            -0.598,
+            -1.5
+          ],
+          "j1": [
+            0.598,
+            1.5
+          ],
+          "j2": [
+            0.898,
+            0.776
+          ],
+          "j3": [
+            1,
+            0
+          ],
+          "j4": [
+            0.898,
+            -0.776
+          ],
+          "j5": [
+            0.598,
+            -1.5
+          ],
+          "a1": [
+            -0.5,
+            2.598
+          ],
+          "a2": [
+            -1.479,
+            2.954
+          ],
+          "a3": [
+            -2.521,
+            2.954
+          ],
+          "a4": [
+            -3.5,
+            2.598
+          ],
+          "a5": [
+            -4.298,
+            1.928
+          ],
+          "a6": [
+            -4.819,
+            1.026
+          ],
+          "a7": [
+            -5,
+            0
+          ],
+          "a8": [
+            -4.819,
+            -1.026
+          ],
+          "a9": [
+            -4.298,
+            -1.928
+          ],
+          "a10": [
+            -3.5,
+            -2.598
+          ],
+          "a11": [
+            -2.521,
+            -2.954
+          ],
+          "a12": [
+            -1.479,
+            -2.954
+          ],
+          "a13": [
+            -0.5,
+            -2.598
+          ],
+          "b1": [
+            0.5,
+            2.598
+          ],
+          "b2": [
+            1.479,
+            2.954
+          ],
+          "b3": [
+            2.521,
+            2.954
+          ],
+          "b4": [
+            3.5,
+            2.598
+          ],
+          "b5": [
+            4.298,
+            1.928
+          ],
+          "b6": [
+            4.819,
+            1.026
+          ],
+          "b7": [
+            5,
+            0
+          ],
+          "b8": [
+            4.819,
+            -1.026
+          ],
+          "b9": [
+            4.298,
+            -1.928
+          ],
+          "b10": [
+            3.5,
+            -2.598
+          ],
+          "b11": [
+            2.521,
+            -2.954
+          ],
+          "b12": [
+            1.479,
+            -2.954
+          ],
+          "b13": [
+            0.5,
+            -2.598
+          ],
+          "PA": [
+            -3.2,
+            -1.1
+          ],
+          "PAB": [
+            0,
+            -0.6
+          ],
+          "PB": [
+            3.2,
+            -1.1
+          ],
+          "PN": [
+            -5.6,
+            -3.2
+          ],
+          "NA": [
+            -5.3,
+            3.3
+          ],
+          "NB": [
+            5.05,
+            3.3
+          ],
+          "NI": [
+            0,
+            3.4
+          ],
+          "NU": [
+            0,
+            3.45
+          ],
+          "NS": [
+            4.4,
+            -4.6
+          ],
+          "NN": [
+            -3.75,
+            -3.45
+          ],
+          "W": [
+            -5.6,
+            1.1
+          ],
+          "L1": [
+            -5.6,
+            6.9
+          ],
+          "L2": [
+            -5.6,
+            5.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "univ",
+            "poly": [
+              "U1",
+              "U2",
+              "U3",
+              "U4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "crescA",
+            "poly": [
+              "T",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6",
+              "a7",
+              "a8",
+              "a9",
+              "a10",
+              "a11",
+              "a12",
+              "a13",
+              "Bo",
+              "i5",
+              "i4",
+              "i3",
+              "i2",
+              "i1"
+            ],
+            "fill": "paper",
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "crescB",
+            "poly": [
+              "T",
+              "b1",
+              "b2",
+              "b3",
+              "b4",
+              "b5",
+              "b6",
+              "b7",
+              "b8",
+              "b9",
+              "b10",
+              "b11",
+              "b12",
+              "b13",
+              "Bo",
+              "j5",
+              "j4",
+              "j3",
+              "j2",
+              "j1"
+            ],
+            "fill": "paper",
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "lens",
+            "poly": [
+              "T",
+              "i1",
+              "i2",
+              "i3",
+              "i4",
+              "i5",
+              "Bo",
+              "j5",
+              "j4",
+              "j3",
+              "j2",
+              "j1"
+            ],
+            "fill": "paper",
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "artC",
+            "circle": "CA",
+            "r": 3,
+            "fill": "none",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "bandC",
+            "circle": "CB",
+            "r": 3,
+            "fill": "none",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "\\text{Art}",
+            "at": "NA",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "\\text{Band}",
+            "at": "NB",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "cA",
+            "label": "2",
+            "at": "PA",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "cAB",
+            "label": "10",
+            "at": "PAB",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "cB",
+            "label": "4",
+            "at": "PB",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "cN",
+            "label": "3",
+            "at": "PN",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "nN",
+            "label": "\\text{in neither}",
+            "at": "NN",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nS",
+            "label": "\\text{all 19 students}",
+            "at": "NS",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tU",
+            "label": "\\text{union}",
+            "at": "NU",
+            "dir": "c",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "glow1",
+            "circle": "L1",
+            "r": 0.8,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "glow2",
+            "circle": "L2",
+            "r": 0.8,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "lamp1",
+            "circle": "L1",
+            "r": 0.5,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "lamp2",
+            "circle": "L2",
+            "r": 0.5,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "lab1",
+            "label": "\\text{outside the union}",
+            "at": "L1",
+            "dir": "e",
+            "far": 2.2,
+            "size": "l"
+          },
+          {
+            "id": "lab2",
+            "label": "\\text{missing at least one}",
+            "at": "L2",
+            "dir": "e",
+            "far": 2.2,
+            "size": "l"
+          },
+          {
+            "id": "walker",
+            "dot": "W",
+            "ink": "violet",
+            "r": 20
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The union is everyone in at least one circle. There are two in art only, four in band only, ten in both, and three in neither.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "There are 2 in art only, 4 in band only, 10 in both and 3 in neither. A student claims that being outside the union means exactly the same as missing at least one group. How many people disprove the claim?"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "crescA",
+                "lens",
+                "crescB"
+              ],
+              "fill": "gold-fill",
+              "at": "union"
+            },
+            {
+              "do": "show",
+              "target": "tU",
+              "at": "union"
+            },
+            {
+              "do": "show",
+              "target": "cA",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "cB",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "cAB",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "cN",
+              "at": "three"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same test, two new lamps.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "tU",
+              "at": "Same"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "crescA",
+                "lens",
+                "crescB"
+              ],
+              "fill": "paper",
+              "at": "Same"
+            },
+            {
+              "do": "show",
+              "target": "walker",
+              "at": "Same"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lamp1",
+                "lab1"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lamp2",
+                "lab2"
+              ],
+              "at": "lamps"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Outside both circles, both lamps are on: they agree.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Outside the union = missing at least one?",
+              "label": "The claim"
+            },
+            {
+              "do": "show",
+              "target": [
+                "glow1",
+                "glow2"
+              ],
+              "at": "on"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "lamp1",
+                "lamp2"
+              ],
+              "fill": "gold-fill",
+              "at": "on"
+            },
+            {
+              "do": "tint",
+              "target": "univ",
+              "fill": "accent-fill",
+              "at": "agree"
+            },
+            {
+              "do": "text",
+              "text": "Neither: on, on. Agree.",
+              "at": "agree"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Into art only: now she is in the union, so that lamp goes off. She still misses band, so the other stays on. They disagree.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  -3.2,
+                  1.1
+                ]
+              },
+              "at": "Into",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "glow1",
+              "at": "goes"
+            },
+            {
+              "do": "tint",
+              "target": "lamp1",
+              "fill": "paper",
+              "at": "goes"
+            },
+            {
+              "do": "highlight",
+              "target": "lamp2",
+              "at": "stays",
+              "ink": "gold"
+            },
+            {
+              "do": "tint",
+              "target": "crescA",
+              "fill": "warm-fill",
+              "at": "disagree"
+            },
+            {
+              "do": "text",
+              "text": "Art only: off, on. Disagree!",
+              "at": "disagree"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "In both, she misses nothing: both off, so they agree. Band only disagrees, just like art only.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  0,
+                  1.1
+                ]
+              },
+              "at": "both",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": "glow2",
+              "at": "nothing"
+            },
+            {
+              "do": "tint",
+              "target": "lamp2",
+              "fill": "paper",
+              "at": "nothing"
+            },
+            {
+              "do": "tint",
+              "target": "lens",
+              "fill": "accent-fill",
+              "at": "agree"
+            },
+            {
+              "do": "text",
+              "text": "In both: off, off. Agree.",
+              "at": "agree"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  3.2,
+                  1.1
+                ]
+              },
+              "at": "Band",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "glow2",
+              "at": "disagrees"
+            },
+            {
+              "do": "tint",
+              "target": "lamp2",
+              "fill": "gold-fill",
+              "at": "disagrees"
+            },
+            {
+              "do": "tint",
+              "target": "crescB",
+              "fill": "warm-fill",
+              "at": "disagrees"
+            },
+            {
+              "do": "text",
+              "text": "Band only: off, on. Disagree!",
+              "at": "disagrees"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two plus four: six people disprove it.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "crescA",
+                "crescB"
+              ],
+              "at": "Two",
+              "ink": "warm"
+            },
+            {
+              "do": "answer",
+              "tex": "2 + 4 = 6",
+              "at": "six"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Outside the union lit only in neither. Missing both is true only there too, so they mean the same.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  -5.6,
+                  1.1
+                ]
+              },
+              "at": "Outside",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "glow1",
+              "at": "lit"
+            },
+            {
+              "do": "tint",
+              "target": "lamp1",
+              "fill": "gold-fill",
+              "at": "lit"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cN",
+                "nN"
+              ],
+              "at": "neither",
+              "until": "same"
+            },
+            {
+              "do": "text",
+              "text": "Outside the union: on only in neither",
+              "at": "lit"
+            },
+            {
+              "do": "text",
+              "text": "Missing both: on only in neither",
+              "at": "true"
+            },
+            {
+              "do": "text",
+              "text": "Outside the union = missing both",
+              "at": "same"
+            }
+          ],
+          "pause": 2.24
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every student is in one of these four spots, and each pair matched at all four. So both laws hold for everyone.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "De Morgan's laws"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "crescA",
+                "lens",
+                "crescB",
+                "univ"
+              ],
+              "at": "four",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "Each pair matched at all four spots: true for everyone.",
+              "at": "So"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Call art *A* and band *B*; a bar means not in. Not in both equals missing at least one.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "walker",
+                "glow1",
+                "glow2",
+                "lamp1",
+                "lamp2",
+                "lab1",
+                "lab2"
+              ],
+              "at": "Call"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "crescA",
+                "lens",
+                "crescB",
+                "univ"
+              ],
+              "fill": "paper",
+              "at": "Call"
+            },
+            {
+              "do": "text",
+              "text": "$A$: art, $B$: band, bar: not in",
+              "at": "Call"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "crescA",
+                "crescB",
+                "univ"
+              ],
+              "at": "Not",
+              "ink": "warm"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{\\overline{A\\cap B}}_{\\text{not in both}}=\\underbrace{\\overline{A}\\cup\\overline{B}}_{\\text{missing at}\\atop\\text{least one}}",
+              "fresh": true,
+              "at": "Not"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Outside the union equals missing both. These are De Morgan's laws.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "univ",
+                "cN",
+                "nN"
+              ],
+              "at": "Outside",
+              "ink": "warm"
+            },
+            {
+              "do": "write",
+              "tex": "\\underbrace{\\overline{A\\cup B}}_{\\text{outside the union}}=\\underbrace{\\overline{A}\\cap\\overline{B}}_{\\text{missing both}}",
+              "fresh": true,
+              "at": "Outside"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Break the bar, change the sign: intersection becomes union, union becomes intersection.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Break the bar, change the sign: $\\cap \\leftrightarrow \\cup$",
+              "at": "Break"
+            },
+            {
+              "do": "highlight",
+              "target": "lens",
+              "at": "intersection",
+              "until": "union",
+              "ink": "gold"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "crescA",
+                "lens",
+                "crescB"
+              ],
+              "at": "union",
+              "until": "intersection",
+              "untilNth": 2,
+              "ink": "accent"
+            },
+            {
+              "do": "highlight",
+              "target": "lens",
+              "at": "intersection",
+              "nth": 2,
+              "ink": "gold"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

@@ -17,6 +17,9 @@ export type ListboxOption = {
   detail?: string;
   /** Shown, read as unavailable, and skipped by the keys; never chosen. */
   disabled?: boolean;
+  /** A name shown once over this choice and its neighbours that share it,
+   * for a long list. It is read with them and is never a choice. */
+  group?: string;
 };
 
 /** The menu surface a list laid over the page sits on (ui/Select). */
@@ -204,6 +207,39 @@ export function Listbox({
       onDismiss();
     }
   }
+  const row = (index: number) => {
+    const option = options[index]!;
+    return (
+      <div
+        key={option.value}
+        id={`${base}-${index}`}
+        role="option"
+        aria-selected={option.value === value}
+        aria-disabled={option.disabled || undefined}
+        data-value={option.value}
+        data-active={index === current || undefined}
+        className={styles.option}
+        onPointerMove={() => {
+          if (!option.disabled) setActive(option.value);
+        }}
+        onClick={() => choose(index)}
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true" className={styles.mark}>
+          <path d="m5 10.5 3.2 3L15 6.5" />
+        </svg>
+        <OptionText option={option} />
+      </div>
+    );
+  };
+  // Neighbours that share a group sit under its name. The rows keep their
+  // places in `options`, so the keys and the active row work as in a plain
+  // list.
+  const runs: { group?: string; from: number; rows: number[] }[] = [];
+  options.forEach((option, index) => {
+    const last = runs.at(-1);
+    if (last && last.group === option.group) last.rows.push(index);
+    else runs.push({ group: option.group, from: index, rows: [index] });
+  });
   return (
     <div
       ref={listRef}
@@ -216,27 +252,27 @@ export function Listbox({
       onKeyDown={onKeyDown}
       onFocus={() => setActive(value)}
     >
-      {options.map((option, index) => (
-        <div
-          key={option.value}
-          id={`${base}-${index}`}
-          role="option"
-          aria-selected={option.value === value}
-          aria-disabled={option.disabled || undefined}
-          data-value={option.value}
-          data-active={index === current || undefined}
-          className={styles.option}
-          onPointerMove={() => {
-            if (!option.disabled) setActive(option.value);
-          }}
-          onClick={() => choose(index)}
-        >
-          <svg viewBox="0 0 20 20" aria-hidden="true" className={styles.mark}>
-            <path d="m5 10.5 3.2 3L15 6.5" />
-          </svg>
-          <OptionText option={option} />
-        </div>
-      ))}
+      {runs.map((run) =>
+        run.group ? (
+          <div
+            key={run.from}
+            role="group"
+            aria-labelledby={`${base}-group-${run.from}`}
+            className={styles.group}
+          >
+            <div
+              id={`${base}-group-${run.from}`}
+              role="presentation"
+              className={styles.groupName}
+            >
+              {run.group}
+            </div>
+            {run.rows.map(row)}
+          </div>
+        ) : (
+          run.rows.map(row)
+        ),
+      )}
     </div>
   );
 }

@@ -135,7 +135,7 @@ export const staarAlgebra1 = defineLedger(
       },
       responseFormat: "choice",
       standards: ["TEKS.A1.2.4.A"],
-      archetypeIds: ["bivariate.correlation"],
+      archetypeIds: ["bivariate.correlation-coefficient"],
       demand:
         "Name the type of linear association between months and a remaining balance from a computed correlation coefficient",
       status: "partial",

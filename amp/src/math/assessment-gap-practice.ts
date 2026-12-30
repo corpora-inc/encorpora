@@ -1,3 +1,4 @@
+import { measurementWindow } from "./scene/measurement-walkthroughs";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import {
   assemble,
@@ -72,6 +73,13 @@ export function generateAssessmentGapProblem(
       E = shown(errorHundredths, 100);
     const errorText = relative ? `${rate}% of the reported mass` : `${E} g`;
     draft = {
+      walkthrough: measurementWindow(
+        shown(Math.round(reading * 100) - errorHundredths, 100),
+        R,
+        shown(Math.round(reading * 100) + errorHundredths, 100),
+        "g",
+        `Error at most ${E} g`,
+      ),
       prompt: `An instrument reports a mass of ${R} g. The actual mass differs from the reported mass by at most ${errorText}. What is the ${upper ? "greatest" : "smallest"} possible actual mass, in grams?`,
       answer: rational(answerHundredths, 100),
       fraction: true,

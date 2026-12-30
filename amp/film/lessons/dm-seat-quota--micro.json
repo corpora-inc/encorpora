@@ -1,0 +1,1518 @@
+{
+  "id": "dm-seat-quota--micro",
+  "title": "The same share of the seats",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -16.5,
+          26.5,
+          8.5
+        ],
+        "points": {
+          "B": [
+            0,
+            0
+          ],
+          "T0": [
+            0,
+            0
+          ],
+          "T100": [
+            25,
+            0
+          ],
+          "D0": [
+            0,
+            -4
+          ],
+          "D25": [
+            25,
+            -4
+          ],
+          "E1": [
+            12.75,
+            0.8
+          ],
+          "E2": [
+            12.75,
+            -4.8
+          ],
+          "H1": [
+            12.5,
+            -4
+          ],
+          "H2": [
+            12.5,
+            -4.8
+          ],
+          "S12": [
+            12,
+            0
+          ],
+          "F1": [
+            12,
+            0
+          ],
+          "F2": [
+            13,
+            0
+          ],
+          "F3": [
+            13,
+            -4
+          ],
+          "F4": [
+            12,
+            -4
+          ],
+          "A0": [
+            0.5,
+            -9.5
+          ],
+          "A1": [
+            5.75,
+            -9.5
+          ],
+          "A2": [
+            11,
+            -9.5
+          ],
+          "A3": [
+            16.25,
+            -9.5
+          ],
+          "A4": [
+            21.5,
+            -9.5
+          ],
+          "Z0": [
+            0.5,
+            -14
+          ],
+          "Z1": [
+            5.75,
+            -14
+          ],
+          "Z2": [
+            11,
+            -14
+          ],
+          "Z3": [
+            16.25,
+            -14
+          ],
+          "Z4": [
+            21.5,
+            -14
+          ],
+          "C1": [
+            3.125,
+            -11.75
+          ],
+          "C2": [
+            8.375,
+            -11.75
+          ],
+          "C3": [
+            13.625,
+            -11.75
+          ],
+          "C4": [
+            18.875,
+            -11.75
+          ],
+          "K1": [
+            16.25,
+            -9
+          ],
+          "K2": [
+            16.25,
+            -14
+          ]
+        },
+        "parts": [
+          {
+            "id": "b",
+            "bar": "B",
+            "w": 25,
+            "h": 4,
+            "whole": 25,
+            "title": ""
+          },
+          {
+            "id": "t0",
+            "label": "0",
+            "at": "T0",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "t100",
+            "label": "100",
+            "at": "T100",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "tres",
+            "label": "\\text{residents}",
+            "at": "T100",
+            "dir": "n",
+            "far": 2.4,
+            "size": "m"
+          },
+          {
+            "id": "d0",
+            "label": "0",
+            "at": "D0",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "d25",
+            "label": "25",
+            "at": "D25",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "dseat",
+            "label": "\\text{seats}",
+            "at": "D25",
+            "dir": "s",
+            "far": 2.4,
+            "size": "m"
+          },
+          {
+            "id": "edge",
+            "seg": [
+              "E1",
+              "E2"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "e51",
+            "label": "51",
+            "at": "E1",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "half",
+            "seg": [
+              "H1",
+              "H2"
+            ],
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "h125",
+            "label": "12.5",
+            "at": "H2",
+            "dir": "sw",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "eq",
+            "label": "?",
+            "at": "E2",
+            "dir": "se",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "e1275",
+            "label": "12.75",
+            "at": "E2",
+            "dir": "s",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "twelve",
+            "dim": [
+              "T0",
+              "S12"
+            ],
+            "side": "n",
+            "far": 5,
+            "tex": "12\\text{ seats}: 48\\text{ residents}"
+          },
+          {
+            "id": "seat",
+            "poly": [
+              "F1",
+              "F2",
+              "F3",
+              "F4"
+            ],
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "fanL",
+            "seg": [
+              "F4",
+              "A0"
+            ],
+            "ink": "muted",
+            "dash": true
+          },
+          {
+            "id": "fanR",
+            "seg": [
+              "F3",
+              "A4"
+            ],
+            "ink": "muted",
+            "dash": true
+          },
+          {
+            "id": "c1",
+            "poly": [
+              "A0",
+              "A1",
+              "Z1",
+              "Z0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2,
+            "group": "zoom"
+          },
+          {
+            "id": "c2",
+            "poly": [
+              "A1",
+              "A2",
+              "Z2",
+              "Z1"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2,
+            "group": "zoom"
+          },
+          {
+            "id": "c3",
+            "poly": [
+              "A2",
+              "A3",
+              "Z3",
+              "Z2"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2,
+            "group": "zoom"
+          },
+          {
+            "id": "c4",
+            "poly": [
+              "A3",
+              "A4",
+              "Z4",
+              "Z3"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2,
+            "group": "zoom"
+          },
+          {
+            "id": "n1",
+            "label": "49",
+            "at": "C1",
+            "dir": "c",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "n2",
+            "label": "50",
+            "at": "C2",
+            "dir": "c",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "n3",
+            "label": "51",
+            "at": "C3",
+            "dir": "c",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "n4",
+            "label": "52",
+            "at": "C4",
+            "dir": "c",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "m12",
+            "label": "12",
+            "at": "Z0",
+            "dir": "s",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "m13",
+            "label": "13",
+            "at": "Z4",
+            "dir": "s",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "zedge",
+            "seg": [
+              "K1",
+              "K2"
+            ],
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "m1275",
+            "label": "12.75",
+            "at": "K2",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One district has fifty-one of the region's one hundred residents. Divide twenty-five seats proportionally. What is this district's exact quota, before rounding?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "problem",
+              "text": "One district has 51 of the region’s 100 residents. Divide 25 seats proportionally. What is this district’s exact quota before rounding?"
+            },
+            {
+              "do": "show",
+              "target": "b",
+              "at": "region's"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t0",
+                "t100",
+                "tres"
+              ],
+              "at": "residents"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0",
+                "d25",
+                "dseat"
+              ],
+              "at": "seats"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t100",
+                "tres",
+                "d25",
+                "dseat"
+              ],
+              "at": "exact"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Proportionally means the same share of the seats as of the people. The quota is that share, counted in seats.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d25",
+                "dseat"
+              ],
+              "at": "seats",
+              "until": "people"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "The problem",
+              "text": "51 of 100 residents. 25 seats. Exact quota?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t100",
+                "tres"
+              ],
+              "at": "people",
+              "until": "quota"
+            },
+            {
+              "do": "term",
+              "word": "quota",
+              "meaning": "the district’s share of the seats: the same share as it has of the people",
+              "at": "quota"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This bar is the whole region. Along the top, it counts residents. Along the bottom, the very same bar counts seats.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "b",
+              "at": "bar",
+              "until": "Along"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t0",
+                "t100",
+                "tres"
+              ],
+              "at": "top",
+              "until": "bottom"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d0",
+                "d25",
+                "dseat"
+              ],
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The district fills in, and stops at fifty-one residents, just past the middle.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "shade",
+              "target": "b",
+              "to": 0.51,
+              "at": "fills",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "e51",
+              "at": "stops"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look straight down from that edge. Halfway along the seats is twelve and a half, so the quota is a little more. How much more?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "edge",
+              "at": "Look"
+            },
+            {
+              "do": "show",
+              "target": [
+                "half",
+                "h125"
+              ],
+              "at": "Halfway"
+            },
+            {
+              "do": "show",
+              "target": "eq",
+              "at": "quota"
+            },
+            {
+              "do": "highlight",
+              "target": "eq",
+              "at": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut the bar into its twenty-five seats. A hundred residents over twenty-five seats: four residents in each seat.",
+          "do": [
+            {
+              "do": "partition",
+              "target": "b",
+              "into": 25,
+              "at": "Cut",
+              "dur": 1.6
+            },
+            {
+              "do": "clear",
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "100 \\div 25 = 4",
+              "note": "\\text{residents in each seat}",
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The color covers twelve whole seats, which is forty-eight residents, and runs on into the thirteenth seat.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "twelve",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "12 \\times 4 = 48",
+              "note": "\\text{in 12 whole seats}",
+              "at": "which"
+            },
+            {
+              "do": "draw",
+              "target": "seat",
+              "at": "thirteenth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look closely at that one seat: four residents, numbers forty-nine to fifty-two. Three of them are in this district.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "half",
+                "h125",
+                "eq"
+              ],
+              "at": "Look"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "fanL",
+                "fanR"
+              ],
+              "at": "Look"
+            },
+            {
+              "do": "show",
+              "target": "zoom",
+              "at": "seat"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "c1",
+                "c2",
+                "c3"
+              ],
+              "fill": "accent-fill",
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "51 - 48 = 3",
+              "note": "\\text{of the 4 in seat 13}",
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three of four is three quarters of a seat. So the edge stands at twelve point seven five.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c2",
+                "c3"
+              ],
+              "ink": "own",
+              "at": "Three",
+              "until": "So"
+            },
+            {
+              "do": "draw",
+              "target": "zedge",
+              "at": "edge"
+            },
+            {
+              "do": "show",
+              "target": "m1275",
+              "at": "edge"
+            },
+            {
+              "do": "show",
+              "target": "e1275",
+              "at": "point"
+            },
+            {
+              "do": "write",
+              "tex": "12 + \\tfrac{3}{4} = 12.75",
+              "at": "point"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way agrees: fifty-one hundredths of twenty-five is twelve point seven five.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tfrac{51}{100} \\times 25 = 12.75",
+              "note": "\\text{the quick way}",
+              "fresh": true,
+              "at": "agrees"
+            },
+            {
+              "do": "answer",
+              "tex": "12.75",
+              "at": "point"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Don't round it. The point seven five is three residents out of four, so the exact quota keeps it.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m1275",
+              "at": "round",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c2",
+                "c3"
+              ],
+              "ink": "own",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "e1275",
+              "at": "exact"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -16.5,
+          26.5,
+          8.5
+        ],
+        "points": {
+          "B": [
+            0,
+            0
+          ],
+          "T0": [
+            0,
+            0
+          ],
+          "T100": [
+            25,
+            0
+          ],
+          "D0": [
+            0,
+            -4
+          ],
+          "D20": [
+            25,
+            -4
+          ],
+          "E1": [
+            5.5,
+            0.8
+          ],
+          "E2": [
+            5.5,
+            -4.5
+          ],
+          "P1": [
+            6.25,
+            0.8
+          ],
+          "P2": [
+            6.25,
+            -4.5
+          ],
+          "S4": [
+            5,
+            0
+          ],
+          "S5": [
+            6.25,
+            0
+          ],
+          "F1": [
+            5,
+            0
+          ],
+          "F2": [
+            6.25,
+            0
+          ],
+          "F3": [
+            6.25,
+            -4
+          ],
+          "F4": [
+            5,
+            -4
+          ],
+          "A0": [
+            0.5,
+            -9.5
+          ],
+          "A1": [
+            4.7,
+            -9.5
+          ],
+          "A2": [
+            8.9,
+            -9.5
+          ],
+          "A3": [
+            13.1,
+            -9.5
+          ],
+          "A4": [
+            17.3,
+            -9.5
+          ],
+          "A5": [
+            21.5,
+            -9.5
+          ],
+          "Z0": [
+            0.5,
+            -14
+          ],
+          "Z1": [
+            4.7,
+            -14
+          ],
+          "Z2": [
+            8.9,
+            -14
+          ],
+          "Z3": [
+            13.1,
+            -14
+          ],
+          "Z4": [
+            17.3,
+            -14
+          ],
+          "Z5": [
+            21.5,
+            -14
+          ],
+          "C1": [
+            2.6,
+            -11.75
+          ],
+          "C2": [
+            6.8,
+            -11.75
+          ],
+          "C3": [
+            11,
+            -11.75
+          ],
+          "C4": [
+            15.2,
+            -11.75
+          ],
+          "C5": [
+            19.4,
+            -11.75
+          ],
+          "K1": [
+            8.9,
+            -9
+          ],
+          "K2": [
+            8.9,
+            -14
+          ],
+          "J1": [
+            21.5,
+            -9
+          ],
+          "J2": [
+            21.5,
+            -14.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "b",
+            "bar": "B",
+            "w": 25,
+            "h": 4,
+            "whole": 20,
+            "title": "",
+            "start": true
+          },
+          {
+            "id": "seats20",
+            "grid": [
+              20,
+              1
+            ],
+            "at": "B",
+            "size": [
+              1.25,
+              4
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 1
+          },
+          {
+            "id": "t0",
+            "label": "0",
+            "at": "T0",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t100",
+            "label": "100",
+            "at": "T100",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "tres",
+            "label": "\\text{residents}",
+            "at": "T100",
+            "dir": "n",
+            "far": 2.4,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "d0",
+            "label": "0",
+            "at": "D0",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "d20",
+            "label": "20",
+            "at": "D20",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "dseat",
+            "label": "\\text{seats}",
+            "at": "D20",
+            "dir": "s",
+            "far": 2.4,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "edge",
+            "seg": [
+              "E1",
+              "E2"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "e22",
+            "label": "22",
+            "at": "E1",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "edge5",
+            "seg": [
+              "P1",
+              "P2"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "e25",
+            "label": "25",
+            "at": "P1",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "four",
+            "dim": [
+              "T0",
+              "S4"
+            ],
+            "side": "n",
+            "far": 5,
+            "tex": "4\\text{ seats}"
+          },
+          {
+            "id": "five",
+            "dim": [
+              "T0",
+              "S5"
+            ],
+            "side": "n",
+            "far": 5,
+            "tex": "5\\text{ seats}"
+          },
+          {
+            "id": "seat",
+            "poly": [
+              "F1",
+              "F2",
+              "F3",
+              "F4"
+            ],
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "fanL",
+            "seg": [
+              "F4",
+              "A0"
+            ],
+            "ink": "muted",
+            "dash": true
+          },
+          {
+            "id": "fanR",
+            "seg": [
+              "F3",
+              "A5"
+            ],
+            "ink": "muted",
+            "dash": true
+          },
+          {
+            "id": "c1",
+            "poly": [
+              "A0",
+              "A1",
+              "Z1",
+              "Z0"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2,
+            "group": "zoom"
+          },
+          {
+            "id": "c2",
+            "poly": [
+              "A1",
+              "A2",
+              "Z2",
+              "Z1"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2,
+            "group": "zoom"
+          },
+          {
+            "id": "c3",
+            "poly": [
+              "A2",
+              "A3",
+              "Z3",
+              "Z2"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2,
+            "group": "zoom"
+          },
+          {
+            "id": "c4",
+            "poly": [
+              "A3",
+              "A4",
+              "Z4",
+              "Z3"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2,
+            "group": "zoom"
+          },
+          {
+            "id": "c5",
+            "poly": [
+              "A4",
+              "A5",
+              "Z5",
+              "Z4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2,
+            "group": "zoom"
+          },
+          {
+            "id": "n1",
+            "label": "21",
+            "at": "C1",
+            "dir": "c",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "n2",
+            "label": "22",
+            "at": "C2",
+            "dir": "c",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "n3",
+            "label": "23",
+            "at": "C3",
+            "dir": "c",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "n4",
+            "label": "24",
+            "at": "C4",
+            "dir": "c",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "n5",
+            "label": "25",
+            "at": "C5",
+            "dir": "c",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "m4",
+            "label": "4",
+            "at": "Z0",
+            "dir": "s",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "m5",
+            "label": "5",
+            "at": "Z5",
+            "dir": "s",
+            "size": "l",
+            "group": "zoom"
+          },
+          {
+            "id": "zedge",
+            "seg": [
+              "K1",
+              "K2"
+            ],
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "m44",
+            "label": "4.4",
+            "at": "K2",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "zedge5",
+            "seg": [
+              "J1",
+              "J2"
+            ],
+            "ink": "accent",
+            "w": 4
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new problem. One district has twenty-two of the region's one hundred residents. Divide twenty seats proportionally. What is this district's upper quota?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "One district has 22 of the region’s 100 residents. Divide 20 seats proportionally. What is this district’s upper quota?",
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": "d20",
+              "at": "Divide"
+            },
+            {
+              "do": "draw",
+              "target": "seats20",
+              "at": "seats"
+            },
+            {
+              "do": "highlight",
+              "target": "b",
+              "at": "upper"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The upper quota is the smallest whole number of seats at or above the exact quota.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "The problem",
+              "text": "22 of 100 residents. 20 seats. Upper quota?"
+            },
+            {
+              "do": "term",
+              "word": "upper quota",
+              "meaning": "the smallest whole number of seats at or above the exact quota",
+              "at": "upper"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each seat now holds five residents. The color fills four seats, twenty residents, and two of the fifth seat.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "100 \\div 20 = 5",
+              "note": "\\text{residents in each seat}",
+              "at": "five"
+            },
+            {
+              "do": "shade",
+              "target": "b",
+              "to": 0.22,
+              "at": "color",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "e22",
+              "at": "fills"
+            },
+            {
+              "do": "draw",
+              "target": "edge",
+              "at": "fills"
+            },
+            {
+              "do": "draw",
+              "target": "four",
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "seat",
+                "fanL",
+                "fanR"
+              ],
+              "at": "fifth"
+            },
+            {
+              "do": "show",
+              "target": "zoom",
+              "at": "seat",
+              "nth": 2
+            },
+            {
+              "do": "tint",
+              "target": [
+                "c1",
+                "c2"
+              ],
+              "fill": "accent-fill",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "22 = 4 \\times 5 + 2",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two of five is point four, so the exact quota is four point four. The quick way agrees: twenty-two hundredths of twenty.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c2"
+              ],
+              "ink": "own",
+              "at": "Two",
+              "until": "so"
+            },
+            {
+              "do": "draw",
+              "target": "zedge",
+              "at": "exact"
+            },
+            {
+              "do": "show",
+              "target": "m44",
+              "at": "exact"
+            },
+            {
+              "do": "write",
+              "tex": "4 + \\tfrac{2}{5} = 4.4",
+              "at": "exact"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{22}{100} \\times 20 = 4.4",
+              "note": "\\text{the quick way}",
+              "fresh": true,
+              "at": "quick"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four point four is nearer to four. But the fifth seat has been started, so the upper quota is five. Its symbol, the ceiling, has a lid on top: go up.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m4",
+              "at": "nearer",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c2"
+              ],
+              "ink": "own",
+              "at": "started",
+              "until": "upper"
+            },
+            {
+              "do": "highlight",
+              "target": "m5",
+              "at": "five",
+              "hold": 1
+            },
+            {
+              "do": "answer",
+              "tex": "\\lceil 4.4 \\rceil = 5",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One more: twenty-five of the hundred residents, still twenty seats. The color fills the whole fifth seat, and its edge lands exactly on the line at five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "The problem",
+              "text": "25 of 100 residents. 20 seats. Upper quota?"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "e22",
+                "edge",
+                "four",
+                "m44",
+                "zedge"
+              ],
+              "at": "One"
+            },
+            {
+              "do": "write",
+              "tex": "25 = 5 \\times 5 + 0",
+              "at": "residents"
+            },
+            {
+              "do": "shade",
+              "target": "b",
+              "to": 0.25,
+              "at": "color",
+              "dur": 1.6
+            },
+            {
+              "do": "tint",
+              "target": [
+                "c3",
+                "c4",
+                "c5"
+              ],
+              "fill": "accent-fill",
+              "at": "whole"
+            },
+            {
+              "do": "show",
+              "target": "e25",
+              "at": "edge"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "edge5",
+                "five"
+              ],
+              "at": "edge"
+            },
+            {
+              "do": "draw",
+              "target": "zedge5",
+              "at": "line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No sixth seat has been started, so the upper quota is five as well, not six.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tfrac{25}{100} \\times 20 = 5",
+              "note": "\\text{exact quota}",
+              "fresh": true,
+              "at": "No"
+            },
+            {
+              "do": "highlight",
+              "target": "m5",
+              "at": "upper"
+            },
+            {
+              "do": "answer",
+              "tex": "\\lceil 5 \\rceil = 5",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same share of the people, the same share of the seats. Keep the exact quota exact. For the upper quota, count every seat you have started.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "text",
+              "text": "Same share of the people, same share of the seats.",
+              "at": "same"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{quota} = \\tfrac{\\text{district}}{\\text{region}} \\times \\text{seats}",
+              "fresh": true,
+              "at": "seats"
+            },
+            {
+              "do": "text",
+              "text": "Exact quota: keep the decimal.",
+              "at": "exact"
+            },
+            {
+              "do": "text",
+              "text": "Upper quota: count every seat you have started.",
+              "at": "upper"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

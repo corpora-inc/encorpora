@@ -97,8 +97,12 @@
   display: grid;
   gap: var(--space-2);
   margin: 0;
-  padding-inline-start: var(--space-4);
-  border-inline-start: 2px solid var(--color-border-strong);
+}
+.note blockquote::before {
+  content: "\201c";
+}
+.note blockquote::after {
+  content: "\201d";
 }
 .note blockquote {
   margin: 0;

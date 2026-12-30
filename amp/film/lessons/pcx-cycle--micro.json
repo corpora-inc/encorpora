@@ -1,0 +1,1439 @@
+{
+  "id": "pcx-cycle--micro",
+  "title": "When is it at center height, moving down?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -6,
+          -4.4,
+          6,
+          5.1
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": {
+            "on": "wheel",
+            "deg": 270
+          },
+          "Bt": [
+            0,
+            -3
+          ],
+          "Rt": [
+            3,
+            0
+          ],
+          "Tp": [
+            0,
+            3
+          ],
+          "Lt": [
+            -3,
+            0
+          ],
+          "LL": [
+            -3.9,
+            0
+          ],
+          "LR": [
+            3.9,
+            0
+          ],
+          "CH": [
+            -1.15,
+            0
+          ],
+          "PL": [
+            -5.9,
+            4.75
+          ],
+          "Ua": [
+            3.55,
+            -0.75
+          ],
+          "Ub": [
+            3.55,
+            0.75
+          ],
+          "Da": [
+            -3.55,
+            0.75
+          ],
+          "Db": [
+            -3.55,
+            -0.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "wheel",
+            "circle": "O",
+            "r": 3,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "q1",
+            "circle": "O",
+            "r": 3,
+            "arc": [
+              270,
+              360
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "q2",
+            "circle": "O",
+            "r": 3,
+            "arc": [
+              0,
+              90
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "q3",
+            "circle": "O",
+            "r": 3,
+            "arc": [
+              90,
+              180
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "q4",
+            "circle": "O",
+            "r": 3,
+            "arc": [
+              180,
+              270
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "level",
+            "seg": [
+              "LL",
+              "LR"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "chl",
+            "label": "\\begin{array}{c}\\text{center}\\\\\\text{height}\\end{array}",
+            "at": "CH",
+            "dir": "n",
+            "size": "s",
+            "ink": "muted",
+            "halo": true
+          },
+          {
+            "id": "per",
+            "label": "\\text{period: one turn} = 16\\text{ s}",
+            "at": "PL",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "hub",
+            "dot": "O",
+            "ink": "ink",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sB",
+            "dot": "Bt",
+            "ink": "ink",
+            "r": 6
+          },
+          {
+            "id": "sR",
+            "dot": "Rt",
+            "ink": "ink",
+            "r": 6
+          },
+          {
+            "id": "sT",
+            "dot": "Tp",
+            "ink": "ink",
+            "r": 6
+          },
+          {
+            "id": "sL",
+            "dot": "Lt",
+            "ink": "ink",
+            "r": 6
+          },
+          {
+            "id": "UA",
+            "vector": [
+              "Ua",
+              "Ub"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "DA",
+            "vector": [
+              "Da",
+              "Db"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "m",
+            "dot": "P",
+            "ink": "warm",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "Bt",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "n7",
+            "label": "7",
+            "at": "LR",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "n11",
+            "label": "11",
+            "at": "Tp",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "n15",
+            "label": "15",
+            "at": "LL",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A wheel turns counterclockwise at a steady speed, once every sixteen seconds. The time for one full turn is the period.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "problem",
+              "text": "A wheel turns counterclockwise at a steady speed, once every 16 seconds. At t = 3 seconds, a marker on its rim is at the bottom. When does it next pass center height, moving down?"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 630,
+              "at": "turns",
+              "dur": 5
+            },
+            {
+              "do": "highlight",
+              "target": "wheel",
+              "ink": "own",
+              "at": "sixteen",
+              "until": "period"
+            },
+            {
+              "do": "show",
+              "target": "per",
+              "at": "period"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At three seconds, a marker on its rim is at the bottom: write three there. When does it next pass center height, moving down?",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m",
+              "at": "marker",
+              "until": "write"
+            },
+            {
+              "do": "draw",
+              "target": "level",
+              "at": "center"
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "write"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Center height is the level line through the middle. The marker crosses it twice a turn: once going up, once coming down.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "level",
+              "until": "marker"
+            },
+            {
+              "do": "show",
+              "target": "chl",
+              "at": "level"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sR",
+                "sL"
+              ],
+              "at": "twice"
+            },
+            {
+              "do": "highlight",
+              "target": "sR",
+              "at": "up",
+              "until": "coming"
+            },
+            {
+              "do": "highlight",
+              "target": "sL",
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bottom, side, top, side: four checkpoints. At a steady speed, each quarter turn takes a quarter of the period: sixteen seconds divided by four, four seconds.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "sB",
+              "at": "Bottom"
+            },
+            {
+              "do": "show",
+              "target": "sT",
+              "at": "top"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sB",
+                "sR",
+                "sT",
+                "sL"
+              ],
+              "at": "four",
+              "until": "steady"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sB",
+                "sR"
+              ],
+              "at": "quarter",
+              "until": "period"
+            },
+            {
+              "do": "highlight",
+              "target": "wheel",
+              "ink": "own",
+              "at": "period",
+              "until": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "16\\text{ s}\\div4=4\\text{ s}",
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It starts at the lowest point, so it rises. A quarter turn later it reaches center height at seven; the arrow shows it moving up.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "m",
+                "n3"
+              ],
+              "ink": "own",
+              "at": "lowest",
+              "until": "quarter"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 720,
+              "at": "quarter",
+              "dur": 2.2
+            },
+            {
+              "do": "draw",
+              "target": "q1",
+              "at": "quarter",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "n7",
+              "at": "seven"
+            },
+            {
+              "do": "draw",
+              "target": "UA",
+              "at": "arrow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is moving up: not our answer. Another quarter turn: the top, at eleven.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "UA",
+              "ink": "own",
+              "at": "up",
+              "until": "Another"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 810,
+              "at": "Another",
+              "dur": 2.2
+            },
+            {
+              "do": "draw",
+              "target": "q2",
+              "at": "Another",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "n11",
+              "at": "eleven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From the top it can only fall. One more quarter turn: center height again, at fifteen, moving down.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 900,
+              "at": "One",
+              "dur": 2.2
+            },
+            {
+              "do": "draw",
+              "target": "q3",
+              "at": "One",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "n15",
+              "at": "fifteen"
+            },
+            {
+              "do": "draw",
+              "target": "DA",
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven and fifteen: the same height, but opposite arrows. Only fifteen is moving down.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "n7",
+                "UA"
+              ],
+              "ink": "own",
+              "at": "Seven",
+              "until": "fifteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n15",
+                "DA"
+              ],
+              "ink": "own",
+              "at": "fifteen",
+              "until": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "same",
+              "until": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "UA",
+                "DA"
+              ],
+              "ink": "own",
+              "at": "opposite",
+              "until": "Only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n15",
+                "DA"
+              ],
+              "ink": "own",
+              "at": "Only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way: the start, plus quarter turns times one quarter turn. Three plus three fours is fifteen. The marker passes center height, moving down, at fifteen seconds.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "3\\text{ s}+3\\times4\\text{ s}=15\\text{ s}",
+              "fresh": true,
+              "at": "start"
+            },
+            {
+              "do": "highlight",
+              "target": "n3",
+              "ink": "own",
+              "at": "Three",
+              "until": "fours"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q2",
+                "q3"
+              ],
+              "ink": "own",
+              "at": "fours",
+              "until": "marker"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n15",
+                "DA"
+              ],
+              "ink": "own",
+              "at": "marker"
+            },
+            {
+              "do": "answer",
+              "tex": "t=15\\text{ s}",
+              "at": "passes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Not twelve: the clock started at three seconds, not at zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "n3",
+                "sB"
+              ],
+              "at": "three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6,
+          -4.4,
+          6,
+          4.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": {
+            "on": "wheel",
+            "deg": 90
+          },
+          "Bt": [
+            0,
+            -3
+          ],
+          "Rt": [
+            3,
+            0
+          ],
+          "Tp": [
+            0,
+            3
+          ],
+          "Lt": [
+            -3,
+            0
+          ],
+          "LL": [
+            -3.9,
+            0
+          ],
+          "LR": [
+            3.9,
+            0
+          ],
+          "Ua": [
+            3.55,
+            -0.75
+          ],
+          "Ub": [
+            3.55,
+            0.75
+          ],
+          "Da": [
+            -3.55,
+            0.75
+          ],
+          "Db": [
+            -3.55,
+            -0.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "wheel",
+            "circle": "O",
+            "r": 3,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "r1",
+            "circle": "O",
+            "r": 3,
+            "arc": [
+              90,
+              180
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "r2",
+            "circle": "O",
+            "r": 3,
+            "arc": [
+              180,
+              270
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "r3",
+            "circle": "O",
+            "r": 3,
+            "arc": [
+              270,
+              360
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "level",
+            "seg": [
+              "LL",
+              "LR"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "hub",
+            "dot": "O",
+            "ink": "ink",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sB",
+            "dot": "Bt",
+            "ink": "ink",
+            "r": 6,
+            "start": true
+          },
+          {
+            "id": "sR",
+            "dot": "Rt",
+            "ink": "ink",
+            "r": 6,
+            "start": true
+          },
+          {
+            "id": "sT",
+            "dot": "Tp",
+            "ink": "ink",
+            "r": 6,
+            "start": true
+          },
+          {
+            "id": "sL",
+            "dot": "Lt",
+            "ink": "ink",
+            "r": 6,
+            "start": true
+          },
+          {
+            "id": "UA",
+            "vector": [
+              "Ua",
+              "Ub"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "DA",
+            "vector": [
+              "Da",
+              "Db"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "m",
+            "dot": "P",
+            "ink": "warm",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "Tp",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "LL",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "n8",
+            "label": "8",
+            "at": "Bt",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "n11",
+            "label": "11",
+            "at": "LR",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A wheel turns once every twelve seconds. At two seconds, the marker is at the top. When is it next at center height, moving up?",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A wheel turns once every 12 seconds. At t = 2 seconds, the marker is at the top. When is it next at center height, moving up?"
+            },
+            {
+              "do": "highlight",
+              "target": "wheel",
+              "ink": "own",
+              "at": "wheel",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "m",
+              "ink": "own",
+              "at": "top",
+              "until": "When"
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sR",
+                "sL"
+              ],
+              "at": "center"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A quarter turn is twelve divided by four: three seconds. From the top it goes down: center height at five. Then the bottom, at eight.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "12\\text{ s}\\div4=3\\text{ s}",
+              "at": "twelve"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 180,
+              "at": "down",
+              "dur": 1.8
+            },
+            {
+              "do": "draw",
+              "target": "r1",
+              "at": "down",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "n5",
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "DA",
+              "at": "five"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 270,
+              "at": "Then",
+              "dur": 1.8
+            },
+            {
+              "do": "draw",
+              "target": "r2",
+              "at": "Then",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "n8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From the bottom it rises: center height at eleven, and the arrow points up.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 360,
+              "at": "rises",
+              "dur": 1.8
+            },
+            {
+              "do": "draw",
+              "target": "r3",
+              "at": "rises",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "n11",
+              "at": "eleven"
+            },
+            {
+              "do": "draw",
+              "target": "UA",
+              "at": "arrow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two plus three threes is eleven. It is next at center height, moving up, at eleven seconds.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2\\text{ s}+3\\times3\\text{ s}=11\\text{ s}",
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n11",
+                "UA"
+              ],
+              "ink": "own",
+              "at": "next"
+            },
+            {
+              "do": "answer",
+              "tex": "t=11\\text{ s}",
+              "at": "next"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.6,
+          -3.8,
+          7.9,
+          3.9
+        ],
+        "points": {
+          "C": [
+            -4.4,
+            0
+          ],
+          "P": {
+            "on": "ws",
+            "deg": 90
+          },
+          "W": {
+            "on": "wave",
+            "x": 0
+          },
+          "LL": [
+            -7.4,
+            0
+          ],
+          "LR": [
+            7.2,
+            0
+          ],
+          "Da": [
+            -7.4,
+            0.6
+          ],
+          "Db": [
+            -7.4,
+            -0.6
+          ],
+          "Ua": [
+            -1.35,
+            -0.6
+          ],
+          "Ub": [
+            -1.35,
+            0.6
+          ],
+          "ML": [
+            3.2,
+            0
+          ],
+          "TL": [
+            7.4,
+            -1.0
+          ],
+          "HL": [
+            -0.95,
+            1.95
+          ],
+          "CR": [
+            0,
+            3.5
+          ],
+          "W12": [
+            0,
+            2.6
+          ],
+          "W14": [
+            1.6,
+            0
+          ],
+          "W16": [
+            3.2,
+            -2.6
+          ],
+          "W18": [
+            4.8,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ws",
+            "circle": "C",
+            "r": 2.6,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "level",
+            "seg": [
+              "LL",
+              "LR"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "ml",
+            "label": "\\text{midline}",
+            "at": "ML",
+            "dir": "n",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "tl",
+            "label": "\\text{time}\\rightarrow",
+            "at": "TL",
+            "dir": "sw",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "cr",
+            "label": "\\text{crest}",
+            "at": "CR",
+            "dir": "n",
+            "far": 0.3,
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "hub",
+            "dot": "C",
+            "ink": "ink",
+            "r": 5,
+            "start": true
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "C",
+              "P"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ghost",
+            "plot": "2.6*cos(pi*x/3.2)",
+            "from": 0,
+            "to": 6.4,
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "wave",
+            "plot": "2.6*cos(pi*x/3.2)",
+            "from": 0,
+            "to": 6.4,
+            "upto": "W",
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "link",
+            "seg": [
+              "P",
+              "W"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "hl",
+            "label": "\\text{height}",
+            "at": "HL",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "DA",
+            "vector": [
+              "Da",
+              "Db"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "UA",
+            "vector": [
+              "Ua",
+              "Ub"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "m",
+            "dot": "P",
+            "ink": "warm",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "mw",
+            "dot": "W",
+            "ink": "warm",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "t12",
+            "label": "12",
+            "at": "W12",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "t14",
+            "label": "14\\,\\downarrow",
+            "at": "W14",
+            "dir": "sw",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "t16",
+            "label": "16",
+            "at": "W16",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "t18",
+            "label": "18\\,\\uparrow",
+            "at": "W18",
+            "dir": "se",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new wheel turns once every eight seconds; the graph shows its marker's height as time runs right. At twelve seconds the marker is at the top. When is it next at center height, moving down?",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "The graph shows the marker's height over time. The wheel turns once every 8 seconds. At t = 12 seconds, the marker is at the top. When is it next at center height, moving down?"
+            },
+            {
+              "do": "highlight",
+              "target": "ws",
+              "at": "wheel",
+              "until": "graph"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "ink": "accent",
+              "at": "graph",
+              "until": "time"
+            },
+            {
+              "do": "draw",
+              "target": "link",
+              "at": "height"
+            },
+            {
+              "do": "show",
+              "target": "hl",
+              "at": "height"
+            },
+            {
+              "do": "show",
+              "target": "tl",
+              "at": "time"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m",
+                "mw"
+              ],
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "t12",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top of the wheel is a crest of the wave, and center height is the midline. A quarter turn is a quarter cycle: eight seconds divided by four, two seconds.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "cr",
+              "at": "crest"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m",
+                "mw"
+              ],
+              "ink": "own",
+              "at": "crest",
+              "until": "center"
+            },
+            {
+              "do": "show",
+              "target": "ml",
+              "at": "midline"
+            },
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "midline"
+            },
+            {
+              "do": "write",
+              "tex": "8\\text{ s}\\div4=2\\text{ s}",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From the crest the wave comes down, crossing the midline a quarter cycle later: twelve plus two is fourteen.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "hl",
+              "at": "comes"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 180,
+              "at": "comes",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "W",
+              "x": 1.6,
+              "at": "comes",
+              "dur": 2.2
+            },
+            {
+              "do": "draw",
+              "target": "DA",
+              "at": "crossing"
+            },
+            {
+              "do": "write",
+              "tex": "12\\text{ s}+2\\text{ s}=14\\text{ s}",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "t14",
+              "at": "fourteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It passes center height, moving down, at fourteen seconds.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t14",
+                "DA"
+              ],
+              "ink": "own",
+              "at": "passes"
+            },
+            {
+              "do": "answer",
+              "tex": "t=14\\text{ s}",
+              "at": "passes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So center height comes a quarter cycle after every top, moving down, and a quarter cycle after every bottom, moving up.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "top"
+            },
+            {
+              "do": "text",
+              "text": "Top, then a quarter cycle: center height, moving down.",
+              "at": "top"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 270,
+              "at": "and",
+              "dur": 1.3
+            },
+            {
+              "do": "glide",
+              "point": "W",
+              "x": 3.2,
+              "at": "and",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": "t16",
+              "at": "bottom"
+            },
+            {
+              "do": "text",
+              "text": "Bottom, then a quarter cycle: center height, moving up.",
+              "at": "bottom"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 360,
+              "at": "moving",
+              "nth": 2,
+              "dur": 1.3
+            },
+            {
+              "do": "glide",
+              "point": "W",
+              "x": 4.8,
+              "at": "moving",
+              "nth": 2,
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": "t18",
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": "UA",
+              "at": "up"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -140,10 +140,22 @@ describe("every read ahead", () => {
     const own = join("src", "web", "lib", "ahead.ts");
     // The pitch's own reads ahead still log for themselves.
     const pitch = join("src", "web", "features", "pitch");
+    // Two page scripts outside the app load a module ahead: the light home
+    // loads the app while the pitch is read, the public arcade's page loads
+    // its player ahead of the press. A module load is no query, so it is
+    // never a cancelled one. (What the app then reads ahead for the pitch
+    // goes through logAhead, in `prepareFromPitch`.) Sharing `ahead.ts` with
+    // the light home costs the app's entry bytes over its budget, and the
+    // arcade's script carries no query library to ask.
+    const scripts = [
+      join("src", "web", "home-entry.tsx"),
+      join("src", "web", "arcade-entry.ts"),
+    ];
     expect(
       sources(join("src", "web")).filter(
         (file) =>
           file !== own &&
+          !scripts.includes(file) &&
           !file.startsWith(pitch) &&
           direct.test(readFileSync(file, "utf8")),
       ),

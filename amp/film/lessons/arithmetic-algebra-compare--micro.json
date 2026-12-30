@@ -1,0 +1,233 @@
+{
+  "id": "arithmetic-algebra-compare--micro",
+  "title": "Arithmetic and algebra: same steps, same order",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "points": { "O": [1, 13.5], "TL": [1, 6.9] },
+        "parts": [
+          { "id": "m", "tape": "O", "w": 14, "h": 1.6, "unit": "$", "totals": true, "start": true,
+            "rows": [ { "id": "paid", "pieces": [
+              { "id": "mo", "n": 8, "name": "months", "tex": "?", "start": false },
+              { "id": "fee", "n": 26, "name": "join", "start": false } ] } ] },
+          { "id": "t", "table": true, "at": "TL", "corner": "Undo", "head": ["Arithmetic", "Algebra"],
+            "rows": [
+              { "label": "$-26$", "cells": ["$34-26=8$", "$4m=8$"] },
+              { "label": "$\\div 4$", "cells": ["$8\\div4=2$", "$m=2$"] } ],
+            "cell": [6, 2.2], "labelW": 3.6, "size": "l" }
+        ]
+      },
+      "beats": [
+        { "speaker": "teacher",
+          "say": "A gym charges twenty-six dollars to join, then four dollars each month. You have paid thirty-four dollars. How many months is that?",
+          "pause": 0.5,
+          "do": [
+            { "do": "header", "label": "Gym", "text": "Join: 26 dollars. Then 4 dollars a month. Paid: 34 dollars. How many months?" },
+            { "do": "show", "target": "m.paid.fee", "at": "join" },
+            { "do": "show", "target": "m.paid.mo", "at": "month" },
+            { "do": "highlight", "target": "m.paid", "at": "thirty-four" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Solve it two ways, side by side. Arithmetic works with the numbers alone. Algebra writes an equation, with a letter for the unknown.",
+          "do": [
+            { "do": "show", "target": ["t.cell.0.0", "t.cell.0.1"], "at": "two" },
+            { "do": "highlight", "target": "t.col.1", "at": "Arithmetic", "until": "Algebra" },
+            { "do": "text", "text": "Arithmetic: numbers only", "at": "Arithmetic" },
+            { "do": "text", "text": "Algebra: a letter for the unknown", "at": "Algebra" },
+            { "do": "show", "target": "t.cell.0.2", "at": "Algebra" },
+            { "do": "highlight", "target": "t.col.2", "at": "Algebra", "until": "unknown" },
+            { "do": "highlight", "target": "m.paid.mo", "at": "unknown" }
+          ] },
+        { "speaker": "teacher",
+          "say": "The story multiplies the months by four, then adds the fee. With *m* for the months, that is four *m* plus twenty-six equals thirty-four.",
+          "pause": 0.6,
+          "do": [
+            { "do": "highlight", "target": "m.paid.mo", "at": "multiplies", "until": "adds" },
+            { "do": "highlight", "target": "m.paid.fee", "at": "adds", "until": "With" },
+            { "do": "clear", "at": "With" },
+            { "do": "header", "tex": "4m+26=34", "label": "Gym", "at": "With" }
+          ] },
+        { "speaker": "teacher",
+          "say": "To find *m*, undo those two steps, last one first. To undo a step, do its opposite. The fee was added last, so take it away first.",
+          "do": [
+            { "do": "highlight", "target": "t.col.0", "at": "undo", "until": "fee" },
+            { "do": "text", "text": "Undo: do the opposite.", "at": "opposite" },
+            { "do": "show", "target": "t.cell.1.0", "at": "away" },
+            { "do": "leave", "target": "m.paid.fee", "at": "away" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Arithmetic: thirty-four minus twenty-six is eight dollars, all of it for months.",
+          "do": [
+            { "do": "show", "target": "t.cell.1.1", "at": "thirty-four" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Algebra: subtract twenty-six from both sides of the equation, so the two sides stay equal. Four *m* equals eight.",
+          "pause": 0.5,
+          "do": [
+            { "do": "write", "tex": "4m=8", "note": "\\text{subtract 26 from both sides}", "at": "subtract" },
+            { "do": "show", "target": "t.cell.1.2", "at": "Four" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Next, undo the times four. Eight dollars cut into four-dollar months: eight divided by four is two.",
+          "do": [
+            { "do": "show", "target": "t.cell.2.0", "at": "undo" },
+            { "do": "partition", "target": "m.paid.mo", "size": 4, "name": "months", "at": "cut" },
+            { "do": "show", "target": "t.cell.2.1", "at": "divided" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Algebra divides both sides by four: *m* equals two.",
+          "do": [
+            { "do": "write", "tex": "m=2", "note": "\\text{divide both sides by 4}", "at": "divides" },
+            { "do": "show", "target": "t.cell.2.2", "at": "equals" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Check: two months at four dollars is eight, plus the twenty-six dollar fee is thirty-four.",
+          "pause": 1.4,
+          "do": [
+            { "do": "grow", "target": "m.paid", "by": 26, "as": "back", "name": "join", "at": "plus" },
+            { "do": "show", "target": "m.paid.back", "at": "plus" },
+            { "do": "answer", "tex": "m=2\\text{ months}", "at": "Check" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Now read across. Both subtract twenty-six, then divide by four: the same two operations, in the same order.",
+          "pause": 1.5,
+          "do": [
+            { "do": "clear", "at": "Both" },
+            { "do": "write", "tex": "\\text{Both: }\\cg{-26},\\ \\text{then }\\cb{\\div4}", "fresh": true, "at": "Both" },
+            { "do": "highlight", "target": "t.row.1", "at": "subtract", "until": "divide" },
+            { "do": "highlight", "target": "t.row.2", "at": "divide", "until": "same" },
+            { "do": "highlight", "target": "t.col.0", "at": "same" }
+          ] }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.5, -12.4, 17.5, 16.8],
+        "points": {
+          "A": [1, 12.6], "B": [9.4, 12.6], "C": [9.4, 15], "D": [1, 15],
+          "O": [1, 11], "TL": [1, -5.1]
+        },
+        "parts": [
+          { "id": "rect", "poly": ["A", "B", "C", "D"], "fill": "blue-fill", "ink": "blue", "start": true },
+          { "id": "bot", "seg": ["A", "B"], "ink": "blue", "w": 3, "start": true },
+          { "id": "rgt", "seg": ["B", "C"], "ink": "warm", "w": 3, "start": true },
+          { "id": "top", "seg": ["C", "D"], "ink": "blue", "w": 3, "start": true },
+          { "id": "lft", "seg": ["D", "A"], "ink": "warm", "w": 3, "start": true },
+          { "id": "wl", "label": "w", "at": "top", "dir": "n", "far": 0.4, "size": "l", "ink": "blue" },
+          { "id": "ll", "label": "6", "at": "rgt", "dir": "e", "far": 0.6, "size": "l", "ink": "warm" },
+          { "id": "m", "tape": "O", "w": 14, "h": 1.1, "unit": "cm", "totals": true,
+            "rows": [
+              { "id": "around", "pieces": [
+                { "id": "w1", "n": 21, "tex": "w", "ink": "blue" },
+                { "id": "l1", "n": 6, "ink": "warm" },
+                { "id": "w2", "n": 21, "tex": "w", "ink": "blue" },
+                { "id": "l2", "n": 6, "ink": "warm" } ] },
+              { "id": "half", "start": false, "pieces": [] } ] },
+          { "id": "t", "table": true, "at": "TL", "corner": "Undo", "head": ["Arithmetic", "Algebra"],
+            "rows": [
+              { "label": "$\\div 2$", "cells": ["$54\\div2=27$", "$w+6=27$"] },
+              { "label": "$-6$", "cells": ["$27-6=21$", "$w=21$"] } ],
+            "cell": [6, 2.2], "labelW": 3.6, "size": "l" }
+        ]
+      },
+      "beats": [
+        { "speaker": "teacher",
+          "say": "Does the first step always subtract? A rectangle's perimeter, the distance all the way around, is fifty-four centimeters. Its length is six centimeters. What is its width?",
+          "pause": 0.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "label": "Rectangle", "text": "Perimeter: 54 cm. Length: 6 cm. What is the width?" },
+            { "do": "highlight", "target": ["top", "rgt", "bot", "lft"], "at": "around", "until": "Its" },
+            { "do": "show", "target": "ll", "at": "length" },
+            { "do": "highlight", "target": "rgt", "at": "length", "until": "What" },
+            { "do": "show", "target": "wl", "at": "width" },
+            { "do": "highlight", "target": "top", "at": "width" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Around the rectangle: width, length, width, length. So *w* plus six plus *w* plus six equals fifty-four.",
+          "do": [
+            { "do": "show", "target": "m", "at": "Around" },
+            { "do": "highlight", "target": ["top", "m.around.w1"], "at": "width", "until": "length" },
+            { "do": "highlight", "target": ["rgt", "m.around.l1"], "at": "length", "until": "width", "untilNth": 2 },
+            { "do": "highlight", "target": ["bot", "m.around.w2"], "at": "width", "nth": 2, "until": "length", "untilNth": 2 },
+            { "do": "highlight", "target": ["lft", "m.around.l2"], "at": "length", "nth": 2, "until": "So" },
+            { "do": "write", "tex": "w+6+w+6=54", "fresh": true, "at": "So" }
+          ] },
+        { "speaker": "teacher",
+          "say": "That is two copies of *w* plus six: two times the sum of *w* and six equals fifty-four. This story adds first, then doubles.",
+          "pause": 0.5,
+          "do": [
+            { "do": "show", "target": "m.half", "at": "copies" },
+            { "do": "send", "target": ["m.around.w2", "m.around.l2"], "to": "m.half", "at": "copies" },
+            { "do": "write", "tex": "2(w+6)=54", "at": "times" },
+            { "do": "show", "target": ["t.cell.0.0", "t.cell.0.1", "t.cell.0.2"], "at": "adds" },
+            { "do": "highlight", "target": ["m.around.w1", "m.around.l1"], "at": "adds", "until": "doubles" },
+            { "do": "highlight", "target": ["m.around", "m.half"], "at": "doubles" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Doubling came last, so undo it first. One copy is half: fifty-four divided by two is twenty-seven.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "2(w+6)=54", "label": "Rectangle" },
+            { "do": "show", "target": "t.cell.1.0", "at": "undo" },
+            { "do": "hide", "target": "m.half", "at": "half" },
+            { "do": "show", "target": "t.cell.1.1", "at": "fifty-four" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Algebra divides both sides by two: *w* plus six equals twenty-seven.",
+          "do": [
+            { "do": "write", "tex": "w+6=27", "note": "\\text{divide both sides by 2}", "at": "divides" },
+            { "do": "show", "target": "t.cell.1.2", "at": "plus" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Then take away the length. Twenty-seven minus six is twenty-one. Algebra subtracts six from both sides.",
+          "do": [
+            { "do": "show", "target": "t.cell.2.0", "at": "take" },
+            { "do": "leave", "target": "m.around.l1", "at": "away" },
+            { "do": "show", "target": "t.cell.2.1", "at": "Twenty-seven" },
+            { "do": "write", "tex": "w=21", "note": "\\text{subtract 6 from both sides}", "at": "subtracts" },
+            { "do": "show", "target": "t.cell.2.2", "at": "subtracts" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Check: twenty-one plus six is twenty-seven, and doubled that is fifty-four. The width is twenty-one centimeters.",
+          "pause": 1.2,
+          "do": [
+            { "do": "write", "tex": "2(21+6)=54\\;\\checkmark", "fresh": true, "at": "Check" },
+            { "do": "answer", "tex": "w=21\\text{ cm}", "at": "width" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Read across again. This time both divide by two, then subtract six. Why the other order? This story added, then multiplied. The gym story multiplied, then added.",
+          "pause": 1.2,
+          "do": [
+            { "do": "clear", "at": "both" },
+            { "do": "write", "tex": "\\text{Both: }\\cb{\\div2},\\ \\text{then }\\cg{-6}", "fresh": true, "at": "both" },
+            { "do": "highlight", "target": "t.row.1", "at": "divide", "until": "subtract" },
+            { "do": "highlight", "target": "t.row.2", "at": "subtract", "until": "Why" },
+            { "do": "write", "tex": "\\text{Story: }\\cg{+6},\\ \\text{then }\\cb{\\times2}", "fresh": true, "at": "This", "nth": 2 },
+            { "do": "write", "tex": "\\text{Gym story: }\\cb{\\times4},\\ \\text{then }\\cg{+26}", "fresh": true, "at": "gym" }
+          ] }
+      ]
+    },
+    {
+      "beats": [
+        { "speaker": "teacher",
+          "say": "Socks and shoes: socks go on first, but shoes come off first. Always undo the last step first.",
+          "do": [
+            { "do": "clear" },
+            { "do": "write", "tex": "\\text{Socks on, then shoes on.}", "fresh": true, "at": "Socks" },
+            { "do": "write", "tex": "\\text{Shoes off, then socks off.}", "fresh": true, "at": "shoes", "nth": 2 },
+            { "do": "write", "tex": "\\text{Undo the last step first.}", "fresh": true, "at": "Always" }
+          ] },
+        { "speaker": "teacher",
+          "say": "Arithmetic and algebra: same steps, same order. Algebra just does each step to both sides.",
+          "pause": 2,
+          "do": [
+            { "do": "clear", "at": "same" },
+            { "do": "answer", "tex": "\\text{Same steps, same order}", "at": "same" },
+            { "do": "write", "tex": "\\text{Algebra does each step to both sides.}", "fresh": true, "at": "both" }
+          ] }
+      ]
+    }
+  ]
+}

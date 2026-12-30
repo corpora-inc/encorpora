@@ -27,14 +27,15 @@ export const startSchoolClassSchema = z.strictObject({
   timezone,
   /** Who accepts the classroom authorization: the account's own name,
    * prefilled. No law asks for the signer's title; older clients still send
-   * one, and it is kept when they do. */
-  signerName: plainName,
+   * one, and it is kept when they do. The three go together, and are left
+   * out where the school's or district's own agreement covers the class. */
+  signerName: plainName.optional(),
   signerTitle: plainName.optional(),
-  agreementVersion: z.string(),
+  agreementVersion: z.string().optional(),
   /** The one in-flow affirmation a classroom needs: the school authorizes
    * this use, as FTC COPPA FAQ N.1 lets a school consent for students under
    * 13 in the educational context only (16 CFR 312.5(a); see agreement.ts). */
-  authorized: z.literal(true),
+  authorized: z.literal(true).optional(),
   names: z.array(plainName).max(500).default([]),
   gradeLevel: gradeLevelSchema.optional(),
   /** The class's course ("4", "algebra-1"): where a rostered student with
@@ -63,6 +64,11 @@ export const pilotStateSchema = z.object({
   graceEndsAt: z.string().nullable(),
   eligible: z.boolean().default(true),
   authorized: z.boolean().default(false),
+  /** The study holds the class's practice open: its educator's account has
+   * study access, so the pilot's dates decide nothing while it runs
+   * (docs/research-join.md, "An educator's class"). A page loaded before
+   * this field reads the dates as before. */
+  study: z.boolean().optional(),
   coverage: z
     .object({
       students: z.number().int(),

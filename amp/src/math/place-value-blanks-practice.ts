@@ -37,6 +37,9 @@ export const placeValueBlanksTemplates: readonly TemplateMetadata[] = [
     title: "Round one number three ways",
     skillId: "round-whole-numbers",
     gradeBand: "3–5",
+    // A grade up. Not 1: the planner would then open most sessions with it.
+    // It goes to 1 when the planner is fixed (curriculum-audit-levels.test.ts).
+    difficultyOffset: 0.95,
     ...multiPartCapability,
     description:
       "Round one four-digit number to the nearest thousand, hundred and ten, as slots or as a sentence with three gaps; distractors are truncating, rounding the other way and rounding to a neighboring place.",

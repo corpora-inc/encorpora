@@ -1,3 +1,4 @@
+import { scaledVector } from "./trig-walkthroughs";
 import { term } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import {
@@ -422,7 +423,7 @@ export function vectorMatrixClause(
       c = pick(r, [-5, -3, -2, -1.5, -0.5, 0.5, 1.5, 2, 3, 5]);
     const direction = angle(theta + (c < 0 ? 180 : 0)),
       size = Math.abs(c) * len;
-    return b.parts(
+    const solved = b.parts(
       {
         prompt: `Vector $v$ has magnitude ${len} and direction ${theta}° counterclockwise from east. Find the magnitude and direction of $${c}v$. Use direction angles from 0° up to, but not including, 360°.`,
         hint: `Multiply the magnitude ${len} by the absolute value of ${c}. Check the scalar's sign separately for direction.`,
@@ -460,6 +461,9 @@ export function vectorMatrixClause(
         },
       ],
     );
+    const t = (theta * Math.PI) / 180;
+    const v: Vec = [len * Math.cos(t), len * Math.sin(t)];
+    return { ...solved, walkthrough: scaledVector(v, c) };
   }
   if (variant === "non-perpendicular-resultant") {
     // Exact integer lengths checked by a²+b²+2ab cos(theta)=c².

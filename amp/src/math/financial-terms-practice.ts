@@ -1,3 +1,4 @@
+import { ledger } from "./discrete-visual";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { random, shuffle, type Random } from "./distribution-practice";
 import { assemble } from "./distribution-practice";
@@ -112,7 +113,7 @@ function cardProblem(seed: string): GeneratedProblem {
     fixed: COLUMNS,
   }));
   const lead = rows[0]!;
-  return multiPartProblem(financialTermsTemplate, seed, r, {
+  const problem = multiPartProblem(financialTermsTemplate, seed, r, {
     prompt:
       "Each row describes one way to pay. Mark whether it describes a debit card or a credit card.",
     layout: "table",
@@ -121,9 +122,25 @@ function cardProblem(seed: string): GeneratedProblem {
     slots,
     hint: `Start with this row: "${lead.text}" Ask whether that spends money already in an account, or money that is borrowed and repaid later.`,
     explanation: rows.map(
-      (row) => `"${row.text}" ${whyCard(row.kind)} It describes a ${row.kind.toLowerCase()}.`,
+      (row) =>
+        `"${row.text}" ${whyCard(row.kind)} It describes a ${row.kind.toLowerCase()}.`,
     ),
   });
+  problem.walkthrough = ledger(
+    "Follow the money",
+    "Row",
+    ["Source", "Card"],
+    rows.map(({ kind }, i) => [
+      String(i + 1),
+      kind === "Debit card" ? "Account" : "Loan",
+      kind,
+    ]),
+    [
+      "Match each statement to its row. Decide whether the money is already in the account or borrowed.",
+      "Debit spends account funds. Credit creates a debt to repay.",
+    ],
+  );
+  return problem;
 }
 
 type AidKind = "Student loan" | "Work study" | "Savings" | "Grant";
@@ -234,12 +251,29 @@ function aidProblem(seed: string): GeneratedProblem {
     (kind) => ({ label: kind, feedback: aidSlip(item.kind, kind) }),
   );
   const built = assemble(financialTermsTemplate, seed, r, {
+    walkthrough: ledger(
+      "Sources of college funds",
+      "Source",
+      ["Repay?", "Kind"],
+      [
+        ["Borrowing", "Yes", "Student loan"],
+        ["Job", "No", "Work study"],
+        ["Set aside", "No", "Savings"],
+        ["Award", "No", "Grant"],
+      ],
+      [
+        "A loan must be repaid. For the other three, ask where the funds came from.",
+        item.why,
+      ],
+    ),
     prompt: item.prompt,
     answer: "",
     hint: "Decide whether the money is repaid with interest, earned from a job, set aside from pay, or given with nothing to repay.",
     explanation: [
       item.why,
-      `The other kinds do not fit. ${AID_KINDS.filter((kind) => kind !== item.kind)
+      `The other kinds do not fit. ${AID_KINDS.filter(
+        (kind) => kind !== item.kind,
+      )
         .map((kind) => aidSlip(item.kind, kind))
         .join(" ")}`,
       `This money is ${item.kind === "Work study" || item.kind === "Savings" ? item.kind.toLowerCase() : `a ${item.kind.toLowerCase()}`}.`,

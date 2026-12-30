@@ -1,0 +1,1162 @@
+{
+  "id": "frequency-table-center--micro",
+  "title": "Mean and median from a frequency table",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -3.5,
+          13.1,
+          6.8
+        ],
+        "points": {
+          "T": [
+            0,
+            6.5
+          ],
+          "G1": [
+            6.2,
+            5.2
+          ],
+          "G2": [
+            6.2,
+            3.9
+          ],
+          "G3": [
+            6.2,
+            2.6
+          ],
+          "G4": [
+            6.2,
+            1.3
+          ],
+          "E": [
+            6.2,
+            -0.6
+          ],
+          "EL": [
+            3.3,
+            -1.9
+          ],
+          "RD": [
+            9.7,
+            0.65
+          ],
+          "LN": [
+            0.4,
+            -1.0
+          ],
+          "D1": [
+            6.4,
+            -0.6
+          ],
+          "D2": [
+            6.4,
+            -2.6
+          ],
+          "MD": [
+            6.4,
+            -3.0
+          ],
+          "HG": [
+            9.45,
+            5.85
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "Goals",
+            "head": [
+              "Frequency"
+            ],
+            "rows": [
+              {
+                "label": "0",
+                "cells": [
+                  "2"
+                ]
+              },
+              {
+                "label": "1",
+                "cells": [
+                  "1"
+                ]
+              },
+              {
+                "label": "2",
+                "cells": [
+                  "2"
+                ]
+              },
+              {
+                "label": "3",
+                "cells": [
+                  "5"
+                ]
+              }
+            ],
+            "cell": [
+              3.6,
+              1.3
+            ],
+            "labelW": 2.3,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "r1",
+            "grid": [
+              2,
+              1
+            ],
+            "at": "G1",
+            "size": 1.3,
+            "cells": [
+              "0",
+              "0"
+            ],
+            "fill": "blue-fill",
+            "text": "l"
+          },
+          {
+            "id": "r2",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "G2",
+            "size": 1.3,
+            "cells": [
+              "1"
+            ],
+            "fill": "blue-fill",
+            "text": "l"
+          },
+          {
+            "id": "r3",
+            "grid": [
+              2,
+              1
+            ],
+            "at": "G3",
+            "size": 1.3,
+            "cells": [
+              "2",
+              "2"
+            ],
+            "fill": "blue-fill",
+            "text": "l"
+          },
+          {
+            "id": "r4",
+            "grid": [
+              5,
+              1
+            ],
+            "at": "G4",
+            "size": 1.3,
+            "cells": [
+              "3",
+              "3",
+              "3",
+              "3",
+              "3"
+            ],
+            "fill": "blue-fill",
+            "text": "l"
+          },
+          {
+            "id": "even",
+            "grid": [
+              5,
+              2
+            ],
+            "at": "E",
+            "size": 1.3,
+            "cells": [
+              "2",
+              "2",
+              "2",
+              "2",
+              "2",
+              "2",
+              "2",
+              "2",
+              "2",
+              "2"
+            ],
+            "fill": "gold-fill",
+            "text": "l"
+          },
+          {
+            "id": "el",
+            "label": "\\text{shared evenly}",
+            "at": "EL",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "hg",
+            "label": "\\text{each game}",
+            "at": "HG",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "rd",
+            "label": "\\text{3 goals, in 5 games}",
+            "at": "RD",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "line",
+            "grid": [
+              10,
+              1
+            ],
+            "at": "LN",
+            "size": 1.2,
+            "cells": [
+              "0",
+              "0",
+              "1",
+              "2",
+              "2",
+              "3",
+              "3",
+              "3",
+              "3",
+              "3"
+            ],
+            "fill": "blue-fill",
+            "text": "l"
+          },
+          {
+            "id": "dv",
+            "seg": [
+              "D1",
+              "D2"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "md",
+            "label": "\\text{the middle}",
+            "at": "MD",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This table shows the goals a team scored in each game. Find the mean and the median.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "header",
+              "text": "What are the mean and median goals per game?"
+            },
+            {
+              "do": "problem",
+              "text": "The goals a team scored in each game.",
+              "at": "table"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.0",
+              "at": "goals",
+              "until": "Find"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The left column lists the values: goals in a game. The right column is the frequency: how many games had that value. So the last row says three goals happened in five games.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.0",
+              "at": "left",
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "right",
+              "until": "So"
+            },
+            {
+              "do": "term",
+              "word": "Frequency",
+              "meaning": "how many times a value occurs",
+              "at": "frequency"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.4",
+              "at": "last",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.4.0",
+              "at": "three",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.4.1",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "rd",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A frequency table is a list, folded up. Unfold it, row by row.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "folded"
+            },
+            {
+              "do": "text",
+              "text": "A frequency table is a folded list.",
+              "at": "folded"
+            },
+            {
+              "do": "hide",
+              "target": "rd",
+              "at": "Unfold"
+            },
+            {
+              "do": "show",
+              "target": "hg",
+              "at": "row"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero goals, twice. One goal, once. Two goals, twice. Three goals, five times.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "Zero",
+              "until": "One"
+            },
+            {
+              "do": "draw",
+              "target": "r1",
+              "at": "Zero"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "One",
+              "until": "Two"
+            },
+            {
+              "do": "draw",
+              "target": "r2",
+              "at": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.3",
+              "at": "Two",
+              "until": "Three"
+            },
+            {
+              "do": "draw",
+              "target": "r3",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.4",
+              "at": "Three"
+            },
+            {
+              "do": "draw",
+              "target": "r4",
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now every game is on screen, one cell for each game.",
+          "pause": 0.82,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2",
+                "r3",
+                "r4"
+              ],
+              "ink": "own",
+              "at": "every"
+            },
+            {
+              "do": "text",
+              "text": "Unfolded: one cell per game.",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The mean is the total of all the values, divided by how many values there are.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{mean}=\\text{total}\\div\\text{count}",
+              "fresh": true,
+              "at": "mean"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two games of zero add nothing. One game of one adds one. Two games of two make four. Five games of three make fifteen.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "r1",
+              "ink": "own",
+              "at": "zero",
+              "until": "One"
+            },
+            {
+              "do": "write",
+              "tex": "0\\times2=0",
+              "fresh": true,
+              "at": "nothing"
+            },
+            {
+              "do": "highlight",
+              "target": "r2",
+              "ink": "own",
+              "at": "One",
+              "until": "Two",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "1\\times1=1",
+              "fresh": true,
+              "at": "adds"
+            },
+            {
+              "do": "highlight",
+              "target": "r3",
+              "ink": "own",
+              "at": "Two",
+              "nth": 2,
+              "until": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times2=4",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "r4",
+              "ink": "own",
+              "at": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "3\\times5=15",
+              "fresh": true,
+              "at": "fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each row adds its value times its frequency. The total is twenty goals.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2",
+                "r3",
+                "r4"
+              ],
+              "ink": "own",
+              "at": "value"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{total}=0+1+4+15=20",
+              "fresh": true,
+              "at": "total"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The count is the sum of the frequencies: ten games.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "frequencies"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{count}=2+1+2+5=10",
+              "fresh": true,
+              "at": "frequencies"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty goals shared evenly over ten games is two per game. The mean is two.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "even",
+              "at": "shared"
+            },
+            {
+              "do": "show",
+              "target": "el",
+              "at": "evenly"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{mean}=20\\div10=2\\text{ goals}",
+              "at": "mean"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The median is the middle value when the list is in order. Lay the ten values in one line. Ten values have no single middle, so the middle falls between the fifth and the sixth, a two and a three. Halfway between them is two and a half.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "even",
+                "el"
+              ],
+              "at": "median"
+            },
+            {
+              "do": "text",
+              "text": "Median: middle of the sorted list.",
+              "at": "middle"
+            },
+            {
+              "do": "draw",
+              "target": "line",
+              "at": "Lay"
+            },
+            {
+              "do": "draw",
+              "target": "dv",
+              "at": "falls"
+            },
+            {
+              "do": "show",
+              "target": "md",
+              "at": "falls"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "line.5",
+                "line.6"
+              ],
+              "fill": "gold-fill",
+              "at": "fifth"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{median}=\\frac{2+3}{2}=2.5\\text{ goals}",
+              "at": "Halfway"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One trap: using only the left column. Zero, one, two and three average one and a half. But that counts each value once, as if there were four games. The team played ten games and scored twenty goals: two per game, not one and a half.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.0",
+              "at": "left",
+              "until": "But"
+            },
+            {
+              "do": "clear",
+              "at": "Zero"
+            },
+            {
+              "do": "write",
+              "id": "trap",
+              "tex": "\\frac{0+1+2+3}{4}=1.5",
+              "fresh": true,
+              "at": "Zero"
+            },
+            {
+              "do": "strike",
+              "target": "trap",
+              "at": "not"
+            },
+            {
+              "do": "text",
+              "text": "Each value once: only $4$ games.",
+              "at": "counts"
+            },
+            {
+              "do": "highlight",
+              "target": "line",
+              "ink": "own",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "20\\div10=2",
+              "fresh": true,
+              "at": "twenty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -1.7,
+          12.1,
+          6.8
+        ],
+        "points": {
+          "T": [
+            0,
+            6.5
+          ],
+          "HQ": [
+            7.4,
+            5.85
+          ],
+          "Q1": [
+            7.4,
+            4.55
+          ],
+          "Q2": [
+            7.4,
+            3.25
+          ],
+          "Q3": [
+            7.4,
+            1.95
+          ],
+          "Q4": [
+            7.4,
+            0.65
+          ],
+          "L1": [
+            2.7,
+            -0.2
+          ],
+          "L2": [
+            4.5,
+            -0.2
+          ],
+          "M1": [
+            5.8,
+            -0.2
+          ],
+          "M2": [
+            9.0,
+            -0.2
+          ],
+          "C": [
+            3.6,
+            -0.9
+          ],
+          "S": [
+            7.4,
+            -0.9
+          ],
+          "HR": [
+            10.8,
+            5.85
+          ],
+          "N1": [
+            10.8,
+            4.55
+          ],
+          "N2": [
+            10.8,
+            3.25
+          ],
+          "N3": [
+            10.8,
+            1.95
+          ]
+        },
+        "parts": [
+          {
+            "id": "s",
+            "table": true,
+            "at": "T",
+            "corner": "Hours",
+            "head": [
+              "Frequency"
+            ],
+            "rows": [
+              {
+                "label": "6",
+                "cells": [
+                  "3"
+                ]
+              },
+              {
+                "label": "7",
+                "cells": [
+                  "4"
+                ]
+              },
+              {
+                "label": "8",
+                "cells": [
+                  "9"
+                ]
+              },
+              {
+                "label": "9",
+                "cells": [
+                  "4"
+                ]
+              }
+            ],
+            "cell": [
+              2.8,
+              1.3
+            ],
+            "labelW": 2.2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "hq",
+            "label": "\\text{row total}",
+            "at": "HQ",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "q1",
+            "label": "6\\times3=18",
+            "at": "Q1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "q2",
+            "label": "7\\times4=28",
+            "at": "Q2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "q3",
+            "label": "8\\times9=72",
+            "at": "Q3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "q4",
+            "label": "9\\times4=36",
+            "at": "Q4",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lf",
+            "seg": [
+              "L1",
+              "L2"
+            ],
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "lm",
+            "seg": [
+              "M1",
+              "M2"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "cnt",
+            "label": "20",
+            "at": "C",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "tot",
+            "label": "154",
+            "at": "S",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "hr",
+            "label": "\\text{so far}",
+            "at": "HR",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "n1",
+            "label": "3",
+            "at": "N1",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "n2",
+            "label": "7",
+            "at": "N2",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "n3",
+            "label": "16",
+            "at": "N3",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now bigger frequencies: the hours each student slept. Too many to unfold, so use the same sums.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What are the mean and median hours of sleep?"
+            },
+            {
+              "do": "highlight",
+              "target": "s.col.1",
+              "at": "bigger",
+              "until": "hours"
+            },
+            {
+              "do": "problem",
+              "text": "Hours each student slept.",
+              "at": "hours"
+            },
+            {
+              "do": "highlight",
+              "target": "s.col.1",
+              "at": "Too"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply across each row: eighteen, twenty eight, seventy two, thirty six.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "hq",
+              "at": "Multiply"
+            },
+            {
+              "do": "show",
+              "target": "q1",
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": "q2",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "q3",
+              "at": "seventy"
+            },
+            {
+              "do": "show",
+              "target": "q4",
+              "at": "thirty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add down: one hundred fifty four hours in total.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "lm",
+              "at": "Add"
+            },
+            {
+              "do": "show",
+              "target": "tot",
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{total}=154",
+              "fresh": true,
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the frequencies for the count: twenty students.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s.col.1",
+              "at": "frequencies"
+            },
+            {
+              "do": "draw",
+              "target": "lf",
+              "at": "count"
+            },
+            {
+              "do": "show",
+              "target": "cnt",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{count}=20",
+              "fresh": true,
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred fifty four divided by twenty is seven point seven hours. That is the mean.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tot",
+              "at": "One",
+              "until": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "cnt",
+              "at": "twenty"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{mean}=154\\div20=7.7\\text{ hours}",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the median, the middle of twenty values is between the tenth and the eleventh. Count students so far, down the frequencies: three, seven, sixteen. After the sevens we have only seven students, so the tenth has not come yet. After the eights we have sixteen, so the tenth and eleventh are both eights. The median is eight hours.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Middle of $20$ values: between the 10th and the 11th.",
+              "at": "middle"
+            },
+            {
+              "do": "highlight",
+              "target": "s.col.1",
+              "at": "down",
+              "until": "three"
+            },
+            {
+              "do": "show",
+              "target": "hr",
+              "at": "so"
+            },
+            {
+              "do": "show",
+              "target": "n1",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "n2",
+              "at": "only",
+              "until": "eights"
+            },
+            {
+              "do": "highlight",
+              "target": "n3",
+              "at": "eights",
+              "until": "hours"
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "sixteen"
+            },
+            {
+              "do": "tint",
+              "target": "s.row.3",
+              "fill": "gold-fill",
+              "at": "both"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{median}=8\\text{ hours}",
+              "at": "median",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, a frequency table is a folded list: every value counts as many times as its frequency. For the mean: multiply across, add down, divide by the count. For the median: count through the frequencies to the middle.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "header",
+              "text": "Every value counts as many times as its frequency.",
+              "at": "So"
+            },
+            {
+              "do": "text",
+              "text": "A frequency table is a folded list.",
+              "at": "frequency"
+            },
+            {
+              "do": "highlight",
+              "target": "s.col.1",
+              "at": "every",
+              "until": "mean"
+            },
+            {
+              "do": "text",
+              "text": "Mean $7.7$: multiply across, add down, divide by the count.",
+              "at": "mean"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q2",
+                "q3",
+                "q4",
+                "tot",
+                "cnt"
+              ],
+              "at": "multiply",
+              "until": "median"
+            },
+            {
+              "do": "text",
+              "text": "Median $8$: count through the frequencies to the middle.",
+              "at": "median"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n1",
+                "n2",
+                "n3"
+              ],
+              "at": "median"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

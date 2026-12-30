@@ -1,0 +1,343 @@
+{
+  "id": "aq-contrast--micro",
+  "title": "The largest possible drop",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "stretch": true,
+        "view": [-0.6, 32.9, 1.6, 55.6],
+        "points": {
+          "a36": [-0.4, 36], "b36": [1.4, 36],
+          "a38": [-0.4, 38], "b38": [1.4, 38],
+          "a40": [-0.4, 40], "b40": [1.4, 40],
+          "a42": [-0.4, 42], "b42": [1.4, 42],
+          "a44": [-0.4, 44], "b44": [1.4, 44],
+          "a46": [-0.4, 46], "b46": [1.4, 46],
+          "a48": [-0.4, 48], "b48": [1.4, 48],
+          "a50": [-0.4, 50], "b50": [1.4, 50],
+          "a52": [-0.4, 52], "b52": [1.4, 52],
+          "a54": [-0.4, 54], "b54": [1.4, 54],
+          "Mbl": [-0.1, 47], "Mbr": [0.1, 47], "Mtr": [0.1, 47], "Mtl": [-0.1, 47],
+          "Jbl": [0.9, 41], "Jbr": [1.1, 41], "Jtr": [1.1, 41], "Jtl": [0.9, 41],
+          "Ml42": [-0.1, 42], "Ml47": [-0.1, 47], "Ml52": [-0.1, 52],
+          "Jr38": [1.1, 38], "Jr41": [1.1, 41], "Jr44": [1.1, 44],
+          "EM": [-0.1, 47], "EJ": [1.1, 41],
+          "M52": [0, 52], "M42": [0, 42], "J44": [1, 44], "J38": [1, 38],
+          "LM": [0, 34.2], "LJ": [1, 34.2],
+          "PM": [0, 47], "PJ": [1, 41],
+          "U1": [0, 42], "U2": [1, 44],
+          "R": [1.0, 51.0],
+          "Ld": [0.62, 49], "Lu": [0.42, 41.3]
+        },
+        "parts": [
+          { "id": "g36", "seg": ["a36", "b36"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g38", "seg": ["a38", "b38"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g40", "seg": ["a40", "b40"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g42", "seg": ["a42", "b42"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g44", "seg": ["a44", "b44"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g46", "seg": ["a46", "b46"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g48", "seg": ["a48", "b48"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g50", "seg": ["a50", "b50"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g52", "seg": ["a52", "b52"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g54", "seg": ["a54", "b54"], "ink": "muted", "w": 1, "start": true },
+          { "id": "nM", "label": "\\text{May}", "at": "LM", "dir": "c", "size": "l", "start": true },
+          { "id": "nJ", "label": "\\text{June}", "at": "LJ", "dir": "c", "size": "l", "start": true },
+          { "id": "mayBar", "poly": ["Mbl", "Mbr", "Mtr", "Mtl"], "fill": "blue-fill", "ink": "blue", "w": 2 },
+          { "id": "junBar", "poly": ["Jbl", "Jbr", "Jtr", "Jtl"], "fill": "violet-fill", "ink": "violet", "w": 2 },
+          { "id": "dM5a", "dim": ["Ml47", "Ml52"], "side": "w", "tex": "5", "ink": "blue", "group": "dimsM" },
+          { "id": "dM5b", "dim": ["Ml42", "Ml47"], "side": "w", "tex": "5", "ink": "blue", "group": "dimsM" },
+          { "id": "dJ3a", "dim": ["Jr41", "Jr44"], "side": "e", "tex": "3", "ink": "violet", "group": "dimsJ" },
+          { "id": "dJ3b", "dim": ["Jr38", "Jr41"], "side": "e", "tex": "3", "ink": "violet", "group": "dimsJ" },
+          { "id": "eM", "label": "47\\%", "at": "EM", "dir": "w", "size": "l", "ink": "blue" },
+          { "id": "eJ", "label": "41\\%", "at": "EJ", "dir": "e", "size": "l", "ink": "violet" },
+          { "id": "t52", "label": "52", "at": "M52", "dir": "n", "size": "l", "ink": "blue" },
+          { "id": "t42", "label": "42", "at": "M42", "dir": "s", "size": "l", "ink": "blue" },
+          { "id": "t44", "label": "44", "at": "J44", "dir": "n", "size": "l", "ink": "violet" },
+          { "id": "t38", "label": "38", "at": "J38", "dir": "s", "size": "l", "ink": "violet" },
+          { "id": "up", "seg": ["U1", "U2"], "ink": "warm", "w": 7 },
+          { "id": "uD1", "dot": "U1", "ink": "warm", "r": 15, "group": "upDots" },
+          { "id": "uD2", "dot": "U2", "ink": "warm", "r": 15, "group": "upDots" },
+          { "id": "chg", "seg": ["PM", "PJ"], "ink": "accent", "w": 7 },
+          { "id": "dM", "dot": "PM", "ink": "accent", "r": 16 },
+          { "id": "dJ", "dot": "PJ", "ink": "accent", "r": 16 },
+          { "id": "yM", "label": "@y", "at": "PM", "dir": "w", "size": "l", "ink": "accent", "halo": true, "flies": true },
+          { "id": "rd", "label": "\\text{change} = @m", "at": "R", "of": "chg", "dir": "c", "size": "l", "ink": "accent", "halo": true },
+          { "id": "ld", "label": "-14", "at": "Ld", "dir": "c", "size": "l", "ink": "accent", "halo": true },
+          { "id": "lu", "label": "+2", "at": "Lu", "dir": "c", "size": "l", "ink": "warm", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two polls estimate approval. May's poll says forty-seven percent, with a margin of five points. June's says forty-one percent, with a margin of three points. Did approval fall? Find the lowest possible value of June minus May.",
+          "do": [
+            { "do": "header", "text": "Lowest possible value of June − May" },
+            { "do": "problem", "text": "May: 47%, margin 5 points. June: 41%, margin 3 points." },
+            { "do": "show", "target": ["dM", "eM"], "at": "forty-seven" },
+            { "do": "highlight", "target": "eM", "at": "margin", "until": "June's" },
+            { "do": "show", "target": ["dJ", "eJ"], "at": "forty-one" },
+            { "do": "highlight", "target": "eJ", "at": "margin", "nth": 2, "until": "Did" },
+            { "do": "highlight", "target": "dJ", "at": "June", "until": "May" },
+            { "do": "highlight", "target": "dM", "at": "May" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The margin is how far the true value, the approval of all voters, may be from the poll's estimate, either way. So May's true approval is from forty-two up to fifty-two.",
+          "do": [
+            { "do": "clear", "at": "margin" },
+            { "do": "term", "word": "Margin", "meaning": "how far the true value (approval among all voters) may be from the poll's estimate, either way", "at": "margin" },
+            { "do": "highlight", "target": "eM", "at": "estimate", "until": "either" },
+            { "do": "show", "target": "mayBar", "at": "either" },
+            { "do": "move", "points": { "Mtl": [-0.1, 52], "Mtr": [0.1, 52], "Mbl": [-0.1, 42], "Mbr": [0.1, 42] }, "at": "either", "dur": 1.6 },
+            { "do": "show", "target": "dimsM", "at": "either" },
+            { "do": "show", "target": ["t42", "t52"], "at": "from", "nth": 2 },
+            { "do": "write", "tex": "\\text{May: } 47 \\pm 5 = 42 \\text{ to } 52", "at": "from", "nth": 2 }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "June's true approval is anywhere from three below to three above: from thirty-eight up to forty-four.",
+          "do": [
+            { "do": "show", "target": "junBar", "at": "anywhere" },
+            { "do": "move", "points": { "Jtl": [0.9, 44], "Jtr": [1.1, 44], "Jbl": [0.9, 38], "Jbr": [1.1, 38] }, "at": "anywhere", "dur": 1.4 },
+            { "do": "show", "target": "dimsJ", "at": "below" },
+            { "do": "show", "target": ["t38", "t44"], "at": "from", "nth": 2 },
+            { "do": "write", "tex": "\\text{June: } 41 \\pm 3 = 38 \\text{ to } 44", "at": "from", "nth": 2 }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "June minus May is the change from May to June, and a drop is negative. Join the two estimates with a line. It falls six points: a change of minus six points.",
+          "do": [
+            { "do": "hide", "target": ["dimsM", "dimsJ"], "at": "change" },
+            { "do": "draw", "target": "chg", "at": "Join", "dur": 1.2 },
+            { "do": "show", "target": "rd", "at": "falls" },
+            { "do": "clear", "at": "change" },
+            { "do": "text", "text": "Change $=$ June $-$ May. A drop is negative.", "at": "change" },
+            { "do": "write", "tex": "41 - 47 = -6", "at": "falls" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "But each true value can be anywhere in its bar. Lowest seems to want both low ends. Thirty-eight minus forty-two is only minus four points.",
+          "do": [
+            { "do": "hide", "target": ["eM", "eJ"], "at": "anywhere" },
+            { "do": "highlight", "target": ["mayBar", "junBar"], "at": "anywhere", "ink": "own", "until": "Lowest" },
+            { "do": "clear", "at": "Lowest" },
+            { "do": "text", "text": "Lowest: low with low?", "at": "Lowest" },
+            { "do": "highlight", "target": ["t42", "t38"], "at": "low", "until": "Thirty-eight" },
+            { "do": "move", "points": { "PM": [0, 42], "PJ": [1, 38] }, "at": "both", "dur": 1.6 },
+            { "do": "write", "tex": "38 - 42 = -4", "at": "Thirty-eight"}
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Leave June at the bottom, and slide May's dot up its bar. The line tips more steeply. Thirty-eight minus forty-six is minus eight.",
+          "do": [
+            { "do": "highlight", "target": ["dJ", "t38"], "at": "Leave", "until": "slide" },
+            { "do": "show", "target": "yM", "at": "slide" },
+            { "do": "move", "points": { "PM": [0, 46] }, "at": "slide", "dur": 2.2 },
+            { "do": "highlight", "target": "chg", "at": "tips", "ink": "own" },
+            { "do": "write", "tex": "38 - 46 = -8", "at": "Thirty-eight"}
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "All the way to the top: thirty-eight minus fifty-two is minus fourteen points.",
+          "do": [
+            { "do": "move", "points": { "PM": [0, 52] }, "at": "All", "dur": 2.2 },
+            { "do": "write", "tex": "38 - 52 = -14", "at": "thirty-eight"}
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "To make June minus May as small as possible, take the smallest June and subtract the largest May. That is the steepest line down, from the top of one bar to the bottom of the other.",
+          "do": [
+            { "do": "hide", "target": "yM", "at": "make" },
+            { "do": "text", "text": "Smallest June $-$ largest May", "at": "smallest" },
+            { "do": "highlight", "target": ["dJ", "t38"], "at": "smallest", "until": "largest" },
+            { "do": "highlight", "target": ["dM", "t52"], "at": "largest", "until": "That" },
+            { "do": "highlight", "target": "chg", "at": "steepest", "ink": "own" },
+            { "do": "answer", "tex": "-14 \\text{ points}", "at": "steepest" }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now join the other two corners: the bottom of May, forty-two, to the top of June, forty-four. That line goes up. Forty-four minus forty-two is plus two points.",
+          "do": [
+            { "do": "clear", "at": "Now" },
+            { "do": "write", "tex": "\\text{lowest: } 38 - 52 = -14", "at": "Now" },
+            { "do": "hide", "target": "rd", "at": "Now" },
+            { "do": "show", "target": "ld", "at": "Now" },
+            { "do": "highlight", "target": "t42", "at": "bottom", "until": "top" },
+            { "do": "show", "target": "uD1", "at": "bottom" },
+            { "do": "highlight", "target": "t44", "at": "top", "until": "That" },
+            { "do": "show", "target": "uD2", "at": "top" },
+            { "do": "draw", "target": "up", "at": "That", "dur": 1.2 },
+            { "do": "show", "target": "lu", "at": "up" },
+            { "do": "write", "tex": "\\text{highest: } 44 - 42 = +2", "at": "plus" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the change runs from minus fourteen points to plus two. The headline drop of six could be anything from a fourteen-point drop to a two-point rise. These polls cannot show that approval fell.",
+          "do": [
+            { "do": "highlight", "target": ["chg", "up"], "at": "change", "ink": "own", "until": "headline" },
+            { "do": "write", "tex": "-14 \\le \\text{change} \\le +2", "at": "runs" },
+            { "do": "highlight", "target": "ld", "at": "anything", "until": "rise" },
+            { "do": "highlight", "target": "lu", "at": "rise" },
+            { "do": "text", "text": "These polls cannot show that approval fell.", "at": "cannot" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [-0.6, 23.7, 1.6, 47.6],
+        "points": {
+          "a28": [-0.4, 28], "b28": [1.4, 28],
+          "a30": [-0.4, 30], "b30": [1.4, 30],
+          "a32": [-0.4, 32], "b32": [1.4, 32],
+          "a34": [-0.4, 34], "b34": [1.4, 34],
+          "a36": [-0.4, 36], "b36": [1.4, 36],
+          "a38": [-0.4, 38], "b38": [1.4, 38],
+          "a40": [-0.4, 40], "b40": [1.4, 40],
+          "a42": [-0.4, 42], "b42": [1.4, 42],
+          "a44": [-0.4, 44], "b44": [1.4, 44],
+          "a46": [-0.4, 46], "b46": [1.4, 46],
+          "Mbl": [-0.1, 36], "Mbr": [0.1, 36], "Mtr": [0.1, 36], "Mtl": [-0.1, 36],
+          "Jbl": [0.9, 38], "Jbr": [1.1, 38], "Jtr": [1.1, 38], "Jtl": [0.9, 38],
+          "M43": [0, 43], "M29": [0, 29], "J41": [1, 41], "J35": [1, 35],
+          "LM": [0, 24.8], "LJ": [1, 24.8],
+          "PM": [0, 36], "PJ": [1, 38],
+          "D1": [0, 43], "D2": [1, 35],
+          "R": [0.68, 34.2],
+          "Ld": [0.42, 42.6],
+          "Ml29": [-0.1, 29], "Ml36": [-0.1, 36], "Ml43": [-0.1, 43],
+          "Jr35": [1.1, 35], "Jr38": [1.1, 38], "Jr41": [1.1, 41],
+          "EM": [-0.1, 36], "EJ": [1.1, 38]
+        },
+        "parts": [
+          { "id": "g28", "seg": ["a28", "b28"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g30", "seg": ["a30", "b30"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g32", "seg": ["a32", "b32"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g34", "seg": ["a34", "b34"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g36", "seg": ["a36", "b36"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g38", "seg": ["a38", "b38"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g40", "seg": ["a40", "b40"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g42", "seg": ["a42", "b42"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g44", "seg": ["a44", "b44"], "ink": "muted", "w": 1, "start": true },
+          { "id": "g46", "seg": ["a46", "b46"], "ink": "muted", "w": 1, "start": true },
+          { "id": "nM", "label": "\\text{May}", "at": "LM", "dir": "c", "size": "l", "start": true },
+          { "id": "nJ", "label": "\\text{June}", "at": "LJ", "dir": "c", "size": "l", "start": true },
+          { "id": "mayBar", "poly": ["Mbl", "Mbr", "Mtr", "Mtl"], "fill": "blue-fill", "ink": "blue", "w": 2 },
+          { "id": "junBar", "poly": ["Jbl", "Jbr", "Jtr", "Jtl"], "fill": "violet-fill", "ink": "violet", "w": 2 },
+          { "id": "dM7a", "dim": ["Ml36", "Ml43"], "side": "w", "tex": "7", "ink": "blue", "group": "dimsM" },
+          { "id": "dM7b", "dim": ["Ml29", "Ml36"], "side": "w", "tex": "7", "ink": "blue", "group": "dimsM" },
+          { "id": "dJ3a", "dim": ["Jr38", "Jr41"], "side": "e", "tex": "3", "ink": "violet", "group": "dimsJ" },
+          { "id": "dJ3b", "dim": ["Jr35", "Jr38"], "side": "e", "tex": "3", "ink": "violet", "group": "dimsJ" },
+          { "id": "eM", "label": "36\\%", "at": "EM", "dir": "w", "size": "l", "ink": "blue" },
+          { "id": "eJ", "label": "38\\%", "at": "EJ", "dir": "e", "size": "l", "ink": "violet" },
+          { "id": "t43", "label": "43", "at": "M43", "dir": "n", "size": "l", "ink": "blue" },
+          { "id": "t29", "label": "29", "at": "M29", "dir": "s", "size": "l", "ink": "blue" },
+          { "id": "t41", "label": "41", "at": "J41", "dir": "n", "size": "l", "ink": "violet" },
+          { "id": "t35", "label": "35", "at": "J35", "dir": "s", "size": "l", "ink": "violet" },
+          { "id": "dn", "seg": ["D1", "D2"], "ink": "accent", "w": 7 },
+          { "id": "dD1", "dot": "D1", "ink": "accent", "r": 15, "group": "dnDots" },
+          { "id": "dD2", "dot": "D2", "ink": "accent", "r": 15, "group": "dnDots" },
+          { "id": "chg", "seg": ["PM", "PJ"], "ink": "warm", "w": 7 },
+          { "id": "dM", "dot": "PM", "ink": "warm", "r": 16 },
+          { "id": "dJ", "dot": "PJ", "ink": "warm", "r": 16 },
+          { "id": "rd", "label": "+@m", "at": "R", "of": "chg", "dir": "c", "size": "l", "ink": "warm", "halo": true },
+          { "id": "ld", "label": "-8", "at": "Ld", "dir": "c", "size": "l", "ink": "accent", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now May is thirty-six percent, with a margin of seven points, and June is thirty-eight percent, with a margin of three. The estimates show a rise of two. Find the highest possible June minus May.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Highest possible value of June − May" },
+            { "do": "problem", "text": "May: 36%, margin 7 points. June: 38%, margin 3 points." },
+            { "do": "show", "target": ["dM", "eM"], "at": "thirty-six" },
+            { "do": "show", "target": "mayBar", "at": "seven" },
+            { "do": "move", "points": { "Mtl": [-0.1, 43], "Mtr": [0.1, 43], "Mbl": [-0.1, 29], "Mbr": [0.1, 29] }, "at": "seven", "dur": 1.4 },
+            { "do": "show", "target": ["dJ", "eJ"], "at": "thirty-eight" },
+            { "do": "show", "target": "junBar", "at": "three" },
+            { "do": "move", "points": { "Jtl": [0.9, 41], "Jtr": [1.1, 41], "Jbl": [0.9, 35], "Jbr": [1.1, 35] }, "at": "three", "dur": 1.2 },
+            { "do": "draw", "target": "chg", "at": "rise", "dur": 1.0 }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "May runs from twenty-nine to forty-three. June runs from thirty-five to forty-one.",
+          "do": [
+            { "do": "show", "target": "dimsM", "at": "May" },
+            { "do": "show", "target": ["t29", "t43"], "at": "May" },
+            { "do": "write", "tex": "\\text{May: } 36 \\pm 7 = 29 \\text{ to } 43", "at": "May" },
+            { "do": "show", "target": "dimsJ", "at": "June" },
+            { "do": "show", "target": ["t35", "t41"], "at": "June" },
+            { "do": "write", "tex": "\\text{June: } 38 \\pm 3 = 35 \\text{ to } 41", "at": "June" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Highest: take the largest June and subtract the smallest May. Start at the bottom of the first bar, and end at the top of the second.",
+          "do": [
+            { "do": "hide", "target": ["dimsM", "dimsJ"], "at": "Highest" },
+            { "do": "text", "text": "Largest June $-$ smallest May", "at": "largest" },
+            { "do": "highlight", "target": "t41", "at": "largest", "until": "smallest" },
+            { "do": "highlight", "target": "t29", "at": "smallest", "until": "Start" },
+            { "do": "move", "points": { "PM": [0, 29] }, "at": "bottom", "dur": 1.4 },
+            { "do": "move", "points": { "PJ": [1, 41] }, "at": "end", "dur": 1.4 },
+            { "do": "highlight", "target": "chg", "at": "top", "ink": "own" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Forty-one minus twenty-nine is plus twelve points.",
+          "do": [
+            { "do": "answer", "tex": "41 - 29 = +12 \\text{ points}", "at": "is" },
+            { "do": "show", "target": "rd", "at": "twelve" }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the other corners: thirty-five minus forty-three is minus eight points. The estimates showed a rise, yet approval may have fallen. To make a difference extreme, subtract the opposite end.",
+          "do": [
+            { "do": "clear", "at": "Now" },
+            { "do": "header", "text": "Join opposite corners", "at": "Now" },
+            { "do": "show", "target": "dnDots", "at": "other" },
+            { "do": "draw", "target": "dn", "at": "other", "dur": 1.2 },
+            { "do": "write", "tex": "35 - 43 = -8", "at": "thirty-five" },
+            { "do": "show", "target": "ld", "at": "eight" },
+            { "do": "highlight", "target": ["eM", "eJ"], "at": "estimates", "until": "yet" },
+            { "do": "highlight", "target": "dn", "at": "fallen", "ink": "own", "until": "extreme" },
+            { "do": "text", "text": "Lowest: June low $-$ May high", "at": "extreme" },
+            { "do": "text", "text": "Highest: June high $-$ May low", "at": "extreme" },
+            { "do": "text", "text": "Subtract the opposite end.", "at": "subtract" }
+          ],
+          "pause": 2.5
+        }
+      ]
+    }
+  ]
+}

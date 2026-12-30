@@ -4,7 +4,7 @@ import type { Lesson } from "../../../content/lessons";
 import type { GlossaryEntry } from "../../../glossary/types";
 import type { TemplateMetadata } from "../../../math/contracts";
 import { buildCorpus, type SearchDoc } from "../../../search/corpus";
-import { gradeOrder } from "../../BirthYearPrompt";
+import { gradeOrder } from "../../lib/curriculum-names";
 import { learningCatalog } from "../../learning-transport";
 import { filmCatalogueOptions } from "../films/film-catalogue";
 import { qk } from "../../lib/keys";

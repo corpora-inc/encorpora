@@ -6,7 +6,7 @@ import { QrCode } from "../../../ui/QrCode";
 import { Toast } from "../../../ui/Toast";
 import { useSessionOrNull } from "../../../lib/session";
 import { useRotateCode } from "../classes/api";
-import { CopyButton } from "../parts";
+import { CopyButton } from "../../../ui/CopyButton";
 import styles from "./JoinClass.module.css";
 import type { SpaceWords } from "../../spaces/words";
 import { formatJoinCode } from "../../../../schools/contracts";
@@ -108,10 +108,11 @@ export function JoinClass({
             <Link
               to="/school/$org/classes/$class/start"
               params={place}
-              className={styles.act}
+              className={`${styles.act} ${styles.boardAct}`}
+              title="Full screen"
             >
               <Glyph kind="expand" />
-              Full screen
+              <span className={styles.actWords}>Full screen</span>
             </Link>
           )}
         </span>

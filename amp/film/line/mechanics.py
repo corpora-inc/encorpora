@@ -18,8 +18,94 @@ Custom points use mathematical coordinates. Parts have IDs. Parts with start:tru
 are initially visible; other parts appear with show/draw actions. Actions target
 these IDs. The schema documents grids, counters, blocks, bars, tapes, tables, mosaics,
 segments, polygons, circles, vectors, plots, axes, labels and their actions.
+A network part draws dots joined by links (graphs, trees, inputs to outputs):
+{"id":"g","network":{"A":[-6,0],"B":[0,4],"C":[0,-4],"D":[6,0]},
+ "links":[["A","B",2],["B","D",6],["A","C",6],["C","D",4]],"start":true}
+network is placed dots as above, a list (a ring; hub adds a middle dot), a list of
+lists (columns, with heads), or "tree" with branches [2,2,2] (dots root, 1, 2, 11, 12;
+more {"11":2} splits a leaf later). links also takes "ring", "hub" and "all". arrows:true
+makes links one-way. Names: g.A, g.AB (g.20-27 when a name is not one letter), g.from.A,
+g.level.2, g.dots, g.links. These looks last: take a link (thick), skip a link (faint),
+tint a dot or a region (fill), reverse arrows, and walk a marker along a path:
+{"do":"take","target":"g.AB","at":"two"}  {"do":"skip","target":"g.AC","at":"loop"}
+{"do":"tint","target":"g.A","fill":"accent-fill","at":"start"}
+{"do":"walk","target":"g","path":["A","B","D"],"at":"walk"}
+draw g.from.11 grows a leaf's branches. Limits: 32 dots, 45 links, 16 dots across.
+A label beside a dot sits at a point {"anchor":["g","by:A"]}, dir "c". A weight is a
+label, not a length to scale. For a large case, draw a small one and count on the board.
 Available example-figure part names are in each problem type in facts.json. Components and their
 implementation are readable in runtime/amp/film; schema.ts is the JSON contract.
+
+Numbered cells: a grid writes in its own cells, and tint is colour that stays.
+  part:    {"id":"s","grid":[8,3],"at":"T","cells":{"from":51,"to":73},"start":true}
+  actions: {"do":"tint","target":["s.6","s.14"],"fill":"gold-fill","at":"eight"}
+           {"do":"dim","target":["s.1-5","s.7-13"],"at":"rest"}
+           {"do":"given","target":"s.9-16","at":"half"}
+cells may also be a list of texts, row by row. A cell is named by its place, not its
+number (s.6 holds 56): s.6, s.8-14, s.row.2, s.col.3, s.cells. "later":true leaves the
+cells empty until show s.6; fills lists starting colours. tint lasts until the next tint
+("none" removes it) and also works on table cells (t.row.1) and on a whole poly, circle,
+angle or sweep; highlight is only for a moment. dim sets something back for good. given
+frames a run of cells and dims the rest; the next given slides the frame (binary search),
+and target "s" releases it. Keep cells large: about 10 columns of two-digit numbers.
+
+A solid part draws a prism, pyramid, cylinder, cone, double-cone, sphere or hemisphere
+from its true dimensions (w,d,h or r,h; "area" of the base may replace w or r). Never
+build ellipses by hand. Two solids in one figure share one scale:
+{"id":"p","solid":"pyramid","at":"P","area":54,"h":6,"dims":{"h":"6","tip":"@t"},"later":["tip"],
+ "slice":{"beside":"Q","tex":"@A"},"start":true}
+{"do":"slice","target":"p","h":2,"at":"Cut"}   cuts it and lays the slice flat at Q, to scale
+slice again to move the plane; "deg":45 tilts it (its angle with the axis; 90 is level).
+{"do":"partition","target":"c","into":20} layers (a box also takes [3,3,3]);
+{"do":"lean","target":"c","by":4} pushes the top sideways, layers and heights unchanged;
+{"do":"fill","target":"k","to":41} pours to a height, or "share":0.33 of the volume.
+dims labels: r, dia, w, d, h, slant, cut, tip, level. Live numbers in them: @h cut height,
+@t to the tip, @r, @w, @A slice area, @p area over pi, @l level, @v volume, @b angle.
+Conic sections: a double-cone with "alpha":39 (side to axis), beside a second one with
+"side":true, whose dims alpha and beta show the true angles; slice both together, near
+the tip. Also "tip":"down" (a cup), "bore":"cone" (cylinder minus cone), names p.base,
+p.top, p.side, p.layer.3, p.slice, p.flat, p.above. Stack: a point {"anchor":["b","top"]}.
+
+Matrices: list them and the kit lays them out ("points": {}, no view).
+  parts:   {"id":"A","matrix":[["4","-8"],["-3","9"]],"name":"A","start":true},
+           {"id":"X","matrix":[["0"],["-1"]],"name":"X","start":true},
+           {"id":"AX","matrix":{"of":["A","X"]},"start":true}
+  actions: {"do":"multiply","target":["A.row.1","X.col.1"],"into":"AX.1.1","at":"row",
+            "products":["zero","eight"],"sum":"makes"}
+A row lifts, stands against the column, the products appear on their words and the sum
+lands in its entry; the kit computes them all and its product's entries wait for it. Give
+the beat a pause of about 1.5 for the landing. "cross":true on the product sets it where
+rows cross columns. Names: A.1.2 (row, column), A.row.1, A.col.2, A.main, A.off (the
+diagonals), A.entries, for show, highlight, tint, dim and given. multiply
+["A.main","A.off"] is a 2 by 2 determinant; swap "A.main", negate "A.off" and divide "A"
+by "4" make an inverse. later:true keeps entries back until
+{"do":"send","target":"e1","to":["A.row.1","B.1.1"]} flies the coefficients and the
+constant in from the board line written with id e1 (unknowns on the left). Also op ("="),
+rows and cols (names), brackets (round, bars), line (2 puts one below).
+
+Cards: sentences that wrap and move into numbered places (order a proof, match a reason).
+  part:    {"id":"p","cards":{"a":{"tag":"5","text":"Take a multiple $x$ of 9."},"b":"Write $x=9m$."},"start":true}
+  actions: {"do":"send","target":"p.b","to":"p.slot.1","at":"first"}
+           {"do":"swap","target":["p.a","p.b"],"at":"trade"}
+           {"do":"strike","target":"p.a","at":"wrong"}
+As written, that is a list to put in order: a card sent to a slot moves the others along.
+"slots":4 gives empty slots and a tray for the cards; "slots":["$1+1$","$2+2$"] prints
+something in each row to match; "reasons":true adds p.reason.1 beside p.slot.1; "heads"
+names the columns. Send to p.slot.2, p.slots (next free) or p.tray. A struck card stays
+struck. No points or view are needed: the kit sizes the type and arranges the cards.
+About eight short cards fit with a tray, six of two lines in a list.
+
+Sets: two or three circles, each member in its region, or only how many, to scale.
+  part:    {"id":"v","sets":["A","B"],"members":{"from":7,"to":15},"counts":true,"start":true}
+  actions: {"do":"send","target":["v.8","v.9"],"to":"v.A","at":"eight"}
+           {"do":"tint","target":"v.union","fill":"gold-fill","at":"either"}
+           {"do":"move","target":"v.A","to":"inside","at":"subset"}
+Members wait under the box; "holds":{"A":["8"],"neither":["7"]} starts them in place. A
+member sent to v.A and then v.B is in both. Regions: v.A, v.both, v.neither, v.only.A,
+v.union, v.not.A. "counts" writes how many are in each. A circle moves to "overlap",
+"apart" or "inside". With "sizes":{"A":47,"B":48},"total":71 instead of members, circles
+are drawn to scale and {"do":"move","target":"v","both":24} slides them; the total stays.
+No points or view are needed.
 
 Work-column actions include problem, write, text, term, stack, column, answer,
 clear, overview and recap. clear starts a new work column; overview can display
@@ -41,6 +127,32 @@ meaning, say so: "ink":"own" keeps the part's colour and only thickens or grows 
 Ink recolours lines, dots, outlines, table cells and blocks. Labels, things, bars, tapes and
 shapes with no outline keep their own colours. ink and hold are not for highlights
 inside scene.actions; there, fill changes a colour and it stays.
+
+## Paths, polar curves and growing circles
+
+plot takes "x^2-3" (y from x), a path {"x":"3cos(t)-1","y":"3sin(t)+2"} with from and to,
+or a polar curve {"r":"6-4sin(t)"} (one turn by default). t is in radians; "2pi" and
+"pi/6" may be written for any t. Write sin(2t) with parentheses. A point
+{"on":"c","t":0} sits on it, glide moves it by t, and "upto" traces the curve behind it.
+"axes":"polar" draws circles out to r and named rays about the origin ("angles":"deg"
+for degrees). Labels read @t, @r, @deg, @x, @y of a point ("of").
+A circle takes "through":"F" instead of r: its radius follows the point, and @r of the
+circle's id reads it. "arc":[30,120] keeps part of a circle, counterclockwise in degrees;
+an end may be a point's name. This shot passes the check:
+```json
+{ "figure": { "view": [-3.75, -3.75, 3.75, 3.75],
+    "points": { "O": [0, 0], "P": { "on": "rose", "t": 0 }, "R": [2.3, 3.4] },
+    "parts": [
+      { "id": "ax", "axes": "polar", "r": 3, "step": 1, "start": true },
+      { "id": "rose", "plot": { "r": "3sin(2t)" }, "upto": "P", "ink": "accent", "start": true },
+      { "id": "arm", "seg": ["O", "P"], "ink": "warm", "w": 8, "start": true },
+      { "id": "now", "label": "r=@r", "at": "R", "of": "P", "dir": "e", "far": 0, "start": true } ] },
+  "beats": [
+    { "speaker": "teacher", "say": "Turn to forty-five degrees, and r grows to three.", "do": [
+      { "do": "glide", "point": "P", "t": "pi/4", "at": "Turn", "dur": 2.4 } ] },
+    { "speaker": "teacher", "say": "Past ninety, r is negative, so the point is behind us.", "do": [
+      { "do": "glide", "point": "P", "t": "3pi/4", "at": "Past", "dur": 3 } ] } ] }
+```
 
 ## App figures
 

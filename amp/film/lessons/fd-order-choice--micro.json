@@ -1,0 +1,1490 @@
+{
+  "id": "fd-order-choice--micro",
+  "title": "Top 3, or a team of 3?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.7,
+          -5.0,
+          4.7,
+          3.8
+        ],
+        "points": {
+          "F0": [
+            -4.4,
+            0
+          ],
+          "F1": [
+            4.4,
+            0
+          ],
+          "s2a": [
+            -3,
+            0
+          ],
+          "s2b": [
+            -1,
+            0
+          ],
+          "s2c": [
+            -1,
+            1.4
+          ],
+          "s2d": [
+            -3,
+            1.4
+          ],
+          "s1a": [
+            -1,
+            0
+          ],
+          "s1b": [
+            1,
+            0
+          ],
+          "s1c": [
+            1,
+            2.2
+          ],
+          "s1d": [
+            -1,
+            2.2
+          ],
+          "s3a": [
+            1,
+            0
+          ],
+          "s3b": [
+            3,
+            0
+          ],
+          "s3c": [
+            3,
+            0.8
+          ],
+          "s3d": [
+            1,
+            0.8
+          ],
+          "L1": [
+            0,
+            1.1
+          ],
+          "L2": [
+            -2,
+            0.7
+          ],
+          "L3": [
+            2,
+            0.4
+          ],
+          "pA": [
+            -4,
+            -1.05
+          ],
+          "pB": [
+            -3,
+            -1.05
+          ],
+          "pC": [
+            -2,
+            -1.05
+          ],
+          "pD": [
+            -1,
+            -1.05
+          ],
+          "pE": [
+            0,
+            -1.05
+          ],
+          "pF": [
+            1,
+            -1.05
+          ],
+          "pG": [
+            2,
+            -1.05
+          ],
+          "pH": [
+            3,
+            -1.05
+          ],
+          "pI": [
+            4,
+            -1.05
+          ],
+          "P1": [
+            0,
+            2.68
+          ],
+          "P2": [
+            -2,
+            1.88
+          ],
+          "P3": [
+            2,
+            1.28
+          ],
+          "Hop": [
+            -2,
+            3.4
+          ],
+          "Lift": [
+            -2,
+            1.55
+          ],
+          "Q1": [
+            0,
+            0.48
+          ],
+          "Q2": [
+            -2,
+            0.48
+          ],
+          "Q3": [
+            2,
+            0.48
+          ],
+          "OG": [
+            -2.85,
+            -1.9
+          ],
+          "T": [
+            0,
+            -4.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "floor",
+            "seg": [
+              "F0",
+              "F1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "step2",
+            "poly": [
+              "s2a",
+              "s2b",
+              "s2c",
+              "s2d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "steps"
+          },
+          {
+            "id": "step1",
+            "poly": [
+              "s1a",
+              "s1b",
+              "s1c",
+              "s1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "steps"
+          },
+          {
+            "id": "step3",
+            "poly": [
+              "s3a",
+              "s3b",
+              "s3c",
+              "s3d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true,
+            "group": "steps"
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "L1",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "flies": true,
+            "group": "nums"
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "L2",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "flies": true,
+            "group": "nums"
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "L3",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "flies": true,
+            "group": "nums"
+          },
+          {
+            "id": "cA",
+            "circle": "pA",
+            "r": 0.46,
+            "fill": "accent-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "all9"
+          },
+          {
+            "id": "cB",
+            "circle": "pB",
+            "r": 0.46,
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "all9"
+          },
+          {
+            "id": "cC",
+            "circle": "pC",
+            "r": 0.46,
+            "fill": "violet-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "all9"
+          },
+          {
+            "id": "cD",
+            "circle": "pD",
+            "r": 0.46,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true,
+            "group": "all9"
+          },
+          {
+            "id": "cE",
+            "circle": "pE",
+            "r": 0.46,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true,
+            "group": "all9"
+          },
+          {
+            "id": "cF",
+            "circle": "pF",
+            "r": 0.46,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true,
+            "group": "all9"
+          },
+          {
+            "id": "cG",
+            "circle": "pG",
+            "r": 0.46,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true,
+            "group": "all9"
+          },
+          {
+            "id": "cH",
+            "circle": "pH",
+            "r": 0.46,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true,
+            "group": "all9"
+          },
+          {
+            "id": "cI",
+            "circle": "pI",
+            "r": 0.46,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true,
+            "group": "all9"
+          },
+          {
+            "id": "tA",
+            "label": "\\mathrm{A}",
+            "at": "pA",
+            "dir": "c",
+            "size": "m",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "tB",
+            "label": "\\mathrm{B}",
+            "at": "pB",
+            "dir": "c",
+            "size": "m",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "tC",
+            "label": "\\mathrm{C}",
+            "at": "pC",
+            "dir": "c",
+            "size": "m",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "ord",
+            "grid": [
+              3,
+              2
+            ],
+            "at": "OG",
+            "size": [
+              1.9,
+              0.95
+            ],
+            "text": "l",
+            "later": true,
+            "cells": [
+              "ABC",
+              "BAC",
+              "CAB",
+              "ACB",
+              "BCA",
+              "CBA"
+            ]
+          },
+          {
+            "id": "team",
+            "label": "\\{\\mathrm{A},\\ \\mathrm{B},\\ \\mathrm{C}\\}\\text{: one team}",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "From nine finalists, award the top three places, with no ties. How many different results are possible for those places?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "header",
+              "text": "9 finalists, top 3 places"
+            },
+            {
+              "do": "problem",
+              "text": "From 9 finalists, award the top 3 places with no ties. How many different results are possible for those places?"
+            },
+            {
+              "do": "highlight",
+              "target": "all9",
+              "at": "nine",
+              "until": "award"
+            },
+            {
+              "do": "highlight",
+              "target": "steps",
+              "at": "top",
+              "until": "How",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "nums",
+              "at": "places",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A result says who is first, who is second, and who is third: who stands on each step.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "A result: who is 1st, 2nd and 3rd.",
+              "at": "result"
+            },
+            {
+              "do": "highlight",
+              "target": "step1",
+              "at": "first",
+              "until": "second",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "step2",
+              "at": "second",
+              "until": "third",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "step3",
+              "at": "third",
+              "until": "stands",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Any of the nine can take first. Say Ana steps up.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "all9",
+              "at": "nine",
+              "until": "Ana"
+            },
+            {
+              "do": "move",
+              "points": {
+                "pA": "P1"
+              },
+              "at": "steps",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That leaves eight people for second. Say Bo.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "pB": [
+                  -3.5,
+                  -1.05
+                ],
+                "pC": [
+                  -2.5,
+                  -1.05
+                ],
+                "pD": [
+                  -1.5,
+                  -1.05
+                ],
+                "pE": [
+                  -0.5,
+                  -1.05
+                ],
+                "pF": [
+                  0.5,
+                  -1.05
+                ],
+                "pG": [
+                  1.5,
+                  -1.05
+                ],
+                "pH": [
+                  2.5,
+                  -1.05
+                ],
+                "pI": [
+                  3.5,
+                  -1.05
+                ]
+              },
+              "at": "That",
+              "dur": 0.7
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cB",
+                "cC",
+                "cD",
+                "cE",
+                "cF",
+                "cG",
+                "cH",
+                "cI"
+              ],
+              "at": "eight",
+              "until": "Bo"
+            },
+            {
+              "do": "move",
+              "points": {
+                "pB": "P2"
+              },
+              "at": "Bo",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then seven are left for third. Say Cy.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "pC": [
+                  -3.3,
+                  -1.05
+                ],
+                "pD": [
+                  -2.2,
+                  -1.05
+                ],
+                "pE": [
+                  -1.1,
+                  -1.05
+                ],
+                "pF": [
+                  0,
+                  -1.05
+                ],
+                "pG": [
+                  1.1,
+                  -1.05
+                ],
+                "pH": [
+                  2.2,
+                  -1.05
+                ],
+                "pI": [
+                  3.3,
+                  -1.05
+                ]
+              },
+              "at": "Then",
+              "dur": 0.7
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cC",
+                "cD",
+                "cE",
+                "cF",
+                "cG",
+                "cH",
+                "cI"
+              ],
+              "at": "seven",
+              "until": "Cy"
+            },
+            {
+              "do": "move",
+              "points": {
+                "pC": "P3"
+              },
+              "at": "Cy",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each of the nine choices for first leaves eight for second, and each of those leaves seven for third. So multiply the choices: nine times eight is seventy-two, and seventy-two times seven is five hundred four results.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "pD": [
+                  -3,
+                  -1.05
+                ],
+                "pE": [
+                  -1.8,
+                  -1.05
+                ],
+                "pF": [
+                  -0.6,
+                  -1.05
+                ],
+                "pG": [
+                  0.6,
+                  -1.05
+                ],
+                "pH": [
+                  1.8,
+                  -1.05
+                ],
+                "pI": [
+                  3,
+                  -1.05
+                ]
+              },
+              "at": "Each",
+              "dur": 0.7
+            },
+            {
+              "do": "highlight",
+              "target": "cA",
+              "at": "nine",
+              "until": "eight",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "eight",
+              "until": "seven",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "cC",
+              "at": "seven",
+              "until": "So",
+              "ink": "own"
+            },
+            {
+              "do": "write",
+              "tex": "9\\times8\\times7",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "=72\\times7=504",
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now test it: does a swap make a new result? Ana first, Bo second, Cy third is one result. Write it *A* *B* *C*, in that order. Now Ana and Bo trade steps.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "test"
+            },
+            {
+              "do": "write",
+              "tex": "9\\times8\\times7=504",
+              "fresh": true,
+              "at": "test"
+            },
+            {
+              "do": "highlight",
+              "target": "cA",
+              "at": "Ana",
+              "until": "Bo",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "Bo",
+              "until": "Cy",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "cC",
+              "at": "Cy",
+              "until": "Write",
+              "ink": "own"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ord",
+                "ord.1"
+              ],
+              "at": "Write"
+            },
+            {
+              "do": "move",
+              "points": {
+                "pA": "Hop"
+              },
+              "at": "trade",
+              "dur": 0.7
+            },
+            {
+              "do": "move",
+              "points": {
+                "pA": "P2",
+                "pB": "P1"
+              },
+              "at": "steps",
+              "dur": 0.9
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now Bo is on top, not Ana. That is a different result, so it gets its own box.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "Bo",
+              "until": "That",
+              "ink": "gold"
+            },
+            {
+              "do": "show",
+              "target": "ord.2",
+              "at": "box"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These three people can line up on the steps in six ways: three can go first, then two second, then one third.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "ord.3",
+                "ord.4",
+                "ord.5",
+                "ord.6"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "3\\times2\\times1=6",
+              "fresh": true,
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All six are among the five hundred four, and each is a different result. So stop at five hundred four.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ord.cells",
+              "at": "six",
+              "until": "each"
+            },
+            {
+              "do": "text",
+              "text": "Each line-up is a different result.",
+              "at": "different"
+            },
+            {
+              "do": "answer",
+              "tex": "504\\text{ results}",
+              "at": "stop"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now change the question. From nine finalists, choose three for a team whose members have equal roles. How many different teams are possible?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "change"
+            },
+            {
+              "do": "header",
+              "text": "9 finalists, a team of 3",
+              "at": "change"
+            },
+            {
+              "do": "problem",
+              "text": "From 9 finalists, choose 3 for a team whose members have equal roles. How many different teams are possible?",
+              "at": "change"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "cB",
+                "cC"
+              ],
+              "at": "three",
+              "until": "equal",
+              "ink": "own"
+            },
+            {
+              "do": "hide",
+              "target": "nums",
+              "at": "equal"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s1c": [
+                  1,
+                  0
+                ],
+                "s1d": [
+                  -1,
+                  0
+                ],
+                "s2c": [
+                  -1,
+                  0
+                ],
+                "s2d": [
+                  -3,
+                  0
+                ],
+                "s3c": [
+                  3,
+                  0
+                ],
+                "s3d": [
+                  1,
+                  0
+                ],
+                "pB": "Q1",
+                "pA": "Q2",
+                "pC": "Q3"
+              },
+              "at": "equal",
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": "steps",
+              "at": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The steps are gone. Equal roles: no one has a special job, so no one is first.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "floor",
+              "at": "gone",
+              "until": "No",
+              "ink": "accent"
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "first",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ana and Bo trade places again. This time, nothing has changed. It is the same team. So: more teams than five hundred four, or fewer?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "pA": "Lift",
+                "pB": "Q2"
+              },
+              "at": "trade",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "pA": "Q1"
+              },
+              "at": "This",
+              "dur": 0.8
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "cB",
+                "cC"
+              ],
+              "at": "same",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fewer. The six line-ups are really one team, written six times. The five hundred four ordered picks counted every team six times.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ord.cells",
+              "at": "line-ups",
+              "until": "one"
+            },
+            {
+              "do": "tint",
+              "target": "ord.cells",
+              "fill": "gold-fill",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "team",
+              "at": "team"
+            },
+            {
+              "do": "clear",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "9\\times8\\times7=504\\text{ picks}",
+              "fresh": true,
+              "at": "five"
+            },
+            {
+              "do": "text",
+              "text": "Each team was counted 6 times.",
+              "at": "counted"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So divide by six. Five hundred four divided by six is eighty-four teams.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "504\\div6=84",
+              "at": "divide"
+            },
+            {
+              "do": "answer",
+              "tex": "84\\text{ teams}",
+              "at": "eighty-four"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -6.0,
+          10.4,
+          2.6
+        ],
+        "points": {
+          "G": [
+            0.6,
+            0
+          ],
+          "x1": [
+            -0.2,
+            1.2
+          ],
+          "x2": [
+            0.8,
+            1.2
+          ],
+          "x3": [
+            1.8,
+            1.2
+          ],
+          "x8": [
+            6.8,
+            1.2
+          ],
+          "x9": [
+            7.8,
+            1.2
+          ],
+          "x10": [
+            8.8,
+            1.2
+          ],
+          "x11": [
+            9.8,
+            1.2
+          ],
+          "qP": [
+            2.8,
+            1.2
+          ],
+          "qQ": [
+            3.8,
+            1.2
+          ],
+          "qR": [
+            4.8,
+            1.2
+          ],
+          "qS": [
+            5.8,
+            1.2
+          ],
+          "TT": [
+            4.8,
+            -5.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "o1",
+            "circle": "x1",
+            "r": 0.38,
+            "fill": "paper",
+            "ink": "muted",
+            "start": true,
+            "group": "rest"
+          },
+          {
+            "id": "o2",
+            "circle": "x2",
+            "r": 0.38,
+            "fill": "paper",
+            "ink": "muted",
+            "start": true,
+            "group": "rest"
+          },
+          {
+            "id": "o3",
+            "circle": "x3",
+            "r": 0.38,
+            "fill": "paper",
+            "ink": "muted",
+            "start": true,
+            "group": "rest"
+          },
+          {
+            "id": "o8",
+            "circle": "x8",
+            "r": 0.38,
+            "fill": "paper",
+            "ink": "muted",
+            "start": true,
+            "group": "rest"
+          },
+          {
+            "id": "o9",
+            "circle": "x9",
+            "r": 0.38,
+            "fill": "paper",
+            "ink": "muted",
+            "start": true,
+            "group": "rest"
+          },
+          {
+            "id": "o10",
+            "circle": "x10",
+            "r": 0.38,
+            "fill": "paper",
+            "ink": "muted",
+            "start": true,
+            "group": "rest"
+          },
+          {
+            "id": "o11",
+            "circle": "x11",
+            "r": 0.38,
+            "fill": "paper",
+            "ink": "muted",
+            "start": true,
+            "group": "rest"
+          },
+          {
+            "id": "cP",
+            "circle": "qP",
+            "r": 0.38,
+            "fill": "accent-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "four"
+          },
+          {
+            "id": "cQ",
+            "circle": "qQ",
+            "r": 0.38,
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "four"
+          },
+          {
+            "id": "cR",
+            "circle": "qR",
+            "r": 0.38,
+            "fill": "violet-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "four"
+          },
+          {
+            "id": "cS",
+            "circle": "qS",
+            "r": 0.38,
+            "fill": "warm-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "four"
+          },
+          {
+            "id": "tP",
+            "label": "\\mathrm{P}",
+            "at": "qP",
+            "dir": "c",
+            "size": "m",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "tQ",
+            "label": "\\mathrm{Q}",
+            "at": "qQ",
+            "dir": "c",
+            "size": "m",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "tR",
+            "label": "\\mathrm{R}",
+            "at": "qR",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "tS",
+            "label": "\\mathrm{S}",
+            "at": "qS",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "g",
+            "grid": [
+              4,
+              6
+            ],
+            "at": "G",
+            "size": [
+              2.2,
+              0.8
+            ],
+            "text": "l",
+            "later": true,
+            "cells": [
+              "PQRS",
+              "QPRS",
+              "RPQS",
+              "SPQR",
+              "PQSR",
+              "QPSR",
+              "RPSQ",
+              "SPRQ",
+              "PRQS",
+              "QRPS",
+              "RQPS",
+              "SQPR",
+              "PRSQ",
+              "QRSP",
+              "RQSP",
+              "SQRP",
+              "PSQR",
+              "QSPR",
+              "RSPQ",
+              "SRPQ",
+              "PSRQ",
+              "QSRP",
+              "RSQP",
+              "SRQP"
+            ]
+          },
+          {
+            "id": "team4",
+            "label": "\\{\\mathrm{P},\\ \\mathrm{Q},\\ \\mathrm{R},\\ \\mathrm{S}\\}\\text{: one team}",
+            "at": "TT",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more. From eleven finalists, choose a team of four with equal roles. How many teams?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "11 finalists, a team of 4"
+            },
+            {
+              "do": "problem",
+              "text": "From 11 finalists, choose 4 for a team whose members have equal roles. How many different teams are possible?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rest",
+                "four"
+              ],
+              "at": "eleven",
+              "until": "team",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cP",
+                "cQ",
+                "cR",
+                "cS"
+              ],
+              "at": "team",
+              "until": "equal",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cP",
+                "cQ",
+                "cR",
+                "cS"
+              ],
+              "at": "equal",
+              "ink": "gold"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ordered picks first: eleven times ten times nine times eight is seven thousand nine hundred twenty.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "11\\times10\\times9\\times8",
+              "at": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "=7920\\text{ picks}",
+              "at": "thousand"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swap two members: same team. Four people line up in twenty-four ways, all one team.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "qP": [
+                  3.3,
+                  2.0
+                ],
+                "qQ": [
+                  2.8,
+                  1.2
+                ]
+              },
+              "at": "Swap",
+              "dur": 0.7
+            },
+            {
+              "do": "move",
+              "points": {
+                "qP": [
+                  3.8,
+                  1.2
+                ]
+              },
+              "at": "members",
+              "dur": 0.6
+            },
+            {
+              "do": "highlight",
+              "target": "four",
+              "at": "same",
+              "until": "Four",
+              "ink": "own"
+            },
+            {
+              "do": "show",
+              "target": [
+                "g",
+                "g.cells"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "4\\times3\\times2\\times1=24",
+              "fresh": true,
+              "at": "twenty-four"
+            },
+            {
+              "do": "tint",
+              "target": "g.cells",
+              "fill": "gold-fill",
+              "at": "all"
+            },
+            {
+              "do": "show",
+              "target": "team4",
+              "at": "team"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So divide by twenty-four: three hundred thirty teams.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "7920\\div24=330",
+              "at": "divide"
+            },
+            {
+              "do": "answer",
+              "tex": "330\\text{ teams}",
+              "at": "thirty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To decide, swap two people. A new outcome? Keep every ordered pick.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "text",
+              "text": "Swap two people in one outcome.",
+              "at": "decide"
+            },
+            {
+              "do": "move",
+              "points": {
+                "qQ": [
+                  3.3,
+                  2.0
+                ],
+                "qP": [
+                  2.8,
+                  1.2
+                ]
+              },
+              "at": "swap",
+              "dur": 0.7
+            },
+            {
+              "do": "move",
+              "points": {
+                "qQ": [
+                  3.8,
+                  1.2
+                ]
+              },
+              "at": "people",
+              "dur": 0.6
+            },
+            {
+              "do": "text",
+              "text": "A new outcome? Keep every ordered pick.",
+              "at": "new"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same outcome? Divide by one group's line-ups.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Same outcome? Divide by one group's line-ups.",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "g.cells",
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Order matters: permutation, position. Order doesn't: combination, committee.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\textbf{P}\\text{ermutation}\\to\\textbf{P}\\text{osition}",
+              "fresh": true,
+              "at": "permutation"
+            },
+            {
+              "do": "write",
+              "tex": "\\textbf{C}\\text{ombination}\\to\\textbf{C}\\text{ommittee}",
+              "fresh": true,
+              "at": "combination"
+            },
+            {
+              "do": "highlight",
+              "target": "four",
+              "at": "doesn't",
+              "until": "combination",
+              "ink": "own"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

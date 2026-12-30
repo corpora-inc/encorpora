@@ -24,14 +24,4 @@ export const family = {
   // measure.thermometer is merged into measure.read-scale (see the archetype
   // rule in docs/assessment-coverage.md).
   archetypeLinks: { "read-thermometer": ["measure.read-scale"] },
-  connections: [
-    {
-      from: "mass-volume",
-      to: "scaled-graphs",
-      kind: "related",
-      explanation:
-        "Reading the top of a thermometer's liquid and reading the top of a bar both mean finding what one gridline is worth and counting up from a labeled line.",
-      templateIds: ["scaled-bar-graph"],
-    },
-  ],
 } satisfies ContentFamily;

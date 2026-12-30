@@ -1,0 +1,786 @@
+{
+  "id": "fd-inheritance--micro",
+  "title": "Pay half the gap",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "unit": "$",
+            "totals": true,
+            "start": true,
+            "rows": [
+              {
+                "id": "bike",
+                "name": "Bicycle heir",
+                "pieces": [
+                  {
+                    "id": "all",
+                    "n": 310,
+                    "name": "bicycle",
+                    "ink": "accent"
+                  }
+                ]
+              },
+              {
+                "id": "cam",
+                "name": "Camera heir",
+                "pieces": [
+                  {
+                    "id": "all",
+                    "n": 180,
+                    "name": "camera",
+                    "ink": "blue"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two heirs agree a bicycle is worth 310 dollars and a camera 180 dollars. One keeps the bicycle and pays the camera owner enough to equalize the shares. How many dollars must change hands?",
+          "do": [
+            {
+              "do": "problem",
+              "text": "Two heirs agree a bicycle is worth 310 dollars and a camera 180 dollars. One keeps the bicycle and pays the camera owner enough to equalize the shares. How many dollars must change hands?"
+            },
+            {
+              "do": "highlight",
+              "target": "m.bike",
+              "at": "bicycle",
+              "until": "camera"
+            },
+            {
+              "do": "highlight",
+              "target": "m.cam",
+              "at": "camera",
+              "until": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "m.bike",
+              "at": "keeps",
+              "until": "camera",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "m.cam",
+              "at": "camera",
+              "nth": 2,
+              "until": "How"
+            },
+            {
+              "do": "highlight",
+              "target": "m",
+              "at": "change"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "An heir is someone who inherits. Each bar is one heir's share. Nobody can cut a bicycle in two, so cash has to even the shares out.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.bike",
+              "at": "Each",
+              "until": "Nobody"
+            },
+            {
+              "do": "highlight",
+              "target": "m.cam",
+              "at": "share"
+            },
+            {
+              "do": "highlight",
+              "target": "m.bike.all",
+              "at": "cut",
+              "until": "cash"
+            },
+            {
+              "do": "highlight",
+              "target": "m",
+              "at": "cash"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bicycle heir's bar is longer by 310 minus 180, which is 130 dollars. Call that the gap.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How many dollars must change hands?",
+              "label": "Values: bicycle 310, camera 180",
+              "keep": true
+            },
+            {
+              "do": "split",
+              "target": "m.bike.all",
+              "into": {
+                "low": {
+                  "n": 180,
+                  "name": "same as camera",
+                  "ink": "accent"
+                },
+                "gap": {
+                  "n": 130,
+                  "name": "gap",
+                  "ink": "warm"
+                }
+              },
+              "at": "longer"
+            },
+            {
+              "do": "write",
+              "tex": "310 - 180 = 130",
+              "note": "\\text{the gap}",
+              "at": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": "m.bike.gap",
+              "at": "gap"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The natural idea is to hand over the whole 130. Watch it cross.",
+          "do": [
+            {
+              "do": "send",
+              "target": "m.bike.gap",
+              "to": "m.cam",
+              "at": "cross",
+              "dur": 2
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the bars read 180 and 310. The same unfairness, just facing the other way!",
+          "do": [
+            {
+              "do": "text",
+              "id": "whole",
+              "text": "Send all 130: 180 and 310",
+              "at": "read"
+            },
+            {
+              "do": "highlight",
+              "target": "m.cam",
+              "at": "same"
+            },
+            {
+              "do": "strike",
+              "target": "whole",
+              "at": "other"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bring it back, and test something smaller. Send just 10 dollars.",
+          "do": [
+            {
+              "do": "send",
+              "target": "m.bike.gap",
+              "to": "m.bike",
+              "at": "Bring",
+              "dur": 1.6
+            },
+            {
+              "do": "split",
+              "target": "m.bike.gap",
+              "into": {
+                "rest": {
+                  "n": 120,
+                  "ink": "warm"
+                },
+                "ten": {
+                  "n": 10,
+                  "ink": "violet"
+                }
+              },
+              "at": "test"
+            },
+            {
+              "do": "send",
+              "target": "m.bike.ten",
+              "to": "m.cam",
+              "at": "Send",
+              "dur": 1.6
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bicycle's share drops by 10, to 300. The camera's share rises by 10, to 190. So the gap went from 130 down to 110. It shrank by 20, not 10.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": "m.bike",
+              "at": "drops",
+              "until": "camera's"
+            },
+            {
+              "do": "write",
+              "tex": "310 - 10 = 300",
+              "fresh": true,
+              "at": "drops"
+            },
+            {
+              "do": "highlight",
+              "target": "m.cam",
+              "at": "rises",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "180 + 10 = 190",
+              "fresh": true,
+              "at": "rises"
+            },
+            {
+              "do": "write",
+              "tex": "300 - 190 = 110",
+              "note": "\\text{was } 130",
+              "fresh": true,
+              "at": "gap"
+            },
+            {
+              "do": "highlight",
+              "target": "m.bike.ten",
+              "at": "20"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "A dollar that crosses counts twice: one side goes down, and the other side goes up. So every dollar you send closes the gap by two.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.bike",
+              "at": "down",
+              "until": "other"
+            },
+            {
+              "do": "highlight",
+              "target": "m.cam",
+              "at": "up"
+            },
+            {
+              "do": "text",
+              "text": "Each dollar sent closes the gap by 2.",
+              "at": "every"
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "unit": "$",
+            "totals": true,
+            "start": true,
+            "rows": [
+              {
+                "id": "bike",
+                "name": "Bicycle heir",
+                "pieces": [
+                  {
+                    "id": "low",
+                    "n": 180,
+                    "name": "same as camera",
+                    "ink": "accent"
+                  },
+                  {
+                    "id": "gap",
+                    "n": 130,
+                    "name": "gap",
+                    "ink": "warm"
+                  }
+                ]
+              },
+              {
+                "id": "cam",
+                "name": "Camera heir",
+                "pieces": [
+                  {
+                    "id": "all",
+                    "n": 180,
+                    "name": "camera",
+                    "ink": "blue"
+                  }
+                ]
+              }
+            ],
+            "limits": [
+              {
+                "id": "level",
+                "n": 245,
+                "name": "level"
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the start, and call the payment *x*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Let $x$ be the payment.",
+              "at": "call"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bicycle heir ends with 310 minus *x*, and the camera heir with 180 plus *x*. Those must be equal.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.bike",
+              "at": "bicycle",
+              "until": "camera"
+            },
+            {
+              "do": "write",
+              "tex": "310 - x = 180 + x",
+              "fresh": true,
+              "at": "310"
+            },
+            {
+              "do": "highlight",
+              "target": "m.cam",
+              "at": "camera",
+              "until": "Those"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add *x* to both sides and take away 180: two *x* equals 130. The two is there because each dollar counts twice.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2x = 130",
+              "note": "+x,\\ -180",
+              "at": "both"
+            },
+            {
+              "do": "highlight",
+              "target": "m.bike.gap",
+              "at": "130"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* is half the gap: 130 divided by 2, which is 65.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "x = 65",
+              "note": "\\div 2",
+              "at": "divided"
+            },
+            {
+              "do": "split",
+              "target": "m.bike.gap",
+              "into": {
+                "keep": {
+                  "n": 65,
+                  "name": "kept",
+                  "ink": "warm"
+                },
+                "pay": {
+                  "n": 65,
+                  "name": "payment",
+                  "ink": "violet"
+                }
+              },
+              "at": "half"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half of the 130 stays on the bicycle bar. The other half, the payment, crosses to the camera bar.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.bike.keep",
+              "at": "stays",
+              "until": "other"
+            },
+            {
+              "do": "send",
+              "target": "m.bike.pay",
+              "to": "m.cam",
+              "at": "crosses",
+              "dur": 2.2
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "One bar comes down, the other goes up, and they stop dead level, at 245 dollars each.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.bike",
+              "at": "down",
+              "until": "other"
+            },
+            {
+              "do": "highlight",
+              "target": "m.cam",
+              "at": "up",
+              "until": "level"
+            },
+            {
+              "do": "write",
+              "tex": "310 - 65 = 180 + 65 = 245",
+              "fresh": true,
+              "at": "level"
+            },
+            {
+              "do": "show",
+              "target": "m.level",
+              "at": "level"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So 65 dollars must change hands.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.bike.pay",
+              "at": "65"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$65",
+              "at": "65"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "unit": "$",
+            "totals": true,
+            "start": true,
+            "rows": [
+              {
+                "id": "bike",
+                "name": "Bicycle heir",
+                "pieces": [
+                  {
+                    "id": "all",
+                    "n": 630,
+                    "name": "bicycle",
+                    "ink": "accent"
+                  }
+                ]
+              },
+              {
+                "id": "cam",
+                "name": "Camera heir",
+                "pieces": [
+                  {
+                    "id": "all",
+                    "n": 360,
+                    "name": "camera",
+                    "ink": "blue"
+                  }
+                ]
+              }
+            ],
+            "limits": [
+              {
+                "id": "level",
+                "n": 495,
+                "name": "level"
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new one, the same deal: one heir keeps the bicycle and pays cash so both end with the same amount. Now the bicycle is worth 630 dollars and the camera 360. How many dollars is each net share worth?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How many dollars is each net share worth?",
+              "label": "Values: bicycle 630, camera 360"
+            },
+            {
+              "do": "text",
+              "text": "Same deal: the bicycle heir pays to even the shares.",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "m.bike",
+              "at": "keeps",
+              "until": "pays"
+            },
+            {
+              "do": "highlight",
+              "target": "m.cam",
+              "at": "pays",
+              "until": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": "m.bike",
+              "at": "bicycle",
+              "nth": 2,
+              "until": "camera"
+            },
+            {
+              "do": "highlight",
+              "target": "m.cam",
+              "at": "camera",
+              "until": "How"
+            },
+            {
+              "do": "highlight",
+              "target": "m",
+              "at": "net"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A net share is what each heir ends with after the payment.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Net share: what each heir ends with after paying",
+              "at": "net"
+            },
+            {
+              "do": "highlight",
+              "target": "m.bike",
+              "at": "ends",
+              "until": "payment"
+            },
+            {
+              "do": "highlight",
+              "target": "m.cam",
+              "at": "payment"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The payment only moves money from one heir to the other, so the total stays the same: 630 plus 360 is 990.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m",
+              "at": "moves",
+              "until": "plus"
+            },
+            {
+              "do": "clear",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "630 + 360 = 990",
+              "fresh": true,
+              "at": "plus"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two equal shares that make 990 are each half of it. Each net share is worth 495 dollars.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "990 \\div 2 = 495",
+              "fresh": true,
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "m.level",
+              "at": "Each"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$495",
+              "at": "495"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it on the bars. The gap is 270, so the payment is half of it, 135. Send it across, and both bars meet at 495.",
+          "do": [
+            {
+              "do": "split",
+              "target": "m.bike.all",
+              "into": {
+                "low": {
+                  "n": 360,
+                  "name": "same as camera",
+                  "ink": "accent"
+                },
+                "keep": {
+                  "n": 135,
+                  "name": "kept",
+                  "ink": "warm"
+                },
+                "pay": {
+                  "n": 135,
+                  "name": "payment",
+                  "ink": "violet"
+                }
+              },
+              "at": "gap"
+            },
+            {
+              "do": "highlight",
+              "target": "m.bike.pay",
+              "at": "half",
+              "until": "Send"
+            },
+            {
+              "do": "send",
+              "target": "m.bike.pay",
+              "to": "m.cam",
+              "at": "Send",
+              "dur": 2.2
+            },
+            {
+              "do": "write",
+              "tex": "360 + 135 = 495",
+              "fresh": true,
+              "at": "meet"
+            },
+            {
+              "do": "highlight",
+              "target": "m.level",
+              "at": "meet"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "So remember: sending the whole gap only turns it around. Send half the gap, and both shares meet in the middle, at half the total.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Pay half the gap"
+            },
+            {
+              "do": "text",
+              "text": "Payment: half the gap.",
+              "at": "Send"
+            },
+            {
+              "do": "highlight",
+              "target": "m.level",
+              "at": "meet"
+            },
+            {
+              "do": "text",
+              "text": "Each share: half the total.",
+              "at": "total"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

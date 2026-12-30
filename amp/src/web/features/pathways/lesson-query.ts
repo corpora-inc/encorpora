@@ -14,6 +14,16 @@ export const pathwaysLessonOptions = (templateId: string) =>
       request(
         `/problem-lessons/${encodeURIComponent(templateId)}?film=${FILM_CAPABILITY}`,
         z.object({
+          investigations: z
+            .array(
+              z.object({
+                course: z.string(),
+                title: z.string(),
+                prompt: z.string(),
+                checks: z.array(z.string()),
+              }),
+            )
+            .optional(),
           lesson: z.custom<ProblemLessonView>(
             (v) =>
               !!v &&

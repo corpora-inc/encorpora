@@ -79,14 +79,22 @@ button.preset[aria-pressed="true"]:disabled {
   padding-block: var(--space-4);
   border-top: 1px solid var(--color-border);
 }
-.row:last-child {
+/* The list's last line. A row that folds away (ui/Reveal) is not the
+   list's own child: its neighbour below draws the line between them. */
+.rows > .row:last-child {
   border-bottom: 1px solid var(--color-border);
+}
+/* A tablet has the laptop's two columns, the control's a little narrower. */
+@media (min-width: 720px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    gap: var(--space-6);
+    align-items: start;
+  }
 }
 @media (min-width: 880px) {
   .row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
-    gap: var(--space-6);
-    align-items: start;
   }
 }
 /* A setting that is one switch ("Allow Colorful"): the designed switch is
@@ -132,13 +140,22 @@ button.preset[aria-pressed="true"]:disabled {
   .rowControl {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* A short control has room beside it: no empty line under it. */
+  .rowControl.beside {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
 }
 /* Wide: every control takes the same column (the widest, three choices),
    so each row's action starts at the same place and fits on one line. */
-@media (min-width: 880px) {
+@media (min-width: 720px) {
   .rowControl {
     grid-template-columns: 262px minmax(0, 1fr);
   }
+}
+.target {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
 }
 /* One height, whether or not there's an action, so nothing below ever moves. */
 .rowMeta {
@@ -200,11 +217,25 @@ button.lock[aria-pressed="true"] {
 button.lock[aria-pressed="true"] .lockMark {
   fill: var(--color-figure-accent-fill);
 }
+/* Who is left off, and the way to choose. */
 .leftOff {
-  display: grid;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
+  min-width: 0;
+}
+.leftOff > p {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 .none {
   color: var(--color-subtle-text);
   font-size: var(--text-table);
+}
+/* A lock says it is on with its mark and its word, like "Locked by": a filled
+   button would hang past the column's edge. */
+button.lock[aria-pressed="true"] {
+  background: transparent;
+  color: var(--color-on-surface);
 }

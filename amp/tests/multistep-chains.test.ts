@@ -127,7 +127,13 @@ test("generation is deterministic, reaches the engine and every axis value and v
     const variants = new Set<string>();
     for (const [i, c] of cases(id).entries()) {
       const again = generateProblem(id, `mc:${i}`);
-      assert.deepEqual(again, c.problem, `${id} deterministic`);
+      // The engine stamps the version; the generator alone does not know it.
+      const { templateVersion } = again.public;
+      const direct = {
+        ...c.problem,
+        public: { ...c.problem.public, templateVersion },
+      };
+      assert.deepEqual(again, direct, `${id} deterministic`);
       assert.equal(c.problem.public.templateId, id);
       variants.add(c.problem.variant!.id);
       for (const [axis, v] of Object.entries(c.problem.variant!.axes ?? {}))

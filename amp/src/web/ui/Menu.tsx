@@ -48,6 +48,12 @@ const padded = (insets: Insets): Insets => ({
  * A menu button: the trigger opens a list of actions. Outside taps, Escape,
  * the trigger itself and choosing an item close it; focus returns to the
  * trigger. Arrow keys, Home, End and type-ahead move between items.
+ *
+ * A mouse opens it as the button goes down. A finger opens it when it lifts
+ * on the button: one that lands there may be starting a scroll, and a scroll
+ * must open nothing (Radix's own trigger opens on any pointer going down).
+ * A press no pointer made, as a screen reader's, opens it too. The keyboard
+ * is Radix's: Enter, Space and the down arrow open it, and no click follows.
  */
 export function Menu({
   label,
@@ -114,6 +120,11 @@ export function Menu({
   };
   const ownTrigger = useRef<HTMLButtonElement | null>(null);
   const content = useRef<HTMLDivElement>(null);
+  // What went down on the trigger and has not yet ended in a click: a
+  // finger (or pen), which opens the menu on that click; a mouse, which has
+  // opened it already; a press that opens nothing (not the main button, or
+  // with Ctrl); or nothing.
+  const pressed = useRef<"finger" | "mouse" | "refused" | null>(null);
   const setTrigger = (node: HTMLButtonElement | null) => {
     ownTrigger.current = node;
     if (typeof triggerRef === "function") triggerRef(node);
@@ -132,7 +143,38 @@ export function Menu({
   });
   return (
     <DropdownMenu.Root open={open} onOpenChange={setOpen}>
-      <DropdownMenu.Trigger asChild>
+      <DropdownMenu.Trigger
+        asChild
+        // Radix opens on a pointer going down, which a disabled button still
+        // hears: the trigger is told too.
+        disabled={busy}
+        onPointerDown={(event) => {
+          // As Radix: the main button only, and not the Ctrl-click that is
+          // a right click on a Mac. Its click opens nothing either, Ctrl
+          // still held or not.
+          if (event.button !== 0 || event.ctrlKey) {
+            pressed.current = "refused";
+            return;
+          }
+          pressed.current = event.pointerType === "mouse" ? "mouse" : "finger";
+          // Radix's own handler is passed over: the click opens it.
+          if (pressed.current === "finger") event.preventDefault();
+        }}
+        onPointerCancel={() => {
+          // The browser took the touch for a scroll: no click follows.
+          pressed.current = null;
+        }}
+        onClick={(event) => {
+          const by = pressed.current;
+          pressed.current = null;
+          if (event.ctrlKey || event.button !== 0) return;
+          // A click no pointer made (its detail is 0) always answers: a
+          // mouse that went down here and came up elsewhere left no click
+          // behind it, and must not take the next press with it.
+          if (event.detail === 0 || by === "finger" || by === null)
+            setOpen(!open);
+        }}
+      >
         <button
           type="button"
           ref={setTrigger}

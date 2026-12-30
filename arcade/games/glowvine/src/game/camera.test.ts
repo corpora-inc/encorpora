@@ -11,7 +11,7 @@ import { LEVELS } from "../levels.ts"
 import replays from "../levels/replays.json" with { type: "json" }
 import { EndlessGrower, emptyWorld } from "../sim/endless.ts"
 import { pilot } from "../sim/pilot.ts"
-import { DT, Sim } from "../sim/sim.ts"
+import { DT, RANGE, Sim } from "../sim/sim.ts"
 import { holdAt, type Tape } from "../sim/tape.ts"
 import { buildWorld, type World } from "../sim/world.ts"
 import { Camera, type Frame } from "./camera.ts"
@@ -27,6 +27,8 @@ function next(world: World, x: number): { x: number; y: number } | null {
   let best: { x: number; y: number } | null = null
   for (const a of world.anchors) if (a.x > x + 1 && (!best || a.x < best.x)) best = { x: a.x, y: a.y }
   for (const c of world.caps) if (c.x > x + 1 && (!best || c.x < best.x)) best = { x: c.x, y: c.y + c.ry * 0.5 }
+  // Rising air, moonlight and a ring are the next thing to fly for, where they come before a bloom.
+  for (const z of [...world.zones, ...world.hoops]) if (z.x > x + 1 && (!best || z.x < best.x)) best = { x: z.x, y: Math.max(3, z.y) }
   return best
 }
 
@@ -38,9 +40,11 @@ function fly(sim: Sim, press: (tick: number) => boolean, ticks: number, frame: F
   for (let i = 0; i < ticks && sim.mode !== "done" && sim.mode !== "fallen"; i++) {
     sim.step(press(i))
     if (i % 2 === 1) camera.follow(frame, DT * 2, sim.x, sim.y, sim.vx, sim.vy, false)
-    if (!sim.events.some((e) => e.k === "release")) continue
+    // A snapdragon's throw is not the child's to time: the bloom it throws to comes into view on the way.
+    if (!sim.events.some((e) => e.k === "release") || sim.events.some((e) => e.k === "fling")) continue
     const n = next(sim.world, sim.x)
-    if (!n) continue
+    // Two metres and a half past the vine's reach is soon enough to see it.
+    if (!n || n.x - sim.x > RANGE + 2.5) continue
     const halfW = frame.width / camera.ppm / 2
     const halfH = frame.height / camera.ppm / 2
     const margin = 0.6

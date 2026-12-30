@@ -158,6 +158,30 @@ test(
               authority === "current",
             );
 
+            // One request is under this signer's agreement; another was
+            // signed by someone of the same name.
+            const signed = (
+              await db.query(
+                "SELECT id FROM amp_data_agreements WHERE org_id=$1 AND signer_account_id=$2",
+                [connected.orgId, leader.accountId],
+              )
+            ).rows[0].id;
+            for (const [account, agreement] of [
+              ["amp|under-it", signed],
+              ["amp|same-name", null],
+            ])
+              await db.query(
+                `INSERT INTO amp_school_connection_requests(id,account_id,org_id,institution_name,contact_email,method,signer_name,agreement_version,agreement_id)
+                 VALUES($1,$2,$3,'Fixture','office@example.test','anyschool','Administrator Example',$4,$5)`,
+                [
+                  randomUUID(),
+                  account,
+                  connected.orgId,
+                  AGREEMENT_VERSION,
+                  agreement,
+                ],
+              );
+
             const preview = await previewAccountDeletion(db, leader.accountId);
             assert.equal(
               preview.removed.some((place) => place.id === connected.orgId),
@@ -174,6 +198,21 @@ test(
               commit: true,
             });
             assert.equal(result.committed, true);
+            assert.deepEqual(
+              (
+                await db.query(
+                  "SELECT account_id,signer_name FROM amp_school_connection_requests WHERE org_id=$1 ORDER BY account_id",
+                  [connected.orgId],
+                )
+              ).rows,
+              [
+                {
+                  account_id: "amp|same-name",
+                  signer_name: "Administrator Example",
+                },
+                { account_id: "amp|under-it", signer_name: "Removed" },
+              ],
+            );
             assert.equal(
               result.removed.some((place) => place.id === connected.orgId),
               false,

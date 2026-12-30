@@ -18,6 +18,9 @@ export const schoolSettingsSchema = z.strictObject({
   look: z.enum(looks),
   aiHelp: z.enum(aiHelps),
   weeklyTargetMinutes: z.number().int().min(1).max(10_080).optional(),
+  /** Games (docs/rewards.md). Unset: a class starts where AMP starts it. A
+   * class keeps its own choice with its other rewards settings. */
+  games: z.enum(["on", "off"]).optional(),
 });
 export type SchoolSettings = z.infer<typeof schoolSettingsSchema>;
 export type LevelVisibility = SchoolSettings["levels"];

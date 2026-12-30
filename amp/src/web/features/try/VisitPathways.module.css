@@ -1,8 +1,8 @@
-/* A visit's result as pathways (VisitPathways.tsx). Every colour is a
-   token: each row and dot takes its area's hue as `--strand` from
+/* Where practice starts, by area (VisitPathways.tsx). Every colour is a
+   token: each row takes its area's hue as `--strand` from
    `data-strand` (theme.css), mixed with the page's cream. The fallbacks
    below are `:where()`, so the area's hue always wins. */
-:where(.trail i, .row, .upNextArea) {
+:where(.row) {
   --strand: var(--color-primary);
 }
 .panel {
@@ -14,48 +14,24 @@
   border-radius: var(--radius-panel);
   background: var(--color-surface-raised);
 }
+/* The heading, then the lines' ends in words, over the lines themselves. */
 .head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  display: grid;
+  gap: var(--space-2);
 }
 .head h2 {
   margin: 0;
   font-size: var(--text-heading-3);
   line-height: 1.3;
 }
-
-/* The warm-up, answer by answer: a dot in the answer's area hue, filled and
-   checked when right, a ring when not. */
-.trail {
-  display: inline-flex;
-  gap: 6px;
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  line-height: 1.3;
 }
-.trail i {
-  box-sizing: border-box;
-  width: 14px;
-  height: 14px;
-  border: 2px solid color-mix(in srgb, var(--strand) 55%, transparent);
-  border-radius: 50%;
-}
-.trail i[data-right] {
-  display: inline-grid;
-  place-items: center;
-  border: 0;
-  background: var(--strand);
-}
-.trail svg {
-  width: 10px;
-  height: 10px;
-  fill: none;
-  stroke: var(--color-surface-raised);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .rows {
   display: grid;
   margin: 0;
@@ -73,6 +49,9 @@
 .row:first-child {
   border-top: 0;
   padding-top: 0;
+}
+.row:last-child {
+  padding-bottom: 0;
 }
 .title {
   grid-area: title;
@@ -109,7 +88,7 @@
   top: 50%;
   transform: translateY(-50%);
 }
-/* Dashed from the marker on: the road ahead. */
+/* Dashed from the marker on: what is ahead. */
 .road {
   left: var(--at, 0%);
   right: 0;
@@ -119,15 +98,6 @@
     color-mix(in srgb, var(--strand) 45%, transparent) 0 6px,
     transparent 6px 12px
   );
-}
-.likely {
-  left: var(--from);
-  width: calc(var(--to) - var(--from));
-  min-width: 20px;
-  max-width: calc(100% - var(--from));
-  height: 18px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--strand) 14%, transparent);
 }
 .walked {
   left: 0;
@@ -141,28 +111,6 @@
   );
   transform-origin: left center;
   animation: walk var(--motion-trace) var(--ease-standard) both;
-}
-.step {
-  left: var(--x);
-  box-sizing: border-box;
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  border: 2px solid color-mix(in srgb, var(--strand) 50%, transparent);
-  border-radius: 50%;
-  background: var(--color-surface-raised);
-}
-.step[data-next] {
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
-  border-color: var(--strand);
-  background: color-mix(
-    in srgb,
-    var(--strand) 30%,
-    var(--color-surface-raised)
-  );
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--strand) 16%, transparent);
 }
 .here {
   left: var(--at);
@@ -284,38 +232,13 @@
   white-space: nowrap;
 }
 
-/* What comes next, in its area's hue. */
-.upNext {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
-  line-height: 1.4;
-}
-.upNextLabel {
-  color: var(--color-muted-text);
-  font-size: var(--text-label);
-}
-.upNextArea {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-muted-text);
-  font-size: var(--text-small);
-}
-.upNextArea::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--strand);
-}
-
 /* Wider: the area's name beside its road, the skills under the road. */
 @container pathways (min-width: 560px) {
+  .head {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    column-gap: var(--space-4);
+    align-items: baseline;
+  }
   .row {
     grid-template-columns: 11.5rem minmax(0, 1fr);
     grid-template-areas: "title track" ". skills";

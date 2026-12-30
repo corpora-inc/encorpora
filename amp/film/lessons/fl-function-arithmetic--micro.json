@@ -1,0 +1,1362 @@
+{
+  "id": "fl-function-arithmetic--micro",
+  "title": "Subtract two functions",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -2.6,
+          -9.6,
+          1.9,
+          7.2
+        ],
+        "points": {
+          "A1": [
+            -1,
+            -3
+          ],
+          "B1": [
+            -1,
+            1
+          ],
+          "A2": [
+            0,
+            -1
+          ],
+          "B2": [
+            0,
+            -3
+          ],
+          "A3": [
+            1,
+            5
+          ],
+          "B3": [
+            1,
+            -3
+          ],
+          "K1": [
+            -1.08,
+            1.0
+          ],
+          "K2": [
+            0.06,
+            -2.2
+          ],
+          "K3": [
+            1.06,
+            1.0
+          ],
+          "SL": [
+            -2.0,
+            -8.95
+          ],
+          "S1": [
+            -2.4,
+            -8.8
+          ],
+          "S2": [
+            1.8,
+            -0.4
+          ],
+          "SP": [
+            1,
+            -2
+          ],
+          "Lf": [
+            -1.5,
+            4.5
+          ],
+          "Lg": [
+            0.85,
+            3.85
+          ],
+          "LL": [
+            -1.38,
+            6.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "fc",
+            "plot": "2*x^2-2*x-3",
+            "from": -1.72,
+            "to": 1.9,
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "gc",
+            "plot": "2*x^2+4*x-1",
+            "from": -2.6,
+            "to": 1.18,
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "fl",
+            "label": "f",
+            "at": "Lf",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "gl",
+            "label": "g",
+            "at": "Lg",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "v1",
+            "vector": [
+              "A1",
+              "B1"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "v2",
+            "vector": [
+              "A2",
+              "B2"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "v3",
+            "vector": [
+              "A3",
+              "B3"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "l1",
+            "label": "+4",
+            "at": "K1",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "l2",
+            "label": "-2",
+            "at": "K2",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "l3",
+            "label": "-8",
+            "at": "K3",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "t1",
+            "dot": "B1",
+            "ink": "warm",
+            "r": 9,
+            "group": "tips"
+          },
+          {
+            "id": "t2",
+            "dot": "B2",
+            "ink": "warm",
+            "r": 9,
+            "group": "tips"
+          },
+          {
+            "id": "t3",
+            "dot": "B3",
+            "ink": "warm",
+            "r": 9,
+            "group": "tips"
+          },
+          {
+            "id": "res",
+            "plot": "-6*x-2",
+            "from": -1.45,
+            "to": 1.25,
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "resl",
+            "label": "-6x-2",
+            "at": "LL",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "slip",
+            "seg": [
+              "S1",
+              "S2"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "slipl",
+            "label": "2x-4",
+            "at": "SL",
+            "dir": "e",
+            "size": "l",
+            "ink": "muted",
+            "halo": true
+          },
+          {
+            "id": "sp",
+            "dot": "SP",
+            "ink": "muted",
+            "r": 9
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are two functions, *f* and *g*. Find the expression for *f* minus *g*, of *x*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "header",
+              "tex": "\\begin{aligned}f(x)&=2x^2-2x-3\\\\g(x)&=2x^2+4x-1\\end{aligned}"
+            },
+            {
+              "do": "draw",
+              "target": "fc",
+              "at": "functions",
+              "dur": 1.4
+            },
+            {
+              "do": "draw",
+              "target": "gc",
+              "at": "and",
+              "dur": 1.4
+            },
+            {
+              "do": "problem",
+              "text": "Find $(f-g)(x)$.",
+              "at": "Find"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Give both rules the same input, *x*, and take the output of *f* minus the output of *g*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(f-g)(x)=f(x)-g(x)",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "fc",
+              "ink": "own",
+              "at": "output",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": "gc",
+              "ink": "own",
+              "at": "output",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the graph, that is the gap from *g* to *f*. At negative one, *f* is one and *g* is negative three. One minus negative three is four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "v1",
+              "at": "gap",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "1-(-3)=4",
+              "fresh": true,
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At zero: negative three minus negative one is negative two.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "v2",
+              "at": "zero",
+              "dur": 0.8
+            },
+            {
+              "do": "write",
+              "tex": "-3-(-1)=-2",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "l2",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At one: negative three minus five is negative eight.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "v3",
+              "at": "one",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "-3-5=-8",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "l3",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each arrow is *f* minus *g* at its input. Stand them all on the *x* axis.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2",
+                "v3"
+              ],
+              "ink": "own",
+              "at": "arrow",
+              "until": "Stand"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "fc",
+                "gc",
+                "fl",
+                "gl"
+              ],
+              "at": "Stand"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A1": [
+                  -1,
+                  0
+                ],
+                "B1": [
+                  -1,
+                  4
+                ],
+                "A2": [
+                  0,
+                  0
+                ],
+                "B2": [
+                  0,
+                  -2
+                ],
+                "A3": [
+                  1,
+                  0
+                ],
+                "B3": [
+                  1,
+                  -8
+                ],
+                "K1": [
+                  -1.08,
+                  2
+                ],
+                "K2": [
+                  0.08,
+                  -1.75
+                ],
+                "K3": [
+                  1.06,
+                  -4
+                ]
+              },
+              "at": "Stand",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at the tips. They seem to fall on one straight line. Two curves went in, and a line came out.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "tips",
+              "at": "Look"
+            },
+            {
+              "do": "text",
+              "text": "Tips $4,\\ -2,\\ -8$ line up.",
+              "at": "Look"
+            },
+            {
+              "do": "draw",
+              "target": "res",
+              "at": "fall",
+              "dur": 1.8
+            },
+            {
+              "do": "text",
+              "text": "Two curves in, one line out.",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "res",
+              "ink": "own",
+              "at": "came"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why a line? Both rules begin with two *x* squared, and subtracting cancels it. Only *x* terms and numbers are left: a line.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fc",
+                "gc"
+              ],
+              "ink": "own",
+              "at": "Both",
+              "until": "subtracting"
+            },
+            {
+              "do": "write",
+              "tex": "2x^2-2x^2=0",
+              "fresh": true,
+              "at": "cancels"
+            },
+            {
+              "do": "text",
+              "text": "Left: $x$ terms and numbers.",
+              "at": "Only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the algebra. A common mistake flips the sign of only the first term of *g*, and gets two *x* minus four.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{aligned}&\\;\\,2x^2-2x-3\\\\&-2x^2+4x-1\\end{aligned}",
+              "id": "slip1",
+              "at": "first"
+            },
+            {
+              "do": "write",
+              "tex": "=2x-4",
+              "id": "slip2",
+              "at": "gets"
+            },
+            {
+              "do": "draw",
+              "target": "slip",
+              "at": "gets",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "slipl",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test it at one: it gives negative two, but the arrow reaches negative eight. It misses.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "sp",
+              "at": "gives"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v3",
+                "t3"
+              ],
+              "ink": "own",
+              "at": "arrow",
+              "until": "misses"
+            },
+            {
+              "do": "strike",
+              "target": "slip2",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The fix: put parentheses around all of *g*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "slip",
+                "slipl",
+                "sp"
+              ],
+              "at": "fix"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{aligned}&\\;\\,2x^2-2x-3\\\\&-(2x^2+4x-1)\\end{aligned}",
+              "at": "parentheses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtracting *g* subtracts every term: minus two *x* squared, minus four *x*, and minus negative one is plus one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\begin{aligned}&\\;\\,2x^2-2x-3\\\\&-2x^2-4x+1\\end{aligned}",
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Combine like terms: negative six *x* minus two. It runs through every tip.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\begin{aligned}&\\;\\,2x^2-2x-3\\\\&-2x^2-4x+1\\end{aligned}"
+            },
+            {
+              "do": "answer",
+              "tex": "(f-g)(x)=-6x-2",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "resl",
+              "at": "runs"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "res",
+                "tips"
+              ],
+              "ink": "own",
+              "at": "runs"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -1.4,
+          -3.4,
+          4.6,
+          9.4
+        ],
+        "points": {
+          "Z2": [
+            2,
+            0
+          ],
+          "F2": [
+            2,
+            6
+          ],
+          "D1": [
+            2,
+            -3.2
+          ],
+          "D2": [
+            2,
+            9.2
+          ],
+          "Lf": [
+            3.6,
+            7.6
+          ],
+          "Lg": [
+            3.6,
+            1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "hole",
+            "seg": [
+              "D1",
+              "D2"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "fc",
+            "plot": "x+4",
+            "from": -1.4,
+            "to": 4.6,
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "gc",
+            "plot": "x-2",
+            "from": -1.2,
+            "to": 4.6,
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "fl",
+            "label": "f",
+            "at": "Lf",
+            "dir": "nw",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "gl",
+            "label": "g",
+            "at": "Lg",
+            "dir": "se",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "f2",
+            "vector": [
+              "Z2",
+              "F2"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "g2",
+            "dot": "Z2",
+            "ink": "violet",
+            "r": 11
+          },
+          {
+            "id": "f2l",
+            "label": "6",
+            "at": "F2",
+            "dir": "ne",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "g2l",
+            "label": "0",
+            "at": "Z2",
+            "dir": "nw",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "For dividing, the question is which inputs are allowed. Let *f* be *x* plus four, and *g* be *x* minus two. What is the domain of *f* over *g*?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\begin{aligned}f(x)&=x+4\\\\g(x)&=x-2\\end{aligned}"
+            },
+            {
+              "do": "problem",
+              "text": "Find the domain of $f/g$.",
+              "at": "domain"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "fc",
+                "fl"
+              ],
+              "at": "four",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "gc",
+                "gl"
+              ],
+              "at": "two",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "ink": "own",
+              "at": "inputs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At two, *g* is zero, and six over zero has no answer.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "f2",
+                "f2l"
+              ],
+              "at": "two",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "g2",
+                "g2l"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "x=2:\\ \\ \\tfrac{6}{0}\\ \\text{undefined}",
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": "hole",
+              "at": "answer",
+              "dur": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And *g* is zero only where *x* minus two is zero: at *x* equals two. So the domain is every *x* except two.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x-2=0\\ \\Rightarrow\\ x=2",
+              "fresh": true,
+              "at": "only"
+            },
+            {
+              "do": "answer",
+              "tex": "x\\ne 2",
+              "at": "except"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "hole",
+                "g2"
+              ],
+              "ink": "own",
+              "at": "except"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -1.5,
+          -7,
+          23.8,
+          80
+        ],
+        "points": {
+          "R1": [
+            0,
+            0
+          ],
+          "R2": [
+            20,
+            0
+          ],
+          "R3": [
+            20,
+            22
+          ],
+          "R4": [
+            0,
+            22
+          ],
+          "Q0": [
+            0,
+            0
+          ],
+          "Q1": [
+            0,
+            50
+          ],
+          "W0": [
+            0,
+            22
+          ],
+          "RL": [
+            12,
+            11
+          ],
+          "GL": [
+            3.2,
+            34
+          ],
+          "TL": [
+            3.2,
+            56
+          ],
+          "YT": [
+            0.6,
+            76
+          ],
+          "XT": [
+            21.2,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 2,
+            "every": 4,
+            "ystep": 10,
+            "yevery": 20,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "room",
+            "poly": [
+              "R1",
+              "R2",
+              "R3",
+              "R4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "rooml",
+            "label": "\\text{room } 22",
+            "at": "RL",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "gap",
+            "plot": "50*0.85^x",
+            "from": 0,
+            "to": 20,
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "gapl",
+            "label": "50(0.85)^t",
+            "at": "GL",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "gapv",
+            "vector": [
+              "Q0",
+              "Q1"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "gvl",
+            "label": "\\text{gap}",
+            "at": "gapv",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "yt",
+            "label": "{}^\\circ\\text{C}",
+            "at": "YT",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "xt",
+            "label": "t\\ (\\text{min})",
+            "at": "XT",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "temp",
+            "plot": "22+50*0.85^x",
+            "from": 0,
+            "to": 20,
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "templ",
+            "label": "T(t)",
+            "at": "TL",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Adding builds models. Coffee starts fifty degrees Celsius above a twenty-two degree room, and that gap shrinks fifteen percent a minute.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Coffee starts $50^\\circ\\text{C}$ above a $22^\\circ\\text{C}$ room. The gap shrinks $15\\%$ a minute. Write its temperature $T(t)$."
+            },
+            {
+              "do": "draw",
+              "target": "gapv",
+              "at": "Coffee",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "gvl",
+              "at": "gap"
+            },
+            {
+              "do": "highlight",
+              "target": "gapv",
+              "ink": "own",
+              "at": "shrinks"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each minute keeps eighty-five percent, so the gap is fifty times zero point eight five to the *t*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "gapv",
+              "ink": "own",
+              "at": "Each",
+              "until": "so"
+            },
+            {
+              "do": "draw",
+              "target": "gap",
+              "at": "fifty",
+              "dur": 2
+            },
+            {
+              "do": "hide",
+              "target": "gvl",
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": "gapl",
+              "at": "t"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{gap}=50(0.85)^t",
+              "at": "fifty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The room adds a flat twenty-two. Same input *t*, two outputs, added: the curve rides on the strip.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "room",
+                "rooml"
+              ],
+              "at": "flat"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{room}=22",
+              "at": "flat"
+            },
+            {
+              "do": "dim",
+              "target": "gap",
+              "at": "rides"
+            },
+            {
+              "do": "hide",
+              "target": "gapl",
+              "at": "rides"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q0": [
+                  0,
+                  22
+                ],
+                "Q1": [
+                  0,
+                  72
+                ]
+              },
+              "at": "rides",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "temp",
+              "at": "rides",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "templ",
+              "at": "strip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *T* of *t* equals twenty-two plus fifty times zero point eight five to the *t*.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "T(t)=22+50(0.85)^t",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-two is the room, which the coffee cools toward. Fifty is how much hotter than the room it starts: seventy-two at time zero.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "room",
+              "ink": "own",
+              "at": "room",
+              "until": "Fifty"
+            },
+            {
+              "do": "highlight",
+              "target": "gapv",
+              "ink": "own",
+              "at": "Fifty"
+            },
+            {
+              "do": "write",
+              "tex": "T(0)=22+50=72",
+              "fresh": true,
+              "at": "seventy-two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -2.6,
+          -9.6,
+          1.9,
+          7.2
+        ],
+        "points": {
+          "A1": [
+            -1,
+            -3
+          ],
+          "B1": [
+            -1,
+            1
+          ],
+          "A2": [
+            0,
+            -1
+          ],
+          "B2": [
+            0,
+            -3
+          ],
+          "A3": [
+            1,
+            5
+          ],
+          "B3": [
+            1,
+            -3
+          ],
+          "Lf": [
+            -1.5,
+            4.5
+          ],
+          "Lg": [
+            0.85,
+            3.85
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "fc",
+            "plot": "2*x^2-2*x-3",
+            "from": -1.72,
+            "to": 1.9,
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "gc",
+            "plot": "2*x^2+4*x-1",
+            "from": -2.6,
+            "to": 1.18,
+            "ink": "violet",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "fl",
+            "label": "f",
+            "at": "Lf",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "gl",
+            "label": "g",
+            "at": "Lg",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "v1",
+            "vector": [
+              "A1",
+              "B1"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "v2",
+            "vector": [
+              "A2",
+              "B2"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "v3",
+            "vector": [
+              "A3",
+              "B3"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Same input, two outputs, one operation. To divide, *g* must not be zero. And when you subtract, the minus sign reaches every term.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(f\\pm g)(x)=f(x)\\pm g(x)",
+              "at": "Same"
+            },
+            {
+              "do": "write",
+              "tex": "\\left(\\tfrac{f}{g}\\right)(x)=\\tfrac{f(x)}{g(x)},\\ g(x)\\ne 0",
+              "fresh": true,
+              "at": "divide"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2",
+                "v3"
+              ],
+              "ink": "own",
+              "at": "operation"
+            },
+            {
+              "do": "watch",
+              "text": "In $f-g$, the minus sign reaches every term of $g$.",
+              "at": "subtract"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

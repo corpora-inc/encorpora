@@ -24,6 +24,8 @@
 .sheets {
   display: grid;
   justify-items: center;
+  /* The paper runs 16px past each sheet's box. */
+  padding-top: var(--space-4);
   gap: var(--space-8);
 }
 /* Letter, with half-inch margins: 7.5 × 10 in of cards, in units of the sheet's

@@ -1,0 +1,740 @@
+{
+  "id": "dm-sealed-bids--micro",
+  "title": "Where does the money go?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "unit": "$",
+            "totals": true,
+            "start": true,
+            "rows": [
+              {
+                "id": "table",
+                "name": "On the table",
+                "start": false,
+                "pieces": [
+                  {
+                    "id": "bid",
+                    "n": 64,
+                    "name": "deposit",
+                    "ink": "accent"
+                  }
+                ]
+              },
+              {
+                "id": "win",
+                "name": "Winner (bid 64)",
+                "start": false,
+                "pieces": []
+              },
+              {
+                "id": "other",
+                "name": "Other (bid 48)",
+                "start": false,
+                "pieces": []
+              }
+            ],
+            "limits": [
+              {
+                "id": "paid",
+                "n": 64,
+                "name": "put in",
+                "rows": [
+                  "win"
+                ],
+                "ink": "warm"
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two roommates share one used bike. Each one secretly bids what it is worth to them: forty-eight dollars, and sixty-four dollars. These are sealed bids.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Two people bid 48 and 64 dollars for one item. The winner deposits the high bid. Each receives half their own bid, then they split the surplus equally. How many dollars are in the surplus before it is split?"
+            },
+            {
+              "do": "show",
+              "target": "m.other",
+              "at": "forty-eight"
+            },
+            {
+              "do": "show",
+              "target": "m.win",
+              "at": "sixty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The higher bid wins. The winner keeps the bike, so the winner's cash must pay the other roommate fairly. The winner puts the whole bid, sixty-four dollars, on the table. Some of it comes back.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.win",
+              "at": "wins",
+              "until": "cash"
+            },
+            {
+              "do": "highlight",
+              "target": "m.other",
+              "at": "other",
+              "until": "puts"
+            },
+            {
+              "do": "show",
+              "target": "m.table",
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": "m.table",
+              "at": "comes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each person receives half of their own bid from that cash. What is still on the table after that is the surplus. How much is it?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Find the surplus",
+              "tex": "\\text{Bids: }\\$48,\\ \\$64"
+            },
+            {
+              "do": "text",
+              "text": "Each receives half of their own bid.",
+              "at": "half"
+            },
+            {
+              "do": "term",
+              "word": "Surplus",
+              "meaning": "The cash still on the table after those payments.",
+              "at": "surplus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why half? They own the bike equally, so each is owed half of what it is worth to them. The surplus is a bonus on top.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "equally"
+            },
+            {
+              "do": "text",
+              "text": "Fair share: half of your own bid.",
+              "at": "equally"
+            },
+            {
+              "do": "text",
+              "text": "Surplus: a bonus on top, split equally.",
+              "at": "bonus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The winner said sixty-four. Half of that, thirty-two dollars, goes back to the winner.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "split",
+              "target": "m.table.bid",
+              "into": {
+                "w": {
+                  "n": 32,
+                  "name": "half of 64",
+                  "ink": "blue"
+                },
+                "r": {
+                  "n": "rest",
+                  "ink": "accent"
+                }
+              },
+              "at": "Half"
+            },
+            {
+              "do": "clear",
+              "at": "thirty-two"
+            },
+            {
+              "do": "write",
+              "tex": "64\\div2=32",
+              "at": "thirty-two"
+            },
+            {
+              "do": "send",
+              "target": "m.table.w",
+              "to": "m.win",
+              "at": "back"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other roommate said forty-eight. Half of that, twenty-four dollars, is theirs.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "split",
+              "target": "m.table.r",
+              "into": {
+                "o": {
+                  "n": 24,
+                  "name": "half of 48",
+                  "ink": "violet"
+                },
+                "s": {
+                  "n": "rest",
+                  "tex": "\\text{surplus}",
+                  "ink": "gold"
+                }
+              },
+              "at": "Half"
+            },
+            {
+              "do": "write",
+              "tex": "48\\div2=24",
+              "fresh": true,
+              "at": "twenty-four"
+            },
+            {
+              "do": "highlight",
+              "target": "m.table.o",
+              "at": "theirs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is left on the table? Sixty-four minus thirty-two minus twenty-four is eight. The surplus is eight dollars.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.table",
+              "at": "left",
+              "until": "Sixty-four"
+            },
+            {
+              "do": "send",
+              "target": "m.table.o",
+              "to": "m.other",
+              "at": "twenty-four"
+            },
+            {
+              "do": "write",
+              "tex": "64-32-24=8",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "m.table.s",
+              "at": "surplus"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Surplus}=\\$8",
+              "at": "dollars"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Not sixteen, the gap between the bids. Half of sixty-four minus half of forty-eight is half of the gap: half of sixteen, eight.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.win",
+              "at": "sixty-four",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": "m.other",
+              "at": "forty-eight",
+              "nth": 1,
+              "until": "is"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{64}{2}-\\tfrac{48}{2}=\\tfrac{64-48}{2}",
+              "fresh": true,
+              "at": "Half"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{16}{2}=8",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "m.table.s",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then they share the surplus equally: four dollars each.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "split",
+              "target": "m.table.s",
+              "into": {
+                "s1": {
+                  "n": 4,
+                  "tex": "\\,",
+                  "ink": "gold"
+                },
+                "s2": {
+                  "n": 4,
+                  "tex": "\\,",
+                  "ink": "gold"
+                }
+              },
+              "at": "share"
+            },
+            {
+              "do": "clear",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "8\\div2=4",
+              "at": "four"
+            },
+            {
+              "do": "send",
+              "target": "m.table.s1",
+              "to": "m.win",
+              "at": "four"
+            },
+            {
+              "do": "send",
+              "target": "m.table.s2",
+              "to": "m.other",
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The winner put in sixty-four and got back thirty-two plus four, thirty-six. So the winner is out twenty-eight dollars, the net payment, and it all goes to the other roommate.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "m.paid",
+              "at": "put"
+            },
+            {
+              "do": "highlight",
+              "target": "m.win",
+              "at": "back",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "32+4=36",
+              "fresh": true,
+              "at": "thirty-six"
+            },
+            {
+              "do": "write",
+              "tex": "64-36=28",
+              "fresh": true,
+              "at": "twenty-eight"
+            },
+            {
+              "do": "highlight",
+              "target": "m.other",
+              "at": "other",
+              "until": "roommate"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other pocket: twenty-four plus four, exactly twenty-eight. Both end four dollars above their fair half.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Winner is out: }64-36=28"
+            },
+            {
+              "do": "highlight",
+              "target": "m.other",
+              "at": "pocket",
+              "until": "Both"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Other gets: }24+4=28",
+              "fresh": true,
+              "at": "exactly"
+            },
+            {
+              "do": "text",
+              "text": "Each ends 4 dollars above a fair half.",
+              "at": "Both"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "n",
+            "tape": "O",
+            "w": 14,
+            "unit": "$",
+            "totals": true,
+            "start": true,
+            "rows": [
+              {
+                "id": "table",
+                "name": "On the table",
+                "start": false,
+                "pieces": [
+                  {
+                    "id": "bid",
+                    "n": 136,
+                    "name": "deposit",
+                    "ink": "accent"
+                  }
+                ]
+              },
+              {
+                "id": "win",
+                "name": "Winner (bid 136)",
+                "start": false,
+                "pieces": []
+              },
+              {
+                "id": "other",
+                "name": "Other (bid 88)",
+                "start": false,
+                "pieces": []
+              }
+            ],
+            "limits": [
+              {
+                "id": "paid",
+                "n": 136,
+                "name": "put in",
+                "rows": [
+                  "win"
+                ],
+                "ink": "warm"
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Try another. Bids of eighty-eight and one hundred thirty-six. What is the winner's net payment?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Two people bid 88 and 136 dollars for one item. The winner deposits the high bid. Each receives half their own bid, then they split the surplus equally. What is the winner's net payment in dollars?"
+            },
+            {
+              "do": "show",
+              "target": "n.other",
+              "at": "eighty-eight"
+            },
+            {
+              "do": "show",
+              "target": "n.win",
+              "at": "hundred"
+            },
+            {
+              "do": "show",
+              "target": "n.table",
+              "at": "net"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half of one hundred thirty-six, sixty-eight, returns to the winner. Half of eighty-eight, forty-four, is theirs.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Find the winner's net payment",
+              "tex": "\\text{Bids: }\\$88,\\ \\$136"
+            },
+            {
+              "do": "split",
+              "target": "n.table.bid",
+              "into": {
+                "w": {
+                  "n": 68,
+                  "name": "half of 136",
+                  "ink": "blue"
+                },
+                "r": {
+                  "n": "rest",
+                  "ink": "accent"
+                }
+              },
+              "at": "Half"
+            },
+            {
+              "do": "write",
+              "tex": "136\\div2=68",
+              "at": "sixty-eight"
+            },
+            {
+              "do": "send",
+              "target": "n.table.w",
+              "to": "n.win",
+              "at": "returns"
+            },
+            {
+              "do": "split",
+              "target": "n.table.r",
+              "into": {
+                "o": {
+                  "n": 44,
+                  "name": "half of 88",
+                  "ink": "violet"
+                },
+                "s": {
+                  "n": "rest",
+                  "tex": "\\text{surplus}",
+                  "ink": "gold"
+                }
+              },
+              "at": "Half",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "88\\div2=44",
+              "fresh": true,
+              "at": "forty-four"
+            },
+            {
+              "do": "highlight",
+              "target": "n.table.o",
+              "at": "theirs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred thirty-six minus sixty-eight minus forty-four leaves twenty-four. Split in two, twelve dollars each.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "send",
+              "target": "n.table.o",
+              "to": "n.other",
+              "at": "forty-four"
+            },
+            {
+              "do": "write",
+              "tex": "136-68-44=24",
+              "fresh": true,
+              "at": "twenty-four"
+            },
+            {
+              "do": "highlight",
+              "target": "n.table.s",
+              "at": "twenty-four",
+              "until": "Split"
+            },
+            {
+              "do": "split",
+              "target": "n.table.s",
+              "into": {
+                "s1": {
+                  "n": 12,
+                  "tex": "\\,",
+                  "ink": "gold"
+                },
+                "s2": {
+                  "n": 12,
+                  "tex": "\\,",
+                  "ink": "gold"
+                }
+              },
+              "at": "Split"
+            },
+            {
+              "do": "write",
+              "tex": "24\\div2=12",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "send",
+              "target": "n.table.s1",
+              "to": "n.win",
+              "at": "twelve"
+            },
+            {
+              "do": "send",
+              "target": "n.table.s2",
+              "to": "n.other",
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The winner got back sixty-eight plus twelve: eighty. One hundred thirty-six minus eighty is fifty-six: the net payment.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "n.paid",
+              "at": "winner"
+            },
+            {
+              "do": "highlight",
+              "target": "n.win",
+              "at": "back",
+              "until": "One"
+            },
+            {
+              "do": "clear",
+              "at": "eighty"
+            },
+            {
+              "do": "write",
+              "tex": "68+12=80",
+              "at": "eighty"
+            },
+            {
+              "do": "write",
+              "tex": "136-80=56",
+              "fresh": true,
+              "at": "fifty-six"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Net payment}=\\$56",
+              "at": "net"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way, with two people: add the bids and divide by four. Eighty-eight plus one hundred thirty-six is two hundred twenty-four, over four is fifty-six.",
+          "pause": 1.81,
+          "do": [
+            {
+              "do": "text",
+              "text": "Easy way, two people: $(\\text{bid}+\\text{bid})\\div4$",
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": "n.other",
+              "at": "Eighty-eight",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "n.win",
+              "at": "hundred",
+              "until": "is"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{88+136}{4}=\\tfrac{224}{4}=56",
+              "fresh": true,
+              "at": "fifty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So remember: the high bid goes on the table. Pay each person half of their own bid, then split what is left equally. With two people, the winner pays exactly what the other gets.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "1. The high bid goes on the table."
+            },
+            {
+              "do": "text",
+              "text": "2. Pay each person half of their own bid.",
+              "at": "Pay"
+            },
+            {
+              "do": "text",
+              "text": "3. Split what is left equally.",
+              "at": "split"
+            },
+            {
+              "do": "text",
+              "text": "Two people: the winner pays what the other gets.",
+              "at": "With"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

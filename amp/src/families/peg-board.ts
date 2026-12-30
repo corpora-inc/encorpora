@@ -28,4 +28,9 @@ export const family = {
     facetId: "build-and-draw-shapes.core",
     extent: "partial" as const,
   })),
+  archetypeLinks: {
+    "build-shape-sticks-balls": ["shape.build"],
+    "build-shape-by-count": ["shape.build"],
+    "copy-peg-shape": ["shape.build"],
+  },
 } satisfies ContentFamily;

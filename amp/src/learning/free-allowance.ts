@@ -1,8 +1,9 @@
 import type { PoolClient } from "pg";
 import type { TrialWorkbookAllowance } from "./trial-workbooks.js";
 import { z } from "zod";
+import { FREE_ONLINE_PROBLEMS, TRIAL_WORKBOOKS_MAX } from "./free-limits.js";
 
-export const FREE_ONLINE_PROBLEMS = 100;
+export { FREE_ONLINE_PROBLEMS };
 /** A sanity limit, not a plan: live learners in one family account (its
  * children, its adult learner and its practice profiles). Adding and removing
  * learners is otherwise free. Schools have no such limit. */
@@ -38,10 +39,10 @@ export const freeAllowanceSchema = z.object({
     remaining: z.number().int().min(0).max(FREE_ONLINE_PROBLEMS),
   }),
   workbooks: z.object({
-    total: z.number().int().min(0).max(5),
-    earned: z.number().int().min(0).max(5),
-    made: z.number().int().min(0).max(5),
-    available: z.number().int().min(0).max(5),
+    total: z.number().int().min(0).max(TRIAL_WORKBOOKS_MAX),
+    earned: z.number().int().min(0).max(TRIAL_WORKBOOKS_MAX),
+    made: z.number().int().min(0).max(TRIAL_WORKBOOKS_MAX),
+    available: z.number().int().min(0).max(TRIAL_WORKBOOKS_MAX),
     nextAt: z.number().int().positive().nullable(),
   }),
 });
@@ -59,10 +60,10 @@ export function freeAllowance(
       remaining: Math.max(0, FREE_ONLINE_PROBLEMS - onlineUsed),
     },
     workbooks: {
-      total: 5,
-      earned: 5,
+      total: TRIAL_WORKBOOKS_MAX,
+      earned: TRIAL_WORKBOOKS_MAX,
       made: workbooksMade,
-      available: Math.max(0, 5 - workbooksMade),
+      available: Math.max(0, TRIAL_WORKBOOKS_MAX - workbooksMade),
       nextAt: null,
     },
   };

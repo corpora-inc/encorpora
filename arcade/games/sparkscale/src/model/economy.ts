@@ -9,8 +9,11 @@
 // where dragons a second is the slowest station's speed (otters make a
 // station faster: the line queues in front of the slowest) and pearls a
 // dragon is the sum of the stations' prices (levels make a station pay more).
-// Hiring at the station with the queue, or levelling where the price is
-// best, is the decision a child makes every few seconds.
+//
+// Which one to buy is the game. Some work is slow (brushing, drying) and needs
+// two or three otters where the pool needs one, and every otter hired makes
+// the next one dearer wherever it works: an otter where the dragons wait
+// speeds the whole line, and one where nobody waits does little.
 
 export type StationDef = {
   readonly id: string
@@ -23,16 +26,18 @@ export type StationDef = {
   readonly levelCost: number
   /** Dragons a second one otter washes. */
   readonly cap: number
-  /** Pearls for the first otter bought; each after costs OTTER_GROWTH times the last. */
+  /** Pearls for the first otter bought; each after costs more (`OTTER_GROWTH`), wherever it works. */
   readonly otterCost: number
+  /** How slow its work is: a line that keeps pace has this many otters here for each at the Soak Pool. */
+  readonly need: number
 }
 
 export const STATIONS: readonly StationDef[] = [
-  { id: "soak", name: "Soak Pool", open: 0, value: 1, levelCost: 6, cap: 0.4, otterCost: 10 },
-  { id: "scrub", name: "Scrub Brushes", open: 400, value: 8, levelCost: 480, cap: 0.4, otterCost: 10 },
-  { id: "rinse", name: "Rinse Falls", open: 40e3, value: 90, levelCost: 22e3, cap: 0.4, otterCost: 10 },
-  { id: "fluff", name: "Fluff Fans", open: 8e6, value: 1100, levelCost: 1e6, cap: 0.4, otterCost: 10 },
-  { id: "shine", name: "Shine Bench", open: 1.2e9, value: 15e3, levelCost: 45e6, cap: 0.4, otterCost: 10 },
+  { id: "soak", name: "Soak Pool", open: 0, value: 1, levelCost: 6, cap: 0.4, otterCost: 10, need: 1 },
+  { id: "scrub", name: "Scrub Brushes", open: 400, value: 8, levelCost: 480, cap: 0.4 / 2, otterCost: 10, need: 2 },
+  { id: "rinse", name: "Rinse Falls", open: 40e3, value: 90, levelCost: 22e3, cap: 0.4, otterCost: 10, need: 1 },
+  { id: "fluff", name: "Fluff Fans", open: 8e6, value: 1100, levelCost: 1e6, cap: 0.4 / 3, otterCost: 10, need: 3 },
+  { id: "shine", name: "Shine Bench", open: 1.2e9, value: 15e3, levelCost: 45e6, cap: 0.4 / 2, otterCost: 10, need: 2 },
 ]
 
 export const LEVEL_GROWTH = 1.17
@@ -75,7 +80,7 @@ export const HURRY_BONUS = 0.5
 export const TAP_WORK = 0.25
 
 /** The levels where a station takes a new look in the scene: a bigger basin, fittings, steam, gold, a canopy. */
-export const STATION_TIERS = [10, 25, 50, 100, 200] as const
+export const STATION_TIERS = [10, 25, 40, 55, 75] as const
 /** How many new looks a station of this level has had (0 to 5). */
 export const stationTier = (level: number): number => STATION_TIERS.filter((m) => level >= m).length
 
@@ -111,8 +116,13 @@ export function nextOtterMilestone(otters: number): number {
   return 100 + 50 * (Math.floor((otters - 100) / 50) + 1)
 }
 
+/** Past STEEP_FROM each level costs this much more again: a place grows fast, then has to be saved for. */
+export const STEEP_FROM = 25
+export const STEEP = 1.1
+export const steep = (level: number): number => STEEP ** Math.max(0, level - STEEP_FROM)
+
 /** Pearls to go from `level` to `level + 1`. */
-export const levelCost = (s: StationDef, level: number): number => s.levelCost * LEVEL_GROWTH ** (level - 1)
+export const levelCost = (s: StationDef, level: number): number => s.levelCost * LEVEL_GROWTH ** (level - 1) * steep(level)
 
 /** Pearls for the next otter at a station that has `otters`. */
 export const otterCost = (s: StationDef, otters: number): number => s.otterCost * OTTER_GROWTH ** otters
@@ -123,66 +133,72 @@ export const stationValue = (s: StationDef, level: number): number => (level <= 
 /** Dragons a second a station's crew washes, before multipliers. */
 export const stationCap = (s: StationDef, otters: number): number => (otters <= 0 ? 0 : s.cap * otters * 2 ** otterMilestones(otters))
 
-export const geyserLevelCost = (g: GeyserDef, level: number): number => g.levelCost * GEYSER_GROWTH ** (level - 1)
+export const geyserLevelCost = (g: GeyserDef, level: number): number => g.levelCost * GEYSER_GROWTH ** (level - 1) * steep(level)
 export const geyserLump = (g: GeyserDef, level: number): number => (level <= 0 ? 0 : g.lump * level * 2 ** levelMilestones(level))
 /** A geyser bursts faster at its milestones too: a quarter faster each. */
 export const geyserPeriod = (g: GeyserDef, level: number): number => g.period / 1.25 ** Math.min(4, levelMilestones(level))
 
 // ─── Moving to a new mountain ─────────────────────────────────────────────────
 
-/** Pearls a run earns for each golden scale. */
-export const SCALE_PEARLS = 3.375e11
-export const SCALE_POWER = 1 / 3
-
-/** Golden scales a run's pearls earn, all told. */
-export function scalesFor(runEarned: number): number {
-  if (!(runEarned > 0)) return 0
-  return Math.floor(MOVE_MIN_SCALES * (runEarned / SCALE_PEARLS) ** SCALE_POWER + 1e-9)
-}
-
-/** Pearls a run must earn for `scales` scales. */
-export const earnedForScales = (scales: number): number => SCALE_PEARLS * (scales / MOVE_MIN_SCALES) ** (1 / SCALE_POWER)
-
-/** The first move needs this many scales; a later one, at least this many new. */
-export const MOVE_MIN_SCALES = 3
-
-/**
- * A move must bring at least MOVE_GROW times the scales already held, and each
- * mountain pays MOUNTAIN_PAY times more than the last. So a mountain is a
- * place to live in for a few visits, each new one is worth the trip, and the
- * next is always within reach: the richer mountain makes up for the bigger
- * ask. (Simulated: tools/simulate.ts.)
- */
-export const MOVE_GROW = 20
-export const MOUNTAIN_PAY = 40
-
-/** New scales a move needs now: three for the first, then MOVE_GROW times those held. */
-export const moveNeed = (_mountain: number, scales: number): number => Math.max(MOVE_MIN_SCALES, Math.ceil(scales * MOVE_GROW))
-
-/** Everything pays this much more on a mountain: the mountains' riches. */
-export const mountainPay = (mountain: number): number => MOUNTAIN_PAY ** mountain
-
 /** Each golden scale: everything pays this much more. */
 export const SCALE_BONUS = 0.1
+/** The first move brings three scales; each later one, MOVE_GROW times what the way here brings at least. */
+export const MOVE_MIN_SCALES = 3
+export const MOVE_GROW = 20
+/** Each mountain pays this many times more than the last. */
+export const MOUNTAIN_PAY = 40
+/** Mountains past this one pay and cost the same as it (numbers have an end, the mountains do not). */
+export const LADDER_TOP = 80
 
-export type MountainDef = { readonly id: string; readonly name: string }
+const rung = (mountain: number): number => Math.max(0, Math.min(LADDER_TOP, mountain))
 
-export const MOUNTAINS: readonly MountainDef[] = [
-  { id: "ember", name: "Ember Peak" },
-  { id: "frost", name: "Frost Peak" },
-  { id: "moss", name: "Moss Hollow" },
-  { id: "cloud", name: "Cloud Top" },
-  { id: "star", name: "Star Summit" },
-]
+/** Everything pays this much more on a mountain: the mountains' riches. */
+export const mountainPay = (mountain: number): number => MOUNTAIN_PAY ** rung(mountain)
 
-/** A mountain's name: after the fifth they come round again, numbered. */
-export function mountainName(index: number): string {
-  const m = MOUNTAINS[index % MOUNTAINS.length] as MountainDef
-  const round = Math.floor(index / MOUNTAINS.length)
-  return round === 0 ? m.name : `${m.name} ${round + 1}`
+/** The golden scales anyone who has come this far has at least: 0, 3, 63, 1323... */
+export const leastScales = (mountain: number): number => (mountain <= 0 ? 0 : MOVE_MIN_SCALES * (MOVE_GROW + 1) ** (rung(mountain) - 1))
+
+/**
+ * Everything costs this much more on a mountain. It keeps pace with what the
+ * mountain and the scales anyone has by then make it pay, so on the fiftieth
+ * mountain, as on the first, there is something worth saving for. (What a
+ * child brings beyond that is weighed at each move: `toll` in state.ts.)
+ */
+export const priceScale = (mountain: number): number => mountainPay(mountain) * (1 + SCALE_BONUS * leastScales(mountain))
+
+/**
+ * What each mountain asks on top of `priceScale`, the same for every child, so
+ * that each is about twenty minutes of play for a middling one (the first few are quicker): more where
+ * friends, a garden place or the mountain's own gift make the springs pay
+ * more, less where they do not. Measured, not guessed: `players.ts` played
+ * each mountain and the numbers were moved until the minutes were even
+ * (`journey.test.ts` holds them). After the last, all alike.
+ */
+const ASKS: readonly number[] = [1, 1.3, 4.5, 11, 11, 16, 12, 14, 15, 17, 21, 17, 44, 42, 44, 68, 92, 46, 29, 34, 37, 48, 48, 40, 68, 120, 72, 34, 33, 30, 45, 36, 30, 29]
+export const climb = (mountain: number): number => ASKS[Math.max(0, Math.min(ASKS.length - 1, Math.floor(mountain)))] as number
+
+/** Pearls the first mountain must earn before the springs can move. */
+export const MOVE_PEARLS = 1.2e10
+/** Later mountains ask more, as the charms, the friends and the garden make them pay more. */
+export const moveEffort = (mountain: number): number => 1 + EFFORT * Math.min(40, mountain)
+export const EFFORT = 3
+/** Staying on to earn eight times as much brings twice the scales. */
+export const SCALE_POWER = 1 / 3
+
+/** Golden scales a move from a mountain must bring. */
+export const moveNeed = (mountain: number): number => (mountain <= 0 ? MOVE_MIN_SCALES : MOVE_GROW * leastScales(mountain))
+
+/** Pearls that must be earned on a mountain before the springs can move on. */
+export const moveEarned = (mountain: number, toll = 1): number => MOVE_PEARLS * priceScale(mountain) * toll * moveEffort(mountain)
+
+/** Golden scales a mountain's pearls earn, all told. */
+export function scalesFor(mountain: number, runEarned: number, toll = 1): number {
+  if (!(runEarned > 0)) return 0
+  return Math.floor(moveNeed(mountain) * (runEarned / moveEarned(mountain, toll)) ** SCALE_POWER * (1 + 1e-12) + 1e-9)
 }
 
-export const mountainLook = (index: number): string => (MOUNTAINS[index % MOUNTAINS.length] as MountainDef).id
+/** Pearls a mountain must earn for `scales` scales. */
+export const earnedForScales = (mountain: number, scales: number, toll = 1): number => moveEarned(mountain, toll) * (scales / moveNeed(mountain)) ** (1 / SCALE_POWER)
 
 export type CharmDef = { readonly id: string; readonly name: string; readonly text: string }
 
@@ -194,7 +210,7 @@ export const CHARMS: readonly CharmDef[] = [
   { id: "lantern", name: "Lucky Lantern", text: "Visitors come twice as often" },
   { id: "rush", name: "Rush Hour", text: "Rushes last half as long again" },
   { id: "paws", name: "Quick Paws", text: "Otters wash half as fast again" },
-  { id: "warm", name: "Warm Welcome", text: "Away pearls for 3 more hours" },
+  { id: "warm", name: "Warm Welcome", text: "Otters wash longer while you are away" },
   { id: "nest", name: "Cozy Nest", text: "One more nest for a dragon friend" },
   { id: "splash", name: "Big Splash", text: "Taps speed things up twice as much" },
 ]
@@ -220,5 +236,11 @@ export const nestRooms = (mountain: number, cozy: number): number => (mountain <
 
 /** Away time is counted up to this many hours (a charm adds more). */
 export const AWAY_HOURS = 2
+/**
+ * While the child is away the otters take turns, so two hours away bring about
+ * one visit's pearls (this many seconds of the springs' rate), and four times
+ * as long twice as much: a good start to a visit, never the whole of it.
+ */
+export const AWAY_SECONDS = 480
 /** Shorter than this is not "away": no card. */
 export const AWAY_MIN_SECONDS = 60

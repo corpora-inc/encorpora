@@ -123,7 +123,7 @@ export function statisticsClause(
     // same estimate, including its context and seed.
     const parent = generateInferenceProblem(meta.id, seed);
     const stem = parent.public.prompt.split(" About how many")[0]!;
-    return b.choice(
+    const inference = b.choice(
       {
         prompt: `${stem} Which conclusion does this sample support?`,
         hint: parent.hint,
@@ -139,6 +139,7 @@ export function statisticsClause(
         "No population estimate is possible from a random sample.",
       ],
     );
+    return { ...inference, walkthrough: parent.walkthrough };
   }
   if (variant === "estimate-variation" || variant === "estimate-error") {
     const { n, N, k, counts, lo, hi, mean } = sampleCounts(r);

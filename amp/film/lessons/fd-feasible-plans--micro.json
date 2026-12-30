@@ -1,0 +1,778 @@
+{
+  "id": "fd-feasible-plans--micro",
+  "title": "How many loads work?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "unit": "kg",
+            "rows": [
+              {
+                "id": "van",
+                "name": "Van",
+                "pieces": [
+                  {
+                    "id": "light",
+                    "n": 104,
+                    "name": "13 light",
+                    "tex": "13\\times 8\\text{ kg}",
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "open",
+                    "n": 290,
+                    "name": "room",
+                    "tex": "?",
+                    "ink": "warm"
+                  }
+                ]
+              }
+            ],
+            "limits": [
+              {
+                "id": "cap",
+                "n": 394,
+                "name": "limit"
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A van must carry at least twenty-five crates. Their total weight cannot exceed three hundred ninety-four kilograms. It already holds thirteen light crates of eight kilograms each. Add only heavy crates of fourteen kilograms each. How many different numbers of heavy crates can you add?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "problem",
+              "text": "A van must carry at least 25 crates. Their total weight cannot exceed 394 kg. It already holds 13 light crates of 8 kg each. Add only heavy crates of 14 kg each. How many different numbers of heavy crates can you add?"
+            },
+            {
+              "do": "show",
+              "target": "m",
+              "at": "weight"
+            },
+            {
+              "do": "show",
+              "target": "m.cap",
+              "at": "exceed"
+            },
+            {
+              "do": "highlight",
+              "target": "m.cap",
+              "at": "exceed",
+              "until": "already"
+            },
+            {
+              "do": "highlight",
+              "target": "m.van.light",
+              "at": "thirteen",
+              "until": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": "m.van.open",
+              "at": "Add",
+              "until": "How"
+            },
+            {
+              "do": "highlight",
+              "target": "m.van.open",
+              "ink": "own",
+              "at": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A plan is a number of heavy crates to add: stop at five means five heavy crates. A plan is feasible when it obeys both limits.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.van.open",
+              "at": "plan",
+              "until": "stop"
+            },
+            {
+              "do": "text",
+              "text": "Plan: a number of heavy crates.",
+              "at": "stop"
+            },
+            {
+              "do": "highlight",
+              "target": "m.van.open",
+              "ink": "own",
+              "at": "stop",
+              "until": "feasible"
+            },
+            {
+              "do": "term",
+              "word": "Feasible",
+              "meaning": "a plan that obeys both limits",
+              "at": "feasible"
+            },
+            {
+              "do": "highlight",
+              "target": "m.cap",
+              "at": "limits"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Weight first. The bar is the three hundred ninety-four kilograms allowed. The light crates already use thirteen times eight, one hundred four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\ge 25\\text{ crates},\\ \\ \\le 394\\text{ kg}",
+              "label": "Both limits",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "Weight first."
+            },
+            {
+              "do": "highlight",
+              "target": "m.cap",
+              "at": "bar",
+              "until": "light"
+            },
+            {
+              "do": "write",
+              "tex": "13\\times 8=104",
+              "at": "thirteen"
+            },
+            {
+              "do": "highlight",
+              "target": "m.van.light",
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That leaves two hundred ninety kilograms of room.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "394-104=290",
+              "at": "leaves"
+            },
+            {
+              "do": "highlight",
+              "target": "m.van.open",
+              "at": "room"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many fourteens fit in two hundred ninety? Divide: about twenty point seven, so twenty whole crates, using two hundred eighty. The ten left over is too little for another.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "290\\div 14\\approx 20.7",
+              "at": "Divide"
+            },
+            {
+              "do": "partition",
+              "target": "m.van.open",
+              "size": 14,
+              "name": "heavy crates",
+              "rest": "spare",
+              "at": "twenty",
+              "nth": 2,
+              "dur": 2.4
+            },
+            {
+              "do": "write",
+              "tex": "20\\times 14=280",
+              "fresh": true,
+              "at": "using"
+            },
+            {
+              "do": "write",
+              "tex": "290-280=10",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "m.van.open.rest",
+              "at": "little"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: twenty heavy crates make three hundred eighty-four kilograms, under the limit. A twenty-first makes three hundred ninety-eight, too heavy.",
+          "pause": 1.97,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "104+20\\times14=384\\le 394"
+            },
+            {
+              "do": "highlight",
+              "target": "m.van.open.20",
+              "at": "under"
+            },
+            {
+              "do": "write",
+              "tex": "104+21\\times14=398>394",
+              "fresh": true,
+              "at": "twenty-first"
+            },
+            {
+              "do": "text",
+              "text": "Weight: at most 20 heavy crates.",
+              "at": "heavy",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.4,
+          15.8,
+          5.8
+        ],
+        "points": {
+          "T": [
+            0,
+            5.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "s",
+            "grid": [
+              7,
+              3
+            ],
+            "at": "T",
+            "size": [
+              2.2,
+              1.8
+            ],
+            "cells": {
+              "from": 0,
+              "to": 20
+            },
+            "text": "l",
+            "fills": [
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill"
+            ],
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Stops zero to twenty pass the weight test. Now the count. At least twenty-five means twenty-five or more. The van has thirteen, so it needs twelve more.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Weight: stops 0 to 20 pass."
+            },
+            {
+              "do": "highlight",
+              "target": "s.cells",
+              "ink": "own",
+              "at": "zero",
+              "until": "Now"
+            },
+            {
+              "do": "text",
+              "text": "At least 25: 25 or more.",
+              "at": "means"
+            },
+            {
+              "do": "write",
+              "tex": "25-13=12",
+              "at": "needs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stop at eleven? Thirteen plus eleven is twenty-four, one short. Stops zero to eleven all come too soon.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s.12",
+              "at": "eleven",
+              "until": "Stops"
+            },
+            {
+              "do": "write",
+              "tex": "13+11=24<25",
+              "at": "Thirteen"
+            },
+            {
+              "do": "tint",
+              "target": "s.1-12",
+              "fill": "none",
+              "at": "soon"
+            },
+            {
+              "do": "dim",
+              "target": "s.1-12",
+              "at": "soon"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stop at twelve: thirteen plus twelve is exactly twenty-five. At least twenty-five allows exactly twenty-five, so twelve stays.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s.13",
+              "at": "twelve",
+              "until": "exactly"
+            },
+            {
+              "do": "write",
+              "tex": "13+12=25\\ge 25",
+              "at": "thirteen"
+            },
+            {
+              "do": "tint",
+              "target": "s.13",
+              "fill": "accent-fill",
+              "at": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": "s.13",
+              "ink": "own",
+              "at": "allows",
+              "until": "stays"
+            },
+            {
+              "do": "highlight",
+              "target": "s.13",
+              "at": "stays"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bright stops, twelve through twenty, are the feasible plans. How many?",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "tint",
+              "target": "s.13-21",
+              "fill": "accent-fill",
+              "at": "bright"
+            },
+            {
+              "do": "clear",
+              "at": "feasible"
+            },
+            {
+              "do": "text",
+              "text": "Feasible: stops 12 to 20.",
+              "at": "feasible"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Most people say twenty minus twelve, eight. That is one short: it leaves out stop twelve. Both twelve and twenty count, so add one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "20-12=8",
+              "id": "wrong",
+              "fresh": true,
+              "at": "twenty"
+            },
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "short"
+            },
+            {
+              "do": "highlight",
+              "target": "s.13",
+              "at": "leaves",
+              "until": "Both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s.13",
+                "s.21"
+              ],
+              "at": "Both",
+              "until": "add"
+            },
+            {
+              "do": "write",
+              "tex": "20-12+1=9",
+              "fresh": true,
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine feasible plans.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s.13-21",
+              "at": "Nine"
+            },
+            {
+              "do": "answer",
+              "tex": "9\\text{ plans}",
+              "at": "Nine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "k",
+            "tape": "O",
+            "w": 14,
+            "unit": "kg",
+            "rows": [
+              {
+                "id": "van",
+                "name": "Van",
+                "pieces": [
+                  {
+                    "id": "light",
+                    "n": 70,
+                    "name": "14 light",
+                    "tex": "14\\times 5\\text{ kg}",
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "open",
+                    "n": 188,
+                    "name": "room",
+                    "tex": "?",
+                    "ink": "warm"
+                  }
+                ]
+              }
+            ],
+            "limits": [
+              {
+                "id": "cap",
+                "n": 258,
+                "name": "limit",
+                "start": true
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Same van, new numbers: at least twenty-five crates, at most two hundred fifty-eight kilograms. It holds fourteen light crates of five kilograms. Heavy crates weigh ten. What is the greatest number of heavy crates you can add?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "problem",
+              "text": "A van must carry at least 25 crates, at most 258 kg. It holds 14 light crates of 5 kg each. Heavy crates weigh 10 kg. What is the greatest number of heavy crates you can add?"
+            },
+            {
+              "do": "show",
+              "target": "k"
+            },
+            {
+              "do": "highlight",
+              "target": "k.cap",
+              "at": "most",
+              "until": "holds"
+            },
+            {
+              "do": "highlight",
+              "target": "k.van.light",
+              "at": "fourteen",
+              "until": "Heavy"
+            },
+            {
+              "do": "highlight",
+              "target": "k.van.open",
+              "ink": "own",
+              "at": "Heavy",
+              "until": "greatest"
+            },
+            {
+              "do": "highlight",
+              "target": "k.van.open",
+              "at": "greatest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fourteen times five is seventy, so one hundred eighty-eight kilograms are open. Divide by ten: eighteen heavy crates fit, with eight to spare.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\ge 25\\text{ crates},\\ \\ \\le 258\\text{ kg}",
+              "label": "Both limits"
+            },
+            {
+              "do": "write",
+              "tex": "14\\times5=70"
+            },
+            {
+              "do": "write",
+              "tex": "258-70=188",
+              "at": "open"
+            },
+            {
+              "do": "write",
+              "tex": "188\\div 10=18.8",
+              "fresh": true,
+              "at": "Divide"
+            },
+            {
+              "do": "partition",
+              "target": "k.van.open",
+              "size": 10,
+              "name": "heavy crates",
+              "rest": "spare",
+              "at": "eighteen",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the count: the van needs eleven more. Eighteen is at least eleven, so eighteen obeys both limits. The greatest number is eighteen.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "25-14=11"
+            },
+            {
+              "do": "write",
+              "tex": "18\\ge 11",
+              "fresh": true,
+              "at": "least"
+            },
+            {
+              "do": "highlight",
+              "target": "k.van.open.18",
+              "at": "obeys",
+              "hold": "shot"
+            },
+            {
+              "do": "answer",
+              "tex": "18",
+              "at": "greatest"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.4,
+          15.8,
+          5.8
+        ],
+        "points": {
+          "T": [
+            0,
+            5.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "s",
+            "grid": [
+              7,
+              3
+            ],
+            "at": "T",
+            "size": [
+              2.2,
+              1.8
+            ],
+            "cells": {
+              "from": 0,
+              "to": 20
+            },
+            "text": "l",
+            "fills": [
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill"
+            ],
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the whole idea. The weight tells you the last crate that fits. The count tells you which stops come too soon. Then count what is left: last minus first, plus one.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "weight"
+            },
+            {
+              "do": "tint",
+              "target": "s.13-21",
+              "fill": "accent-fill",
+              "at": "left"
+            },
+            {
+              "do": "text",
+              "text": "Weight: the last crate that fits.",
+              "at": "weight"
+            },
+            {
+              "do": "highlight",
+              "target": "s.21",
+              "at": "last",
+              "until": "count"
+            },
+            {
+              "do": "text",
+              "text": "Count: which stops come too soon.",
+              "at": "count"
+            },
+            {
+              "do": "tint",
+              "target": "s.1-12",
+              "fill": "none",
+              "at": "soon"
+            },
+            {
+              "do": "dim",
+              "target": "s.1-12",
+              "at": "soon"
+            },
+            {
+              "do": "write",
+              "tex": "20-12+1=9",
+              "at": "left"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

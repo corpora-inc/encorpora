@@ -1,0 +1,36 @@
+{
+  "id": "cavalieri-slice-area-check--solid",
+  "title": "Equal slices at every height",
+  "shots": [
+    {
+      "figure": {
+        "points": { "P": [0, 0], "C": [14, 0], "PQ": [0, -9.5], "CQ": [14, -9.5] },
+        "parts": [
+          { "id": "p", "solid": "pyramid", "at": "P", "area": 54, "h": 6, "dims": { "h": "6", "tip": "@t" }, "later": ["tip"], "slice": { "beside": "PQ", "tex": "@A\\text{ cm}^2" }, "start": true },
+          { "id": "c", "solid": "cone", "at": "C", "area": 54, "h": 6, "slice": { "beside": "CQ", "tex": "@A\\text{ cm}^2" }, "start": true }
+        ]
+      },
+      "beats": [
+        { "say": "A pyramid and a cone. Each stands on a base of fifty four square centimeters, and each is six centimeters tall.", "do": [
+          { "do": "problem", "text": "A pyramid and a cone each have base area $54$ cm² and height $6$ cm. A plane cuts both $2$ cm above the bases. What is the area of each slice?" },
+          { "do": "highlight", "target": ["p.base", "c.base"], "at": "base" },
+          { "do": "highlight", "target": "p.h", "at": "six" }
+        ] },
+        { "say": "Cut both two centimeters up, and lay each slice flat. They have different shapes, but the same area.", "do": [
+          { "do": "slice", "target": ["p", "c"], "h": 2, "at": "Cut", "dur": 2.4 },
+          { "do": "highlight", "target": ["p.slice", "c.slice"], "at": "different" },
+          { "do": "highlight", "target": ["p.flat", "c.flat"], "at": "same" }
+        ] },
+        { "say": "Why twenty four? The cut is four from the tip, out of six, so every length is four sixths of the base. An area takes that factor twice.", "do": [
+          { "do": "show", "target": "p.tip", "at": "four", "nth": 2 },
+          { "do": "write", "tex": "54\\cdot\\left(\\frac{4}{6}\\right)^2 = 24", "at": "area" }
+        ] },
+        { "say": "Move the plane up. Both slices shrink together, equal at every height. So the two solids hold the same volume.", "do": [
+          { "do": "slice", "target": ["p", "c"], "h": 4, "at": "Move", "dur": 2.6 },
+          { "do": "slice", "target": ["p", "c"], "h": 1, "at": "every", "dur": 2.6 },
+          { "do": "text", "text": "Equal slices at every height: equal volumes.", "at": "same" }
+        ] }
+      ]
+    }
+  ]
+}

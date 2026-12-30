@@ -1,0 +1,40 @@
+{
+  "id": "fd-decision-leaves--net",
+  "title": "Every split adds one leaf and one question",
+  "seed": "film",
+  "shots": [
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          { "id": "t", "network": "tree", "branches": [2, 2, 2], "more": { "111": 2, "112": 2, "121": 2, "122": 2 }, "h": 9 }
+        ]
+      },
+      "beats": [
+        { "say": "A yes or no question has two branches.", "do": [
+          { "do": "problem", "text": "A tree asks 3 yes-or-no questions on every path. At 4 leaves, add one more. How many questions in the whole tree?" },
+          { "do": "show", "target": "t.root" },
+          { "do": "draw", "target": "t.from.root", "at": "two" } ] },
+        { "say": "Ask again at each end, and two become four. Ask once more, and there are eight.", "do": [
+          { "do": "draw", "target": "t.from.1", "at": "each" },
+          { "do": "draw", "target": "t.from.2", "at": "each" },
+          { "do": "draw", "target": ["t.from.11", "t.from.12", "t.from.21", "t.from.22"], "at": "more" },
+          { "do": "tint", "target": "t.level.3", "fill": "gold-fill", "at": "eight" },
+          { "do": "write", "tex": "2 \\times 2 \\times 2 = 8\\text{ leaves}", "at": "eight" } ] },
+        { "say": "Now split one leaf. It turns into a question, with two new leaves.", "do": [
+          { "do": "draw", "target": "t.from.111", "at": "split" },
+          { "do": "tint", "target": "t.111", "fill": "none", "at": "question" },
+          { "do": "tint", "target": ["t.1111", "t.1112"], "fill": "gold-fill", "at": "new" },
+          { "do": "write", "tex": "8 - 1 + 2 = 9", "at": "new" } ] },
+        { "say": "Split three more, and there are twelve leaves.", "do": [
+          { "do": "draw", "target": ["t.from.112", "t.from.121", "t.from.122"], "at": "three" },
+          { "do": "tint", "target": ["t.112", "t.121", "t.122"], "fill": "none", "at": "three" },
+          { "do": "tint", "target": "t.level.4", "fill": "gold-fill", "at": "more" },
+          { "do": "write", "tex": "8 + 4 = 12\\text{ leaves}", "at": "twelve" } ] },
+        { "say": "The questions are the plain dots. There is always one fewer, so eleven.", "do": [
+          { "do": "highlight", "target": ["t.root", "t.level.1", "t.level.2", "t.111", "t.112", "t.121", "t.122"], "at": "plain" },
+          { "do": "answer", "tex": "12 - 1 = 11\\text{ questions}", "at": "fewer" } ] }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,8 @@
  * (`amp_research_participants`, which the export reads); study access is an
  * access gift that keeps practice free while the account shares. Stopping
  * sharing ends enrolment and, minutes later, study access (an answer in
- * flight is never refused); agreeing again restores both. */
+ * flight is never refused); agreeing again restores both, while the study
+ * has a place free (`places.ts`). */
 import type { Pool, PoolClient } from "pg";
 import {
   endStudyAccess,
@@ -13,24 +14,27 @@ import {
 import type { FamilyRepository } from "../family/repository.js";
 import { bindAdClickToStudyJoin } from "../advertising/click-evidence.js";
 import { failureShape } from "../server/failure-shape.js";
-import { enrollParticipant, withdrawParticipant } from "./participants.js";
+import { JoinError } from "./join-error.js";
+import { barDataUse } from "./data-use.js";
+import { endConsent, enrollParticipant, ownLearners } from "./participants.js";
 import {
+  ACCEPTED_CONSENT_VERSIONS,
   JOIN_STUDY,
+  STUDY_PLACES,
   joinRequestSchema,
   mayAgree,
-  researchConsent,
+  type JoinApplication,
 } from "./join-terms.js";
+import {
+  closePlaceNotices,
+  placeStanding,
+  type PlaceStanding,
+} from "./place.js";
+import { holdsPlace, mayTakePlace } from "./places.js";
 
 type Database = Pick<Pool | PoolClient, "query">;
 
-export class JoinError extends Error {
-  constructor(
-    public statusCode: number,
-    public code: string,
-  ) {
-    super(code);
-  }
-}
+export { JoinError };
 
 /** The account's place in the study, for `/me` and the page: its newest
  * choice. Null when it never agreed. */
@@ -40,6 +44,10 @@ export type StudyState = {
   since: string;
   stoppedAt: string | null;
   access: boolean;
+  /** The place rule's word to the account while it shares: told that its
+   * place is held through a day, or that it lapsed on one (`place.ts`).
+   * Absent when there is nothing to say. */
+  place?: PlaceStanding;
 };
 
 export async function studyState(
@@ -61,35 +69,48 @@ export async function studyState(
     )
   ).rows[0];
   if (!row) return null;
+  const place =
+    row.withdrawn_at === null
+      ? await placeStanding(db, accountId, study)
+      : null;
   return {
     study,
     sharing: row.withdrawn_at === null,
     since: row.consented_at.toISOString(),
     stoppedAt: row.withdrawn_at?.toISOString() ?? null,
     access: row.access,
+    ...(place ? { place } : {}),
   };
 }
 
-/** The account's own learners a choice covers: its children and its adult's
- * own practice, live, never a practice profile. A tutor's or a school's
- * students belong to other accounts (`school:`), so their own families
- * decide for them. */
-async function ownLearners(db: PoolClient, accountId: string) {
-  return (
-    await db.query<{ id: string }>(
-      "SELECT id FROM amp_learners WHERE account_id=$1 AND deleted_at IS NULL AND NOT simulation ORDER BY created_at,id",
-      [accountId],
-    )
-  ).rows.map((row) => row.id);
-}
+/** What joining comes to. `full: true` when every place is taken and the
+ * account holds none: an answer, not a failure. Nothing is granted and no
+ * choice is recorded; the application is kept with the time it first
+ * waited. Otherwise the account is in the study: `joined` is false when it
+ * already was. */
+export type JoinOutcome =
+  | { full: true; places: number }
+  | {
+      full: false;
+      joined: boolean;
+      application: JoinApplication;
+      state: StudyState;
+    };
 
 /**
  * Records the application and the choice, enrols the account's learners and
  * grants study access, in one transaction under the account's lock. Joining
  * while already sharing changes nothing and returns the choice in force.
  * Refused: a learner under 18 or of unknown age (`adult_required`), words
- * other than those in force (`consent_version_stale`), a school or trial
- * account (`join_unavailable`).
+ * other than those accepted (`consent_version_stale`,
+ * `ACCEPTED_CONSENT_VERSIONS`), a school or trial account
+ * (`join_unavailable`). A new choice records the version it was sent with.
+ *
+ * The study has `STUDY_PLACES` places (docs/research-join.md, "Places"). An
+ * account that holds one is never turned away. Any other is counted in
+ * under the study's lock (`mayTakePlace`); with every place taken it gets
+ * `full: true`, and its application is kept as its place in the line
+ * (`waiting_since`), cleared when it joins.
  *
  * A new join also binds the Google ad click it came from, if any
  * (`bindAdClickToStudyJoin`): `adClick` is the browser's acquisition
@@ -101,24 +122,30 @@ export async function joinStudy(
   accountId: string,
   raw: unknown,
   adClick: string | null | undefined = null,
-) {
+): Promise<JoinOutcome> {
   if (!accountId.startsWith("amp|"))
     throw new JoinError(403, "join_unavailable");
   const { application, consent } = joinRequestSchema.parse(raw);
   // A learner under 18, or who gave no age, never agrees for themselves:
   // a parent or guardian applies for them.
-  if (!mayAgree(application.role, application.age))
+  if (!mayAgree(application.role, application.age)) {
+    // The holder has said they are under 18: the standing use ends too.
+    await barDataUse(families, accountId);
     throw new JoinError(403, "adult_required");
-  if (consent.version !== researchConsent.version)
+  }
+  if (!ACCEPTED_CONSENT_VERSIONS.includes(consent.version))
     throw new JoinError(409, "consent_version_stale");
   const study = JOIN_STUDY;
   return families.transaction(accountId, async (client) => {
+    const full = !(await mayTakePlace(client, accountId, study, STUDY_PLACES));
+    // Waiting keeps the time it first waited; joining clears it.
     await client.query(
-      `INSERT INTO amp_research_applications(account_id,study,role,learners,bands,setting,place,tests,source)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      `INSERT INTO amp_research_applications(account_id,study,role,learners,bands,setting,place,tests,source,waiting_since)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,CASE WHEN $10::boolean THEN now() END)
        ON CONFLICT(account_id,study) DO UPDATE SET role=EXCLUDED.role,learners=EXCLUDED.learners,
          bands=EXCLUDED.bands,setting=EXCLUDED.setting,place=EXCLUDED.place,tests=EXCLUDED.tests,
-         source=COALESCE(EXCLUDED.source,amp_research_applications.source),updated_at=now()`,
+         source=COALESCE(EXCLUDED.source,amp_research_applications.source),updated_at=now(),
+         waiting_since=CASE WHEN $10::boolean THEN COALESCE(amp_research_applications.waiting_since,now()) END`,
       [
         accountId,
         study,
@@ -129,8 +156,10 @@ export async function joinStudy(
         application.place,
         application.tests,
         application.source ?? null,
+        full,
       ],
     );
+    if (full) return { full: true, places: STUDY_PLACES };
     const existing = (
       await client.query<{ id: string }>(
         "SELECT id FROM amp_research_consents WHERE account_id=$1 AND study=$2 AND withdrawn_at IS NULL",
@@ -165,7 +194,13 @@ export async function joinStudy(
         consentRef: `research-consent:${consentId}`,
       });
     await grantStudyAccess(client, accountId, study);
+    // Joining again on the page takes a lapsed place back too (it was
+    // counted in above, as any account without a place). Not when an
+    // operator revoked its study access: nothing was given back.
+    if (await holdsPlace(client, accountId, study))
+      await closePlaceNotices(client, accountId, study, "restored");
     return {
+      full: false,
       joined: !existing,
       application,
       state: (await studyState(client, accountId, study))!,
@@ -184,21 +219,11 @@ export async function stopSharing(
 ) {
   const study = JOIN_STUDY;
   return families.transaction(accountId, async (client) => {
-    await client.query(
-      "UPDATE amp_research_consents SET withdrawn_at=now() WHERE account_id=$1 AND study=$2 AND withdrawn_at IS NULL",
-      [accountId, study],
-    );
-    // Every learner this account enrolled, including one deleted since.
-    const enrolled = (
-      await client.query<{ learner_id: string }>(
-        "SELECT learner_id FROM amp_research_participants WHERE study=$1 AND account_id=$2 AND withdrawn_at IS NULL",
-        [study, accountId],
-      )
-    ).rows;
-    for (const { learner_id } of enrolled)
-      await withdrawParticipant(client, { study, learnerId: learner_id });
+    await endConsent(client, { study, accountId });
     // Free study access is part of taking part: it ends too.
     await endStudyAccess(client, accountId, study);
+    // A notice about the place it had is over with it.
+    await closePlaceNotices(client, accountId, study, "left");
     const state = await studyState(client, accountId, study);
     if (!state) throw new JoinError(404, "not_in_study");
     return state;
@@ -218,6 +243,9 @@ export async function stopSharingUnder18(
 ) {
   // Born in `year - 19` or earlier: 18 on 1 January this year at the latest.
   if (birthYear <= year - 19) return false;
+  // The standing use rests on the account holder being an adult too, by the
+  // terms or by their yes (docs/data-use.md).
+  await barDataUse(families, accountId);
   const sharing = await families.pool.query(
     "SELECT 1 FROM amp_research_consents WHERE account_id=$1 AND study=$2 AND withdrawn_at IS NULL",
     [accountId, JOIN_STUDY],

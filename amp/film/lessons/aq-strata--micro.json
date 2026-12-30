@@ -1,0 +1,257 @@
+{
+  "id": "aq-strata--micro",
+  "title": "Two samples, one district",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-18, -18, 120, 112],
+        "points": {
+          "O": [0, 0], "BR": [100, 0], "TR": [100, 100], "TL": [0, 100],
+          "WB": [50, 0], "WT": [50, 100],
+          "eL1": [0, 0], "eL2": [50, 0], "eL3": [50, 50], "eL4": [0, 50],
+          "eT1": [0, 50], "eT2": [50, 50], "eT3": [50, 90], "eT4": [0, 90],
+          "wC1": [50, 0], "wC2": [100, 0], "wC3": [100, 10], "wC4": [50, 10],
+          "Lv0": [0, 50], "Lv1": [100, 50],
+          "eastN": { "mid": ["TL", "WT"] },
+          "westN": { "mid": ["WT", "TR"] },
+          "eastC": { "mid": ["eL1", "eT3"] },
+          "westC": [102, 25], "westIn": [96, 5]
+        },
+        "parts": [
+          { "id": "box", "poly": ["O", "BR", "TR", "TL"], "fill": "paper", "ink": "ink", "w": 2, "start": true },
+          { "id": "eastLow", "poly": ["eL1", "eL2", "eL3", "eL4"], "fill": "blue-fill", "w": 0, "group": "eastColor" },
+          { "id": "eastTop", "poly": ["eT1", "eT2", "eT3", "eT4"], "fill": "blue-fill", "w": 0, "group": "eastColor" },
+          { "id": "westColor", "poly": ["wC1", "wC2", "wC3", "wC4"], "fill": "blue-fill", "w": 0, "group": "westAll" },
+          { "id": "eastEdge", "seg": ["eT4", "eT3"], "ink": "blue", "w": 4, "group": "eastColor" },
+          { "id": "westEdge", "seg": ["wC4", "wC3"], "ink": "blue", "w": 4, "group": "westAll" },
+          { "id": "rim", "poly": ["O", "BR", "TR", "TL"], "fill": "none", "ink": "ink", "w": 2, "start": true },
+          { "id": "wall", "seg": ["WB", "WT"], "ink": "ink", "w": 4, "start": true },
+          { "id": "level", "seg": ["Lv0", "Lv1"], "ink": "warm", "w": 3, "dash": true },
+          { "id": "levelRead", "label": "@y\\%", "at": "Lv1", "dir": "e", "ink": "warm", "size": "l", "halo": true },
+          { "id": "eastName", "label": "\\text{East}", "at": "eastN", "dir": "n", "size": "l", "start": true },
+          { "id": "westName", "label": "\\text{West}", "at": "westN", "dir": "n", "size": "l", "start": true },
+          { "id": "eastPct", "label": "90\\%", "at": "eT4", "dir": "w", "ink": "blue", "size": "l" },
+          { "id": "westPct", "label": "10\\%", "at": "wC3", "dir": "e", "ink": "blue", "size": "l" },
+          { "id": "eastCnt", "label": "972", "at": "eastC", "dir": "c", "size": "xl", "halo": true },
+          { "id": "westLead", "seg": ["westIn", "westC"], "ink": "muted", "w": 2, "group": "westCntAll" },
+          { "id": "westCnt", "label": "12", "at": "westC", "dir": "e", "far": 0, "size": "l", "group": "westCntAll" },
+          { "id": "dEs", "dim": ["O", "WB"], "side": "s", "tex": "100\\text{ asked}" },
+          { "id": "dWs", "dim": ["WB", "BR"], "side": "s", "tex": "100\\text{ asked}" },
+          { "id": "dE", "dim": ["O", "WB"], "side": "s", "tex": "1{,}080\\text{ students}" },
+          { "id": "dW", "dim": ["WB", "BR"], "side": "s", "tex": "120" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A district has two schools: East, with one thousand eighty students, and West, with one hundred twenty. In random samples of one hundred at each school, ninety at East and ten at West favor a later start. Estimate how many students in the district favor it.",
+          "pause": 1.5,
+          "do": [
+            { "do": "problem", "text": "East has 1,080 students and West has 120. In random samples of 100 at each school, 90 at East and 10 at West favor a later start. Estimate how many students in the district favor it." },
+            { "do": "highlight", "target": "eastName", "at": "East", "until": "West" },
+            { "do": "highlight", "target": "westName", "at": "West", "until": "In" },
+            { "do": "show", "target": ["dEs", "dWs"], "at": "samples" },
+            { "do": "draw", "target": ["eastColor", "eastPct"], "at": "ninety" },
+            { "do": "draw", "target": ["westAll", "westPct"], "at": "ten" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A sample, a small group picked at random, stands for its whole school. So about ninety percent of East favors it, and ten percent of West. Each box is one school's sample; the height of its color is the percent who said yes.",
+          "pause": 1,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "label": "How many students favor it?", "tex": "90\\%\\text{ of }1080,\\quad 10\\%\\text{ of }120" },
+            { "do": "term", "word": "sample", "meaning": "a small group, picked at random, that stands for its whole school", "at": "small" },
+            { "do": "highlight", "target": ["dEs", "dWs"], "at": "small", "until": "So" },
+            { "do": "highlight", "target": ["eastColor", "eastPct"], "at": "ninety", "until": "ten" },
+            { "do": "highlight", "target": ["westAll", "westPct"], "at": "ten", "until": "Each" },
+            { "do": "highlight", "target": ["eastPct", "westPct"], "at": "height" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The tempting move: average ninety and ten to get fifty percent. Can half the district really favor it? Averaging treats the schools as equal: East's extra color slides over to fill West's gap exactly.",
+          "pause": 1.2,
+          "do": [
+            { "do": "clear" },
+            { "do": "write", "id": "avg", "tex": "(90+10)\\div 2=50\\%", "at": "average" },
+            { "do": "hide", "target": ["eastPct", "westPct"], "at": "Averaging" },
+            { "do": "slide", "target": ["eastTop", "eastEdge"], "by": [50, -40], "at": "slides", "dur": 2.4 },
+            { "do": "show", "target": ["level", "levelRead"], "at": "exactly" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That only works if the boxes are equally wide: schools of one size. These samples match; the schools do not.",
+          "pause": 1,
+          "do": [
+            { "do": "text", "text": "Equal widths would mean equal schools.", "at": "equally" },
+            { "do": "highlight", "target": ["dEs", "dWs"], "at": "samples", "until": "schools", "untilNth": 2 },
+            { "do": "text", "text": "Samples: 100 and 100.", "at": "samples" },
+            { "do": "text", "text": "Schools: 1,080 and 120.", "at": "schools", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the color back; keep the dashed level. East has nine times as many students as West, so its box should be nine times as wide. Then every student gets equal room.",
+          "pause": 0.8,
+          "do": [
+            { "do": "slide", "target": ["eastTop", "eastEdge"], "by": [-50, 40], "at": "back", "dur": 1.8 },
+            { "do": "show", "target": ["eastPct", "westPct"], "at": "keep" },
+            { "do": "highlight", "target": "level", "at": "dashed", "until": "East" },
+            { "do": "write", "tex": "1080\\div 120=9", "at": "nine", "fresh": true },
+            { "do": "highlight", "target": ["dEs", "dWs"], "at": "wide", "until": "room" },
+            { "do": "highlight", "target": ["eastColor", "westAll"], "at": "room" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the line between the schools. Neither color changes height. Only the widths change; the level climbs to eighty-two percent. Each school's size sets how much its percent counts.",
+          "pause": 2,
+          "do": [
+            { "do": "hide", "target": ["dEs", "dWs"], "at": "Slide" },
+            { "do": "show", "target": ["dE", "dW"], "at": "Slide" },
+            { "do": "highlight", "target": "wall", "at": "line", "until": "Neither" },
+            { "do": "move", "points": { "WB": [90, 0], "WT": [90, 100], "eL2": [90, 0], "eL3": [90, 50], "eT2": [90, 50], "eT3": [90, 90], "wC1": [90, 0], "wC4": [90, 10], "Lv0": [0, 82], "Lv1": [100, 82] }, "at": "Slide", "dur": 5 },
+            { "do": "highlight", "target": ["eastPct", "westPct"], "at": "Neither", "until": "Only" },
+            { "do": "highlight", "target": ["dE", "dW"], "at": "widths", "until": "level" },
+            { "do": "strike", "target": "avg", "at": "climbs" },
+            { "do": "highlight", "target": ["level", "levelRead"], "at": "eighty-two", "until": "size" },
+            { "do": "highlight", "target": ["dE", "dW"], "at": "size" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now each area is percent times students: a count. Ninety percent of one thousand eighty students is nine hundred seventy-two. Ten percent of one hundred twenty students is twelve.",
+          "pause": 1,
+          "do": [
+            { "do": "clear", "at": "Ninety" },
+            { "do": "header", "off": true, "at": "Ninety" },
+            { "do": "write", "tex": "0.90\\times 1080=972", "at": "Ninety" },
+            { "do": "highlight", "target": ["eastColor", "westAll"], "at": "area", "until": "Ninety" },
+            { "do": "show", "target": "eastCnt", "at": "seventy-two" },
+            { "do": "write", "tex": "0.10\\times 120=12", "at": "Ten", "fresh": true },
+            { "do": "show", "target": "westCntAll", "at": "twelve" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together, an estimated nine hundred eighty-four students. West adds only twelve. Out of twelve hundred: eighty-two percent, the level we saw.",
+          "pause": 2.5,
+          "do": [
+            { "do": "answer", "tex": "972+12=984\\text{ students}", "at": "Together" },
+            { "do": "highlight", "target": "westCntAll", "at": "West", "until": "Out" },
+            { "do": "write", "tex": "984\\div(1080+120)=82\\%", "at": "Out", "fresh": true },
+            { "do": "highlight", "target": ["level", "levelRead"], "at": "level" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-18, -18, 120, 112],
+        "points": {
+          "O": [0, 0], "BR": [100, 0], "TR": [100, 100], "TL": [0, 100],
+          "WB": [90, 0], "WT": [90, 100],
+          "e1": [0, 0], "e2": [90, 0], "e3": [90, 0], "e4": [0, 0],
+          "w1": [90, 0], "w2": [100, 0], "w3": [100, 0], "w4": [90, 0],
+          "Lv0": [0, 69], "Lv1": [100, 69],
+          "eastN": { "mid": ["TL", "WT"] },
+          "westN": { "mid": ["WT", "TR"] },
+          "eastC": { "mid": ["e1", "e3"] },
+          "westC": [102, 31], "westIn": [96, 6]
+        },
+        "parts": [
+          { "id": "box", "poly": ["O", "BR", "TR", "TL"], "fill": "paper", "ink": "ink", "w": 2, "start": true },
+          { "id": "eastColor", "poly": ["e1", "e2", "e3", "e4"], "fill": "blue-fill", "w": 0, "start": true },
+          { "id": "westColor", "poly": ["w1", "w2", "w3", "w4"], "fill": "blue-fill", "w": 0, "start": true },
+          { "id": "eastEdge", "seg": ["e4", "e3"], "ink": "blue", "w": 4, "start": true },
+          { "id": "westEdge", "seg": ["w4", "w3"], "ink": "blue", "w": 4, "start": true },
+          { "id": "rim", "poly": ["O", "BR", "TR", "TL"], "fill": "none", "ink": "ink", "w": 2, "start": true },
+          { "id": "wall", "seg": ["WB", "WT"], "ink": "ink", "w": 4, "start": true },
+          { "id": "level", "seg": ["Lv0", "Lv1"], "ink": "warm", "w": 3, "dash": true },
+          { "id": "levelRead", "label": "69\\%", "at": "Lv1", "dir": "e", "ink": "warm", "size": "l", "halo": true },
+          { "id": "eastName", "label": "\\text{East}", "at": "eastN", "dir": "n", "size": "l", "start": true },
+          { "id": "westName", "label": "\\text{West}", "at": "westN", "dir": "n", "size": "l", "start": true },
+          { "id": "eastPct", "label": "75\\%", "at": "e4", "dir": "w", "ink": "blue", "size": "l" },
+          { "id": "westPct", "label": "15\\%", "at": "w3", "dir": "e", "ink": "blue", "size": "l" },
+          { "id": "eastCnt", "label": "945", "at": "eastC", "dir": "c", "size": "xl", "halo": true },
+          { "id": "westLead", "seg": ["westIn", "westC"], "ink": "muted", "w": 2, "group": "westCntAll" },
+          { "id": "westCnt", "label": "21", "at": "westC", "dir": "e", "far": 0, "size": "l", "group": "westCntAll" },
+          { "id": "dE", "dim": ["O", "WB"], "side": "s", "tex": "1{,}260\\text{ students}", "start": true },
+          { "id": "dW", "dim": ["WB", "BR"], "side": "s", "tex": "140", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more. East has one thousand two hundred sixty students, and West has one hundred forty. In random samples of one hundred, seventy-five at East and fifteen at West favor a later start. What percent of the district favors it?",
+          "pause": 1.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "East has 1,260 students and West has 140. In random samples of 100, 75 at East and 15 at West favor a later start. What percent of the district favors it?" },
+            { "do": "highlight", "target": "dE", "at": "East", "until": "West" },
+            { "do": "highlight", "target": "dW", "at": "West", "until": "In" },
+            { "do": "move", "points": { "e3": [90, 75], "e4": [0, 75] }, "at": "seventy-five", "dur": 1.6 },
+            { "do": "show", "target": "eastPct", "at": "seventy-five" },
+            { "do": "move", "points": { "w3": [100, 15], "w4": [90, 15] }, "at": "fifteen", "dur": 1.2 },
+            { "do": "show", "target": "westPct", "at": "fifteen" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "East is again nine times West, so the line between the schools stays put. In all, fourteen hundred students.",
+          "pause": 0.8,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "label": "What percent of the district favors it?", "tex": "75\\%\\text{ of }1260,\\quad 15\\%\\text{ of }140" },
+            { "do": "write", "tex": "1260\\div 140=9", "at": "nine", "fresh": true },
+            { "do": "highlight", "target": "wall", "at": "line", "until": "all" },
+            { "do": "write", "tex": "1260+140=1400", "at": "all", "fresh": true }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seventy-five percent of one thousand two hundred sixty is nine hundred forty-five. Fifteen percent of one hundred forty is twenty-one.",
+          "pause": 1,
+          "do": [
+            { "do": "write", "tex": "0.75\\times 1260=945", "at": "Seventy-five", "fresh": true },
+            { "do": "show", "target": "eastCnt", "at": "forty-five" },
+            { "do": "write", "tex": "0.15\\times 140=21", "at": "Fifteen", "fresh": true },
+            { "do": "show", "target": "westCntAll", "at": "twenty-one" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together, nine hundred sixty-six. Divide by fourteen hundred: sixty-nine percent, close to East's seventy-five, far from West's fifteen.",
+          "pause": 2.5,
+          "do": [
+            { "do": "clear", "at": "Together" },
+            { "do": "write", "tex": "945+21=966\\text{ of }1400", "at": "Together", "fresh": true },
+            { "do": "answer", "tex": "966\\div 1400=69\\%", "at": "Divide" },
+            { "do": "show", "target": ["level", "levelRead"], "at": "sixty-nine" },
+            { "do": "highlight", "target": "eastPct", "at": "close", "until": "far" },
+            { "do": "highlight", "target": "westPct", "at": "far" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sample gives the height; the school gives the width. Use each percent on its own school, then add. For a percent, divide by the total.",
+          "pause": 3,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "off": true },
+            { "do": "text", "text": "Sample → height (the percent)" },
+            { "do": "highlight", "target": ["eastPct", "westPct", "eastEdge", "westEdge"], "at": "height", "until": "school" },
+            { "do": "text", "text": "School → width (its size)", "at": "school" },
+            { "do": "highlight", "target": ["dE", "dW"], "at": "school", "until": "Use" },
+            { "do": "text", "text": "Each school: percent × size. Then add.", "at": "Use" },
+            { "do": "text", "text": "For a percent: divide by the total.", "at": "percent", "nth": 2 }
+          ]
+        }
+      ]
+    }
+  ]
+}

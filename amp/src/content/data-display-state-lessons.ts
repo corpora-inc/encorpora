@@ -34,23 +34,17 @@ export const dataDisplayStateMethods: Record<string, ProblemMethod> = {
       "Keep an empty stem as an empty row, and give a repeated value a leaf each time it appears.",
   },
   "frequency-table-build": {
-    goal: "Count whole-number data into a frequency table, from a list, a dot plot or equal-width intervals.",
+    goal: "Count whole-number data into a frequency table, from a list or a dot plot.",
     intuition:
-      "A frequency table shows how many times each number comes up in a list. That count is called the frequency. A number line is a line with numbers in order, evenly spaced. A dot plot shows the same thing: one dot above the number line, right above each number in the list. Sometimes the table uses intervals, groups of numbers like 0 to 9, instead of single numbers. Each group includes both of its end numbers.",
-    terms: [
-      "frequency",
-      ["interval", "Here each interval includes both of its end values."],
-      "dot-plot",
-    ],
-    senses: { interval: "interval" },
-    noLink: ["range"],
+      "A frequency table shows how many times each number comes up in a list. That count is called the frequency. A number line is a line with numbers in order, evenly spaced. A dot plot shows the same thing: one dot above the number line, right above each number in the list.",
+    terms: ["frequency", "dot-plot"],
     method: [
-      "Make one row for each number the question asks for, from smallest to largest, or one row for each group. A number that never comes up still gets a row, with frequency 0.",
+      "Make one row for each number the question asks for, from smallest to largest. A number that never comes up still gets a row, with frequency 0.",
       "Go through the list once. Mark each number as you count it, so none is counted twice or skipped.",
       "Add the frequencies. The total must be how many numbers are in the list.",
     ],
     watch:
-      "A frequency counts how many times a number comes up. It is not that number added up. A number at the end of a group belongs in that group.",
+      "A frequency counts how many times a number comes up. It is not that number added up.",
   },
   "circle-graph-read": {
     goal: "Use percent, central angle and count to read and compare the sectors of a circle graph.",
@@ -139,7 +133,7 @@ export const dataDisplayStatePrinciples: Record<string, string> = {
   "stem-leaf-construct":
     "For whole numbers, the value $10s + \\ell$, with last digit $\\ell$, has leaf $\\ell$ and stem $s$. With one decimal place, the stem is the whole-number part and the leaf is the tenths digit. A correct plot has a row for every stem from the least value's stem to the greatest value's stem, each row in order, and exactly one leaf per data value.",
   "frequency-table-build":
-    "The frequency of a number, or of a group, is how many numbers in the list it holds. Each number goes in exactly one row, so the frequencies add up to how many numbers there are. A group like 10 to 19 includes both 10 and 19, and the groups do not share any numbers.",
+    "The frequency of a number is how many times it is in the list. Each number goes in exactly one row, so the frequencies add up to how many numbers there are.",
   "circle-graph-read":
     "A sector with fraction $p$ of the data has percent $100p$ and central angle $360^\\circ p$. For a total of $N$ values, the sector holds $pN$ values. The sector percents add to $100\\%$ and the central angles add to $360^\\circ$.",
   "best-display-choice":
@@ -224,12 +218,9 @@ export const dataDisplayStateLessons: Lesson[] = [
     summary:
       "A frequency table shows how many times each number is in a list. That count is called the frequency. Make a row for every number from the smallest to the largest the question asks for, even one that never comes up. Then count each number in the list. The frequencies must add up to how many numbers the list has.",
     templateIds: ["frequency-table-build"],
-    senses: { interval: "interval" },
-    noLink: ["range"],
     objectives: [
       "Count each whole number in a list or a dot plot.",
       "Keep a row for a number that never comes up, with frequency 0.",
-      "Put numbers into equal groups, like 0 to 9, that include both end numbers.",
     ],
     sections: [
       {
@@ -256,10 +247,9 @@ export const dataDisplayStateLessons: Lesson[] = [
     closingSections: [
       {
         stage: "method",
-        title: "Dot plots and groups",
+        title: "From a dot plot",
         paragraphs: [
           "A number line is a line with numbers in order, evenly spaced. A dot plot shows the same counts with dots. It puts one dot above the number line for each number in the list, right above that number. The frequency of a number is the number of dots above it. A number with no dots has frequency 0, and it still gets a row.",
-          "When the numbers are very spread out, put them in equal groups, called intervals, like 0 to 9, 10 to 19 and 20 to 29. Each group includes both of its end numbers, so 10 belongs in 10 to 19. The frequency of a group is how many numbers in the list fall in it.",
         ],
       },
       {

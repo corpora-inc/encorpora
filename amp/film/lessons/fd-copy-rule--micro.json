@@ -1,0 +1,435 @@
+{
+  "id": "fd-copy-rule--micro",
+  "title": "Two rounds of copying",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.3, -0.7, 5.3, 5.9],
+        "points": {
+          "R0": [0, 4.4], "R1": [0, 3.3], "R2": [0, 2.2], "R3": [0, 1.1], "R4": [0, 0],
+          "V0": [2.2, 4.4], "V1": [2.2, 3.3], "V2": [2.2, 2.2], "V3": [2.2, 1.1], "V4": [2.2, 0],
+          "Hr": [0, 5.4], "Hv": [2.2, 5.4],
+          "a0": [3.7, 4.25], "b0": [3.7, 3.45], "a1": [3.7, 3.15], "b1": [3.7, 2.35],
+          "a2": [3.7, 2.05], "b2": [3.7, 1.25], "a3": [3.7, 0.95], "b3": [3.7, 0.15],
+          "m0": [3.7, 3.85], "m1": [3.7, 2.75], "m2": [3.7, 1.65], "m3": [3.7, 0.55]
+        },
+        "parts": [
+          { "id": "headR", "label": "\\text{round}", "at": "Hr", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "headV", "label": "\\text{designs}", "at": "Hv", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "n0", "label": "0", "at": "R0", "dir": "c", "size": "l", "ink": "muted", "start": true },
+          { "id": "n1", "label": "1", "at": "R1", "dir": "c", "size": "l", "ink": "muted", "start": true },
+          { "id": "n2", "label": "2", "at": "R2", "dir": "c", "size": "l", "ink": "muted", "start": true },
+          { "id": "n3", "label": "3", "at": "R3", "dir": "c", "size": "l", "ink": "muted", "start": true },
+          { "id": "n4", "label": "4", "at": "R4", "dir": "c", "size": "l", "ink": "muted", "start": true },
+          { "id": "v0", "label": "b", "at": "V0", "dir": "c", "size": "xl", "ink": "accent" },
+          { "id": "v1", "label": "?", "at": "V1", "dir": "c", "size": "l", "ink": "muted", "start": true },
+          { "id": "v2", "label": "45", "at": "V2", "dir": "c", "size": "xl" },
+          { "id": "v3", "label": "?", "at": "V3", "dir": "c", "size": "l", "ink": "muted", "start": true },
+          { "id": "v4", "label": "405", "at": "V4", "dir": "c", "size": "xl" },
+          { "id": "h0", "vector": ["a0", "b0"], "ink": "warm", "group": "hops" },
+          { "id": "h1", "vector": ["a1", "b1"], "ink": "warm", "group": "hops" },
+          { "id": "h2", "vector": ["a2", "b2"], "ink": "warm", "group": "hops" },
+          { "id": "h3", "vector": ["a3", "b3"], "ink": "warm", "group": "hops" },
+          { "id": "x0", "label": "\\times q", "at": "m0", "dir": "e", "size": "m", "ink": "warm", "group": "times" },
+          { "id": "x1", "label": "\\times q", "at": "m1", "dir": "e", "size": "m", "ink": "warm", "group": "times" },
+          { "id": "x2", "label": "\\times q", "at": "m2", "dir": "e", "size": "m", "ink": "warm", "group": "times" },
+          { "id": "x3", "label": "\\times q", "at": "m3", "dir": "e", "size": "m", "ink": "warm", "group": "times" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A printer copies designs in rounds. In every round, each design is replaced by the same whole number of copies.",
+          "pause": 0.5,
+          "do": [
+            { "do": "draw", "target": "hops", "at": "every" },
+            { "do": "show", "target": "times", "at": "replaced" },
+            { "do": "term", "word": "$q$", "meaning": "copies per design, per round", "at": "replaced" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That number is *q*. So each round multiplies the count by *q*.",
+          "pause": 0.5,
+          "do": [
+            { "do": "highlight", "target": "times", "at": "multiplies", "ink": "own" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*b* is the count at round zero, before any copying. After *n* rounds, there are *b* times *q* to the *n* designs.",
+          "pause": 0.8,
+          "do": [
+            { "do": "show", "target": "v0", "at": "count" },
+            { "do": "highlight", "target": "n0", "at": "zero" },
+            { "do": "term", "word": "$b$", "meaning": "the count at round 0", "at": "count" },
+            { "do": "write", "tex": "f(n)=b\\,q^{n}", "at": "After" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here: forty-five designs after round two, and four hundred five after round four. What was the start, *b*?",
+          "pause": 1.5,
+          "do": [
+            { "do": "clear", "at": "Here" },
+            { "do": "header", "tex": "f(n)=b\\,q^{n}", "label": "Find b", "keep": true, "at": "Here" },
+            { "do": "write", "tex": "f(2)=45", "fresh": true, "at": "forty-five" },
+            { "do": "show", "target": "v2", "at": "forty-five" },
+            { "do": "write", "tex": "f(4)=405", "fresh": true, "at": "hundred" },
+            { "do": "show", "target": "v4", "at": "hundred" },
+            { "do": "highlight", "target": "v0", "at": "start" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.3, 0.45, 2.3, 3.95],
+        "points": {
+          "TL": [0, 3], "TR": [1, 3], "BL": [0, 2], "Cap": [0.5, 1.75], "Cap0": [0.5, 1.75]
+        },
+        "parts": [
+          { "id": "r3", "grid": [3, 1], "at": "TL", "fill": "blue-fill", "ink": "ink" },
+          { "id": "r2", "grid": [3, 1], "at": "TL", "fill": "blue-fill", "ink": "ink" },
+          { "id": "k3", "grid": [1, 1], "at": "TL", "fill": "accent-fill", "ink": "ink" },
+          { "id": "k2", "grid": [1, 1], "at": "TL", "fill": "accent-fill", "ink": "ink" },
+          { "id": "k1", "grid": [1, 1], "at": "TL", "fill": "gold-fill", "ink": "ink" },
+          { "id": "c2", "label": "\\text{after round }2", "at": "Cap0", "dir": "s", "size": "m", "ink": "muted" },
+          { "id": "c3", "label": "\\text{after round }3", "at": "Cap", "dir": "s", "size": "m", "ink": "muted" },
+          { "id": "c4", "label": "\\text{after round }4", "at": "Cap", "dir": "s", "size": "m", "ink": "muted" },
+          { "id": "topq", "dim": ["TL", "TR"], "side": "n", "tex": "q", "ink": "warm" },
+          { "id": "sideq", "dim": ["BL", "TL"], "side": "w", "tex": "q", "ink": "warm" },
+          { "id": "top", "dim": ["TL", "TR"], "side": "n", "tex": "3", "ink": "warm" },
+          { "id": "side", "dim": ["BL", "TL"], "side": "w", "tex": "3", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To get back to the start, first find *q*. Divide the two counts: *b* cancels, leaving *q* squared.",
+          "pause": 0.8,
+          "do": [
+            { "do": "show", "target": "k1", "at": "start" },
+            { "do": "write", "tex": "\\frac{f(4)}{f(2)}=\\frac{b\\,q^{4}}{b\\,q^{2}}=q^{2}", "fresh": true, "at": "Divide" },
+            { "do": "show", "target": "c2", "at": "start" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four hundred five divided by forty-five is nine. In two rounds, every design became nine. Follow one design.",
+          "pause": 0.5,
+          "do": [
+            { "do": "write", "tex": "q^{2}=405\\div 45=9", "at": "divided" },
+            { "do": "highlight", "target": "c2", "at": "every", "until": "Follow" },
+            { "do": "highlight", "target": "k1", "at": "Follow", "ink": "own" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In round three, it becomes a row of *q* copies.",
+          "pause": 0.8,
+          "do": [
+            { "do": "hide", "target": "c2", "at": "three" },
+            { "do": "move", "points": { "TR": [3, 3], "BL": [0, 0], "Cap": [1.5, -0.3] }, "at": "In", "dur": 0.05 },
+            { "do": "view", "to": [-1.6, -1.9, 4.6, 4.1], "at": "three" },
+            { "do": "show", "target": "c3", "at": "three" },
+            { "do": "show", "target": ["k2", "k3"], "at": "becomes" },
+            { "do": "draw", "target": "topq", "at": "copies" },
+            { "do": "slide", "target": "k2", "by": [1, 0], "at": "becomes", "dur": 1.2 },
+            { "do": "slide", "target": "k3", "by": [2, 0], "at": "becomes", "dur": 1.6 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In round four, each card in the row is copied the same way, down a column.",
+          "pause": 0.8,
+          "do": [
+            { "do": "hide", "target": "c3", "at": "down" },
+            { "do": "show", "target": "c4", "at": "down" },
+            { "do": "show", "target": ["r2", "r3"], "at": "copied" },
+            { "do": "slide", "target": "r2", "by": [0, -1], "at": "down", "dur": 1.2 },
+            { "do": "slide", "target": "r3", "by": [0, -2], "at": "down", "dur": 1.6 },
+            { "do": "draw", "target": "sideq", "at": "column" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two equal rounds make a square, *q* by *q*. It holds nine cards, so its side is the square root of nine: three.",
+          "pause": 1.2,
+          "do": [
+            { "do": "highlight", "target": ["k1", "k2", "k3", "r2", "r3"], "at": "square", "until": "holds", "ink": "own" },
+            { "do": "hide", "target": ["topq", "sideq"], "at": "root" },
+            { "do": "draw", "target": ["top", "side"], "at": "root" },
+            { "do": "answer", "tex": "q=\\sqrt{9}=3", "at": "three" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*q* squared is *q* times *q*, across times down, not *q* times two. Never halve the nine.",
+          "pause": 1.2,
+          "do": [
+            { "do": "highlight", "target": "top", "at": "across", "until": "down", "ink": "own" },
+            { "do": "highlight", "target": "side", "at": "down", "until": "Never", "ink": "own" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.3, -1.5, 11.3, 7.3],
+        "points": {
+          "A1": [0, 7], "A2": [1, 7], "A3": [2, 7], "A4": [0, 6], "A5": [0, 5],
+          "B1": [4, 7], "B2": [5, 7], "B3": [6, 7], "B4": [4, 6], "B5": [4, 5],
+          "C1": [8, 7], "C2": [9, 7], "C3": [10, 7], "C4": [8, 6], "C5": [8, 5],
+          "D1": [2, 3], "D2": [3, 3], "D3": [4, 3], "D4": [2, 2], "D5": [2, 1],
+          "E1": [6, 3], "E2": [7, 3], "E3": [8, 3], "E4": [6, 2], "E5": [6, 1],
+          "Cap": [5.5, -0.4]
+        },
+        "parts": [
+          { "id": "a5", "grid": [3, 1], "at": "A5", "fill": "blue-fill", "ink": "ink", "group": "R3", "start": true },
+          { "id": "b5", "grid": [3, 1], "at": "B5", "fill": "blue-fill", "ink": "ink", "group": "R3", "start": true },
+          { "id": "c5", "grid": [3, 1], "at": "C5", "fill": "blue-fill", "ink": "ink", "group": "R3", "start": true },
+          { "id": "d5", "grid": [3, 1], "at": "D5", "fill": "blue-fill", "ink": "ink", "group": "R3", "start": true },
+          { "id": "e5", "grid": [3, 1], "at": "E5", "fill": "blue-fill", "ink": "ink", "group": "R3", "start": true },
+          { "id": "a4", "grid": [3, 1], "at": "A4", "fill": "blue-fill", "ink": "ink", "group": "R2", "start": true },
+          { "id": "b4", "grid": [3, 1], "at": "B4", "fill": "blue-fill", "ink": "ink", "group": "R2", "start": true },
+          { "id": "c4", "grid": [3, 1], "at": "C4", "fill": "blue-fill", "ink": "ink", "group": "R2", "start": true },
+          { "id": "d4", "grid": [3, 1], "at": "D4", "fill": "blue-fill", "ink": "ink", "group": "R2", "start": true },
+          { "id": "e4", "grid": [3, 1], "at": "E4", "fill": "blue-fill", "ink": "ink", "group": "R2", "start": true },
+          { "id": "a3", "grid": [1, 1], "at": "A3", "fill": "accent-fill", "ink": "ink", "group": "K3", "start": true },
+          { "id": "b3", "grid": [1, 1], "at": "B3", "fill": "accent-fill", "ink": "ink", "group": "K3", "start": true },
+          { "id": "c3", "grid": [1, 1], "at": "C3", "fill": "accent-fill", "ink": "ink", "group": "K3", "start": true },
+          { "id": "d3", "grid": [1, 1], "at": "D3", "fill": "accent-fill", "ink": "ink", "group": "K3", "start": true },
+          { "id": "e3", "grid": [1, 1], "at": "E3", "fill": "accent-fill", "ink": "ink", "group": "K3", "start": true },
+          { "id": "a2", "grid": [1, 1], "at": "A2", "fill": "accent-fill", "ink": "ink", "group": "K2", "start": true },
+          { "id": "b2", "grid": [1, 1], "at": "B2", "fill": "accent-fill", "ink": "ink", "group": "K2", "start": true },
+          { "id": "c2", "grid": [1, 1], "at": "C2", "fill": "accent-fill", "ink": "ink", "group": "K2", "start": true },
+          { "id": "d2", "grid": [1, 1], "at": "D2", "fill": "accent-fill", "ink": "ink", "group": "K2", "start": true },
+          { "id": "e2", "grid": [1, 1], "at": "E2", "fill": "accent-fill", "ink": "ink", "group": "K2", "start": true },
+          { "id": "a1", "grid": [1, 1], "at": "A1", "fill": "gold-fill", "ink": "ink", "group": "K1", "start": true },
+          { "id": "b1", "grid": [1, 1], "at": "B1", "fill": "gold-fill", "ink": "ink", "group": "K1", "start": true },
+          { "id": "c1", "grid": [1, 1], "at": "C1", "fill": "gold-fill", "ink": "ink", "group": "K1", "start": true },
+          { "id": "d1", "grid": [1, 1], "at": "D1", "fill": "gold-fill", "ink": "ink", "group": "K1", "start": true },
+          { "id": "e1", "grid": [1, 1], "at": "E1", "fill": "gold-fill", "ink": "ink", "group": "K1", "start": true },
+          { "id": "cap2", "label": "\\text{round }2\\text{: }45", "at": "Cap", "dir": "s", "size": "m", "ink": "muted", "start": true },
+          { "id": "cap1", "label": "\\text{round }1\\text{: }15", "at": "Cap", "dir": "s", "size": "m", "ink": "muted" },
+          { "id": "cap0", "label": "\\text{round }0\\text{: }5", "at": "Cap", "dir": "s", "size": "l", "ink": "accent" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the start. The forty-five designs of round two are also two rounds from round zero.",
+          "pause": 0.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "highlight", "target": "cap2", "at": "forty-five", "until": "also" },
+            { "do": "write", "tex": "b\\times 9=45", "at": "start" },
+            { "do": "highlight", "target": ["R3", "R2", "K3", "K2", "K1"], "at": "rounds", "ink": "own" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So they come in squares of nine. Forty-five divided by nine is five squares.",
+          "pause": 1,
+          "do": [
+            { "do": "highlight", "target": ["R3", "R2", "K3", "K2", "K1"], "at": "squares", "until": "Forty-five", "ink": "own" },
+            { "do": "write", "tex": "b=45\\div 9", "at": "divided" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fold each square back. Its columns slide up into a row,",
+          "do": [
+            { "do": "slide", "target": "R2", "by": [0, 1], "at": "columns", "dur": 1.2 },
+            { "do": "slide", "target": "R3", "by": [0, 2], "at": "columns", "dur": 1.6 },
+            { "do": "hide", "target": ["R2", "R3"], "at": "row" },
+            { "do": "hide", "target": "cap2", "at": "row" },
+            { "do": "show", "target": "cap1", "at": "row" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "and the row slides back into one card.",
+          "pause": 0.6,
+          "do": [
+            { "do": "slide", "target": "K2", "by": [-1, 0], "at": "row", "dur": 1.2 },
+            { "do": "slide", "target": "K3", "by": [-2, 0], "at": "row", "dur": 1.6 },
+            { "do": "hide", "target": ["K2", "K3"], "at": "card" },
+            { "do": "hide", "target": "cap1", "at": "card" },
+            { "do": "show", "target": "cap0", "at": "card" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five cards are left. That is round zero, so *b* is five.",
+          "pause": 1.6,
+          "do": [
+            { "do": "slide", "target": "a1", "by": [2.5, -3], "at": "left", "dur": 1.4 },
+            { "do": "slide", "target": "d1", "by": [1.75, 1], "at": "left", "dur": 1.4 },
+            { "do": "slide", "target": "b1", "by": [1, -3], "at": "left", "dur": 1.4 },
+            { "do": "slide", "target": "e1", "by": [0.25, 1], "at": "left", "dur": 1.4 },
+            { "do": "slide", "target": "c1", "by": [-0.5, -3], "at": "left", "dur": 1.4 },
+            { "do": "highlight", "target": "cap0", "at": "round", "until": "five", "untilNth": 2 },
+            { "do": "answer", "tex": "b=5", "at": "five" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check forward, times three: five, fifteen, forty-five, one hundred thirty-five, four hundred five.",
+          "pause": 1.5,
+          "do": [
+            { "do": "write", "tex": "5,\\ 15,\\ 45,\\ 135,\\ 405", "fresh": true, "at": "five" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.6, -0.8, 7.4, 7.8],
+        "points": {
+          "A": [0, 6], "B": [1, 6], "C": [0, 5], "TR": [6, 6], "O": [0, 0]
+        },
+        "parts": [
+          { "id": "col", "grid": [6, 5], "at": "C", "fill": "blue-fill", "ink": "ink" },
+          { "id": "row", "grid": [5, 1], "at": "B", "fill": "accent-fill", "ink": "ink" },
+          { "id": "one", "grid": [1, 1], "at": "A", "fill": "gold-fill", "ink": "ink", "start": true },
+          { "id": "top", "dim": ["A", "TR"], "side": "n", "tex": "6", "ink": "warm" },
+          { "id": "side", "dim": ["O", "A"], "side": "w", "tex": "6", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Another printer has two hundred eighty-eight designs after round two,",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "f(2)=288", "keep": true }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "and ten thousand three hundred sixty-eight after round four. Find *q*.",
+          "pause": 1,
+          "do": [
+            { "do": "header", "tex": "f(2)=288\\qquad f(4)=10368", "label": "Find q", "keep": true, "at": "ten" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide: each design became thirty-six, a square six on a side.",
+          "pause": 1,
+          "do": [
+            { "do": "write", "tex": "q^{2}=10368\\div 288=36", "at": "became" },
+            { "do": "show", "target": "row", "at": "became" },
+            { "do": "show", "target": "col", "at": "square" },
+            { "do": "draw", "target": ["top", "side"], "at": "six", "nth": 1 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *q* is the square root of thirty-six: six.",
+          "pause": 1.6,
+          "do": [
+            { "do": "highlight", "target": ["top", "side"], "at": "root", "ink": "own" },
+            { "do": "answer", "tex": "q=\\sqrt{36}=6", "at": "six" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.6, -0.8, 5.4, 5.8],
+        "points": {
+          "A": [0, 4], "B": [1, 4], "C": [0, 3], "TR": [4, 4], "O": [0, 0]
+        },
+        "parts": [
+          { "id": "col", "grid": [4, 3], "at": "C", "fill": "blue-fill", "ink": "ink" },
+          { "id": "row", "grid": [3, 1], "at": "B", "fill": "accent-fill", "ink": "ink" },
+          { "id": "one", "grid": [1, 1], "at": "A", "fill": "gold-fill", "ink": "ink", "start": true },
+          { "id": "top", "dim": ["A", "TR"], "side": "n", "tex": "4", "ink": "warm" },
+          { "id": "side", "dim": ["O", "A"], "side": "w", "tex": "4", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more: three hundred fifty-two designs after round two,",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "f(2)=352", "keep": true }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "and five thousand six hundred thirty-two after round four. Find *b*.",
+          "pause": 1,
+          "do": [
+            { "do": "header", "tex": "f(2)=352\\qquad f(4)=5632", "label": "Find b", "keep": true, "at": "five" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide: each design became sixteen, a square four on a side. So *q* is four.",
+          "pause": 0.8,
+          "do": [
+            { "do": "write", "tex": "q^{2}=5632\\div 352=16", "at": "sixteen" },
+            { "do": "show", "target": ["row", "col"], "at": "sixteen" },
+            { "do": "draw", "target": ["top", "side"], "at": "four" },
+            { "do": "highlight", "target": ["top", "side"], "at": "So", "ink": "own" },
+            { "do": "write", "tex": "q=\\sqrt{16}=4", "at": "four", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Dividing by the whole square undoes both rounds: three hundred fifty-two divided by sixteen is twenty-two.",
+          "pause": 1.6,
+          "do": [
+            { "do": "highlight", "target": ["one", "row", "col"], "at": "whole", "until": "undoes", "ink": "own" },
+            { "do": "answer", "tex": "b=352\\div 16=22", "at": "twenty-two" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.8, -1.6, 4.6, 4.2],
+        "points": {
+          "TL": [0, 3], "B1": [1, 3], "C1": [0, 2], "TR": [3, 3], "BL": [0, 0], "Cap": [1.5, -0.3]
+        },
+        "parts": [
+          { "id": "col", "grid": [3, 2], "at": "C1", "fill": "blue-fill", "ink": "ink", "start": true },
+          { "id": "row", "grid": [2, 1], "at": "B1", "fill": "accent-fill", "ink": "ink", "start": true },
+          { "id": "one", "grid": [1, 1], "at": "TL", "fill": "gold-fill", "ink": "ink", "start": true },
+          { "id": "top", "dim": ["TL", "TR"], "side": "n", "tex": "q", "ink": "warm" },
+          { "id": "side", "dim": ["BL", "TL"], "side": "w", "tex": "q", "ink": "warm" },
+          { "id": "area", "label": "\\text{two rounds: }\\times q^2", "at": "Cap", "dir": "s", "size": "m" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two rounds make a square whose side is one round. For counts two rounds apart, divide, then take the square root.",
+          "pause": 1.2,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Two rounds of copying", "keep": false },
+            { "do": "show", "target": "area", "at": "square" },
+            { "do": "draw", "target": ["top", "side"], "at": "side" },
+            { "do": "write", "tex": "q=\\sqrt{f(4)\\div f(2)}", "at": "root" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And dividing by the whole square takes you back two rounds, to the start.",
+          "pause": 2,
+          "do": [
+            { "do": "highlight", "target": ["one", "row", "col"], "at": "whole", "ink": "own" },
+            { "do": "write", "tex": "b=f(2)\\div q^2", "fresh": true, "at": "back" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -8,6 +8,7 @@
  * of every number, and a save from an older build can never claim a weapon its
  * total does not pay for.
  */
+import { type Deep, mergeDeep, readDeep } from "./deep.ts"
 import type { WeaponKey } from "./loadout.ts"
 
 export type Best = { readonly slain: number; readonly seconds: number; readonly level: number }
@@ -21,6 +22,8 @@ export type Progress = {
   readonly best: Best
   /** The bonus weapon the child starts with, if they have earned one. */
   readonly start: WeaponKey | null
+  /** The arcade's waters, book, divers and wishes. A save from before them has none. */
+  readonly deep?: Deep
 }
 
 /**
@@ -35,6 +38,10 @@ export const BONUS_WEAPONS: readonly { readonly key: WeaponKey; readonly name: s
   { key: "swarm", name: "SWARM", slain: 2400 },
   { key: "spore", name: "SPORE", slain: 4000 },
   { key: "lance", name: "LANCE", slain: 6500 },
+  { key: "comet", name: "COMET", slain: 10_000 },
+  { key: "wake", name: "WAKE", slain: 15_000 },
+  { key: "splash", name: "SPLASH", slain: 22_000 },
+  { key: "chime", name: "CHIME", slain: 32_000 },
 ]
 
 const NO_BEST: Best = { slain: 0, seconds: 0, level: 0 }
@@ -56,6 +63,7 @@ export function readProgress(data: unknown): Progress {
   const d = data as Record<string, unknown>
   const best = (typeof d["best"] === "object" && d["best"] !== null ? d["best"] : {}) as Record<string, unknown>
   const p: Progress = {
+    ...(d["deep"] === undefined ? {} : { deep: readDeep(d["deep"]) }),
     v: 1,
     runs: count(d["runs"]),
     slain: count(d["slain"]),
@@ -82,7 +90,9 @@ export function nextUnlock(p: Progress): { name: string; more: number } | null {
  * of every number, and `mine`'s choice of weapon.
  */
 export function mergeProgress(mine: Progress, theirs: Progress): Progress {
+  const deep = mine.deep && theirs.deep ? mergeDeep(mine.deep, theirs.deep) : (mine.deep ?? theirs.deep)
   const merged: Progress = {
+    ...(deep ? { deep } : {}),
     v: 1,
     runs: Math.max(mine.runs, theirs.runs),
     slain: Math.max(mine.slain, theirs.slain),
@@ -111,6 +121,7 @@ export function recordRun(p: Progress, run: RunRecord): RunNews {
   const before = new Set(unlocked(p))
   const slain = count(run.slain)
   const next: Progress = {
+    ...(p.deep ? { deep: p.deep } : {}),
     v: 1,
     runs: p.runs + 1,
     slain: Math.min(1e9, p.slain + slain),

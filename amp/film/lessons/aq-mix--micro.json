@@ -1,0 +1,302 @@
+{
+  "id": "aq-mix--micro",
+  "title": "When a comparison reverses",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-50, -96, 410, 232],
+        "points": {
+          "oBL": [0, 0], "oBR": [100, 0], "oTR": [100, 200], "oTL": [0, 200], "oTop": [50, 200],
+          "oWb": [50, 0], "oWt": [50, 200], "oWs": [50, 130], "oWc": [50, 50],
+          "oS": [0, 130], "oC": [100, 50], "oL1": [0, 90], "oL2": [100, 90],
+          "oSm": [25, 0], "oCm": [75, 0], "oSa": [28, 166], "oCa": [55, 25], "oLa": [6, 134], "oLb": [22, 158],
+          "eBL": [260, 0], "eBR": [360, 0], "eTR": [360, 200], "eTL": [260, 200], "eTop": [310, 200],
+          "eWb": [310, 0], "eWt": [310, 200], "eWs": [310, 120], "eWc": [310, 40],
+          "eS": [260, 120], "eC": [360, 40], "eL1": [260, 80], "eL2": [360, 80],
+          "eSm": [285, 0], "eCm": [335, 0], "eSa": [305, 60], "eCa": [335, 172], "eLa": [355, 44], "eLb": [355, 156], "eLc": [342, 166],
+          "k1": [40, -86], "k2": [52, -86], "k3": [52, -74], "k4": [40, -74], "k5": [56, -80],
+          "k6": [252, -86], "k7": [264, -86], "k8": [264, -74], "k9": [252, -74], "k10": [268, -80]
+        },
+        "parts": [
+          { "id": "oSimple", "poly": ["oBL", "oWb", "oWs", "oS"], "fill": "accent-fill", "ink": "accent", "w": 1.5 },
+          { "id": "oComplex", "poly": ["oWb", "oBR", "oC", "oWc"], "fill": "violet-fill", "ink": "violet", "w": 1.5 },
+          { "id": "oBox", "poly": ["oBL", "oBR", "oTR", "oTL"], "fill": "none", "ink": "ink", "w": 2.5, "start": true },
+          { "id": "oWall", "seg": ["oWb", "oWt"], "ink": "ink", "w": 4, "start": true },
+          { "id": "oName", "label": "\\text{Oak}", "at": "oTop", "dir": "n", "size": "l", "start": true },
+          { "id": "oSimpleW", "label": "100", "at": "oSm", "dir": "s", "ink": "accent", "flies": true },
+          { "id": "oComplexW", "label": "100", "at": "oCm", "dir": "s", "ink": "violet", "flies": true },
+          { "id": "oSimpleN", "label": "20", "at": "oSm", "dir": "s", "ink": "accent", "flies": true },
+          { "id": "oComplexN", "label": "180", "at": "oCm", "dir": "s", "ink": "violet", "flies": true },
+          { "id": "oR1", "label": "65\\%", "at": "oS", "dir": "w", "ink": "accent", "size": "l" },
+          { "id": "oR2", "label": "25\\%", "at": "oC", "dir": "e", "ink": "violet", "size": "l" },
+          { "id": "oLevel", "seg": ["oL1", "oL2"], "ink": "warm", "w": 4, "dash": true },
+          { "id": "oAll45", "label": "45\\%", "at": "oL1", "dir": "w", "ink": "warm", "size": "l", "flies": true },
+          { "id": "oAll29", "label": "29\\%", "at": "oL1", "dir": "w", "ink": "warm", "size": "l", "flies": true },
+          { "id": "oLead", "seg": ["oLa", "oLb"], "ink": "accent", "w": 2 },
+          { "id": "oFix1", "label": "13", "at": "oSa", "dir": "c", "ink": "accent", "halo": true },
+          { "id": "oFix2", "label": "45", "at": "oCa", "dir": "c", "ink": "ink", "halo": true },
+
+          { "id": "eSimple", "poly": ["eBL", "eWb", "eWs", "eS"], "fill": "accent-fill", "ink": "accent", "w": 1.5 },
+          { "id": "eComplex", "poly": ["eWb", "eBR", "eC", "eWc"], "fill": "violet-fill", "ink": "violet", "w": 1.5 },
+          { "id": "eBox", "poly": ["eBL", "eBR", "eTR", "eTL"], "fill": "none", "ink": "ink", "w": 2.5, "start": true },
+          { "id": "eWall", "seg": ["eWb", "eWt"], "ink": "ink", "w": 4, "start": true },
+          { "id": "eName", "label": "\\text{Elm}", "at": "eTop", "dir": "n", "size": "l", "start": true },
+          { "id": "eSimpleW", "label": "100", "at": "eSm", "dir": "s", "ink": "accent", "flies": true },
+          { "id": "eComplexW", "label": "100", "at": "eCm", "dir": "s", "ink": "violet", "flies": true },
+          { "id": "eSimpleN", "label": "180", "at": "eSm", "dir": "s", "ink": "accent", "flies": true },
+          { "id": "eComplexN", "label": "20", "at": "eCm", "dir": "s", "ink": "violet", "flies": true },
+          { "id": "eR1", "label": "60\\%", "at": "eS", "dir": "w", "ink": "accent", "size": "l" },
+          { "id": "eR2", "label": "20\\%", "at": "eC", "dir": "e", "ink": "violet", "size": "l" },
+          { "id": "eLevel", "seg": ["eL1", "eL2"], "ink": "warm", "w": 4, "dash": true },
+          { "id": "eAll40", "label": "40\\%", "at": "eL2", "dir": "e", "ink": "warm", "size": "l", "flies": true },
+          { "id": "eAll56", "label": "56\\%", "at": "eL2", "dir": "e", "ink": "warm", "size": "l", "flies": true },
+          { "id": "eFix1", "label": "108", "at": "eSa", "dir": "c", "ink": "ink", "halo": true },
+          { "id": "eLead", "seg": ["eLa", "eLb"], "ink": "violet", "w": 2 },
+          { "id": "eLead2", "seg": ["eLb", "eLc"], "ink": "violet", "w": 2 },
+          { "id": "eFix2", "label": "4", "at": "eCa", "dir": "c", "ink": "violet", "halo": true },
+
+          { "id": "keyS", "poly": ["k1", "k2", "k3", "k4"], "fill": "accent-fill", "ink": "accent", "w": 1.5 },
+          { "id": "keySt", "label": "\\text{simple jobs}", "at": "k5", "dir": "e", "ink": "accent" },
+          { "id": "keyC", "poly": ["k6", "k7", "k8", "k9"], "fill": "violet-fill", "ink": "violet", "w": 1.5 },
+          { "id": "keyCt", "label": "\\text{complex jobs}", "at": "k10", "dir": "e", "ink": "violet" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two repair shops each took 200 jobs. A success rate is jobs fixed divided by jobs taken. Overall means all 200 jobs together. We want Oak's overall rate minus Elm's.",
+          "do": [
+            { "do": "problem", "id": "p1", "text": "Oak gets 20 simple and 180 complex repairs, fixing 65% of the simple and 25% of the complex. Elm gets 180 simple and 20 complex, fixing 60% and 20%. Using the actual mix, what is the overall success rate difference, Oak minus Elm?", "at": "Two" },
+            { "do": "highlight", "target": ["oBox", "eBox"], "ink": "own", "at": "200" },
+            { "do": "write", "tex": "\\text{success rate}=\\dfrac{\\text{jobs fixed}}{\\text{jobs taken}}", "at": "success", "fresh": true },
+            { "do": "highlight", "target": ["oBox", "eBox"], "ink": "own", "at": "together" },
+            { "do": "highlight", "target": "oName", "at": "Oak's" },
+            { "do": "highlight", "target": "eName", "at": "Elm's" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw each shop as a box of its jobs. A wall splits simple jobs, on the left, from complex jobs, on the right. Each piece is as wide as its number of jobs.",
+          "do": [
+            { "do": "highlight", "target": ["oBox", "eBox"], "ink": "own", "at": "Draw" },
+            { "do": "highlight", "target": ["oWall", "eWall"], "ink": "warm", "at": "wall" },
+            { "do": "show", "target": ["keyS", "keySt"], "at": "simple" },
+            { "do": "show", "target": ["keyC", "keyCt"], "at": "complex" },
+            { "do": "highlight", "target": ["oBox", "eBox"], "ink": "warm", "at": "wide" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its colored height is the share of those jobs fixed. So its colored area is the number of jobs fixed.",
+          "do": [
+            { "do": "draw", "target": ["oSimple", "oComplex", "eSimple", "eComplex"], "at": "colored" },
+            { "do": "show", "target": ["oR1", "oR2", "eR1", "eR2"], "at": "share" },
+            { "do": "highlight", "target": ["oSimple", "oComplex", "eSimple", "eComplex"], "ink": "own", "at": "area" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, pretend each shop got 100 of each kind. On simple jobs, Oak is higher: 65 against 60. On complex jobs, higher again: 25 against 20. Oak is better at both.",
+          "do": [
+            { "do": "show", "target": ["oSimpleW", "oComplexW", "eSimpleW", "eComplexW"], "at": "100" },
+            { "do": "highlight", "target": ["oSimple", "eSimple", "oR1", "eR1"], "ink": "own", "at": "simple", "until": "complex" },
+            { "do": "highlight", "target": ["oComplex", "eComplex", "oR2", "eR2"], "ink": "own", "at": "complex", "until": "better" },
+            { "do": "highlight", "target": "oName", "at": "better" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The dashed line is each shop's overall level. With equal halves, it sits halfway between the two heights: Oak 45 percent, Elm 40.",
+          "pause": 1,
+          "do": [
+            { "do": "draw", "target": ["oLevel", "eLevel"], "at": "dashed" },
+            { "do": "highlight", "target": ["oR1", "oR2", "eR1", "eR2"], "ink": "own", "at": "halfway" },
+            { "do": "show", "target": "oAll45", "at": "Oak" },
+            { "do": "show", "target": "eAll40", "at": "Elm" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now give them the jobs they really got. Watch the walls. Who leads now?",
+          "pause": 3,
+          "do": [
+            { "do": "hide", "target": ["oSimpleW", "oComplexW", "eSimpleW", "eComplexW", "oAll45", "eAll40"], "at": "Watch" },
+            { "do": "show", "target": ["oSimpleN", "oComplexN", "eSimpleN", "eComplexN"], "at": "walls" },
+            { "do": "move", "points": { "oWb": [10, 0], "oWt": [10, 200], "oWs": [10, 130], "oWc": [10, 50], "oSm": [5, 0], "oCm": [55, 0], "oL1": [0, 58], "oL2": [100, 58],
+              "eWb": [350, 0], "eWt": [350, 200], "eWs": [350, 120], "eWc": [350, 40], "eSm": [305, 0], "eCm": [355, 0], "eL1": [260, 112], "eL2": [360, 112] }, "at": "walls", "dur": 4.5 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Not one colored height changed. Nobody got better or worse at repairs. Yet Oak's level sank, and Elm's rose above it. The lead changed hands.",
+          "pause": 1,
+          "do": [
+            { "do": "highlight", "target": ["oR1", "oR2", "eR1", "eR2"], "ink": "own", "at": "Not", "until": "Nobody" },
+            { "do": "highlight", "target": ["oSimple", "oComplex", "eSimple", "eComplex"], "ink": "own", "at": "Nobody", "until": "sank" },
+            { "do": "highlight", "target": "oLevel", "ink": "own", "at": "sank" },
+            { "do": "highlight", "target": "eLevel", "ink": "own", "at": "rose" },
+            { "do": "highlight", "target": ["oLevel", "eLevel"], "ink": "own", "at": "lead" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count the fixed jobs, the colored areas. Oak: 65 percent of 20 is 13. 25 percent of 180 is 45. That's 58 of 200, or 29 percent.",
+          "do": [
+            { "do": "highlight", "target": ["oSimple", "oComplex", "eSimple", "eComplex"], "ink": "own", "at": "areas", "until": "Oak" },
+            { "do": "show", "target": ["oFix1", "oLead"], "at": "13" },
+            { "do": "highlight", "target": "oSimple", "ink": "own", "at": "13" },
+            { "do": "show", "target": "oFix2", "at": "45" },
+            { "do": "highlight", "target": "oComplex", "ink": "own", "at": "45" },
+            { "do": "write", "tex": "\\text{Oak: }\\tfrac{13+45}{200}=\\tfrac{58}{200}=29\\%", "at": "58", "fresh": true },
+            { "do": "show", "target": "oAll29", "at": "29" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Elm: 60 percent of 180 is 108. 20 percent of 20 is 4. That's 112 of 200, or 56 percent.",
+          "do": [
+            { "do": "show", "target": "eFix1", "at": "108" },
+            { "do": "highlight", "target": "eSimple", "ink": "own", "at": "108" },
+            { "do": "show", "target": ["eFix2", "eLead", "eLead2"], "at": "4" },
+            { "do": "highlight", "target": "eComplex", "ink": "own", "at": "4" },
+            { "do": "write", "tex": "\\text{Elm: }\\tfrac{108+4}{200}=\\tfrac{112}{200}=56\\%", "at": "112", "fresh": true },
+            { "do": "show", "target": "eAll56", "at": "56" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Oak minus Elm: 29 minus 56 is negative 27. A gap between two percents is counted in points, so Oak trails by 27 points.",
+          "pause": 2,
+          "do": [
+            { "do": "answer", "tex": "29-56=-27 \\text{ points}", "at": "minus" },
+            { "do": "highlight", "target": ["oAll29", "eAll56"], "ink": "own", "at": "29", "until": "gap" },
+            { "do": "highlight", "target": ["oLevel", "eLevel"], "ink": "own", "at": "gap", "until": "trails" },
+            { "do": "highlight", "target": ["oAll29", "eAll56"], "ink": "own", "at": "trails" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why? 180 of Oak's 200 jobs were complex, fixed only a quarter of the time. 180 of Elm's were simple, fixed 60 percent of the time. This reversal is called Simpson's paradox.",
+          "pause": 1.5,
+          "do": [
+            { "do": "highlight", "target": ["oComplex", "oComplexN", "oR2"], "ink": "own", "at": "Oak's", "until": "Elm's" },
+            { "do": "highlight", "target": ["eSimple", "eSimpleN", "eR1"], "ink": "own", "at": "Elm's", "until": "reversal" },
+            { "do": "text", "text": "Simpson's paradox: the mix of jobs flips the winner.", "at": "Simpson's" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-50, -96, 410, 232],
+        "points": {
+          "oBL": [0, 0], "oBR": [100, 0], "oTR": [100, 200], "oTL": [0, 200], "oTop": [50, 200],
+          "oWb": [10, 0], "oWt": [10, 200], "oWs": [10, 170], "oWc": [10, 80],
+          "oS": [0, 170], "oC": [100, 80], "oL1": [0, 89], "oL2": [100, 89],
+          "oSm": [5, 0], "oCm": [55, 0], "oSa": [25, 85], "oCa": [75, 40],
+          "eBL": [260, 0], "eBR": [360, 0], "eTR": [360, 200], "eTL": [260, 200], "eTop": [310, 200],
+          "eWb": [350, 0], "eWt": [350, 200], "eWs": [350, 140], "eWc": [350, 50],
+          "eS": [260, 140], "eC": [360, 50], "eL1": [260, 131], "eL2": [360, 131],
+          "eSm": [305, 0], "eCm": [355, 0], "eSa": [285, 70], "eCa": [335, 25],
+          "k1": [40, -86], "k2": [52, -86], "k3": [52, -74], "k4": [40, -74], "k5": [56, -80],
+          "k6": [252, -86], "k7": [264, -86], "k8": [264, -74], "k9": [252, -74], "k10": [268, -80]
+        },
+        "parts": [
+          { "id": "oSimple", "poly": ["oBL", "oWb", "oWs", "oS"], "fill": "accent-fill", "ink": "accent", "w": 1.5, "start": true },
+          { "id": "oComplex", "poly": ["oWb", "oBR", "oC", "oWc"], "fill": "violet-fill", "ink": "violet", "w": 1.5, "start": true },
+          { "id": "oBox", "poly": ["oBL", "oBR", "oTR", "oTL"], "fill": "none", "ink": "ink", "w": 2.5, "start": true },
+          { "id": "oWall", "seg": ["oWb", "oWt"], "ink": "ink", "w": 4, "start": true },
+          { "id": "oName", "label": "\\text{Oak}", "at": "oTop", "dir": "n", "size": "l", "start": true },
+          { "id": "oSimpleN", "label": "20", "at": "oSm", "dir": "s", "ink": "accent", "flies": true, "start": true },
+          { "id": "oComplexN", "label": "180", "at": "oCm", "dir": "s", "ink": "violet", "flies": true, "start": true },
+          { "id": "oSimpleW", "label": "100", "at": "oSm", "dir": "s", "ink": "accent", "flies": true },
+          { "id": "oComplexW", "label": "100", "at": "oCm", "dir": "s", "ink": "violet", "flies": true },
+          { "id": "oR1", "label": "85\\%", "at": "oS", "dir": "w", "ink": "accent", "size": "l", "start": true },
+          { "id": "oR2", "label": "40\\%", "at": "oC", "dir": "e", "ink": "violet", "size": "l", "start": true },
+          { "id": "oLevel", "seg": ["oL1", "oL2"], "ink": "warm", "w": 4, "dash": true, "start": true },
+          { "id": "oAll", "label": "62.5\\%", "at": "oL1", "dir": "w", "ink": "warm", "size": "l", "flies": true },
+          { "id": "oFix1", "label": "85", "at": "oSa", "dir": "c", "ink": "ink", "halo": true },
+          { "id": "oFix2", "label": "40", "at": "oCa", "dir": "c", "ink": "ink", "halo": true },
+
+          { "id": "eSimple", "poly": ["eBL", "eWb", "eWs", "eS"], "fill": "accent-fill", "ink": "accent", "w": 1.5, "start": true },
+          { "id": "eComplex", "poly": ["eWb", "eBR", "eC", "eWc"], "fill": "violet-fill", "ink": "violet", "w": 1.5, "start": true },
+          { "id": "eBox", "poly": ["eBL", "eBR", "eTR", "eTL"], "fill": "none", "ink": "ink", "w": 2.5, "start": true },
+          { "id": "eWall", "seg": ["eWb", "eWt"], "ink": "ink", "w": 4, "start": true },
+          { "id": "eName", "label": "\\text{Elm}", "at": "eTop", "dir": "n", "size": "l", "start": true },
+          { "id": "eSimpleN", "label": "180", "at": "eSm", "dir": "s", "ink": "accent", "flies": true, "start": true },
+          { "id": "eComplexN", "label": "20", "at": "eCm", "dir": "s", "ink": "violet", "flies": true, "start": true },
+          { "id": "eSimpleW", "label": "100", "at": "eSm", "dir": "s", "ink": "accent", "flies": true },
+          { "id": "eComplexW", "label": "100", "at": "eCm", "dir": "s", "ink": "violet", "flies": true },
+          { "id": "eR1", "label": "70\\%", "at": "eS", "dir": "w", "ink": "accent", "size": "l", "start": true },
+          { "id": "eR2", "label": "25\\%", "at": "eC", "dir": "e", "ink": "violet", "size": "l", "start": true },
+          { "id": "eLevel", "seg": ["eL1", "eL2"], "ink": "warm", "w": 4, "dash": true, "start": true },
+          { "id": "eAll", "label": "47.5\\%", "at": "eL2", "dir": "e", "ink": "warm", "size": "l", "flies": true },
+          { "id": "eFix1", "label": "70", "at": "eSa", "dir": "c", "ink": "ink", "halo": true },
+          { "id": "eFix2", "label": "25", "at": "eCa", "dir": "c", "ink": "ink", "halo": true },
+
+          { "id": "keyS", "poly": ["k1", "k2", "k3", "k4"], "fill": "accent-fill", "ink": "accent", "w": 1.5, "start": true },
+          { "id": "keySt", "label": "\\text{simple jobs}", "at": "k5", "dir": "e", "ink": "accent", "start": true },
+          { "id": "keyC", "poly": ["k6", "k7", "k8", "k9"], "fill": "violet-fill", "ink": "violet", "w": 1.5, "start": true },
+          { "id": "keyCt", "label": "\\text{complex jobs}", "at": "k10", "dir": "e", "ink": "violet", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A second problem, with new rates: Oak fixes 85 and 40 percent, Elm 70 and 25. This time, compare them as if each shop got 100 of each type. The same mix for both is a fair comparison.",
+          "pause": 1,
+          "do": [
+            { "do": "clear", "at": "second" },
+            { "do": "problem", "text": "Oak gets 20 simple and 180 complex repairs, fixing 85% of the simple and 40% of the complex. Elm gets 180 simple and 20 complex, fixing 70% and 25%. Compare them as if each shop got 100 of each type, at its own rates. What is the overall success rate difference, Oak minus Elm?", "at": "second" },
+            { "do": "highlight", "target": ["oR1", "oR2"], "ink": "own", "at": "85" },
+            { "do": "highlight", "target": ["eR1", "eR2"], "ink": "own", "at": "70" },
+            { "do": "hide", "target": ["oSimpleN", "oComplexN", "eSimpleN", "eComplexN"], "at": "100" },
+            { "do": "show", "target": ["oSimpleW", "oComplexW", "eSimpleW", "eComplexW"], "at": "100" },
+            { "do": "move", "points": { "oWb": [50, 0], "oWt": [50, 200], "oWs": [50, 170], "oWc": [50, 80], "oSm": [25, 0], "oCm": [75, 0], "oL1": [0, 125], "oL2": [100, 125],
+              "eWb": [310, 0], "eWt": [310, 200], "eWs": [310, 140], "eWc": [310, 50], "eSm": [285, 0], "eCm": [335, 0], "eL1": [260, 95], "eL2": [360, 95] }, "at": "100", "dur": 4 },
+            { "do": "highlight", "target": ["oWall", "eWall"], "ink": "warm", "at": "same" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Oak fixes 85 plus 40, which is 125 of 200: 62.5 percent. Elm fixes 70 plus 25, which is 95 of 200: 47.5 percent.",
+          "do": [
+            { "do": "show", "target": ["oFix1", "oFix2"], "at": "85" },
+            { "do": "write", "tex": "\\text{Oak: }\\tfrac{85+40}{200}=\\tfrac{125}{200}=62.5\\%", "at": "125" },
+            { "do": "show", "target": "oAll", "at": "62.5" },
+            { "do": "show", "target": ["eFix1", "eFix2"], "at": "70" },
+            { "do": "write", "tex": "\\text{Elm: }\\tfrac{70+25}{200}=\\tfrac{95}{200}=47.5\\%", "at": "95", "fresh": true },
+            { "do": "show", "target": "eAll", "at": "47.5" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Oak minus Elm is positive 15 points. With the same mix, only the heights decide. Oak is higher on both kinds, so Oak leads.",
+          "pause": 2,
+          "do": [
+            { "do": "answer", "tex": "62.5-47.5=+15 \\text{ points}", "at": "positive" },
+            { "do": "highlight", "target": ["oR1", "oR2", "eR1", "eR2"], "ink": "own", "at": "heights" },
+            { "do": "highlight", "target": ["oSimple", "oComplex"], "ink": "own", "at": "higher" },
+            { "do": "highlight", "target": ["oLevel", "oAll"], "ink": "own", "at": "leads" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: the percents say how good a shop is at each kind. The job counts say how wide each piece is. The overall rate is all jobs fixed over all jobs. When the mixes differ, that can flip the winner, so compare on the same mix.",
+          "pause": 2,
+          "do": [
+            { "do": "clear", "at": "So" },
+            { "do": "text", "text": "Percents: how good, kind by kind.", "at": "percents" },
+            { "do": "highlight", "target": ["oR1", "oR2", "eR1", "eR2"], "ink": "own", "at": "percents" },
+            { "do": "text", "text": "Job counts: how wide each piece is.", "at": "counts" },
+            { "do": "highlight", "target": ["oSimpleW", "oComplexW", "eSimpleW", "eComplexW"], "ink": "own", "at": "counts" },
+            { "do": "write", "tex": "\\text{overall rate}=\\dfrac{\\text{jobs fixed}}{\\text{all jobs}}", "at": "overall", "fresh": true },
+            { "do": "text", "text": "Different mixes can flip the winner: compare on the same mix.", "at": "differ" },
+            { "do": "highlight", "target": ["oLevel", "eLevel"], "ink": "own", "at": "flip" }
+          ]
+        }
+      ]
+    }
+  ]
+}

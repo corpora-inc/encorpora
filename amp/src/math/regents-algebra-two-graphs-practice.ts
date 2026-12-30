@@ -1,6 +1,6 @@
 import { withArticle } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import {
   chainFamily,
   choiceSurface,
@@ -66,13 +66,17 @@ export const sinusoidCompareRuleTemplate = base(
   0.55,
   "Read the maximum and period from the graph of $f(x)=A\\sin\\left(\\frac{2\\pi}{P}x\\right)$ and compare them with a function given by a rule, choosing the statement about maximum and frequency; the figure shows the graph.",
 );
-export const tideCosineEquationTemplate = base(
-  "tide-cosine-equation",
-  "Write the cosine equation of a graphed periodic model",
-  "periodic-modeling",
-  0.6,
-  "Read the maximum, minimum and period from a graph that starts at a maximum or a minimum and choose the equation $y=A\\cos\\left(\\frac{2\\pi}{P}x\\right)+D$; the figure shows the graph.",
-);
+export const tideCosineEquationTemplate: TemplateMetadata = {
+  ...base(
+    "tide-cosine-equation",
+    "Write the cosine equation of a graphed periodic model",
+    "periodic-modeling",
+    0.6,
+    "Read the maximum, minimum and period from a graph that starts at a maximum or a minimum and choose the equation $y=A\\cos\\left(\\frac{2\\pi}{P}t\\right)+D$; the figure shows the graph.",
+  ),
+  version: 2,
+  reprintsFrom: 1,
+};
 export const cubicGraphStatementTemplate = base(
   "cubic-graph-statement",
   "Choose the true statement about a graphed cubic",
@@ -408,8 +412,10 @@ export const tideCosineEquation = chainFamily({
   render: (m, _ax, r) => {
     const { A, D, P, sign } = m;
     const half = P / 2;
+    // The prompt and the graph's axis name the time t; so do the choices.
+    const v = wordingSince(2) ? "t" : "x";
     const eq = (amp: number, trig: string, per: string, mid: number) =>
-      `$y = ${amp < 0 ? "-" : ""}${Math.abs(amp)}\\${trig}\\left(\\frac{${per}}{${half}}x\\right) + ${mid}$`;
+      `$y = ${amp < 0 ? "-" : ""}${Math.abs(amp)}\\${trig}\\left(\\frac{${per}}{${half}}${v}\\right) + ${mid}$`;
     const plot = graph({
       x: [0, 2 * P],
       y: [0, D + A + 1],

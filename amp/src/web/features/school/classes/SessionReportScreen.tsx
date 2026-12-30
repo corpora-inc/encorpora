@@ -78,6 +78,9 @@ export type ReportWords = {
   nameHeader: string;
   /** The section's heading: "Every student". */
   every: string;
+  /** The table holds only who was here: a class's absent are already named
+   * above it, and would stand before everyone who worked. */
+  hereOnly?: boolean;
   /** The table, for assistive technology. */
   everyLabel: string;
   /** The first follow-up group. */
@@ -94,8 +97,9 @@ export type ReportWords = {
 };
 export const CLASS_REPORT_WORDS: ReportWords = {
   nameHeader: "Student",
-  every: "Every student",
-  everyLabel: "Every student in the session",
+  every: "Who was here",
+  hereOnly: true,
+  everyLabel: "Students in the session",
   notSignedIn: "Didn’t sign in",
   noAnswers: "Signed in, no answers",
   firstSeen: (at) => `Signed in ${at}`,
@@ -179,6 +183,9 @@ const FOLLOW_UP: {
   },
 ];
 
+/** The work to talk about first, then who was away. */
+const SHOWN = ["needed-help", "mostly-helped", "no-answers", "not-signed-in"];
+
 export function followUp(rows: readonly ReportRow[]) {
   const placed = new Set<string>();
   return FOLLOW_UP.map((group) => {
@@ -187,7 +194,9 @@ export function followUp(rows: readonly ReportRow[]) {
     );
     for (const row of members) placed.add(row.personId);
     return { ...group, members };
-  }).filter((group) => group.members.length > 0);
+  })
+    .filter((group) => group.members.length > 0)
+    .sort((a, b) => SHOWN.indexOf(a.id) - SHOWN.indexOf(b.id));
 }
 
 /** Each skill worked on, by how many students, most first; who ended on it
@@ -268,6 +277,12 @@ function RowSkills({ row, lines }: { row: ReportRow; lines: 1 | 2 }) {
   );
 }
 
+/** How a student ended. Someone who answered nothing was not "Working". */
+const endWord = ({ status, problems }: ReportRow, words: ReportWords) =>
+  status === "working" && problems === 0
+    ? "No answers"
+    : (words.statusWords?.[status] ?? STATUS_WORDS[status].word);
+
 /**
  * One student under the table's width: the name and how they ended, percent
  * of problems, level and the help they opened, then their skills on one
@@ -292,7 +307,7 @@ function RowCard({ row }: { row: ReportRow }) {
           className={`${styles.statusWord} ${styles.rowStatus}`}
           data-status={row.status}
         >
-          {words.statusWords?.[row.status] ?? STATUS_WORDS[row.status].word}
+          {endWord(row, words)}
         </span>
       </div>
       <div className={styles.rowFigures}>
@@ -313,7 +328,7 @@ function RowCard({ row }: { row: ReportRow }) {
                 <span className={styles.rowOf}> of {row.problems}</span>
               </>
             ) : (
-              <span className={styles.rowOf}>—</span>
+              <span className={styles.rowOf}>0 problems</span>
             )}
           </span>
           {level && (
@@ -327,9 +342,11 @@ function RowCard({ row }: { row: ReportRow }) {
           <HelpCounts help={row} />
         </span>
       </div>
-      <div className={styles.rowSkills}>
-        <RowSkills row={row} lines={1} />
-      </div>
+      {row.problems > 0 && (
+        <div className={styles.rowSkills}>
+          <RowSkills row={row} lines={1} />
+        </div>
+      )}
     </div>
   );
 }
@@ -431,8 +448,6 @@ function columns(
   // Where levels are a per-person setting and none is on, no column.
   const showLevels =
     !kit.levelShown || rows.some((row) => kit.levelShown!(row.personId));
-  const word = (status: LiveStatus) =>
-    words.statusWords?.[status] ?? STATUS_WORDS[status].word;
   return [
     {
       id: "student",
@@ -453,7 +468,7 @@ function columns(
       compare: (a, b) => statusRank(a.status) - statusRank(b.status),
       cell: (row) => (
         <span className={styles.statusWord} data-status={row.status}>
-          {word(row.status)}
+          {endWord(row, words)}
         </span>
       ),
     },
@@ -654,6 +669,9 @@ export function Report({
     direction: "ascending" as const,
   };
   const everyColumns = columns(kit, rows);
+  const everyRows = words.hereOnly
+    ? rows.filter((row) => row.status !== "not_signed_in")
+    : rows;
   const student = useKeyedSheet("session-student");
   const title = `Session on ${day(session.startedAt)}`;
   return (
@@ -731,30 +749,32 @@ export function Report({
             </section>
           )}
 
-          <section className={styles.section} aria-labelledby="every-student">
-            {/* The heading and the key to the help drawings its rows show:
+          {everyRows.length > 0 && (
+            <section className={styles.section} aria-labelledby="every-student">
+              {/* The heading and the key to the help drawings its rows show:
               one line with room, two without; there from the first paint. */}
-            <div className={styles.everyHead}>
-              <h2 id="every-student">{words.every}</h2>
-              <HelpKey className={styles.helpKey} />
-            </div>
-            <DataGrid
-              label={words.everyLabel}
-              columns={everyColumns}
-              cardsBelow={TABLE_FROM}
-              card={(row) => <RowCard row={row} />}
-              onRowActivate={(row) => student.show(row.personId)}
-              rows={rows}
-              rowKey={(row) => row.personId}
-              sort={sort}
-              onSortChange={(next) =>
-                set({ sort: `${next.column}:${next.direction}` })
-              }
-              cardLayout="list"
-              cardsSort={rows.length > 6}
-              className={styles.grid}
-            />
-          </section>
+              <div className={styles.everyHead}>
+                <h2 id="every-student">{words.every}</h2>
+                <HelpKey className={styles.helpKey} />
+              </div>
+              <DataGrid
+                label={words.everyLabel}
+                columns={everyColumns}
+                cardsBelow={TABLE_FROM}
+                card={(row) => <RowCard row={row} />}
+                onRowActivate={(row) => student.show(row.personId)}
+                rows={everyRows}
+                rowKey={(row) => row.personId}
+                sort={sort}
+                onSortChange={(next) =>
+                  set({ sort: `${next.column}:${next.direction}` })
+                }
+                cardLayout="list"
+                cardsSort={everyRows.length > 6}
+                className={styles.grid}
+              />
+            </section>
+          )}
 
           {skills.length > 0 && (
             <section className={styles.section} aria-labelledby="skills">

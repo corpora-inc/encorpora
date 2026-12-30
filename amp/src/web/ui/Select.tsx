@@ -80,15 +80,25 @@ export function Select({
   // beneath it in the body.
   const [host, setHost] = useState<HTMLElement | null>(null);
   const current = String(value ?? "");
-  const all: ListboxOption[] = (
-    Children.toArray(children).filter(
+  const all: ListboxOption[] = [];
+  // `<optgroup label>` names the choices inside it, as in a native select.
+  const read = (nodes: ReactNode, group?: string, off?: boolean) => {
+    for (const child of Children.toArray(nodes).filter(
       isValidElement,
-    ) as ReactElement<OptionProps>[]
-  ).map((option) => ({
-    value: String(option.props.value ?? words(option.props.children)),
-    label: words(option.props.children),
-    disabled: option.props.disabled || undefined,
-  }));
+    ) as ReactElement<OptionProps & { label?: string }>[]) {
+      if (child.type === "optgroup") {
+        read(child.props.children, child.props.label, child.props.disabled);
+        continue;
+      }
+      all.push({
+        value: String(child.props.value ?? words(child.props.children)),
+        label: words(child.props.children),
+        disabled: off || child.props.disabled || undefined,
+        ...(group ? { group } : {}),
+      });
+    }
+  };
+  read(children);
   const selected = all.find((option) => option.value === current);
   const options = hideEmpty ? all.filter((option) => option.value !== "") : all;
   const label = props["aria-label"] ?? props.name ?? "Choose an option";
@@ -137,8 +147,9 @@ export function Select({
           id={props.id}
           className={`premium-select ${props.className ?? ""}`}
           disabled={disabled}
-          aria-label={label}
-          aria-describedby={`${id}-value`}
+          // Named by its label and the words it shows, so voice control finds
+          // it by either.
+          aria-labelledby={`${id}-name ${id}-value`}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={open ? `${id}-list` : undefined}
@@ -161,6 +172,9 @@ export function Select({
           </svg>
         </button>
       </Popover.Trigger>
+      <span id={`${id}-name`} hidden>
+        {label}
+      </span>
       <Popover.Portal container={host ?? undefined}>
         <Popover.Content
           ref={placeList}

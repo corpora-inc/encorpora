@@ -15,6 +15,7 @@
     "lint": "biome lint . && node ../kit/bin/rules.ts .",
     "test": "node --test --test-concurrency=1 \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
+    "sounds": "node bin/sound-compare.ts --games ../games",
     "build": "tsc -p tsconfig.build.json"
   },
   "nx": {

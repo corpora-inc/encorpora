@@ -524,6 +524,20 @@ def solve_totals(template, prompt):
 
 # ---------------------------------------------------------------------- driver
 
+def prism_exists(prompt):
+    """The prism with both measures stated is no smaller outside than a cube.
+
+    Of all rectangular prisms with volume V, the cube has the least surface
+    area, 6V^(2/3), so S^3 >= 216 V^2 for every prism.
+    """
+    m = re.search(rf'have (surface areas|volumes) ({NUM}) .*? and ({NUM}) .*? The (larger|smaller) prism has (?:volume|surface area) ({NUM}) ', prompt)
+    require(m is not None, 'Both measures of one prism are stated')
+    paired = num(m[3] if m[4] == 'larger' else m[2])
+    known = num(m[5])
+    area, volume = (paired, known) if m[1] == 'surface areas' else (known, paired)
+    require(area ** 3 >= 216 * volume ** 2, 'No rectangular prism has this surface area and volume')
+
+
 def solve(public):
     template, prompt = public['templateId'], public['prompt']
     require(template in SUPPORTED, 'Unexpected chain template')
@@ -542,6 +556,9 @@ def solve(public):
     if template in COUNT:
         return solve_count(prompt)
     if template in SOLID:
+        # Version 1 drew the area apart from the volume; its saved problems replay.
+        if public.get('templateVersion', 1) >= 2:
+            prism_exists(prompt)
         return solve_solid(prompt)
     if template in FEE_NUMBER:
         return solve_fee_number(prompt)

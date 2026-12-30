@@ -21,6 +21,7 @@
  *       [--runs chromium:1280,webkit:390] [--themes light,dark] \
  *       [--out artifacts/school-study] [--port 4416]
  */
+import { fieldButton } from "./ui-controls";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -249,9 +250,9 @@ const part = (page: Page, field: string) =>
   page.locator(`[data-study="${field}"]`);
 /** The app's select: a button that opens a list of options. */
 const chosen = (page: Page, name: string) =>
-  page.getByRole("button", { name, exact: true }).getAttribute("data-value");
+  fieldButton(page, name).getAttribute("data-value");
 async function choose(page: Page, name: string, value: string) {
-  await page.getByRole("button", { name, exact: true }).click();
+  await fieldButton(page, name).click();
   const list = page.getByRole("listbox", { name, exact: true });
   await list.locator(`[role=option][data-value="${value}"]`).click();
   await list.waitFor({ state: "hidden" });

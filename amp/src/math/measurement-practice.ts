@@ -29,6 +29,11 @@ const visual = new Set([
   "same-border-area-choice",
   "mixed-unit-border",
 ]);
+/** Renaming meters as centimeters is a step below the skill's grade. */
+const difficultyOffsets: Readonly<Record<string, number>> = {
+  "mixed-length-total": -0.7,
+  "mixed-unit-border": -0.4,
+};
 export const measurementTemplates: readonly TemplateMetadata[] =
   measurementDefinitions.map((d) => ({
     id: d.id,
@@ -37,6 +42,9 @@ export const measurementTemplates: readonly TemplateMetadata[] =
     description: d.description,
     version: 1,
     gradeBand: d.gradeBand,
+    ...(d.id in difficultyOffsets
+      ? { difficultyOffset: difficultyOffsets[d.id] }
+      : {}),
     ...(d.mode === "choice"
       ? { requiredResponseCapability: "single-choice-v1" as const }
       : {}),

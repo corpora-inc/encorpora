@@ -3,9 +3,8 @@
 **Goal.** Produce a `ggml-large-v3-q8_0.bin` file (full-decoder Large
 v3 at 8-bit precision) for distribution to Corpán's pronunciation-
 coach pack. `ggerganov/whisper.cpp` only publishes a q5_0 quant of
-the full Large; the q8 is bigger and higher-quality, and we believe
-it'll be the new best on iPad for Telugu / Tamil / Bengali and
-other non-Latin-script languages.
+the full Large. The file is live and the app offers it as `Large q8 ★`;
+use this to make it again or to make a similar one.
 
 **Intended runner.** A DGX Spark agent (or any Linux/macOS box with
 Git, a C++ toolchain, and AWS CLI). The actual work is just a
@@ -133,55 +132,30 @@ artifact and we abort.
 
 ## 5. Upload to S3
 
-Replace `<BUCKET>` with the pack-asset bucket name (see
-`corpan/corpan-app/src/contentPacks/PRODUCTION_SETUP.md` §1 for
-the bucket convention used by the rest of the pack registry).
+CloudFront serves `s3://corpan-prod/artifacts/<path>` at
+`https://d38iwc9748jekz.cloudfront.net/<path>`. A published file is
+never replaced: give a new one a new name.
 
 ```sh
 aws s3 cp \
     models/ggml-large-v3-q8_0.bin \
-    s3://<BUCKET>/whisper-models/ggml-large-v3-q8_0.bin \
-    --content-type application/octet-stream \
-    --acl public-read
+    s3://corpan-prod/artifacts/whisper-models/<new-name>.bin \
+    --content-type application/octet-stream
 ```
 
 Verify it's reachable over HTTPS:
 ```sh
-curl -sI https://<BUCKET>.s3.amazonaws.com/whisper-models/ggml-large-v3-q8_0.bin \
+curl -sI https://d38iwc9748jekz.cloudfront.net/whisper-models/<new-name>.bin \
     | head -5
 # Should print: HTTP/1.1 200 OK
 #               content-length: <1.5G+ bytes>
 ```
 
-If using a CloudFront / custom CDN domain in front of S3, capture
-that URL instead. The native plugin's iOS ATS settings allow HTTPS
-download from any domain.
-
 ---
 
-## 6. Wire it into the pack
+## 6. Add it to the model list
 
-Report back two things to the Corpán engineering team:
-
-1. **Public download URL** (S3 or CDN).
-2. **SHA256** captured in step 3.
-3. **Exact filesize** in bytes (for `approxSizeMB` if it diverges
-   from the ~1650 MB estimate I put in the registry).
-
-The registry slot is already drafted at
-`corpan/packs/pronunciation-coach/src/modelRegistry.ts` (entry id
-`large_q8_full`, label `"Large q8 ★"`). The remaining work is:
-
-- Uncomment the `downloadUrl: ...` line and set it to your URL.
-- Update `approxSizeMB` if the actual file diverges from 1650.
-- Extend `tauri-plugin-stt`'s `installModel` Rust/Swift/Kotlin
-  bridge to forward the optional `downloadUrl` from the pack so
-  the native side downloads from the custom URL instead of the
-  hardcoded `huggingface.co/ggerganov/whisper.cpp/resolve/main/`
-  base. (This is a small follow-up; the registry entry is staged
-  but not yet wired to a custom URL.)
-- Bump the pack version (`packs/pronunciation-coach/package.json`
-  + `manifest.json`) so the device picks up the new entry.
+The list is `corpan/packs/shared/capabilities/pronounce/src/modelRegistry.ts`. Add an entry like `large_q8_full` with the `downloadUrl` and `approxSizeMB`, and note the SHA-256 and the exact size in its comment. Then raise the version of each pack that uses it: [PUBLISHING.md](PUBLISHING.md).
 
 ---
 
@@ -199,21 +173,3 @@ The registry slot is already drafted at
 - **S3 upload returns 403**: AWS creds don't have
   `s3:PutObject` for the target prefix. Check the CI publish role
   or use a user with explicit permissions.
-
----
-
-## Reference: where this file is consumed
-
-- Pack registry slot: `packs/pronunciation-coach/src/modelRegistry.ts`,
-  search for `large_q8_full`.
-- Native install path: `plugins/tauri-plugin-stt/ios/Sources/STTPlugin.swift::installModel`
-  (currently hardcodes the HF base; needs the small extension noted
-  in §6 to honor a custom URL from the pack).
-- Bucket / IAM conventions:
-  `corpan-app/src/contentPacks/PRODUCTION_SETUP.md`.
-
-Once this lands, expected accuracy improvement over the current
-Large q5 on Telugu / Tamil / Bengali should be measurable from the
-device os_log `Whisper | [stt-cal] heard:` lines in the
-pronunciation-coach pack's existing trace. See `corpan/CLAUDE.md`
-and `corpan/DEV_LOOP.md` for the live-trace setup.

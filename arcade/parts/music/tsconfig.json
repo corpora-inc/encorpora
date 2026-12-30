@@ -1,0 +1,5 @@
+{
+  "extends": "../../kit/tsconfig.json",
+  "compilerOptions": { "resolveJsonModule": true, "types": ["node", "vite/client"] },
+  "include": ["*.ts", "bin/*.ts", "scores/*.ts", "room/*.ts"]
+}

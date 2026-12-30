@@ -1,0 +1,1957 @@
+{
+  "id": "pcx-reciprocal--micro",
+  "title": "Where secant touches cosine",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -72,
+          -5.65,
+          385,
+          3.9
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "C": {
+            "on": "cos",
+            "x": 0
+          },
+          "S1": {
+            "on": "s1",
+            "x": 0
+          },
+          "S2": {
+            "on": "s2",
+            "x": 106.1
+          },
+          "P0": [
+            0,
+            1
+          ],
+          "P360": [
+            360,
+            1
+          ],
+          "V": [
+            180,
+            -1
+          ],
+          "H60": [
+            60,
+            0.5
+          ],
+          "K60": [
+            60,
+            2
+          ],
+          "H120": [
+            120,
+            -0.5
+          ],
+          "K120": [
+            120,
+            -2
+          ],
+          "A90a": [
+            90,
+            -3.8
+          ],
+          "A90b": [
+            90,
+            3.8
+          ],
+          "A270a": [
+            270,
+            -3.8
+          ],
+          "A270b": [
+            270,
+            3.8
+          ],
+          "Q0": [
+            0,
+            -4.3
+          ],
+          "Q90": [
+            90,
+            -4.3
+          ],
+          "Q180": [
+            180,
+            -4.3
+          ],
+          "Q270": [
+            270,
+            -4.3
+          ],
+          "Q360": [
+            360,
+            -4.3
+          ],
+          "R0": [
+            0,
+            -5.1
+          ],
+          "R90": [
+            90,
+            -5.1
+          ],
+          "R180": [
+            180,
+            -5.1
+          ],
+          "R270": [
+            270,
+            -5.1
+          ],
+          "R360": [
+            360,
+            -5.1
+          ],
+          "DV": [
+            180,
+            -2.6
+          ],
+          "D180": [
+            180,
+            -3.9
+          ],
+          "HT": [
+            -54,
+            -4.3
+          ],
+          "HB": [
+            -54,
+            -5.1
+          ],
+          "NC": [
+            315,
+            0.71
+          ],
+          "NS": [
+            34,
+            3.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 90,
+            "every": 1000,
+            "ystep": 1,
+            "yevery": 100,
+            "size": "m",
+            "yrange": [
+              -3.8,
+              3.8
+            ],
+            "start": true
+          },
+          {
+            "id": "q0",
+            "label": "0^\\circ",
+            "at": "Q0",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "q90",
+            "label": "90^\\circ",
+            "at": "Q90",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "q180",
+            "label": "180^\\circ",
+            "at": "Q180",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "q270",
+            "label": "270^\\circ",
+            "at": "Q270",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "q360",
+            "label": "360^\\circ",
+            "at": "Q360",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "asym90",
+            "seg": [
+              "A90a",
+              "A90b"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "asym270",
+            "seg": [
+              "A270a",
+              "A270b"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "cos",
+            "plot": "cos(0.01745329*x)",
+            "from": 0,
+            "to": 360,
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "s1",
+            "plot": "1/cos(0.01745329*x)",
+            "from": 0,
+            "to": 73.9,
+            "upto": "S1",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "s2",
+            "plot": "1/cos(0.01745329*x)",
+            "from": 106.1,
+            "to": 253.9,
+            "upto": "S2",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "s3",
+            "plot": "1/cos(0.01745329*x)",
+            "from": 286.1,
+            "to": 360,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "link1",
+            "seg": [
+              "C",
+              "S1"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "link2",
+            "seg": [
+              "C",
+              "S2"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "dotC",
+            "dot": "C",
+            "ink": "blue"
+          },
+          {
+            "id": "dotS1",
+            "dot": "S1",
+            "ink": "warm"
+          },
+          {
+            "id": "dotS2",
+            "dot": "S2",
+            "ink": "warm"
+          },
+          {
+            "id": "peak0",
+            "dot": "P0",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "peak360",
+            "dot": "P360",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "valley",
+            "dot": "V",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "DV",
+              "D180"
+            ],
+            "dash": true,
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "l60c",
+            "label": "\\tfrac{1}{2}",
+            "at": "H60",
+            "dir": "ne",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "l60s",
+            "label": "2",
+            "at": "K60",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "l120c",
+            "label": "-\\tfrac{1}{2}",
+            "at": "H120",
+            "dir": "se",
+            "far": 1.8,
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "l120s",
+            "label": "-2",
+            "at": "K120",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lV",
+            "label": "-1",
+            "at": "V",
+            "dir": "s",
+            "far": 1.4,
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "lP",
+            "label": "1",
+            "at": "P0",
+            "dir": "w",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "nCos",
+            "label": "\\cos",
+            "at": "NC",
+            "dir": "se",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "nSec",
+            "label": "\\sec",
+            "at": "NS",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "hTop",
+            "label": "5x",
+            "at": "HT",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "hBot",
+            "label": "x",
+            "at": "HB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "r0",
+            "label": "0",
+            "at": "R0",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r90",
+            "label": "18",
+            "at": "R90",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r180",
+            "label": "36",
+            "at": "R180",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r270",
+            "label": "54",
+            "at": "R270",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r360",
+            "label": "72",
+            "at": "R360",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Angles are in degrees. What is the smallest positive *x* for which nine secant of five *x* is negative nine?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Measure angles in degrees. What is the smallest positive $x$ for which $9\\sec(5x)=-9$?"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "ink": "own",
+              "at": "degrees",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "ink": "own",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both sides by nine: secant of five *x* is negative one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\dfrac{9\\sec(5x)}{9}=\\dfrac{-9}{9}",
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "\\sec(5x)=-1",
+              "at": "secant"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Secant is the reciprocal of cosine, not inverse cosine. So one over the cosine of five *x* is negative one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Secant"
+            },
+            {
+              "do": "header",
+              "tex": "\\sec(5x)=-1",
+              "at": "Secant"
+            },
+            {
+              "do": "term",
+              "word": "Secant",
+              "meaning": "$\\sec\\theta=\\dfrac{1}{\\cos\\theta}$, not inverse cosine."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cos",
+                "nCos"
+              ],
+              "at": "cosine"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{1}{\\cos(5x)}=-1",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is cosine as the angle inside, five *x*, turns once. One dot rides the wave. A second, at one over its height, draws secant.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cos",
+              "ink": "own",
+              "at": "Here",
+              "until": "angle"
+            },
+            {
+              "do": "show",
+              "target": "hTop",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "ink": "own",
+              "at": "turns",
+              "until": "One"
+            },
+            {
+              "do": "show",
+              "target": "dotC",
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dotS1",
+                "link1"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "show",
+              "target": "s1",
+              "at": "draws"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At zero the height is one, and one over one is one: the dots sit together.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "At"
+            },
+            {
+              "do": "header",
+              "tex": "9\\sec(5x)=-9",
+              "label": "Smallest positive solution",
+              "at": "At"
+            },
+            {
+              "do": "write",
+              "tex": "1\\div1=1",
+              "at": "over"
+            },
+            {
+              "do": "show",
+              "target": [
+                "peak0",
+                "lP"
+              ],
+              "at": "together"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The wave falls to one half; one over one half is two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "glide",
+              "point": "C",
+              "x": 60,
+              "at": "falls",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "S1",
+              "x": 60,
+              "at": "falls",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "l60c",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "1\\div\\tfrac{1}{2}=2",
+              "at": "over"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l60s",
+                "nSec"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At one tenth it is ten, off the picture. At ninety, the height is zero, and one over zero is undefined: a gap the graph never crosses.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "l60c",
+                "l60s"
+              ],
+              "at": "At"
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "x": 73.9,
+              "at": "At",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "S1",
+              "x": 73.9,
+              "at": "At",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "1\\div\\tfrac{1}{10}=10",
+              "at": "ten"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dotS1",
+                "link1"
+              ],
+              "at": "off"
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "x": 84.26,
+              "at": "off",
+              "dur": 0.8
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "x": 90,
+              "at": "ninety",
+              "dur": 0.8
+            },
+            {
+              "do": "text",
+              "text": "$1\\div0$ is undefined.",
+              "at": "undefined"
+            },
+            {
+              "do": "draw",
+              "target": "asym90",
+              "at": "gap"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Past ninety, heights are negative, so the dot returns from far below: at negative one half, negative two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "glide",
+              "point": "C",
+              "x": 106.1,
+              "at": "negative",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "s2",
+                "dotS2",
+                "link2"
+              ],
+              "at": "returns"
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "x": 120,
+              "at": "returns",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "S2",
+              "x": 120,
+              "at": "returns",
+              "dur": 2.6
+            },
+            {
+              "do": "show",
+              "target": "l120c",
+              "at": "half"
+            },
+            {
+              "do": "clear",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "1\\div\\left(-\\tfrac{1}{2}\\right)=-2",
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "l120s",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It climbs as the wave falls; at the valley, one hundred eighty, they touch at negative one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "l120c",
+                "l120s"
+              ],
+              "at": "climbs"
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "x": 180,
+              "at": "climbs",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "S2",
+              "x": 180,
+              "at": "climbs",
+              "dur": 3
+            },
+            {
+              "do": "clear",
+              "at": "valley"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos180^\\circ=-1",
+              "at": "valley"
+            },
+            {
+              "do": "write",
+              "tex": "1\\div(-1)=-1",
+              "at": "touch"
+            },
+            {
+              "do": "show",
+              "target": [
+                "valley",
+                "lV"
+              ],
+              "at": "touch"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Finish the turn. Every other height is between negative one and one, so its reciprocal lies beyond them. Only one and negative one are their own reciprocals.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "link2",
+              "at": "Finish"
+            },
+            {
+              "do": "glide",
+              "point": "C",
+              "x": 360,
+              "at": "Finish",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "S2",
+              "x": 253.9,
+              "at": "Finish",
+              "dur": 1.64
+            },
+            {
+              "do": "draw",
+              "target": "asym270",
+              "at": "Finish"
+            },
+            {
+              "do": "hide",
+              "target": "dotS2",
+              "at": "between"
+            },
+            {
+              "do": "draw",
+              "target": "s3",
+              "at": "between"
+            },
+            {
+              "do": "text",
+              "text": "Height $h$ between $-1$ and $1$: $\\left|\\tfrac{1}{h}\\right|>1$",
+              "at": "between"
+            },
+            {
+              "do": "show",
+              "target": "peak360",
+              "at": "Only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "peak0",
+                "valley",
+                "peak360"
+              ],
+              "ink": "own",
+              "at": "Only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bowl tops out at negative one, touching the valley: the only point of the turn where secant is negative one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "dotC",
+              "at": "The"
+            },
+            {
+              "do": "highlight",
+              "target": "s2",
+              "ink": "own",
+              "at": "bowl",
+              "until": "touching"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "valley",
+                "lV"
+              ],
+              "at": "touching",
+              "until": "only"
+            },
+            {
+              "do": "write",
+              "tex": "\\sec180^\\circ=-1",
+              "fresh": true,
+              "at": "only"
+            },
+            {
+              "do": "highlight",
+              "target": "valley",
+              "ink": "own",
+              "at": "only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the angle inside, five *x*, must be one hundred eighty degrees.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "must"
+            },
+            {
+              "do": "write",
+              "tex": "5x=180^\\circ",
+              "at": "must"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "While five *x* turns once, *x* only reaches seventy-two. Under each angle write a fifth: zero, eighteen, thirty-six, fifty-four, seventy-two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ax",
+              "ink": "own",
+              "at": "turns",
+              "until": "Under"
+            },
+            {
+              "do": "show",
+              "target": "hBot",
+              "at": "write"
+            },
+            {
+              "do": "show",
+              "target": "r0",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "r90",
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": "r180",
+              "at": "thirty-six"
+            },
+            {
+              "do": "show",
+              "target": "r270",
+              "at": "fifty-four"
+            },
+            {
+              "do": "show",
+              "target": "r360",
+              "at": "seventy-two",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Under one hundred eighty is thirty-six, the first valley. So the smallest positive *x* is thirty-six.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "Under"
+            },
+            {
+              "do": "highlight",
+              "target": "r180",
+              "at": "thirty-six",
+              "hold": "shot"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\dfrac{180}{5}",
+              "at": "thirty-six"
+            },
+            {
+              "do": "answer",
+              "tex": "x=36",
+              "at": "smallest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: five times thirty-six is one hundred eighty, and nine times negative one is negative nine.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "9\\sec180^\\circ=-9",
+              "fresh": true,
+              "at": "nine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -72,
+          -5.65,
+          385,
+          3.9
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P90": [
+            90,
+            1
+          ],
+          "V270": [
+            270,
+            -1
+          ],
+          "A180a": [
+            180,
+            -3.8
+          ],
+          "A180b": [
+            180,
+            3.8
+          ],
+          "A360a": [
+            360,
+            -3.8
+          ],
+          "A360b": [
+            360,
+            3.8
+          ],
+          "Q0": [
+            0,
+            -4.3
+          ],
+          "Q90": [
+            90,
+            -4.3
+          ],
+          "Q180": [
+            180,
+            -4.3
+          ],
+          "Q270": [
+            270,
+            -4.3
+          ],
+          "Q360": [
+            360,
+            -4.3
+          ],
+          "R0": [
+            0,
+            -5.1
+          ],
+          "R90": [
+            90,
+            -5.1
+          ],
+          "R180": [
+            180,
+            -5.1
+          ],
+          "R270": [
+            270,
+            -5.1
+          ],
+          "R360": [
+            360,
+            -5.1
+          ],
+          "DV": [
+            270,
+            -2.6
+          ],
+          "D270": [
+            270,
+            -3.9
+          ],
+          "HT": [
+            -54,
+            -4.3
+          ],
+          "HB": [
+            -54,
+            -5.1
+          ],
+          "NSin": [
+            90,
+            0.38
+          ],
+          "NCsc": [
+            50,
+            3.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 90,
+            "every": 1000,
+            "ystep": 1,
+            "yevery": 100,
+            "size": "m",
+            "yrange": [
+              -3.8,
+              3.8
+            ],
+            "start": true
+          },
+          {
+            "id": "q0",
+            "label": "0^\\circ",
+            "at": "Q0",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "q90",
+            "label": "90^\\circ",
+            "at": "Q90",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "q180",
+            "label": "180^\\circ",
+            "at": "Q180",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "q270",
+            "label": "270^\\circ",
+            "at": "Q270",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "q360",
+            "label": "360^\\circ",
+            "at": "Q360",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "asym180",
+            "seg": [
+              "A180a",
+              "A180b"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "asym360",
+            "seg": [
+              "A360a",
+              "A360b"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "sin",
+            "plot": "sin(0.01745329*x)",
+            "from": 0,
+            "to": 360,
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "c1",
+            "plot": "1/sin(0.01745329*x)",
+            "from": 16.2,
+            "to": 163.8,
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "c2",
+            "plot": "1/sin(0.01745329*x)",
+            "from": 196.2,
+            "to": 343.8,
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "peak",
+            "dot": "P90",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "valley",
+            "dot": "V270",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "lP",
+            "label": "1",
+            "at": "P90",
+            "dir": "n",
+            "far": 1.4,
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "lV",
+            "label": "-1",
+            "at": "V270",
+            "dir": "s",
+            "far": 1.4,
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "DV",
+              "D270"
+            ],
+            "dash": true,
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "nSin",
+            "label": "\\sin",
+            "at": "NSin",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "nCsc",
+            "label": "\\csc",
+            "at": "NCsc",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "hTop",
+            "label": "9x",
+            "at": "HT",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "hBot",
+            "label": "x",
+            "at": "HB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "r0",
+            "label": "0",
+            "at": "R0",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r90",
+            "label": "10",
+            "at": "R90",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r180",
+            "label": "20",
+            "at": "R180",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r270",
+            "label": "30",
+            "at": "R270",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r360",
+            "label": "40",
+            "at": "R360",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now two cosecant of nine *x* is negative two: again the smallest positive *x*. Divide by two: cosecant of nine *x* is negative one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2\\csc(9x)=-2",
+              "label": "Smallest positive solution"
+            },
+            {
+              "do": "write",
+              "tex": "\\csc(9x)=-1",
+              "at": "Divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosecant is the reciprocal of sine. One co in each pair: secant with cosine, cosecant with sine.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Cosecant"
+            },
+            {
+              "do": "header",
+              "tex": "\\csc(9x)=-1",
+              "label": "Smallest positive solution",
+              "at": "Cosecant"
+            },
+            {
+              "do": "term",
+              "word": "Cosecant",
+              "meaning": "$\\csc\\theta=\\dfrac{1}{\\sin\\theta}$, the reciprocal of sine."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sin",
+                "nSin"
+              ],
+              "at": "sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sec\\leftrightarrow\\cos",
+              "fresh": true,
+              "at": "secant"
+            },
+            {
+              "do": "write",
+              "tex": "\\csc\\leftrightarrow\\sin",
+              "fresh": true,
+              "at": "sine",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "sin",
+              "ink": "own",
+              "at": "sine",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosecant touches sine only where sine is one or negative one. Sine's first valley is at two hundred seventy.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "c1",
+                "c2",
+                "asym180",
+                "asym360",
+                "nCsc"
+              ],
+              "at": "Cosecant"
+            },
+            {
+              "do": "show",
+              "target": [
+                "peak",
+                "lP"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "valley",
+                "lV"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "valley",
+              "ink": "own",
+              "at": "first"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So nine *x* is two hundred seventy. Write a ninth under each angle: under two hundred seventy, *x* is thirty.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "9x=270^\\circ",
+              "at": "So"
+            },
+            {
+              "do": "show",
+              "target": "hTop",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hBot",
+                "r0",
+                "r90",
+                "r180",
+                "r270",
+                "r360"
+              ],
+              "at": "ninth"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\dfrac{270}{9}",
+              "at": "ninth"
+            },
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "under",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "r270",
+              "at": "thirty",
+              "hold": "shot"
+            },
+            {
+              "do": "answer",
+              "tex": "x=30",
+              "at": "thirty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check: two divided by negative one is negative two.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2\\csc270^\\circ=\\dfrac{2}{-1}=-2",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -72,
+          -5.65,
+          385,
+          3.9
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P0": [
+            0,
+            1
+          ],
+          "P360": [
+            360,
+            1
+          ],
+          "V": [
+            180,
+            -1
+          ],
+          "A90a": [
+            90,
+            -3.8
+          ],
+          "A90b": [
+            90,
+            3.8
+          ],
+          "A270a": [
+            270,
+            -3.8
+          ],
+          "A270b": [
+            270,
+            3.8
+          ],
+          "Q0": [
+            0,
+            -4.3
+          ],
+          "Q90": [
+            90,
+            -4.3
+          ],
+          "Q180": [
+            180,
+            -4.3
+          ],
+          "Q270": [
+            270,
+            -4.3
+          ],
+          "Q360": [
+            360,
+            -4.3
+          ],
+          "R0": [
+            0,
+            -5.1
+          ],
+          "R90": [
+            90,
+            -5.1
+          ],
+          "R180": [
+            180,
+            -5.1
+          ],
+          "R270": [
+            270,
+            -5.1
+          ],
+          "R360": [
+            360,
+            -5.1
+          ],
+          "DV": [
+            180,
+            -2.6
+          ],
+          "D180": [
+            180,
+            -3.9
+          ],
+          "HT": [
+            -54,
+            -4.3
+          ],
+          "HB": [
+            -54,
+            -5.1
+          ],
+          "NC": [
+            315,
+            0.71
+          ],
+          "NS": [
+            34,
+            3.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 90,
+            "every": 1000,
+            "ystep": 1,
+            "yevery": 100,
+            "size": "m",
+            "yrange": [
+              -3.8,
+              3.8
+            ],
+            "start": true
+          },
+          {
+            "id": "q0",
+            "label": "0^\\circ",
+            "at": "Q0",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "q90",
+            "label": "90^\\circ",
+            "at": "Q90",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "q180",
+            "label": "180^\\circ",
+            "at": "Q180",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "q270",
+            "label": "270^\\circ",
+            "at": "Q270",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "q360",
+            "label": "360^\\circ",
+            "at": "Q360",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "asym90",
+            "seg": [
+              "A90a",
+              "A90b"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "asym270",
+            "seg": [
+              "A270a",
+              "A270b"
+            ],
+            "dash": true,
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "cos",
+            "plot": "cos(0.01745329*x)",
+            "from": 0,
+            "to": 360,
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "s1",
+            "plot": "1/cos(0.01745329*x)",
+            "from": 0,
+            "to": 73.9,
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s2",
+            "plot": "1/cos(0.01745329*x)",
+            "from": 106.1,
+            "to": 253.9,
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "s3",
+            "plot": "1/cos(0.01745329*x)",
+            "from": 286.1,
+            "to": 360,
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "peak0",
+            "dot": "P0",
+            "ink": "gold",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "peak360",
+            "dot": "P360",
+            "ink": "gold",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "valley",
+            "dot": "V",
+            "ink": "gold",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "V",
+              "D180"
+            ],
+            "dash": true,
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "nCos",
+            "label": "\\cos",
+            "at": "NC",
+            "dir": "se",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "nSec",
+            "label": "\\sec",
+            "at": "NS",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "hTop",
+            "label": "5x",
+            "at": "HT",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "hBot",
+            "label": "x",
+            "at": "HB",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "r0",
+            "label": "0",
+            "at": "R0",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r90",
+            "label": "18",
+            "at": "R90",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r180",
+            "label": "36",
+            "at": "R180",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r270",
+            "label": "54",
+            "at": "R270",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r360",
+            "label": "72",
+            "at": "R360",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So secant meets cosine only at peaks and valleys, where cosine is one or negative one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Secant meets cosine only at its peaks and valleys.",
+              "at": "meets"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "peak0",
+                "valley",
+                "peak360"
+              ],
+              "ink": "own",
+              "at": "peaks",
+              "until": "where"
+            },
+            {
+              "do": "write",
+              "tex": "1\\div1=1",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "peak0",
+                "peak360"
+              ],
+              "ink": "own",
+              "at": "one",
+              "until": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "1\\div(-1)=-1",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "valley",
+              "ink": "own",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Find the peak or valley angle you need, then divide by the number in front of *x*.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Find the peak or valley angle you need, then divide by the number in front of $x$.",
+              "at": "Find"
+            },
+            {
+              "do": "show",
+              "target": "hTop",
+              "at": "angle"
+            },
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "angle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hBot",
+                "r0",
+                "r90",
+                "r180",
+                "r270",
+                "r360"
+              ],
+              "at": "divide"
+            },
+            {
+              "do": "highlight",
+              "target": "r180",
+              "at": "number"
+            },
+            {
+              "do": "write",
+              "tex": "5x=180^\\circ\\;\\Rightarrow\\;x=36",
+              "fresh": true,
+              "at": "divide"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

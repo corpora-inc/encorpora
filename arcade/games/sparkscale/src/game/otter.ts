@@ -1,8 +1,9 @@
 // The otters who work the springs: brown and round, a cream face, a towel on
 // the head, little paws that scrub when there is a dragon to wash.
 
-const FUR = "#8a5a3c"
+const FUR = "#a8703f"
 const FUR_DARK = "#6a4028"
+const RIM = "#ffe9cc"
 const FACE = "#f2dcc0"
 const INK = "#2a1d1a"
 
@@ -22,6 +23,24 @@ export function drawOtter(g: CanvasRenderingContext2D, x: number, y: number, s: 
   g.fill()
   g.translate(0, bob - hop)
   g.scale(f, 1)
+  // A pale rim all round, so brown fur shows on a brown deck.
+  g.fillStyle = RIM
+  const e = Math.max(1, s * 0.035)
+  g.beginPath()
+  g.ellipse(-s * 0.24, -s * 0.1, s * 0.16 + e, s * 0.06 + e, 0.5, 0, Math.PI * 2)
+  g.fill()
+  g.beginPath()
+  g.ellipse(0, -s * 0.32, s * 0.22 + e, s * 0.3 + e, 0, 0, Math.PI * 2)
+  g.fill()
+  g.beginPath()
+  g.arc(s * 0.02, -s * 0.68, s * 0.17 + e, 0, Math.PI * 2)
+  g.fill()
+  g.beginPath()
+  for (const ex of [-0.11, 0.13]) {
+    g.moveTo(s * ex + s * 0.045 + e, -s * 0.8)
+    g.arc(s * ex, -s * 0.8, s * 0.045 + e, 0, Math.PI * 2)
+  }
+  g.fill()
   // Tail.
   g.fillStyle = FUR_DARK
   g.beginPath()

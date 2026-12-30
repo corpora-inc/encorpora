@@ -3,7 +3,7 @@ import { withArticle } from "./agreement";
 import { count, count as agreeCount, isAre, nounFor } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { asScene, groupedHundredths } from "./decimal-grid-scenes";
-import { chooseAxes, defineAxis } from "./variation/axes";
+import { chooseAxes, defineAxis, wordingSince } from "./variation/axes";
 import { numberWords } from "./staar-gap-practice";
 import { array, numberLine, scene } from "./scene/author";
 import type { Element } from "./scene/spec";
@@ -85,6 +85,17 @@ const digits = (n: number) => [
   n % 10,
 ];
 const tex = (s: string | number) => `$${s}$`;
+
+/** A position read as a whole or mixed number in steps of 1/d, or in half
+ * steps when it falls between two marks: 9/12, 1 3/4, 3/24. */
+function scaleReading(value: number, d: number): string {
+  const halves = Math.round(value * 2 * d);
+  const [n, parts] = halves % 2 ? [halves, 2 * d] : [halves / 2, d];
+  const whole = Math.floor(n / parts);
+  const rest = n % parts;
+  if (rest === 0) return String(whole);
+  return `${whole ? `${whole} ` : ""}${rest}/${parts}`;
+}
 
 function hundredGrids(a: number, b: number) {
   const elements: Element[] = [];
@@ -604,7 +615,9 @@ export function generatePlaceClause(c: Context): GeneratedProblem {
       noun: "Number line",
       options: values.map((v, i) => ({
         id: `option-${"abcd"[i]}`,
-        label: `A point at ${v} ${unit} on the measurement scale.`,
+        label: wordingSince(3)
+          ? `A point at ${scaleReading(v, d)} ${v <= 1 ? singular : unit} on the measurement scale.`
+          : `A point at ${v} ${unit} on the measurement scale.`,
         scene: numberLine({
           min: 0,
           max: 3,
@@ -838,17 +851,30 @@ export function generatePlaceClause(c: Context): GeneratedProblem {
   ) {
     const k = r(1, 9),
       n = 10 + k;
+    if (family === "teen-decompose-picture")
+      // No picture here: only the number to take apart.
+      return problem(
+        c,
+        teaching(
+          `${n} is 10 and how many more ones?`,
+          `${n} is one ten and some extra ones. Say 10, then count on to ${n}. How many did you count on?`,
+          [
+            `Start at 10 and count on to ${n}: ${Array.from({ length: k }, (_, i) => 11 + i).join(", ")}. That is ${count(k, "more one")}.`,
+            `So ${tex(`10+${k}=${n}`)}.`,
+            `The number shows it: in ${n}, the first digit is one ten and the last digit is ${count(k, "extra one")}.`,
+          ],
+        ),
+        k,
+      );
     const t = teaching(
-      family === "teen-equation-record"
-        ? "Which number sentence tells about the counters?"
-        : `${n} is 10 and how many more ones?`,
+      "Which number sentence tells about the counters?",
       `${n} is one ten and some extra ones. The full frame holds 10. Count only the ones past that frame.`,
       [
-        `The full frame is ten ones. There ${isAre(k)} ${count(k, "more one")}.`,
-        `${tex(`10+${k}=${n}`)}. The number ${n} is one ten and ${count(k, "extra one")}.`,
+        `A full frame is 10, so there is no need to count it. Past it ${isAre(k)} ${count(k, "more counter")}.`,
+        `Put the two parts together: ${tex(`10+${k}=${n}`)}.`,
+        `The number shows both parts: in ${n}, the first digit is the one full ten and the last digit is ${count(k, "extra one")}.`,
       ],
     );
-    if (family === "teen-decompose-picture") return problem(c, t, k);
     t.figure = { kind: "ten-frame", first: 10, second: k, capacity: 20 };
     if (r(0, 1))
       return parts(
@@ -862,11 +888,34 @@ export function generatePlaceClause(c: Context): GeneratedProblem {
           numericSlot("ones", "Extra ones", k, [10, n, k === 1 ? 2 : 1]),
         ],
       );
-    return choice(c, t, tex(`10+${k}=${n}`), [
-      tex(`1+${k}=${k + 1}`),
-      tex(`10+${k}=10${k}`),
-      k === 1 ? tex("10+10=20") : tex(`${k}+${k}=${2 * k}`),
-    ]);
+    // What each other sentence says of these counters, and why it is not so.
+    const others = new Map([
+      [
+        tex(`1+${k}=${k + 1}`),
+        `${tex(`1+${k}`)} counts the full frame as 1 counter.`,
+      ],
+      [
+        tex(`10+${k}=10${k}`),
+        `10 and ${k} more is not written by putting ${k} after 10. That number would be one hundred ${numberWords(k)}.`,
+      ],
+      k === 1
+        ? [
+            tex("10+10=20"),
+            "Only one frame is full. The other holds 1 counter.",
+          ]
+        : [
+            tex(`${k}+${k}=${2 * k}`),
+            `Only one part is ${k}. The other part is the full frame, 10.`,
+          ],
+    ] as [string, string][]);
+    const p = choice(c, t, tex(`10+${k}=${n}`), [...others.keys()]);
+    if (p.public.response.kind === "choice")
+      p.choiceFeedback = Object.fromEntries(
+        p.public.response.options.flatMap(({ id, label }) =>
+          others.has(label) ? [[id, others.get(label)!]] : [],
+        ),
+      );
+    return p;
   }
   throw new Error(`Unknown place-value clause ${family}`);
 }

@@ -45,7 +45,12 @@ const required: Record<string, string[]> = {
     "cut-corner",
     "two-hidden",
   ],
-  "composite-face-prism-volume": ["L-shape", "T-shape"],
+  "composite-face-prism-volume": [
+    "L-shape",
+    "T-shape",
+    "triangle-face",
+    "trapezoid-face",
+  ],
   "composite-face-prism-surface-area": ["L-shape", "T-shape"],
   "cylinder-volume": [
     "exact",

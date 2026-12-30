@@ -25,7 +25,7 @@ import {
   type Page,
 } from "playwright";
 const chromium = secureChromium(rawChromium);
-import { createServer, preview } from "vite";
+import { createServer, preview, type Connect } from "vite";
 import { generateProblem, templates } from "../src/math/engine";
 import { skills } from "../src/curriculum/catalog";
 import { lessons } from "../src/content/lessons";
@@ -36,6 +36,9 @@ import { shiftRecorder } from "./app-shell-probe";
 import { openHome } from "./launcher";
 
 export type ShellState = "guest" | "new" | "starter" | "paid";
+const PASSPHRASE = "synthetic long fixture passphrase";
+/** One more sign-in of the paid parent: a credential of its own. */
+export type Seat = { cookies: StorageState["cookies"]; session: unknown };
 type StorageState = Awaited<ReturnType<BrowserContext["storageState"]>>;
 
 function startApi(url: string, origin: string, apiPort: number) {
@@ -98,7 +101,14 @@ const chooseLearner = (accountId: string, learnerId: string) =>
 export async function startShellFixture({
   production = false,
   webPort = 4920,
-}: { production?: boolean; webPort?: number } = {}) {
+  middleware,
+}: {
+  production?: boolean;
+  webPort?: number;
+  /** Answers some addresses ahead of the app, on its origin
+   * (lib/public-arcade-site.ts). Not with `production`. */
+  middleware?: Connect.NextHandleFunction;
+} = {}) {
   const url = process.env.AMP_TEST_DATABASE_URL;
   if (!url) throw new Error("AMP_TEST_DATABASE_URL is required");
   assertTestDatabaseTarget(url);
@@ -111,12 +121,25 @@ export async function startShellFixture({
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,
+    // Edits elsewhere in the tree never reload a page mid-check.
+    hmr: false,
     proxy: { "/api": { target: `http://127.0.0.1:${apiPort}` } },
   };
   const apiEnvironment = process.env.NODE_ENV;
   const vite = production
     ? await preview({ preview: serverOptions })
-    : await createServer({ server: serverOptions });
+    : await createServer({
+        server: serverOptions,
+        plugins: middleware
+          ? [
+              {
+                name: "fixture-middleware",
+                configureServer: (server) =>
+                  void server.middlewares.use(middleware),
+              },
+            ]
+          : [],
+      });
   // Preview mutates NODE_ENV; keep this process's environment unchanged.
   if (apiEnvironment === undefined) delete process.env.NODE_ENV;
   else process.env.NODE_ENV = apiEnvironment;
@@ -134,7 +157,7 @@ export async function startShellFixture({
         headers: { Origin: origin },
         data: {
           email,
-          password: "synthetic long fixture passphrase",
+          password: PASSPHRASE,
           name: "",
         },
       },
@@ -264,6 +287,22 @@ export async function startShellFixture({
     await context.close();
   }
   await setup.close();
+  /** The session replayed, and the learner the state practises as. */
+  async function signedIn(
+    context: BrowserContext,
+    state: ShellState,
+    session: unknown = sessions[state],
+  ) {
+    await context.route("**/api/auth/get-session*", (route) =>
+      route.fulfill({ json: session }),
+    );
+    if (state === "paid")
+      await context.addInitScript(chooseLearner(paidParent.account, jordan.id));
+    if (state === "starter")
+      await context.addInitScript(
+        chooseLearner(starter.account, starterLearner),
+      );
+  }
   return {
     origin,
     pool,
@@ -285,18 +324,102 @@ export async function startShellFixture({
         storageState: states[state],
       });
       await context.addInitScript(shiftRecorder);
-      await context.route("**/api/auth/get-session*", (route) =>
-        route.fulfill({ json: sessions[state] }),
-      );
-      if (state === "paid")
-        await context.addInitScript(
-          chooseLearner(paidParent.account, jordan.id),
-        );
-      if (state === "starter")
-        await context.addInitScript(
-          chooseLearner(starter.account, starterLearner),
-        );
+      await signedIn(context, state);
       return context;
+    },
+    /** More sign-ins of the paid parent, or of the starter. The API's limit
+     * is per credential (src/server/rate-limits.ts): a check that opens
+     * hundreds of pages at once spreads them over these, as a family's
+     * devices are spread. */
+    async seats(
+      browser: Browser,
+      count: number,
+      state: "paid" | "starter" = "paid",
+    ): Promise<Seat[]> {
+      const { email } = state === "paid" ? paidParent : starter;
+      const made: Seat[] = [];
+      for (let i = 0; i < count; i++) {
+        const context = await browser.newContext();
+        try {
+          const response = await context.request.post(
+            `${origin}/api/auth/sign-in/email`,
+            {
+              headers: { Origin: origin },
+              data: { email, password: PASSPHRASE },
+            },
+          );
+          if (!response.ok())
+            throw Error(
+              `sign-in ${response.status()} ${await response.text()}`,
+            );
+          const session = await (
+            await context.request.get(`${origin}/api/auth/get-session`)
+          ).json();
+          made.push({
+            cookies: (await context.storageState()).cookies,
+            session,
+          });
+        } finally {
+          await context.close();
+        }
+      }
+      return made;
+    },
+    /** `state`'s sign-in on a context made elsewhere, before its first page:
+     * the house check (verify-house-ui.ts) makes its own contexts, one a
+     * screen and size. `seat`: one of `state`'s other sign-ins. */
+    async dress(context: BrowserContext, state: ShellState, seat?: Seat) {
+      const saved = states[state];
+      const cookies = seat?.cookies ?? saved?.cookies ?? [];
+      if (cookies.length) await context.addCookies(cookies);
+      const kept =
+        saved?.origins.find((entry) => entry.origin === origin)?.localStorage ??
+        [];
+      if (kept.length)
+        await context.addInitScript((entries) => {
+          try {
+            for (const { name, value } of entries)
+              if (localStorage.getItem(name) === null)
+                localStorage.setItem(name, value);
+          } catch {
+            // A frame with no storage of its own (a game's).
+          }
+        }, kept);
+      await signedIn(context, state, seat?.session);
+    },
+    /** What a browser this fixture did not make (a device's own) must hold
+     * to be `state`: its sign-in's cookies, by name and value; the names of
+     * every sign-in cookie, for the ones to drop first; and a script that
+     * writes what its local storage keeps, its learner among it. */
+    worn(state: ShellState): {
+      cookies: { name: string; value: string }[];
+      names: string[];
+      script: string;
+    } {
+      const saved = states[state];
+      const kept =
+        saved?.origins.find((entry) => entry.origin === origin)?.localStorage ??
+        [];
+      const learner =
+        state === "paid"
+          ? chooseLearner(paidParent.account, jordan.id)
+          : state === "starter"
+            ? chooseLearner(starter.account, starterLearner)
+            : "";
+      return {
+        cookies: (saved?.cookies ?? []).map(({ name, value }) => ({
+          name,
+          value,
+        })),
+        names: [
+          ...new Set(
+            Object.values(states).flatMap((one) =>
+              (one?.cookies ?? []).map((cookie) => cookie.name),
+            ),
+          ),
+        ],
+        script: `for (const { name, value } of ${JSON.stringify(kept)}) localStorage.setItem(name, value);\n${learner}`,
+      };
     },
     async close() {
       await pool.end();

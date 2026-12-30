@@ -26,9 +26,12 @@ type Poster = { url: string; width: number; height: number };
  * aren't the rule's, and a new film whose slug is taken fails the build
  * (pin one of the two here) rather than moving a page that exists.
  */
-const SLUG_PINS: Record<string, string> = {
+export const SLUG_PINS: Readonly<Record<string, string>> = {
   // The skill's first watch page was its lesson video's, at this address.
   "add-fractions--sa": "fraction-addition",
+  // `/films/unit-rename-larger` is the unit-conversion skill's film, live
+  // since before this type had a film of its own.
+  "unit-rename-larger--micro": "rename-in-a-larger-unit",
 };
 export const filmSlug = (id: string) =>
   SLUG_PINS[id] ?? id.replace(/--[a-z0-9-]+$/, "");

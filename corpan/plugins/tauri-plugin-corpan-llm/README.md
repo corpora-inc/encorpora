@@ -1,13 +1,13 @@
 # tauri-plugin-corpan-llm
 
-On-device LLM runtime for Corpán. Vendored llama.cpp with Metal (iOS) / Vulkan (Android) / CPU fallback. Streaming inference. Designed for cross-pack consumption — the Spanish tutor is the first consumer; future language tutors and other LLM-using packs all tap in.
+The on-device language-model runtime for Corpán: llama.cpp with Metal on Apple devices and the CPU on Android, streaming tokens to the packs that use it.
 
 ## Architecture — pure Rust, on every platform
 
 This is a **pure-Rust plugin**. Every command *and* the llama.cpp inference runtime live
 in Rust and run on all platforms including iOS and Android, on a dedicated actor thread
 (`src/state.rs`). Inference goes through the `llama-cpp-2` crate over a vendored
-llama.cpp, with Metal on iOS, Vulkan/CPU on Android, and CPU/Metal on desktop.
+llama.cpp.
 
 There is **no Swift and no Kotlin in the build**. `build.rs` deliberately calls
 `tauri_plugin::Builder::new(COMMANDS).build()` with **no `.ios_path()` and no
@@ -32,24 +32,7 @@ Layout:
 - `permissions/schemas/schema.json` — Tauri permission identifiers
 - `ios/`, `android/` — reference scaffolding, **not built**
 
-Android performance work (thread selection, prefill cost, KV-cache prefix reuse) is
-documented in `ANDROID_PERF.md`.
-
-## Host app integration
-
-In `corpan-app/src-tauri/Cargo.toml`:
-
-```toml
-tauri-plugin-corpan-llm = { path = "../../plugins/tauri-plugin-corpan-llm" }
-```
-
-In `corpan-app/src-tauri/src/lib.rs`:
-
-```rust
-tauri::Builder::default()
-    .plugin(tauri_plugin_corpan_llm::init())
-    // ...
-```
+Android performance (threads, prompt cost, KV-cache reuse): `ANDROID_PERF.md`.
 
 ## Public IPC surface (what packs can call)
 
@@ -60,7 +43,7 @@ tauri::Builder::default()
 | `plugin:corpan-llm\|llm_chat` | `{ messages: [{role, content}], options }` | `sessionId: string` (then events) |
 | `plugin:corpan-llm\|llm_stop` | `{ sessionId }` | `()` |
 | `plugin:corpan-llm\|llm_unload` | — | `()` |
-| `plugin:corpan-llm\|llm_query_pack_db` | `{ packId, dbName, sql, params }` | `{ columns, rows }` (TODO) |
+| `plugin:corpan-llm\|llm_query_pack_db` | `{ packId, dbName, sql, params }` | always an error; use `hostApi.queryPackDb` |
 
 ## Events during streaming
 
@@ -68,7 +51,7 @@ tauri::Builder::default()
 |---|---|
 | `llm-token:{sessionId}` | `{ sessionId, token }` |
 | `llm-done:{sessionId}` | `{ sessionId, totalTokens, elapsedMs }` |
-| `llm-error:{sessionId}` | `{ sessionId, code, error }` — codes: `MODEL_NOT_LOADED`, `INSUFFICIENT_MEMORY`, `LLAMA_CPP_ERROR`, `INTERNAL_ERROR` |
+| `llm-error:{sessionId}` | `{ sessionId, code, error }` — codes are in `src/error.rs` |
 
 `totalMemoryMb` is the stable device-class signal the host uses to pick a model size;
 `availableMemoryMb` fluctuates and is diagnostic only.
@@ -82,12 +65,6 @@ consumer is Tutomaton: `corpan/packs/tutomaton/src/chat.ts`, with model/RAM tier
 
 ## Known gaps
 
-- **`llm_query_pack_db` is a no-op stub.** Packs use `hostApi.queryPackDb` instead. Keep
-  both or delete this command; it has never been wired.
-- **No Vulkan device probing.** Some Android devices report Vulkan support while the
-  runtime kernels are slow. A per-device benchmark on first load with auto-fallback to
-  CPU would fix it.
+- **No GPU on Android.** `ANDROID_PERF.md` has the measurements and the reasons.
 - **Cold start.** First `llm_load` on a flagship is ~3–5 s for a 2.5 GB GGUF (mmap +
   Metal pipeline state cache). The UI must show a loading state.
-- **No LoRA support.** When personas arrive, `llama_lora_adapter_init` /
-  `llama_lora_adapter_set` are the APIs (llama-cpp-2 has bindings).

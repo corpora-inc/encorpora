@@ -594,7 +594,9 @@ export function TimeScreen({ host: given }: { host?: ClassHost } = {}) {
         header: family ? "Child" : "Student",
         width: 160,
         compare: (a, b) => a.name.localeCompare(b.name, "en"),
-        cell: (row) => <StudentName row={row} onOpen={set} />,
+        cell: (row) => (
+          <StudentName row={row} onOpen={({ student }) => day.show(student)} />
+        ),
       },
       {
         id: "minutes",
@@ -660,6 +662,10 @@ export function TimeScreen({ host: given }: { host?: ClassHost } = {}) {
     ),
   );
   const working = (data?.students ?? []).filter((row) => row.minutes > 0);
+  const allProblems = (data?.students ?? []).reduce(
+    (sum, student) => sum + student.problems,
+    0,
+  );
   const allMinutes = totalMinutes;
   const facts = data && (
     <StatRow>
@@ -791,9 +797,12 @@ export function TimeScreen({ host: given }: { host?: ClassHost } = {}) {
               <div className={styles.gradeEmpty}>
                 <EmptyState
                   title={
-                    period === "week"
-                      ? "No practice time this week yet"
-                      : "No practice time yet"
+                    // A few quick answers are practice, said as Today says.
+                    allProblems > 0
+                      ? `${allProblems === 1 ? "1 problem" : `${number(allProblems)} problems`} answered, too quickly to add up to a minute yet`
+                      : period === "week"
+                        ? "No practice time this week yet"
+                        : "No practice time yet"
                   }
                   example={<ExampleTime />}
                 />
@@ -876,7 +885,10 @@ export function TimeScreen({ host: given }: { host?: ClassHost } = {}) {
                   card={(row) => (
                     <div className={styles.heatCard}>
                       <div className={styles.heatCardTop}>
-                        <StudentName row={row} onOpen={set} />
+                        <StudentName
+                          row={row}
+                          onOpen={({ student }) => day.show(student)}
+                        />
                         <span className={styles.heatTotal}>
                           {measure === "minutes"
                             ? `${number(row.minutes)} min`

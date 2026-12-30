@@ -5,7 +5,7 @@
   "title": "Foldfox",
   "pitch": {
     "child": "Run as a paper fox through folded lands. Jump, slide, dodge and grab stars!",
-    "adult": "An endless runner in a world of folded paper: swipe to change lanes, jump and slide. Missions, five lands, and a wardrobe earned by play."
+    "adult": "An endless runner in a world of folded paper: swipe to change lanes, jump and slide. Missions, eight lands, and a wardrobe earned by play."
   },
   "play": "endless",
   "categories": ["action"],
@@ -17,13 +17,16 @@
   "saves": true,
   "multiplayer": "none",
   "stage": "internal",
+  "public": true,
   "orientation": "any",
   "problems": ["revive", "chest"],
   "skus": {
     "animal-frog": { "price": 300 },
     "animal-bunny": { "price": 300 },
+    "animal-bear": { "price": 400 },
     "animal-penguin": { "price": 450 },
     "animal-tiger": { "price": 600 },
+    "animal-raccoon": { "price": 900 },
     "animal-dragon": { "price": 1500 },
     "paper-sky": { "price": 120 },
     "paper-mint": { "price": 120 },
@@ -31,12 +34,22 @@
     "paper-stripes": { "price": 180 },
     "paper-washi": { "price": 240 },
     "paper-news": { "price": 240 },
+    "paper-leaf": { "price": 300 },
+    "paper-map": { "price": 400 },
     "paper-night": { "price": 600 },
+    "paper-marble": { "price": 700 },
+    "paper-comic": { "price": 750 },
+    "paper-rainbow": { "price": 800 },
     "paper-gold": { "price": 900 },
+    "paper-galaxy": { "price": 1200 },
     "trail-confetti": { "price": 150 },
     "trail-petals": { "price": 200 },
+    "trail-leaves": { "price": 250 },
     "trail-sparkle": { "price": 300 },
-    "trail-ribbon": { "price": 600 }
+    "trail-bubbles": { "price": 350 },
+    "trail-comet": { "price": 450 },
+    "trail-ribbon": { "price": 600 },
+    "trail-snow": { "price": 900 }
   },
   "awards": {},
   "events": {
@@ -53,6 +66,9 @@
     }
   },
   "stress": true,
+  "pilot": true,
+  "music": true,
+  "bar": true,
   "media": { "image": "media/card.webp", "clip": "media/clip.webm" },
   "burn": "standard"
 }

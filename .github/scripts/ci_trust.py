@@ -6,9 +6,11 @@ protects subsequent clients; it cannot protect the runner's initial downloads.
 """
 import argparse
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
+import random
 import re
 import shutil
 import shlex
@@ -19,11 +21,17 @@ import sys
 import tempfile
 import time
 import types
+import urllib.error
 import urllib.request
 
 CA_URL = ('https://raw.githubusercontent.com/corpora-inc/encorpora/'
           '33231bb934b125f4386b7ab00a112259e5eb29f6/'
           'corpan/infra/terraform/tls-trust/ca-certificates.pem')
+# The same file at the same commit from GitHub's API. Used only when CA_URL is
+# unavailable, and held to the same CA_SHA256.
+CA_SECOND_URL = ('https://api.github.com/repos/corpora-inc/encorpora/contents/'
+                 'corpan/infra/terraform/tls-trust/ca-certificates.pem'
+                 '?ref=33231bb934b125f4386b7ab00a112259e5eb29f6')
 CA_SHA256 = '796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe'
 WINDOWS_ASSETS = {'windows_trust_inventory.py': ('82afa68fa562894d041de9b92e94ae7152838ca85f1fa6ab291b37b899d7cc51', 20000), 'windows_trust_repair.py': ('fb286be0facd0c752bf9910cdcd2ef739e022dc6e7fa4cd6b1e152ca635ed8c5', 40000), 'windows-trust-public-certificates.json': ('38b76c3e74dc30c2feb31bcd81f194b8cc03d49f2e25a06b8769b34c9d37bb8e', 40000)}
 BLOCKED = {
@@ -43,6 +51,13 @@ PULL_BACKOFF_SECONDS = (5, 15)
 INCIDENT_PULL_TIMEOUT = 20
 INCIDENT_RETRY_BUDGET = 6
 CONTROL_PULL_TIMEOUT = 30
+# The host's 503s come in spells, so six attempts are spread over about three
+# minutes. No attempt starts after the window: test_workflow_timeouts.py keeps
+# every job's limit above two full retries.
+DOWNLOAD_BACKOFF_SECONDS = (5, 15, 30, 60, 60)
+DOWNLOAD_RETRY_WINDOW = 190
+SECOND_BACKOFF_SECONDS = (5, 15)
+SECOND_RETRY_WINDOW = 30
 # Go's form for a request that failed before any HTTP response: Get "url": cause
 TRANSPORT_FAILURE = re.compile(r'\b(?:get|head) "https://[^"]+": ')
 # Positive evidence that a registry answered over HTTP (lowercased daemon
@@ -65,6 +80,86 @@ HTTP_ANSWER = re.compile(
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+class RejectRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse before following, so another address can never cause a retry."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        fp.close()
+        raise RuntimeError('unexpected trust asset redirect')
+
+
+def transient_download_failure(error):
+    """True only for a 5xx status, a timeout or a dropped connection.
+
+    Everything else is final: 4xx, DNS, and every TLS or certificate failure
+    (ssl.SSLError is none of the types below, even when urllib wraps it).
+    http.client.IncompleteRead is final too: it can stand for a certificate
+    failure, because SSLCertVerificationError is a ValueError and the chunk
+    parser turns any ValueError into it.
+    """
+    if isinstance(error, urllib.error.HTTPError):
+        return 500 <= error.code <= 599
+    cause = error.reason if isinstance(error, urllib.error.URLError) else error
+    return isinstance(cause, (TimeoutError, ConnectionResetError, ConnectionAbortedError,
+                              BrokenPipeError))
+
+
+def requested_wait(error):
+    """Seconds from a 5xx response's Retry-After, capped at the longest wait.
+
+    Only the plain seconds form counts. The value can lengthen a wait, never
+    shorten one, add an attempt or extend the window.
+    """
+    headers = error.headers if isinstance(error, urllib.error.HTTPError) else None
+    value = (headers.get('Retry-After') or '').strip() if headers else ''
+    return min(int(value), max(DOWNLOAD_BACKOFF_SECONDS)) if re.fullmatch('[0-9]{1,9}', value) else 0
+
+
+def fetch(opener, request, limit, redirect_message, waits, window):
+    """Read at most limit bytes from one address; None once its tries run out.
+
+    Only a transient failure is retried or leads to None. Every other failure
+    raises, so it can reach neither another try nor another address.
+    """
+    started = time.monotonic()
+    for attempt, delay in enumerate((*waits, None), 1):
+        try:
+            with opener.open(request, timeout=30) as response:
+                require(response.url == request.full_url, redirect_message)
+                return response.read(limit)
+        except (OSError, ValueError, http.client.HTTPException) as error:
+            # Name the failure by status or type. The reason phrase and body are
+            # remote text and stay out of the log.
+            cause = error.reason if type(error) is urllib.error.URLError else error
+            name = f'HTTP {error.code}' if isinstance(error, urllib.error.HTTPError) else type(cause).__name__
+            print(log_line(f'CI trust download attempt {attempt} failed: {name} ({request.host})'),
+                  file=sys.stderr, flush=True)
+            if not transient_download_failure(error):
+                # Unchained: these exceptions can quote remote text in a traceback.
+                raise RuntimeError(f'CI trust download failed: {name}') from None
+            pause = None if delay is None else max(delay, requested_wait(error)) + random.random()
+        if pause is None or time.monotonic() - started + pause > window:
+            return None
+        time.sleep(pause)
+
+
+def download(opener, url, limit, redirect_message, second_url=None):
+    """Bytes from the pinned address, or from the second when it is unavailable.
+
+    The caller verifies whatever arrives against one digest. Bytes from either
+    address end the download, so a mismatch is always final.
+    """
+    data = fetch(opener, urllib.request.Request(url), limit, redirect_message,
+                 DOWNLOAD_BACKOFF_SECONDS, DOWNLOAD_RETRY_WINDOW)
+    if data is None and second_url:
+        # Anonymous on purpose: the runner's trust store is not repaired yet, so
+        # no credential may leave before this download has been verified.
+        request = urllib.request.Request(second_url, headers={'Accept': 'application/vnd.github.raw+json'})
+        data = fetch(opener, request, limit, redirect_message,
+                     SECOND_BACKOFF_SECONDS, SECOND_RETRY_WINDOW)
+    require(data is not None, 'CI trust download failed: no address answered')
+    return data
 
 
 def fingerprints(data):
@@ -335,12 +430,6 @@ def refresh_docker():
             'valid_control_result': control}
 
 
-class RejectWindowsAssetRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        fp.close()
-        raise RuntimeError('unexpected Windows trust asset redirect')
-
-
 def repair_windows_store(source_commit, root, bundle, empty):
     """Load only same-commit assets whose independent digests match this helper."""
     require(isinstance(source_commit, str) and re.fullmatch(r'[0-9a-f]{40}', source_commit),
@@ -348,14 +437,12 @@ def repair_windows_store(source_commit, root, bundle, empty):
     context = ssl.create_default_context(cafile=str(bundle))
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),
                                         urllib.request.HTTPSHandler(context=context),
-                                        RejectWindowsAssetRedirect())
+                                        RejectRedirect())
     payloads = {}
     for name, (digest, limit) in WINDOWS_ASSETS.items():
         url = ('https://raw.githubusercontent.com/corpora-inc/encorpora/' + source_commit +
                '/.github/scripts/' + name)
-        with opener.open(url, timeout=30) as response:
-            require(response.url == url, 'unexpected Windows trust asset redirect')
-            data = response.read(limit + 1)
+        data = download(opener, url, limit + 1, 'unexpected Windows trust asset redirect')
         require(len(data) <= limit and hashlib.sha256(data).hexdigest() == digest,
                 'Windows trust asset checksum or size mismatch')
         payloads[name] = data
@@ -393,10 +480,8 @@ def bootstrap(clients_only=False, source_commit=None):
     root = parent / 'corpora-ci-trust-v1'
     root.mkdir(mode=0o700)  # Existing/symlinked state is refused before download or activation.
     root.chmod(0o700)
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    with opener.open(CA_URL, timeout=30) as response:
-        require(response.url == CA_URL, 'unexpected CA redirect')
-        data = response.read(300001)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), RejectRedirect())
+    data = download(opener, CA_URL, 300001, 'unexpected CA redirect', CA_SECOND_URL)
     verify_ca(data)  # No bundle activation or environment output before the digest check.
     bundle, empty = root / 'ca-certificates.pem', root / 'empty'
     bundle.write_bytes(data)

@@ -3,7 +3,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { BACK, cloneSim, createSim, GAS, type Sim, step, TICK_HZ } from "./sim.ts"
+import { BACK, cloneSim, createSim, GAS, type Input, leanCaught, type Sim, step, TICK_HZ } from "./sim.ts"
+import { LEVELS, trackOf } from "../levels.ts"
 import { decodeTape, encodeTape, Recorder, runTape } from "./tape.ts"
 import { buildTrack, LIP_RUN, type LevelData, type WorldData } from "./track.ts"
 import { VEHICLES, type Vehicle } from "./vehicles.ts"
@@ -60,8 +61,8 @@ test("a recorded tape replays to the same finish", () => {
 test("left alone on a slope, the buggy never gains energy", () => {
   const track = buildTrack(level([["flat", 4], ["down", 40, 12], ["flat", 20], ["up", 30, 6], ["flat", 40], ["finish"]]), world())
   const sim = createSim(track, scout)
-  // Drive onto the slope, then let go.
-  for (let t = 0; t < 0.8 * TICK_HZ; t++) step(sim, GAS)
+  // Drive onto the slope, the last of it with gas just let go (it drives on for 0.6 s); then the motor is off.
+  for (let t = 0; t < 0.8 * TICK_HZ; t++) step(sim, t < 0.2 * TICK_HZ ? GAS : 0)
   const v = scout
   const energy = () => {
     const ch = sim.chassis
@@ -193,4 +194,60 @@ test("a short landing rolls up over the lip or drops into the gap; it is never t
     }
   }
   assert.ok(overs > 150, `only ${overs} runs got over`)
+})
+
+test("one press of back is one flip, however long it is held; a second press is a second flip", () => {
+  const track = buildTrack(level([["flat", 6], ["down", 30, 9], ["kicker", 9, 3, 34], ["gap", 40, -40, -40], ["down", 70, 24], ["flat", 30], ["finish"]]), world())
+  for (const vehicle of VEHICLES) {
+    const turns = (hands: (sim: Sim, ticks: number) => number) => {
+      const sim = createSim(track, vehicle)
+      let most = 0
+      for (let t = 0; t < 20 * TICK_HZ && sim.status !== "finished"; t++) {
+        step(sim, sim.wheelAir > 14 && sim.chassis.x > 44 ? GAS | hands(sim, sim.wheelAir - 15) : GAS)
+        most = Math.max(most, sim.airTurn)
+        if (sim.wheelAir > 0 && sim.chassis.x > 100) break
+      }
+      return Math.round(most / (Math.PI * 2))
+    }
+    for (const held of [100, 160, 400]) assert.equal(turns((_, ticks) => (ticks < held ? BACK : 0)), 1, `${vehicle.name}, held ${held} ticks`)
+    assert.ok(turns((sim) => (leanCaught(sim) ? 0 : BACK)) >= 2, `${vehicle.name}, let go and pressed again`)
+  }
+})
+
+test("with a flip made, a thumb that comes back to the gas before the landing upsets nothing", () => {
+  const track = trackOf(LEVELS[0] as (typeof LEVELS)[number])
+  for (const vehicle of VEHICLES) {
+    const sim = createSim(track, vehicle)
+    let made = false
+    for (let t = 0; t < 30 * TICK_HZ && sim.stats.flips === 0 && sim.status !== "crashed"; t++) {
+      made ||= leanCaught(sim)
+      // One finger: off the gas, onto back, and to the gas again.
+      const jump = sim.wheelAir > 14 && sim.chassis.x > 44
+      step(sim, jump && !made ? BACK : GAS)
+    }
+    assert.equal(sim.stats.flips, 1, `${vehicle.name}: ${sim.status}`)
+  }
+})
+
+test("gas let go for a moment still drives; let go for longer the buggy rolls, and back brakes at once", () => {
+  const track = buildTrack(level([["flat", 200], ["finish"]]), world())
+  const after = (input: Input, ticks: number) => {
+    const sim = createSim(track, scout)
+    for (let t = 0; t < 0.5 * TICK_HZ; t++) step(sim, GAS)
+    for (let t = 0; t < ticks; t++) step(sim, input)
+    return sim.chassis.vx
+  }
+  const moment = Math.round(0.4 * TICK_HZ)
+  assert.equal(after(0, moment), after(GAS, moment))
+  assert.ok(after(0, 1.5 * TICK_HZ) < after(GAS, 1.5 * TICK_HZ) - 1)
+  assert.ok(after(BACK, moment) < after(0, moment) - 1)
+})
+
+test("a buggy set back at a flag waits there until it is told to go", () => {
+  const sim = createSim(buildTrack(level([["flat", 20], ["checkpoint"], ["flat", 20], ["gap", 40, 0, 0], ["flat", 20], ["finish"]]), world()), scout)
+  while (sim.status !== "crashed") step(sim, GAS)
+  while (sim.status === "crashed") step(sim, 0)
+  const from = sim.chassis.x
+  for (let t = 0; t < TICK_HZ; t++) step(sim, 0)
+  assert.ok(Math.abs(sim.chassis.x - from) < 0.05, `it drove ${(sim.chassis.x - from).toFixed(2)} m`)
 })

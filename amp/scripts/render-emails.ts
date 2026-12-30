@@ -8,9 +8,10 @@
  * also screenshots each one in light and dark at 320 and 600 px
  * (<id>-<theme>-<width>.png) and lays the four side by side in <id>.png.
  */
+import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { secureChromium } from "../browser-security.mjs";
 import { emailPreviews } from "./email-previews";
@@ -19,13 +20,24 @@ const out = process.argv[2];
 if (!out) throw new Error("Pass an output directory");
 const dir = resolve(out);
 await mkdir(dir, { recursive: true });
-// An optional id prefix renders a subset (`followup-`: the automatic mail).
+// An optional id prefix renders a subset (`followup-`: the automatic mail;
+// `weekly-2026-01-06-`: every copy of one issue of AMP Weekly).
 const prefix = process.argv[3]?.startsWith("--") ? "" : (process.argv[3] ?? "");
 const previews = emailPreviews().filter(({ id }) => id.startsWith(prefix));
 const escape = (s: string) =>
   s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+// AMP Weekly's picture is served by the release that carries it; a preview
+// made before then shows the file in this checkout.
+const pictured = (html: string) =>
+  html.replace(
+    /https:\/\/amp\.corpora\.inc(\/email\/weekly\/[^"]+)/g,
+    (url, path: string) => {
+      const file = fileURLToPath(new URL(`../public${path}`, import.meta.url));
+      return existsSync(file) ? pathToFileURL(file).href : url;
+    },
+  );
 for (const { id, email } of previews) {
-  await writeFile(join(dir, `${id}.html`), email.html);
+  await writeFile(join(dir, `${id}.html`), pictured(email.html));
   await writeFile(
     join(dir, `${id}.txt`),
     `Subject: ${email.subject}\n\n${email.text}\n`,

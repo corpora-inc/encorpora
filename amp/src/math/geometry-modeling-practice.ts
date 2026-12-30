@@ -7,6 +7,7 @@ import type {
 import { assemble, random } from "./distribution-practice";
 import { scene } from "./scene/author";
 import type { Element, Point, Scene } from "./scene/spec";
+import { wordingSince } from "./variation/axes";
 
 /** Geometry measurement and modeling (HSG.GMD, HSG.MG, HSG.SRT.B.4–5): contextual
  * solid volumes, density, model and measure choice, constrained design, Cavalieri's
@@ -34,13 +35,17 @@ const make = (
 });
 
 export const geometryModelingTemplates: readonly TemplateMetadata[] = [
-  make(
-    "solid-volume-context",
-    "Volumes of solids in context",
-    "solid-volume-models",
-    0.4,
-    "Use cylinder, cone, pyramid, sphere and composite volumes to find a capacity in liters, a count of cones, a missing dimension or a rounded volume.",
-  ),
+  {
+    ...make(
+      "solid-volume-context",
+      "Volumes of solids in context",
+      "solid-volume-models",
+      0.4,
+      "Use cylinder, cone, pyramid, sphere and composite volumes to find a capacity in liters, a count of cones, a missing dimension, a rounded volume or what is left when one solid is cut from another.",
+    ),
+    version: 2,
+    reprintsFrom: 1,
+  },
   make(
     "density-context",
     "Density from area and volume",
@@ -259,11 +264,147 @@ const TANKS: [number, number][] = [
   [20, 30],
 ];
 
+/** A pyramid on a rectangle with two different sides, or on a right triangle. */
+function otherPyramid(r: Random, triangular: boolean): Built {
+  let a = r(3, 12),
+    b = r(3, 12),
+    h = r(4, 15);
+  const parts = triangular ? 6 : 3;
+  while (a === b || (a * b * h) % parts || (triangular && (a * b) % 2)) {
+    a = r(3, 12);
+    b = r(3, 12);
+    h = r(4, 15);
+  }
+  const base = triangular ? (a * b) / 2 : a * b;
+  const v = (base * h) / 3;
+  const unit = triangular ? "cubic centimeters" : "cubic meters";
+  const squares = triangular ? "square centimeters" : "square meters";
+  return {
+    prompt: triangular
+      ? `A clay pyramid is ${h} cm tall. Its base is a right triangle with legs of ${a} cm and ${b} cm. How many cubic centimeters of clay does it contain?`
+      : `A tent is a pyramid with a rectangular base ${a} m long and ${b} m wide. It is ${h} m tall. How many cubic meters of air does it hold?`,
+    hint: triangular
+      ? `Find the area of the base first. The legs, ${a} cm and ${b} cm, meet at a right angle. What part of ${withArticle(`${a}`)} by ${b} rectangle is the triangle?`
+      : `Find the area of the ${a} m by ${b} m base first. Then compare the pyramid with the prism that has the same base and the ${h} m height.`,
+    explanation: [
+      triangular
+        ? `The base is half of ${withArticle(`${a}`)} by ${b} rectangle: ${a} × ${b} ÷ 2 = ${base} ${squares}.`
+        : `The base is a rectangle: ${a} × ${b} = ${base} ${squares}.`,
+      `The prism with this base and height has volume ${base} × ${h} = ${base * h} ${unit}.`,
+      `A pyramid holds one third of that: ${base * h} ÷ 3 = ${v} ${unit}.`,
+    ],
+    correct: `${v} ${unit}`,
+    wrong: [
+      {
+        label: `${base * h} ${unit}`,
+        feedback:
+          "That is the volume of the prism with the same base and height. A pyramid is one third of it.",
+      },
+      triangular
+        ? {
+            label: `${2 * v} ${unit}`,
+            feedback:
+              "The legs multiplied give the area of a rectangle. The triangle is half of it.",
+          }
+        : {
+            label: `${fq((a + b) * h, 3)} ${unit}`,
+            feedback:
+              "The area of a rectangle is its length times its width, not their sum.",
+          },
+      {
+        label: `${fq(base * h, 2)} ${unit}`,
+        feedback: "A pyramid holds one third, not one half, of the prism.",
+      },
+      {
+        label: `${fq(base * h, 9)} ${unit}`,
+        feedback: "Divide by 3 once, not twice.",
+      },
+    ],
+  };
+}
+/** The clay left when the largest ball that fits is hollowed out of a cube. */
+function cubeLessSphere(r: Random): Built {
+  const rad = r(2, 9);
+  const edge = 2 * rad;
+  const cube = edge ** 3;
+  const ball = piTex(4 * rad ** 3, 3);
+  const unit = "cubic centimeters";
+  return {
+    prompt: `A solid clay cube has edges of ${edge} cm. A hollow in the shape of a sphere is made inside it, and the sphere just touches all six faces. How many cubic centimeters of clay are left? Give the volume in terms of $\\pi$.`,
+    hint: `The sphere reaches from one face to the opposite face, ${edge} cm away. What is its radius? The clay left is the cube without the sphere.`,
+    explanation: [
+      `The cube has volume $${edge}^3=${cube}$ ${unit}.`,
+      `The sphere touches opposite faces, so its diameter is the edge, ${edge} cm. Its radius is ${edge} ÷ 2 = ${rad} cm.`,
+      `The sphere has volume $\\tfrac43\\pi(${rad})^3=${ball}$ ${unit}.`,
+      `Take the hollow away from the cube: $${cube}-${ball}$ ${unit} are left.`,
+    ],
+    correct: `${math(`${cube}-${ball}`)} ${unit}`,
+    wrong: [
+      {
+        label: `${math(`${cube}+${ball}`)} ${unit}`,
+        feedback:
+          "The sphere is empty space inside the cube. Subtract its volume.",
+      },
+      {
+        label: `${math(ball)} ${unit}`,
+        feedback:
+          "That is the hollow itself. The question asks for the clay around it.",
+      },
+      {
+        label: `${math(`${cube}-${piTex(2 * rad ** 3, 3)}`)} ${unit}`,
+        feedback:
+          "Two thirds of $\\pi r^3$ is a hemisphere. The hollow is a full sphere.",
+      },
+    ],
+  };
+}
+/** The metal left when a cone with the same circular top is cut from a cylinder. */
+function cylinderLessCone(r: Random): Built {
+  const rad = r(2, 6);
+  const h = r(7, 15);
+  const deep = 3 * r(1, Math.floor((h - 1) / 3));
+  const whole = rad * rad * h;
+  const cone = (rad * rad * deep) / 3;
+  const unit = "cubic centimeters";
+  return {
+    prompt: `A metal cylinder has a radius of ${rad} cm and a height of ${h} cm. A cone-shaped hollow is cut into its top. The hollow has the same radius as the cylinder and is ${deep} cm deep. How many cubic centimeters of metal are left? Give the volume in terms of $\\pi$.`,
+    hint: `Find two volumes: the cylinder, ${h} cm tall, and the cone, ${deep} cm deep. Each has a circular base of radius ${rad} cm. Which one is metal that is no longer there?`,
+    explanation: [
+      `Cylinder: $\\pi(${rad})^2(${h})=${piTex(whole)}$ ${unit}.`,
+      `Cone: one third of the cylinder with its base and depth, $\\tfrac13\\pi(${rad})^2(${deep})=${piTex(cone)}$ ${unit}.`,
+      `Take the cone away from the cylinder: $${piTex(whole)}-${piTex(cone)}=${piTex(whole - cone)}$ ${unit}.`,
+    ],
+    correct: `${math(piTex(whole - cone))} ${unit}`,
+    wrong: [
+      {
+        label: `${math(piTex(whole + cone))} ${unit}`,
+        feedback: "The hollow is metal taken away. Subtract the cone.",
+      },
+      {
+        label: `${math(piTex(whole - 3 * cone))} ${unit}`,
+        feedback:
+          "That takes away a whole cylinder of that depth. A cone is one third of it.",
+      },
+      {
+        label: `${math(piTex(whole))} ${unit}`,
+        feedback:
+          "That is the cylinder before the hollow is cut. Take the cone away.",
+      },
+      {
+        label: `${math(piTex(cone))} ${unit}`,
+        feedback:
+          "That is the hollow. The question asks for the metal that is left.",
+      },
+    ],
+  };
+}
+
 function volumeCase(
   r: Random,
   forced?: number,
 ): { variant: number; built: Built } {
-  const variant = forced ?? r(0, 6);
+  // Version 2 adds other pyramid bases and a solid with a solid removed.
+  const variant = forced ?? r(0, wordingSince(2) ? 10 : 6);
   if (variant === 0) {
     const [rad, h] = pick(r, TANKS);
     const byDiameter = r(0, 1) === 1;
@@ -518,6 +659,10 @@ function volumeCase(
       },
     };
   }
+  if (variant === 7 || variant === 8)
+    return { variant, built: otherPyramid(r, variant === 8) };
+  if (variant === 9) return { variant, built: cubeLessSphere(r) };
+  if (variant === 10) return { variant, built: cylinderLessCone(r) };
   // Rounded cylinder volume with a unit conversion.
   let rad = pick(r, [6, 8, 10, 12]);
   let h = pick(r, [15, 20, 25, 30]);
@@ -2168,7 +2313,7 @@ const builders: Record<string, Builder> = {
   "similarity-theorem-length": similarityCase,
 };
 export const geometryModelingVariantCounts: Record<string, number> = {
-  "solid-volume-context": 7,
+  "solid-volume-context": 11,
   "density-context": 7,
   "geometric-model-choice": 5,
   "geometric-design-constraint": 4,

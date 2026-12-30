@@ -66,7 +66,8 @@ export const equalGroupsTemplates: readonly TemplateMetadata[] =
     title,
     skillId,
     description,
-    version: reprintsFromV1.has(id) ? 2 : 1,
+    // 3: pairing also asks for "odd" and "even" by name (clause-gap.ts).
+    version: id === "pairing-leftover" ? 3 : reprintsFromV1.has(id) ? 2 : 1,
     ...(reprintsFromV1.has(id) ? { reprintsFrom: 1 } : {}),
     gradeBand: grade === "2" ? "K–2" : "3–5",
     ...(id === "tens-contribution"

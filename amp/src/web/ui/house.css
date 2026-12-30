@@ -1,0 +1,27 @@
+/* The house's parts in AMP (ui/house.ts): what AMP sets for all of them.
+   AMP dims the page once, however many layers are open (ui/scrim.css paints
+   every backdrop that ui/scrim.ts holds), so a house dialog brings no color
+   of its own: its scrim is handed to `scrimRef`. */
+:root {
+  --ui-dialog-scrim: transparent;
+}
+/* AMP's rules for its page header name every `header` (style.css): its
+   height, its line and, on a phone, its padding and wrapping are not a
+   part's head's. */
+header[data-ui~="dialog-head"] {
+  height: auto;
+  padding: 0;
+  border-bottom: 0;
+  flex-wrap: nowrap;
+}
+/* A dialog's title as AMP's own dialog has it (Dialog.module.css), and the
+   page behind it blurred as far. */
+[data-ui~="dialog-title"] {
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+[data-ui~="dialog-scrim"] {
+  --scrim-blur: 4px;
+}

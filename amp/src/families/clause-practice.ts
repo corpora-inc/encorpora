@@ -20,4 +20,9 @@ export const family = {
   methods: clauseMethods,
   principles: clausePrinciples,
   facetMappings: clauseFacetMappings,
+  archetypeLinks: {
+    "angle-recognize": ["angle.name"],
+    "triangle-construct-plot": ["triangle.construct"],
+    "fraction-to-decimal-long-division": ["number.fraction-to-decimal"],
+  },
 } satisfies ContentFamily;

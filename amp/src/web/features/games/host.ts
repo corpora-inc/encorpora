@@ -79,15 +79,18 @@ export const hereInGame = (page: {
  * round's grace: the kit's `timeUp`), `closed` for every other end (saved
  * on another device, away too long, an adult's change, rewards turned off:
  * paused and silenced), or nothing while the visit is open or not read yet.
+ * `refused`: the visit is open elsewhere in the market and an adult turned
+ * this game off, so the server won't take it back in.
  */
 export function visitStop(view: {
   read: boolean;
   on: RewardsOn | null;
   open: unknown;
+  refused?: boolean;
 }): "time-up" | "closed" | null {
   if (!view.read) return null;
   if (!view.on) return "closed";
-  if (view.open) return null;
+  if (view.open) return view.refused ? "closed" : null;
   return view.on.ended === "bank" || view.on.ended === "daily-limit"
     ? "time-up"
     : "closed";

@@ -1,0 +1,19 @@
+{
+  "name": "@corpora/arcade-tools",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "The arcade's one install of its tools. A game without tools of its own finds these: Node, npm and TypeScript all look upward. Existing games keep their own until they are ported.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "nx": {
+    "includedScripts": []
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}

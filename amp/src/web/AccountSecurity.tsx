@@ -54,12 +54,19 @@ async function security<T>(path: string, body?: object): Promise<T> {
 }
 function checked<T>(result: {
   data: T;
-  error: { message?: string } | null;
+  error: { message?: string; code?: string } | null;
 }): NonNullable<T> {
   if (result.error)
     throw new AppError(
       "validation",
-      result.error.message ?? "Your settings could not be saved. Try again.",
+      // A passkey the device did not save: the browser's own words are for
+      // developers.
+      result.error.code === "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED"
+        ? "This device already has a passkey for AMP."
+        : result.error.code?.startsWith("ERROR_")
+          ? "No passkey was saved. Try again."
+          : (result.error.message ??
+            "Your settings could not be saved. Try again."),
       true,
     );
   return result.data!;
@@ -218,7 +225,11 @@ export function AccountSecurity({
           </div>
         </div>
       ) : !summary ? (
-        <button disabled={busy} onClick={() => void run(async () => {})}>
+        <button
+          className={buttonClass("primary")}
+          disabled={busy}
+          onClick={() => void run(async () => {})}
+        >
           Try again
         </button>
       ) : (
@@ -317,12 +328,15 @@ export function AccountSecurity({
                                   onChange={(e) => setKeyName(e.target.value)}
                                 />
                                 <div className="security-actions">
-                                  <button disabled={busy || !keyName.trim()}>
+                                  <button
+                                    className={buttonClass("primary")}
+                                    disabled={busy || !keyName.trim()}
+                                  >
                                     Save name
                                   </button>
                                   <button
                                     type="button"
-                                    className="secondary"
+                                    className={buttonClass("secondary")}
                                     onClick={() => setRename("")}
                                   >
                                     Cancel
@@ -334,7 +348,7 @@ export function AccountSecurity({
                                 <strong>{key.name || "Passkey"}</strong>
                                 <div className="security-actions">
                                   <button
-                                    className="secondary"
+                                    className={buttonClass("secondary")}
                                     disabled={busy}
                                     onClick={() => {
                                       setRename(key.id);
@@ -385,7 +399,12 @@ export function AccountSecurity({
                               onChange={(e) => setKeyName(e.target.value)}
                               placeholder="For example, personal laptop"
                             />
-                            <button disabled={busy}>Add passkey</button>
+                            <button
+                              className={buttonClass("primary")}
+                              disabled={busy}
+                            >
+                              Add passkey
+                            </button>
                           </Form>
                         )}
                       </>
@@ -425,7 +444,12 @@ export function AccountSecurity({
                               At least 10 characters. Changing it signs out your
                               other sessions.
                             </p>
-                            <button disabled={busy}>Change password</button>
+                            <button
+                              className={buttonClass("primary")}
+                              disabled={busy}
+                            >
+                              Change password
+                            </button>
                           </Form>
                         ) : (
                           <>
@@ -434,6 +458,7 @@ export function AccountSecurity({
                               the address and choose your password.
                             </p>
                             <button
+                              className={buttonClass("primary")}
                               disabled={busy}
                               onClick={() =>
                                 void run(async () => {
@@ -520,7 +545,12 @@ export function AccountSecurity({
                                   setCode(e.target.value.replace(/\D/g, ""))
                                 }
                               />
-                              <button disabled={busy}>Verify and enable</button>
+                              <button
+                                className={buttonClass("primary")}
+                                disabled={busy}
+                              >
+                                Verify and enable
+                              </button>
                             </Form>
                           </>
                         ) : (
@@ -564,7 +594,10 @@ export function AccountSecurity({
                           >
                             {passwordField}
                             <div className="security-actions">
-                              <button disabled={busy}>
+                              <button
+                                className={buttonClass("primary")}
+                                disabled={busy}
+                              >
                                 {summary.twoFactorEnabled
                                   ? "Replace backup codes"
                                   : "Set up authenticator"}
@@ -572,7 +605,7 @@ export function AccountSecurity({
                               {summary.twoFactorEnabled && (
                                 <button
                                   type="button"
-                                  className="secondary"
+                                  className={buttonClass("secondary")}
                                   disabled={busy || !password}
                                   onClick={() =>
                                     void run(async () => {
@@ -612,7 +645,7 @@ export function AccountSecurity({
                               ))}
                             </ul>
                             <button
-                              className="secondary"
+                              className={buttonClass("secondary")}
                               disabled={!!enrollment || busy}
                               onClick={() => {
                                 setBackupCodes([]);
@@ -660,7 +693,7 @@ export function AccountSecurity({
                           )
                           .map((provider) => (
                             <button
-                              className="secondary"
+                              className={buttonClass("secondary")}
                               key={provider}
                               disabled={busy}
                               onClick={() =>
@@ -679,7 +712,9 @@ export function AccountSecurity({
                               Link {names[provider] ?? provider}
                             </button>
                           ))}
-                        <LinkCleverButton className="secondary" />
+                        <LinkCleverButton
+                          className={buttonClass("secondary")}
+                        />
                         {!summary.providers.length && (
                           <p>No external sign-in providers are available.</p>
                         )}
@@ -705,6 +740,7 @@ export function AccountSecurity({
               </p>
               <div className="security-actions">
                 <button
+                  className={buttonClass("primary")}
                   disabled={busy}
                   onClick={() =>
                     void run(async () => {
@@ -725,7 +761,7 @@ export function AccountSecurity({
                   Confirm removal
                 </button>
                 <button
-                  className="secondary"
+                  className={buttonClass("secondary")}
                   disabled={busy}
                   onClick={() => setConfirm(null)}
                 >

@@ -1,7 +1,6 @@
 // Two controls, three ways in: the left and right halves of the screen
 // (touch or mouse, held), the arrow keys, or A and D (W and S too).
-// Right is gas, and leans forward in the air; left is brake and reverse,
-// and leans back.
+// Right is gas; left is brake and reverse, and in the air it flips.
 
 import { BACK, GAS } from "../sim/sim.ts"
 

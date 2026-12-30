@@ -20,8 +20,13 @@ export const VMAX = 23.5
 /** Metres over which the speed closes most of its way to the top. */
 export const VD = 2600
 
-export function speedAt(distance: number): number {
-  return V0 + (VMAX - V0) * (1 - Math.exp(-Math.max(0, distance) / VD))
+/**
+ * The pace at a distance. `ease`, 0 to 1, is the quiet help a child gets whose
+ * runs have been short: a gentler start and a slower climb.
+ */
+export function speedAt(distance: number, ease = 0): number {
+  const from = V0 - 1.6 * ease
+  return from + (VMAX - from) * (1 - Math.exp(-Math.max(0, distance) / (VD * (1 + 1.4 * ease))))
 }
 
 /** How much quicker every move is at this speed: jumps and slides shorten as the run speeds up. */
@@ -49,6 +54,8 @@ export const LANE_SPEED = 16
  * than a jump's height under a block's top: blocks are climbed by their ramps.
  */
 export const STEP = 0.2
+/** Seconds after running off an edge in which a jump still takes. */
+export const COYOTE = 0.12
 /** How fast a slide pulls the runner down out of the air. */
 const DROP_SPEED = 15
 
@@ -141,10 +148,12 @@ export type Runner = {
   slideOnLand: boolean
   /** Height of what it stands on (0 ground, or a block top). */
   support: number
+  /** Seconds left in which a jump still takes, after running off an edge. */
+  coyote: number
 }
 
 export function newRunner(z = 0, lane = 1): Runner {
-  return { z, x: laneX(lane), y: 0, vy: 0, lane, from: lane, grounded: true, slide: 0, slideOnLand: false, support: 0 }
+  return { z, x: laneX(lane), y: 0, vy: 0, lane, from: lane, grounded: true, slide: 0, slideOnLand: false, support: 0, coyote: 0 }
 }
 
 export const cloneRunner = (r: Runner): Runner => ({ ...r })
@@ -153,8 +162,11 @@ export const runnerHeight = (r: Runner): number => (r.slide > 0 ? SLIDE_H : STAN
 
 export type Action = "left" | "right" | "jump" | "slide"
 
-/** Apply one move now. Whether it took (a jump in the air does not; the caller may hold it a moment). */
-export function act(r: Runner, action: Action, speed: number): boolean {
+/**
+ * Apply one move now. Whether it took (a jump in the air does not; the caller
+ * may hold it a moment). `spring` makes a jump this many times as quick.
+ */
+export function act(r: Runner, action: Action, speed: number, spring = 1): boolean {
   switch (action) {
     case "left":
     case "right": {
@@ -165,9 +177,10 @@ export function act(r: Runner, action: Action, speed: number): boolean {
       return true
     }
     case "jump":
-      if (!r.grounded) return false
-      r.vy = jumpSpeed(speed)
+      if (!r.grounded && r.coyote <= 0) return false
+      r.vy = jumpSpeed(speed) * spring
       r.grounded = false
+      r.coyote = 0
       r.slide = 0
       r.slideOnLand = false
       return true
@@ -237,11 +250,13 @@ export function step(r: Runner, near: Near, dt: number, speed: number, ghost = f
         // Walked off the end of a block, or sideways off its top.
         r.grounded = false
         r.vy = 0
+        r.coyote = COYOTE
       } else if (support <= r.y + STEP) {
         r.y = support
       }
     }
     if (!r.grounded) {
+      r.coyote = Math.max(0, r.coyote - dt)
       r.vy -= gravity(speed) * dt
       r.y += r.vy * dt
       if (r.y <= support && r.vy <= 0) {

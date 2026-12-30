@@ -26,6 +26,9 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
+import { fullSave } from "../src/full.ts"
+import { SPECIALS } from "../src/sim/tonight.ts"
+import { ITEMS } from "../src/wardrobe.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -42,6 +45,8 @@ export const SIZES: readonly (readonly [number, number])[] = [
 ]
 
 const MIN_TARGET = 44
+/** What to see in a picture of each special garden. */
+const SHOWS: Readonly<Record<string, string>> = { moonfall: "moon", berries: "still", dragons: "fling", clocks: "puff", breezes: "draft", rings: "hoop", dance: "drift", drums: "cap", road: "hoop", bounce: "cap", fountains: "draft", moondragons: "fling" }
 const SHOTS = join(HERE, ".check", "layout")
 
 type Frame = {
@@ -58,6 +63,7 @@ type Page = {
   screenshot(options: { path: string }): Promise<unknown>
   waitForTimeout(ms: number): Promise<void>
   evaluate<T>(fn: () => T): Promise<T>
+  evaluate<T, A>(fn: (arg: A) => T, arg: A): Promise<T>
   waitForFunction(fn: () => unknown, arg?: unknown, options?: { timeout?: number }): Promise<unknown>
   keyboard: { down(key: string): Promise<void>; up(key: string): Promise<void>; press(key: string): Promise<void> }
   on(event: "pageerror", listener: (error: Error) => void): void
@@ -96,6 +102,8 @@ function measure(minTarget: number): string[] {
   for (const el of controls) {
     const rect = el.getBoundingClientRect()
     const clip = box(el)
+    // The wardrobe's shelf is a list to scroll: what lies below its foot is not cut off, only further down.
+    if (el.closest(".shelf") && rect.bottom > clip.b && rect.left >= clip.l - 0.5 && rect.right <= clip.r + 0.5) continue
     if (rect.left < clip.l - 0.5 || rect.top < clip.t - 0.5 || rect.right > clip.r + 0.5 || rect.bottom > clip.b + 0.5) {
       problems.push(`clipped  "${name(el)}" at ${px(rect.left)},${px(rect.top)} ${px(rect.width)}x${px(rect.height)}, visible box ${px(clip.l)},${px(clip.t)} to ${px(clip.r)},${px(clip.b)}`)
     }
@@ -115,6 +123,7 @@ function measure(minTarget: number): string[] {
     if (!own || !shown(el)) continue
     const rect = el.getBoundingClientRect()
     const clip = box(el)
+    if (el.closest(".shelf") && rect.bottom > clip.b) continue
     if (rect.width === 0 || rect.height === 0) continue
     const text = (el.textContent ?? "").trim().slice(0, 28)
     if (rect.left < clip.l - 0.5 || rect.top < clip.t - 0.5 || rect.right > clip.r + 0.5 || rect.bottom > clip.b + 0.5) {
@@ -170,6 +179,13 @@ async function main(): Promise<void> {
     /** The pilot flies for the script: a level reaches its end without a person. */
     const autopilot = (on: boolean) => game().evaluate((v: boolean) => ((globalThis as { glowvineAutopilot?: boolean }).glowvineAutopilot = v), on)
 
+    /** Something the walk does, and what must come of it. */
+    const expect = (what: string, so: boolean) => {
+      checked += 1
+      console.log(`  ${so ? "ok   " : "FAIL "} ${what}`)
+      if (!so) failures.push(what)
+    }
+
     /** Measure the screen as it is now at every size. */
     const sweep = async (screen: string) => {
       for (const [width, height] of SIZES) {
@@ -198,7 +214,7 @@ async function main(): Promise<void> {
     await sweep("levels")
     await page.keyboard.press("Escape")
 
-    await game().click(".home-row .tile:nth-child(3)")
+    await game().click(".home-row .tile:nth-child(4)")
     await game().waitForSelector(".screen.wardrobe")
     const shelves = await game().evaluate(() => document.querySelectorAll(".screen.wardrobe [role=tab]").length)
     for (let i = 0; i < shelves; i++) {
@@ -218,20 +234,49 @@ async function main(): Promise<void> {
     await game().click(".hud-menu")
     await game().waitForSelector(".menu:not([hidden])")
     await sweep("menu")
+    // Escape, then the key for flying: the flight goes on, nothing begun again.
+    await autopilot(true)
     await page.keyboard.press("Escape")
+    await page.waitForTimeout(2500)
+    const far = () => game().evaluate(() => Number(document.querySelector(".hud-berries .hud-num")?.textContent))
+    const before = await far()
+    const rounds = () => page.evaluate(() => (window as unknown as { devhost: { state(): { round: { begun: number } } } }).devhost.state().round.begun)
+    const begun = await rounds()
+    await page.keyboard.press("Escape")
+    await game().waitForSelector(".menu:not([hidden])")
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(300)
+    expect("the menu, Escape then Space: the flight goes on", (await game().evaluate(() => document.querySelector(".menu")?.hasAttribute("hidden") === true)) && (await rounds()) === begun && (await far()) >= before && before > 0)
 
     // Three levels flown by the pilot, so the third results card carries the seed pod.
-    await autopilot(true)
     for (let i = 0; i < 3; i++) {
       await game().waitForSelector(".screen.results .result-card", { timeout: 60_000 })
       if (i < 2) {
-        await page.waitForTimeout(300)
+        await page.waitForTimeout(900)
         await page.keyboard.press("Space")
+        await game().waitForSelector(".hud:not([hidden])")
       }
     }
     await autopilot(false)
     await game().waitForSelector(".result-card .offer")
     await sweep("results, offer")
+    // At every size Bobbin's lantern stands clear of the card.
+    for (const [width, height] of SIZES) {
+      await page.setViewportSize({ width, height })
+      await page.waitForTimeout(1500)
+      const clear = await game().evaluate(() => {
+        const card = document.querySelector(".result-card")?.getBoundingClientRect()
+        const at = (document.querySelector("canvas.stage") as HTMLCanvasElement).dataset["lantern"] ?? ""
+        const [x, y, r] = at.split(",").map(Number) as [number, number, number]
+        if (!card) return false
+        const w = r * 0.8
+        return x - w > 0 && y - r > 0 && (x + w < card.left || x - w > card.right || y + r < card.top || y - r > card.bottom)
+      })
+      expect(`the lantern stands clear of the card at ${width}x${height}`, clear)
+      await page.screenshot({ path: join(SHOTS, `lantern-and-card-${width}x${height}.png`) })
+    }
+    await page.setViewportSize({ width: w0, height: h0 })
+    await page.waitForTimeout(300)
 
     // A problem answered: the moment after it, held by the host's pause while measured.
     await host$(`set({ next: "correct" })`)
@@ -241,10 +286,28 @@ async function main(): Promise<void> {
     await sweep("moment")
     await host$("resume()")
     await game().waitForSelector(".screen.results .result-card", { timeout: 5_000 })
+    await page.waitForTimeout(600)
     await sweep("results, gift")
 
     // Endless: let go early, fall into the mist, and the revive card.
     await game().click(".result-card .round")
+    await game().waitForSelector(".screen.map")
+    // Four quick taps on the arrow turn four pages.
+    await page.waitForTimeout(700)
+    for (let i = 0; i < 4; i++) {
+      await game().click(".step.on-right")
+      await page.waitForTimeout(200)
+    }
+    expect("four quick taps move four worlds", (await game().evaluate(() => document.querySelector(".world-name")?.textContent)) === "Snapdragon Dell")
+    for (let i = 0; i < 4; i++) await game().click(".step.on-left")
+    // A level flown again: the drops the child has are pale in the sky and ringed at the top.
+    await game().click(".grid .card >> nth=0")
+    await game().waitForSelector(".hud:not([hidden])")
+    await page.waitForTimeout(500)
+    expect("a drop already had is marked", (await game().evaluate(() => document.querySelectorAll(".hud .moon.had").length)) > 0)
+    await sweep("level again")
+    await page.keyboard.press("Escape")
+    await game().click(".menu .secondary >> nth=1")
     await game().waitForSelector(".screen.map")
     await page.keyboard.press("Escape")
     await game().waitForSelector(".tile.endless:not([disabled])")
@@ -256,9 +319,113 @@ async function main(): Promise<void> {
     await game().waitForSelector(".revive-card", { timeout: 20_000 })
     await sweep("revive")
     await host$(`set({ next: "declined" })`)
-    await game().click(".revive-card .offer")
+    // The offer, and the way on in the same breath: the way on does nothing while the problem is on its way.
+    const heldOn = await game().evaluate(() => {
+      const card = document.querySelector(".revive-card")
+      card?.querySelector<HTMLButtonElement>(".offer")?.click()
+      card?.querySelector<HTMLButtonElement>(".secondary")?.click()
+      return card !== null && card.isConnected
+    })
+    if (!heldOn) failures.push("a problem is on its way: the button beside it still answered")
     await game().waitForSelector(".screen.summary .result-card", { timeout: 10_000 })
     await sweep("summary")
+    expect("a first flight is told no record", !(await game().evaluate(() => document.body.textContent ?? "")).includes("New best"))
+
+    // A new child's first flights: the way to a moon drop, coming and there, held by the host's pause to be looked at.
+    await host$("clearSave()")
+    await host$("reload()")
+    await page.waitForTimeout(2500)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await game().waitForSelector(".screen.home .play")
+    await game().evaluate(() => ((globalThis as { glowvineAutopilot?: number }).glowvineAutopilot = 3))
+    await game().click(".screen.home .play")
+    const line = (what: string) =>
+      game().evaluate(
+        (want: string) =>
+          new Promise<boolean>((done) => {
+            const until = performance.now() + 45_000
+            const look = () => {
+              if ((document.querySelector("canvas.stage") as HTMLCanvasElement).dataset["aim"] === want) done(true)
+              else if (performance.now() > until || (want !== "" && document.querySelector(".result-card"))) done(false)
+              else requestAnimationFrame(look)
+            }
+            look()
+          }),
+        what,
+      )
+    // Three drops' worth, a level after a level: a sign that passes, or a lantern reached, is no picture.
+    let shot = 0
+    for (let tries = 0; tries < 12 && shot < 3; tries++) {
+      if (await game().evaluate(() => document.querySelector(".result-card") !== null)) {
+        await page.waitForTimeout(900)
+        await page.keyboard.press("Space")
+        await game().waitForSelector(".hud:not([hidden])")
+      }
+      let whole = true
+      for (const [what, name] of [
+        ["soon", "coming"],
+        ["now", "gold"],
+      ] as const) {
+        whole = await line(what)
+        if (!whole) break
+        await host$("pause()")
+        await page.screenshot({ path: join(SHOTS, `aim-${shot + 1}-${name}-390x844.png`) })
+        await host$("resume()")
+      }
+      if (whole) shot += 1
+      await line("")
+    }
+    expect("the way to a moon drop, coming and gold, three times", shot === 3)
+    await autopilot(false)
+    await page.setViewportSize({ width: w0, height: h0 })
+
+    // A child some weeks in: everything had, and a friend that flies along.
+    await page.evaluate((text: string) => void (window as unknown as { devhost: { seedSave(data: unknown): void } }).devhost.seedSave(JSON.parse(text)), JSON.stringify(fullSave()))
+    await page.waitForTimeout(2500)
+    await game().waitForSelector(".screen.home .play")
+    await sweep("full title")
+    await game().click(".home-row .tile:nth-child(4)")
+    await game().waitForSelector(".screen.wardrobe")
+    await game().click(".screen.wardrobe [role=tab] >> nth=4")
+    await sweep("full friends")
+    await page.keyboard.press("Escape")
+    await autopilot(true)
+    await game().click(".screen.home .play")
+    await game().waitForSelector(".hud:not([hidden])")
+    await page.waitForTimeout(1800)
+    await sweep("flying together")
+    await autopilot(false)
+
+    // The gardens with a rule of their own, each on its night, flown a little way.
+    for (const [i, special] of SPECIALS.entries()) {
+      const save = { ...fullSave(), nights: 6 + i * 3, night: { day: "", d: 0, done: false }, friend: ITEMS.findLast((x) => x.shelf === "friend" && x.earn !== null && "nights" in x.earn && x.earn.nights <= 6 + i * 3)?.id ?? "none" }
+      await page.setViewportSize(i % 2 ? { width: 832, height: 384 } : { width: 390, height: 844 })
+      await page.evaluate((text: string) => void (window as unknown as { devhost: { seedSave(data: unknown): void } }).devhost.seedSave(JSON.parse(text)), JSON.stringify(save))
+      await page.waitForTimeout(2500)
+      await game().waitForSelector(".screen.home .tile.night")
+      await autopilot(true)
+      await game().click(".screen.home .tile.night")
+      await game().waitForSelector(".hud:not([hidden])")
+      await page.waitForTimeout(4000)
+      // Not before what makes the garden special is on the screen.
+      const shown = await game().evaluate(
+        (kind: string) =>
+          new Promise<boolean>((done) => {
+            const until = performance.now() + 40_000
+            const look = () => {
+              if ((document.querySelector("canvas.stage") as HTMLCanvasElement).dataset["near"]?.split(" ").includes(kind)) done(true)
+              else if (performance.now() > until || document.querySelector(".result-card")) done(false)
+              else requestAnimationFrame(look)
+            }
+            look()
+          }),
+        SHOWS[special.id] as string,
+      )
+      expect(`${special.name} shows its ${SHOWS[special.id]}`, shown)
+      await page.screenshot({ path: join(SHOTS, `garden-${special.id}.png`) })
+      await autopilot(false)
+    }
+    await page.setViewportSize({ width: w0, height: h0 })
 
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
@@ -268,6 +435,7 @@ async function main(): Promise<void> {
     await host.close()
   }
   console.log(failures.length === 0 ? `layout: ${checked} screens and sizes, all fit.` : `layout: ${failures.length} of ${checked} do not fit.`)
+  for (const failure of failures) console.log(`  ${failure}`)
   if (failures.length > 0) process.exit(1)
 }
 

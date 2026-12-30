@@ -22,6 +22,15 @@
 //   * every piece of visible text lies inside the frame and inside the
 //     control it belongs to, and nothing else is drawn over it.
 //
+//   * every goal in the bar has its picture.
+//
+// It taps every kind of button twice, quickly, at five sizes: the second tap
+// must do nothing on the screen the first one brought up, and nothing may be
+// spent.
+//
+// On a phone held sideways it also drags with a finger (real touches): a piece
+// to every row of a small pool and a large one, and a drop in the bottom row.
+//
 // Prints each screen at each size, and exits 1 if anything fails. A
 // screenshot of each lands in .check/layout/.
 
@@ -35,6 +44,8 @@ import { startDevhost } from "../../../devhost/src/server.ts"
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
 
+type Point = { x: number; y: number }
+type Row = { row: number; x: number; y: number; drag: { from: Point; to: Point } }
 type Insets = { top: number; right: number; bottom: number; left: number }
 const none: Insets = { top: 0, right: 0, bottom: 0, left: 0 }
 
@@ -48,6 +59,13 @@ export const SIZES: readonly { readonly w: number; readonly h: number; readonly 
   { w: 768, h: 1024, inset: { top: 24, right: 0, bottom: 20, left: 0 } },
   { w: 1280, h: 800, inset: none },
 ]
+
+/** Phones held sideways, where the pool runs down to the edge of the glass: a finger drags to every row. */
+const SIDEWAYS = [
+  { w: 568, h: 276 },
+  { w: 667, h: 331 },
+  { w: 800, h: 360 },
+] as const
 
 const MIN_TARGET = 44
 const SHOTS = join(HERE, ".check", "layout")
@@ -64,11 +82,13 @@ type Page = {
   frames(): Frame[]
   mainFrame(): Frame
   setViewportSize(size: { width: number; height: number }): Promise<void>
+  mouse: { click(x: number, y: number): Promise<void> }
   screenshot(options: { path: string }): Promise<unknown>
   waitForTimeout(ms: number): Promise<void>
   evaluate<T>(fn: () => T): Promise<T>
   waitForFunction(fn: () => unknown, arg?: unknown, options?: { timeout?: number }): Promise<unknown>
   keyboard: { down(key: string): Promise<void>; up(key: string): Promise<void>; press(key: string): Promise<void> }
+  context(): { newCDPSession(page: Page): Promise<{ send(method: string, params: unknown): Promise<unknown> }> }
   on(event: "pageerror", listener: (error: Error) => void): void
   on(event: "console", listener: (message: { type(): string; text(): string }) => void): void
 }
@@ -116,6 +136,15 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
     }
     if (rect.width < minTarget - 0.5 || rect.height < minTarget - 0.5) problems.push(`small    "${name(el)}" ${px(rect.width)}x${px(rect.height)}`)
   }
+  // The shells in the bar stand clear of what is beside them, tipped or not.
+  const shells = document.querySelector(".moves-shells")
+  if (shells && shown(shells)) {
+    const a = shells.getBoundingClientRect()
+    for (const el of document.querySelectorAll(".hud .menu-btn, .hud .pearls, .hud .hud-tools")) {
+      const c = el.getBoundingClientRect()
+      if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 0 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 0) problems.push(`overlap  the shells and .${el.className}`)
+    }
+  }
   for (let i = 0; i < controls.length; i++) {
     for (let j = i + 1; j < controls.length; j++) {
       const a = (controls[i] as Element).getBoundingClientRect()
@@ -156,6 +185,20 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
       break
     }
   }
+  // A goal without its picture says nothing to a child who cannot read, and little to one who can.
+  for (const el of document.querySelectorAll(".goals .chip")) {
+    if (!shown(el)) continue
+    const art = el.querySelector("canvas")
+    const r = art?.getBoundingClientRect()
+    if (!art || !shown(art) || !r || r.width < 14 || r.height < 14) problems.push(`goal     "${name(el)}" has no picture`)
+  }
+  // The score stays in its own box.
+  const score = document.querySelector(".moves-num")
+  if (score && shown(score)) {
+    const r = score.getBoundingClientRect()
+    const o = (score.parentElement as Element).getBoundingClientRect()
+    if (r.left < o.left - 0.5 || r.right > o.right + 0.5) problems.push(`spills  the score "${score.textContent}" out of its box`)
+  }
   // Marks drawn without text (a lock, a shell row, a cost) must stay inside their control too.
   for (const el of document.querySelectorAll("button canvas, button .cost, button .earn, button .price, button .shells, button .friend-count")) {
     if (!shown(el)) continue
@@ -187,7 +230,7 @@ async function main(): Promise<void> {
       if (message.type() === "error") failures.push(`logged: ${message.text().slice(0, 200)}`)
     })
     // The whole frame is the game's, as on the player's page.
-    await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=900`)
+    await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=3000&balance=3000`)
     await page.waitForFunction(() => (window as unknown as { devhost?: { state(): { connected: boolean } } }).devhost?.state().connected === true, null, { timeout: 20_000 })
     const game = () => {
       const frame = page.frames().find((f) => f !== page.mainFrame())
@@ -203,7 +246,13 @@ async function main(): Promise<void> {
       game().evaluate((v: string | null) => {
         ;((globalThis as { tidebloomTest?: Test }).tidebloomTest as Test).pilot = v
       }, who)
-    const click = (selector: string) => game().click(selector, { force: true })
+    // A screen that has just come up takes no second tap for a moment, on
+    // purpose (`Settle`, in app.ts): wait, as a finger would, until it does.
+    const click = async (selector: string) => {
+      await game().waitForSelector(selector, { state: "attached" })
+      await page.waitForTimeout(500)
+      await game().click(selector, { force: true })
+    }
     const insets = (inset: Insets) =>
       game().evaluate((v: Insets) => {
         ;(globalThis as { tidebloomInsets?: Insets }).tidebloomInsets = v
@@ -211,10 +260,16 @@ async function main(): Promise<void> {
       }, inset)
 
     /** Measure the screen as it is now at every size. */
-    const sweep = async (screen: string) => {
+    const sweep = async (screen: string, put: (() => Promise<unknown>) | null = null) => {
       for (const size of SIZES) {
         await insets(size.inset)
         await page.setViewportSize({ width: size.w, height: size.h })
+        // One that is not the same at every size is put up anew.
+        if (put) {
+          await page.waitForTimeout(200)
+          await put()
+          await page.waitForTimeout(500)
+        }
         await page.waitForTimeout(300)
         const problems = await game().evaluate(measure, { minTarget: MIN_TARGET, inset: size.inset })
         await page.screenshot({ path: join(SHOTS, `${screen.replace(/[^a-z]+/g, "-")}-${size.w}x${size.h}.png`) })
@@ -232,12 +287,133 @@ async function main(): Promise<void> {
       await page.waitForTimeout(200)
     }
 
+    // One finger, as the browser hears a real one.
+    const cdp = await page.context().newCDPSession(page)
+    const finger = (type: "touchStart" | "touchMove" | "touchEnd", at?: Point) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at ? [{ x: at.x, y: at.y }] : [] })
+    const drag = async (from: Point, to: Point) => {
+      await finger("touchStart", from)
+      for (let i = 1; i <= 6; i++) await finger("touchMove", { x: from.x + ((to.x - from.x) * i) / 6, y: from.y + ((to.y - from.y) * i) / 6 })
+      // The browser hands touches on once a frame.
+      await page.waitForTimeout(120)
+    }
+    /** Every row of the pool now in play, by finger, on phones held sideways; then a drop in the lowest. */
+    const reach = async (pool: string, again: () => Promise<void>) => {
+      await insets(none)
+      for (const size of SIDEWAYS) {
+        await page.setViewportSize({ width: size.w, height: size.h })
+        await again()
+        // From its start: a drop at the last size took a place in the lowest row.
+        await game().evaluate(() => (globalThis as { tidebloomTest?: { restart?: () => void } }).tidebloomTest?.restart?.())
+        await page.waitForTimeout(700)
+        const read = () =>
+          game().evaluate(() => {
+            const t = (globalThis as unknown as { tidebloomTest: { rows(): Row[]; held(): { x: number; y: number } | null; state(): { moves: number; rows: number } } }).tidebloomTest
+            return { rows: t.rows(), held: t.held(), moves: t.state().moves, height: t.state().rows }
+          })
+        const { rows, moves, height } = await read()
+        const wrong: string[] = []
+        if (rows.length < 5) wrong.push(`only ${rows.length} rows have a place to try`)
+        if (!rows.some((r) => r.row === height - 1)) wrong.push("the bottom row has no place to try")
+        for (const r of rows) {
+          await drag(r.drag.from, r.drag.to)
+          const { held } = await read()
+          if (held?.x !== r.x || held.y !== r.y) wrong.push(`row ${r.row + 1}: the finger is at ${Math.round(r.drag.to.x)},${Math.round(r.drag.to.y)} for ${r.x},${r.y}, and the piece would land at ${held ? `${held.x},${held.y}` : "no place"}`)
+          if (r === rows.at(-1)) await page.screenshot({ path: join(SHOTS, `finger-${pool}-${size.w}x${size.h}.png`) })
+          else await finger("touchMove", r.drag.from)
+          await finger("touchEnd")
+          await page.waitForTimeout(r === rows.at(-1) ? 100 : 350)
+        }
+        if ((await read()).moves !== moves + 1) wrong.push("the drop in the lowest row did not land")
+        checked += 1
+        console.log(`  ${wrong.length === 0 ? "ok  " : "FAIL"}  ${`finger, ${pool}`.padEnd(18)} ${size.w}x${size.h}`)
+        for (const line of wrong) console.log(`          ${line}`)
+        if (wrong.length > 0) failures.push(`a finger in ${pool} at ${size.w}x${size.h}: ${wrong.length}`)
+      }
+      await insets(first.inset)
+      await page.setViewportSize({ width: first.w, height: first.h })
+      await page.waitForTimeout(200)
+    }
+
+    type Hooks = { open(what: string): void; state(): { card: string } }
+    const open = (what: string) =>
+      game().evaluate((v: string) => (globalThis as unknown as { tidebloomTest: Hooks }).tidebloomTest.open(v), what)
+    const balance = () => page.evaluate(() => (window as unknown as { devhost: { state(): { balance: number | null } } }).devhost.state().balance)
+    /** Every kind of button, tapped twice as a child taps: the second must not press the screen the first brought up. */
+    const doubles = async () => {
+      await game().evaluate(() => {
+        const w = window as unknown as { presses: string[]; tidebloomTest: Hooks }
+        w.presses = []
+        document.addEventListener("click", (e) => {
+          const button = (e.target as Element).closest("button")
+          if (button) w.presses.push(`${w.tidebloomTest.state().card} | ${button.getAttribute("aria-label") ?? button.textContent ?? ""}`)
+        }, true)
+      })
+      const had = await balance()
+      const steps: readonly (readonly [string, string])[] = [
+        ["home", ".screen button:not(:disabled)"],
+        ["map", ".close-x, .turn:not(:disabled), .level:not(:disabled)"],
+        ["cove", ".close-x, .friend"],
+        ["wardrobe", ".close-x, .tab, .swatch"],
+        ["won", ".result-card button:not(.offer):not(:disabled)"],
+        ["stuck", ".result-card button:not(.offer):not(:disabled)"],
+        ["summary", ".result-card button:not(:disabled)"],
+      ]
+      for (const size of SIZES.filter((s) => s.w !== 667 && s.w !== 1280)) {
+        await insets(size.inset)
+        await page.setViewportSize({ width: size.w, height: size.h })
+        await page.waitForTimeout(300)
+        const wrong: string[] = []
+        let tapped = 0
+        for (const [what, selector] of steps) {
+          for (let k = 0; k < 8; k++) {
+            await open(what)
+            await page.waitForTimeout(500)
+            const spot = await game().evaluate(({ q, i }: { q: string; i: number }) => {
+              const r = document.querySelectorAll(q)[i]?.getBoundingClientRect()
+              return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null
+            }, { q: selector, i: k })
+            if (!spot) {
+              if (k === 0) wrong.push(`${what}: no button to tap`)
+              break
+            }
+            await game().evaluate(() => {
+              ;(window as unknown as { presses: string[] }).presses = []
+            })
+            await page.mouse.click(spot.x, spot.y)
+            await page.waitForTimeout(110)
+            await page.mouse.click(spot.x, spot.y)
+            await page.waitForTimeout(40)
+            const presses = await game().evaluate(() => (window as unknown as { presses: string[] }).presses)
+            tapped += 1
+            if (presses.length === 0) wrong.push(`${what}: the first tap at ${Math.round(spot.x)},${Math.round(spot.y)} did nothing`)
+            if (new Set(presses.map((p) => p.split(" | ")[0])).size > 1) wrong.push(`${what}: ${presses.join(", then ")}`)
+          }
+        }
+        if ((await balance()) !== had) wrong.push(`points went from ${had} to ${await balance()}`)
+        checked += 1
+        console.log(`  ${wrong.length === 0 ? "ok  " : "FAIL"}  ${`double taps (${tapped})`.padEnd(18)} ${size.w}x${size.h}`)
+        for (const line of wrong) console.log(`          ${line}`)
+        if (wrong.length > 0) failures.push(`double taps at ${size.w}x${size.h}: ${wrong.length}`)
+      }
+      await open("home")
+      await insets(first.inset)
+      await page.setViewportSize({ width: first.w, height: first.h })
+      await page.waitForTimeout(600)
+    }
+
     await game().waitForSelector(".screen.home .play")
+    if (process.argv.includes("--doubles")) {
+      await doubles()
+      return
+    }
     await sweep("title")
 
     await click(".tile.levels")
     await game().waitForSelector(".screen.map")
     await sweep("levels")
+    // The place with the longest name.
+    for (let i = 0; i < 5; i++) await click(".turn.next")
+    await sweep("levels, far")
     await page.keyboard.press("Escape")
 
     await click(".tile.cove")
@@ -256,6 +432,13 @@ async function main(): Promise<void> {
       const label = await game().evaluate((n: number) => document.querySelectorAll(".screen.wardrobe [role=tab]")[n]?.textContent?.trim() ?? String(n), i)
       await sweep(`wardrobe ${label.toLowerCase()}`)
     }
+    // A look not had yet, tapped: large, with its price on a button of its own, and nothing spent.
+    const before = await balance()
+    await click(".screen.wardrobe [role=tab] >> nth=0")
+    await click(`.screen.wardrobe .swatch.shop[aria-label*="900"]`)
+    await game().waitForSelector(".screen.wardrobe .get")
+    if ((await balance()) !== before) failures.push("a look only looked at was paid for")
+    await sweep("wardrobe, a price")
     await page.keyboard.press("Escape")
 
     // The first pool, taught by a hand.
@@ -270,6 +453,22 @@ async function main(): Promise<void> {
     await game().waitForSelector(".sheet:not([hidden])")
     await sweep("menu")
     await page.keyboard.press("Escape")
+
+    // Four goals and a clock: the fullest bar there is.
+    await game().evaluate(() => (globalThis as { tidebloomTest?: { level?: (n: number) => void } }).tidebloomTest?.level?.(32))
+    await page.waitForTimeout(300)
+    await sweep("run, four goals")
+    await game().evaluate(() => (globalThis as { tidebloomTest?: { level?: (n: number) => void } }).tidebloomTest?.level?.(1))
+
+    // By finger, in the smallest pool there is and in one with four goals.
+    const level = (n: number) => () =>
+      game().evaluate((v: number) => {
+        ;(globalThis as { tidebloomTest?: { level?: (n: number) => void } }).tidebloomTest?.level?.(v)
+      }, n)
+    await reach("pool 1", level(1))
+    await reach("pool 32", level(32))
+    if (process.argv.includes("--finger")) return
+    await level(1)()
 
     // Three pools won by the careful pilot: the third card carries the treasure clam.
     await pilot("careful")
@@ -351,6 +550,21 @@ async function main(): Promise<void> {
     await page.keyboard.press("Escape")
     await page.keyboard.press("Escape")
 
+    // Each size as it first comes up: a bar that is fitted again by the turn of the frame hides one that was not.
+    await sweep("run, longest goals", async () => {
+      await open("few pearls")
+      await page.waitForTimeout(120)
+      await open("goals")
+    })
+    await sweep("run, kelp sprouts", () => open("sprouts"))
+    await sweep("run, a find", () => open("find"))
+    await sweep("run, a sea star", () => open("star"))
+    await sweep("won, much that is new", () => open("news"))
+    await open("home")
+    await game().waitForSelector(".screen.home")
+    await doubles()
+    await sweep("title, a great best")
+
     // A new endless run, played carelessly until nothing fits; the wave's problem missed.
     await click(".tile.endless")
     await game().waitForSelector(".hud:not([hidden])")
@@ -358,7 +572,14 @@ async function main(): Promise<void> {
     await game().waitForSelector(".result-card.stuck .offer", { timeout: 120_000 })
     await pilot(null)
     await host$(`set({ next: "incorrect" })`)
-    await click(".result-card .offer")
+    // The offer, and the way on in the same breath: the way on does nothing while the problem is on its way.
+    const heldOn = await game().evaluate(() => {
+      const card = document.querySelector(".result-card.stuck")
+      card?.querySelector<HTMLButtonElement>(".offer")?.click()
+      card?.querySelector<HTMLButtonElement>(".result-actions .secondary:last-child")?.click()
+      return card !== null && card.isConnected
+    })
+    if (!heldOn) failures.push("a problem is on its way: the button beside it still answered")
     await game().waitForSelector(".moment-card")
     await host$("pause()")
     await sweep("moment, missed")
@@ -372,6 +593,7 @@ async function main(): Promise<void> {
     await host.close()
   }
   console.log(failures.length === 0 ? `layout: ${checked} screens and sizes, all fit.` : `layout: ${failures.length} of ${checked} do not fit.`)
+  for (const failure of failures) console.log(`  ${failure}`)
   if (failures.length > 0) process.exit(1)
 }
 

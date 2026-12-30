@@ -555,13 +555,14 @@ def solve_family(public):
         points = figure['points']
         require(all(figure['xMin'] <= point['x'] <= figure['xMax'] and
                     figure['yMin'] <= point['y'] <= figure['yMax'] and
-                    type(point['x']) is int and type(point['y']) is int for point in points),
-                'Coordinates must be visible integer grid points')
+                    all(type(point[axis]) is int or template == 'coordinate-point-reading' and
+                        (Fraction(point[axis]) * 2).denominator == 1 for axis in 'xy') for point in points),
+                'Coordinates must be visible grid points, or halfway between gridlines when read')
         if template == 'coordinate-point-reading':
             require(len(points) == 1 and points[0]['label'] == 'P', 'Expected one point P')
             requested = re.search(r'What is the ([xy])-coordinate of point P', prompt)
             require(requested is not None, 'Ambiguous requested coordinate')
-            return points[0][requested[1]]
+            return Fraction(points[0][requested[1]])
         require(len(points) == 2 and [point['label'] for point in points] == ['A', 'B'], 'Expected points A and B')
         left, right = points
         slope = f(right['y']-left['y'], right['x']-left['x'])
@@ -583,21 +584,27 @@ def solve_family(public):
             require(all(type(value) is int and value > 0 for value in values), 'Drawn bars are positive')
             require(sum(values) < total <= 20, 'The missing bar is part of a total at most 20')
             return total - sum(values)
+        if template == 'bar-chart-difference':
+            require(3 <= len(categories) == len(values) <= 4 and len(set(categories)) == len(categories) and
+                    all(type(value) is int and value > 0 for value in values), 'Three or four counted categories')
+            asked = re.search(r'How many (more|fewer) ', prompt)
+            named = sorted((m.start(), i) for i, name in enumerate(categories)
+                           for m in re.finditer(r'\b' + re.escape(name) + r'(?:s?day|nesday)?\b', prompt))
+            require(asked is not None and len(named) == 2 and named[0][0] > asked.start(), 'Two named categories')
+            difference = values[named[0][1]] - values[named[1][1]]
+            if asked[1] == 'fewer':
+                difference = -difference
+            require(difference > 0, 'The comparison names the wrong larger category')
+            return difference
         require(figure['valueLabel'] == 'Trees', 'Wrong chart representation')
         require(len(categories) == len(values) == 3 and len(set(categories)) == 3 and
                 all(type(value) is int and value >= 0 for value in values), 'Invalid category counts')
-        counts = dict(zip(categories, values))
-        if template == 'bar-chart-total':
-            return sum(values)
-        requested = re.search(r'How many more (\w+) trees than (\w+) trees', prompt)
-        require(requested is not None and requested[1] in counts and requested[2] in counts, 'Unknown named category')
-        difference = counts[requested[1]] - counts[requested[2]]
-        require(difference > 0, 'More-than prompt names the wrong larger category')
-        return difference
+        return sum(values)
     if template == 'clock-elapsed-minutes':
-        if 'whole trip' in prompt:
+        if 'whole trip' in prompt or 'that in all?' in prompt:
             parts = [int(n) for n in re.findall(r'(\d+) minutes', prompt)]
             require(len(parts) >= 2, 'A trip needs its parts')
+            require('whole trip' not in prompt or 'walks home' in prompt, 'A whole trip comes home')
             return sum(parts)
         if 'minutes' in prompt and 'clock' not in prompt and ':' not in prompt:
             counts = [int(n) for n in re.findall(r'(\d+)', prompt)]
@@ -735,6 +742,23 @@ def solve_family(public):
             return f(value)
         require(root*root == square, 'Integer-root family produced an irrational result')
         return root
+    if template == 'quadratic-vertex' and public.get('templateVersion', 1) >= 2:
+        stated = re.search(r'(what is the|at which value of x does|at which value of \$x\$ does) .*?\$?f\(x\) = ([^$?]+?)\$?(?: reach its (minimum|maximum))?\?$', public['prompt'])
+        require(stated is not None and 'For real' in public['prompt'], 'Unreadable quadratic question')
+        rule = re.sub(r'\s', '', stated[2])
+        word = stated[3] or re.search(r'the (minimum|maximum) value', public['prompt'])[1]
+        amount = lambda text: Fraction({'': '1', '+': '1', '-': '-1'}.get(text or '', text or '1'))
+        vertex_form = re.fullmatch(r'([+-]?\d*)\(x([+-]\d+)\)\^2([+-]\d+)?', rule)
+        standard = re.fullmatch(r'([+-]?\d*)x\^2(?:([+-]\d*)x)?([+-]\d+)?', rule)
+        require((vertex_form is None) != (standard is None), 'Vertex form or standard form expected: ' + rule)
+        if vertex_form:
+            a, shift, k = amount(vertex_form[1]), Fraction(vertex_form[2]), Fraction(vertex_form[3] or 0)
+            b, c = 2 * a * shift, a * shift ** 2 + k
+        else:
+            a, b, c = amount(standard[1]), amount(standard[2]) if standard[2] is not None else Fraction(0), Fraction(standard[3] or 0)
+        # A quadratic with a > 0 has a least value c - b²/(4a) at -b/(2a), and with a < 0 a greatest one.
+        require(word == ('minimum' if a > 0 else 'maximum'), 'The parabola has no such extreme')
+        return -b / (2 * a) if stated[1].startswith('at') else c - b * b / (4 * a)
     if template == 'quadratic-vertex':
         coefficient, vertex_x, vertex_y = numbers
         require(coefficient > 0 and 'For real x' in prompt, 'Minimum requires positive coefficient and real domain')

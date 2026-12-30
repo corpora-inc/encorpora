@@ -1,9 +1,13 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { AGREEMENT_VERSION } from "../../../../schools/agreement";
+import type { Listed } from "./class-list";
 
 /* A teacher's class setup (`/school/start`), step by step: each step is its
    own URL, and the shared stepper (ui/FlowSteps) links back to the done
-   ones. The class is made at the last step, with its students. */
+   ones. The class is made at the last step, with its students. Once it is
+   made the setup is done, and says so: its steps stay in the tab's history
+   behind the class, so the browser's Back lands on them. */
 
 export const START_STEPS = [
   { id: "", label: "Your class" },
@@ -17,6 +21,10 @@ export const startStepUrl = (id: string) =>
 
 /** "A new school", among the schools a teacher already has. */
 export const NEW_SCHOOL = "new";
+
+/** The class a finished setup made, by its ids: its name and its students
+ * are the server's to say. */
+export type StartMade = { orgId: string; classId: string };
 
 export type StartDraft = {
   /** The account the draft is for: another account starts blank. */
@@ -34,6 +42,12 @@ export type StartDraft = {
   authorized: boolean;
   /** Student names as typed, one a line. Kept in memory only. */
   names: string;
+  /** What a file or a paste said beside those names: student IDs and email
+   * addresses. Kept in memory only. */
+  listed: readonly Listed[];
+  /** The class this setup made, until another is begun: its steps show
+   * that class, saved, and never ask for it again. */
+  made: StartMade | null;
 };
 const blank: Omit<StartDraft, "owner"> = {
   requestId: null,
@@ -44,6 +58,8 @@ const blank: Omit<StartDraft, "owner"> = {
   signerName: null,
   authorized: false,
   names: "",
+  listed: [],
+  made: null,
 };
 
 // Session storage keeps the class's details across a refresh of a step, in
@@ -78,6 +94,8 @@ const storage = createJSONStorage(() => ({
 export const useStartDraft = create<
   StartDraft & {
     edit: (owner: string, change: Partial<StartDraft>) => void;
+    /** The class is made: what was typed is spent, what it made is kept. */
+    finish: (owner: string, made: StartMade) => void;
     clear: () => void;
   }
 >()(
@@ -91,6 +109,7 @@ export const useStartDraft = create<
             ? change
             : { owner, ...blank, requestId: crypto.randomUUID(), ...change },
         ),
+      finish: (owner, made) => set({ owner, ...blank, made }),
       clear: () => set({ owner: null, ...blank }),
     }),
     {
@@ -107,7 +126,21 @@ export const useStartDraft = create<
         course: state.course,
         signerName: state.signerName,
         authorized: state.authorized,
+        made: state.made,
+        /** The version that tick was for. */
+        agreement: AGREEMENT_VERSION,
       }),
+      // A tick for an earlier version never accepts a later one.
+      merge: (saved, state) => {
+        const { agreement, ...draft } = (saved ?? {}) as Partial<
+          StartDraft & { agreement: string }
+        >;
+        return {
+          ...state,
+          ...draft,
+          ...(agreement === AGREEMENT_VERSION ? {} : { authorized: false }),
+        };
+      },
     },
   ),
 );
@@ -117,11 +150,34 @@ export function draftFor(draft: StartDraft, owner: string): StartDraft {
   return draft.owner === owner ? draft : { owner, ...blank };
 }
 
-/** Pasted or typed names, one per line; a spreadsheet's columns (tabs)
- * become spaces, and blank lines go. */
+/** A list's own heading, pasted with it. */
+const HEADING =
+  /^(?:(?:student|full|first|last)?\s*names?|students?|last(?: name)?,? first(?: name)?|first(?: name)?,? last(?: name)?)$/i;
+/** "King, Jr.": the comma is the name's own. */
+const SUFFIX = /^(?:jr|sr|ii|iii|iv)\.?$/i;
+
+/** Pasted or typed names, as a class list comes: one per line, numbered or
+ * not, a spreadsheet's columns (tabs) joined, its heading and blank lines
+ * dropped. A list written "Last, First" reads first name first, as the class
+ * will see it; one such line alone is left as typed. */
 export function parseNames(text: string) {
-  return text
+  const lines = text
     .split(/\r?\n/)
-    .map((line) => line.replace(/\t+/g, " ").replace(/\s+/g, " ").trim())
+    .map((line) =>
+      line
+        .replace(/[\t\s]+/g, " ")
+        .trim()
+        .replace(/^(?:\d{1,3}[.)]|[-*\u2022])\s+/, ""),
+    )
     .filter(Boolean);
+  if (lines.length > 1 && HEADING.test(lines[0]!)) lines.shift();
+  const lastFirst = (line: string) => {
+    const parts = line.split(",").map((part) => part.trim());
+    return parts.length === 2 && parts[0] && parts[1] && !SUFFIX.test(parts[1])
+      ? `${parts[1]} ${parts[0]}`
+      : null;
+  };
+  return lines.filter(lastFirst).length > 1
+    ? lines.map((line) => lastFirst(line) ?? line)
+    : lines;
 }

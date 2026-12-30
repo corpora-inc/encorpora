@@ -34,6 +34,7 @@ import { randomUUID } from "node:crypto";
 import { areas, strandAreas } from "../curriculum/areas.js";
 import { formatJoinCode } from "../schools/contracts.js";
 import { levels, perDay, totals } from "../schools/evidence.js";
+import { practiceSurfaceSql } from "../learning/practice-time.js";
 import { classPracticeGate } from "../schools/pilot-access.js";
 import type { TimePeriod } from "../schools/teacher-contracts.js";
 import { weekStart } from "../schools/today.js";
@@ -373,7 +374,8 @@ export async function familyProjection(
       await pool.query<{ learner_id: string; day: string }>(
         `SELECT l.id AS learner_id,greatest(s.day,a.day)::text AS day FROM unnest($1::text[]) l(id)
        LEFT JOIN LATERAL (SELECT day FROM amp_skill_days WHERE learner_id=l.id AND attempts>0 ORDER BY day DESC LIMIT 1) s ON true
-       LEFT JOIN LATERAL (SELECT day FROM amp_active_days WHERE learner_id=l.id AND active_ms>0 ORDER BY day DESC LIMIT 1) a ON true`,
+       LEFT JOIN LATERAL (SELECT day FROM amp_active_days WHERE learner_id=l.id AND active_ms>0
+         AND ${practiceSurfaceSql("surface")} ORDER BY day DESC LIMIT 1) a ON true`,
         [children.map((child) => child.id)],
       )
     ).rows.map((entry) => [entry.learner_id, entry.day]),

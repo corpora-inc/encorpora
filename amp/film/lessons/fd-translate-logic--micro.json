@@ -1,0 +1,1277 @@
+{
+  "id": "fd-translate-logic--micro",
+  "title": "Match the words to the symbols",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -2.4,
+          12.0,
+          12.0
+        ],
+        "points": {
+          "c1a": [
+            -1.8,
+            5.55
+          ],
+          "c1b": [
+            1.8,
+            5.55
+          ],
+          "c1c": [
+            1.8,
+            7.65
+          ],
+          "c1d": [
+            -1.8,
+            7.65
+          ],
+          "c2a": [
+            -1.8,
+            3.05
+          ],
+          "c2b": [
+            1.8,
+            3.05
+          ],
+          "c2c": [
+            1.8,
+            5.15
+          ],
+          "c2d": [
+            -1.8,
+            5.15
+          ],
+          "c3a": [
+            -1.8,
+            0.55
+          ],
+          "c3b": [
+            1.8,
+            0.55
+          ],
+          "c3c": [
+            1.8,
+            2.65
+          ],
+          "c3d": [
+            -1.8,
+            2.65
+          ],
+          "c4a": [
+            -1.8,
+            -1.95
+          ],
+          "c4b": [
+            1.8,
+            -1.95
+          ],
+          "c4c": [
+            1.8,
+            0.15
+          ],
+          "c4d": [
+            -1.8,
+            0.15
+          ],
+          "b1": [
+            -0.75,
+            7.0
+          ],
+          "r1": [
+            0.75,
+            7.0
+          ],
+          "p1": [
+            -0.75,
+            5.95
+          ],
+          "q1": [
+            0.75,
+            5.95
+          ],
+          "k1": [
+            2.1,
+            6.6
+          ],
+          "b2": [
+            -0.75,
+            4.5
+          ],
+          "r2": [
+            0.75,
+            4.5
+          ],
+          "p2": [
+            -0.75,
+            3.45
+          ],
+          "q2": [
+            0.75,
+            3.45
+          ],
+          "k2": [
+            2.1,
+            4.1
+          ],
+          "b3": [
+            -0.75,
+            2.0
+          ],
+          "r3": [
+            0.75,
+            2.0
+          ],
+          "p3": [
+            -0.75,
+            0.95
+          ],
+          "q3": [
+            0.75,
+            0.95
+          ],
+          "k3": [
+            2.1,
+            1.6
+          ],
+          "b4": [
+            -0.75,
+            -0.5
+          ],
+          "r4": [
+            0.75,
+            -0.5
+          ],
+          "p4": [
+            -0.75,
+            -1.55
+          ],
+          "q4": [
+            0.75,
+            -1.55
+          ],
+          "k4": [
+            2.1,
+            -0.9
+          ],
+          "defPp": [
+            4.85,
+            11.55
+          ],
+          "defQp": [
+            4.85,
+            10.7
+          ],
+          "symNp": [
+            -0.6,
+            9.85
+          ],
+          "symAp": [
+            5.4,
+            9.85
+          ],
+          "symIp": [
+            -0.6,
+            9.0
+          ],
+          "symEp": [
+            5.4,
+            9.0
+          ],
+          "ruleP": [
+            4.85,
+            9.9
+          ],
+          "keepP": [
+            0,
+            8.4
+          ],
+          "outP": [
+            7.4,
+            8.4
+          ],
+          "outP2": [
+            7.4,
+            8.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "card1",
+            "group": "c1",
+            "poly": [
+              "c1a",
+              "c1b",
+              "c1c",
+              "c1d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "halo1b",
+            "group": "c1",
+            "circle": "b1",
+            "r": 0.58,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "halo1r",
+            "group": "c1",
+            "circle": "r1",
+            "r": 0.58,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "lamp1b",
+            "group": "c1",
+            "circle": "b1",
+            "r": 0.4,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "lamp1r",
+            "group": "c1",
+            "circle": "r1",
+            "r": 0.4,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "lab1p",
+            "group": "c1",
+            "label": "P",
+            "at": "p1",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lab1q",
+            "group": "c1",
+            "label": "Q",
+            "at": "q1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "cap1",
+            "group": "c1",
+            "label": "\\text{both on}",
+            "at": "k1",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "card2",
+            "group": "c2",
+            "poly": [
+              "c2a",
+              "c2b",
+              "c2c",
+              "c2d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "halo2b",
+            "group": "c2",
+            "circle": "b2",
+            "r": 0.58,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "lamp2b",
+            "group": "c2",
+            "circle": "b2",
+            "r": 0.4,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "lamp2r",
+            "group": "c2",
+            "circle": "r2",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "lab2p",
+            "group": "c2",
+            "label": "P",
+            "at": "p2",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lab2q",
+            "group": "c2",
+            "label": "Q",
+            "at": "q2",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "cap2",
+            "group": "c2",
+            "label": "\\text{only blue}",
+            "at": "k2",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "card3",
+            "group": "c3",
+            "poly": [
+              "c3a",
+              "c3b",
+              "c3c",
+              "c3d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "halo3r",
+            "group": "c3",
+            "circle": "r3",
+            "r": 0.58,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "lamp3b",
+            "group": "c3",
+            "circle": "b3",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "lamp3r",
+            "group": "c3",
+            "circle": "r3",
+            "r": 0.4,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "lab3p",
+            "group": "c3",
+            "label": "P",
+            "at": "p3",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lab3q",
+            "group": "c3",
+            "label": "Q",
+            "at": "q3",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "cap3",
+            "group": "c3",
+            "label": "\\text{only red}",
+            "at": "k3",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "card4",
+            "group": "c4",
+            "poly": [
+              "c4a",
+              "c4b",
+              "c4c",
+              "c4d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "lamp4b",
+            "group": "c4",
+            "circle": "b4",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "lamp4r",
+            "group": "c4",
+            "circle": "r4",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "lab4p",
+            "group": "c4",
+            "label": "P",
+            "at": "p4",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lab4q",
+            "group": "c4",
+            "label": "Q",
+            "at": "q4",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "cap4",
+            "group": "c4",
+            "label": "\\text{both off}",
+            "at": "k4",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "defP",
+            "group": "defs",
+            "label": "P:\\ \\text{the blue lamp is on}",
+            "at": "defPp",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "defQ",
+            "group": "defs",
+            "label": "Q:\\ \\text{the red lamp is on}",
+            "at": "defQp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "symN",
+            "group": "syms",
+            "label": "\\neg\\ \\ \\text{not}",
+            "at": "symNp",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "symA",
+            "group": "syms",
+            "label": "\\land\\ \\ \\text{and}",
+            "at": "symAp",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "symI",
+            "group": "syms",
+            "label": "\\to\\ \\ \\text{if} \\ldots \\text{then}",
+            "at": "symIp",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "symE",
+            "group": "syms",
+            "label": "\\leftrightarrow\\ \\ \\text{exactly when}",
+            "at": "symEp",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "keepH",
+            "group": "heads",
+            "label": "\\text{keeps the rule}",
+            "at": "keepP",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "outH",
+            "group": "heads",
+            "label": "\\text{breaks the rule}",
+            "at": "outP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "ruleA",
+            "label": "P \\to Q:\\ \\ \\text{if blue is on, then red is on}",
+            "at": "ruleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "ruleB",
+            "label": "Q \\to P:\\ \\ \\text{if red is on, then blue is on}",
+            "at": "ruleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "ruleC",
+            "label": "P \\leftrightarrow Q:\\ \\ \\text{if } P \\text{ then } Q, \\text{ and if } Q \\text{ then } P",
+            "at": "ruleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "ruleD",
+            "label": "P \\lor Q:\\ \\ \\text{at least one is on}",
+            "at": "ruleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "ruleE",
+            "label": "P \\land \\neg Q:\\ \\ \\text{blue on and red not on}",
+            "at": "ruleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "ruleF",
+            "label": "\\neg(P \\lor Q):\\ \\ \\text{neither is on}",
+            "at": "ruleP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are three rules written in symbols, and four cards written in words.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "problem",
+              "id": "prob1",
+              "text": "Match each rule to a card: $P \\land \\neg Q$, $Q \\to P$ and $P \\leftrightarrow Q$, in that order.",
+              "choices": [
+                "[5] if $Q$, then $P$",
+                "[6] $P$ and not $Q$",
+                "[8] if $P$, then $Q$",
+                "[9] $P$ exactly when $Q$"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "card1",
+                "lamp1b",
+                "lamp1r",
+                "halo1b",
+                "halo1r"
+              ],
+              "at": "rules"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Match each rule to the card that says the same thing. The rules are about two lamps.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "cap1",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lamp1b",
+                "lamp1r"
+              ],
+              "at": "lamps"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let *P* mean the blue lamp is on, and *Q* mean the red lamp is on.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "defP",
+              "at": "blue"
+            },
+            {
+              "do": "show",
+              "target": "defQ",
+              "at": "red"
+            },
+            {
+              "do": "show",
+              "target": "lab1p",
+              "at": "P"
+            },
+            {
+              "do": "show",
+              "target": "lab1q",
+              "at": "Q"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lamp1b",
+                "lab1p"
+              ],
+              "at": "blue",
+              "until": "Q"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lamp1r",
+                "lab1q"
+              ],
+              "at": "red"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This hook means not. The wedge means and; it looks like a capital A, for and. An arrow means if, then, and a double arrow means exactly when.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "symN",
+              "at": "hook"
+            },
+            {
+              "do": "show",
+              "target": "symA",
+              "at": "wedge"
+            },
+            {
+              "do": "highlight",
+              "target": "symA",
+              "at": "capital",
+              "until": "arrow"
+            },
+            {
+              "do": "show",
+              "target": "symI",
+              "at": "arrow"
+            },
+            {
+              "do": "show",
+              "target": "symE",
+              "at": "double"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two lamps can be in only four ways: both on, only blue, only red, or both off. Every rule picks which of these four pictures it allows.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "c1",
+              "at": "both",
+              "until": "only",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "blue"
+            },
+            {
+              "do": "show",
+              "target": "c3",
+              "at": "red"
+            },
+            {
+              "do": "show",
+              "target": "c4",
+              "at": "off"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Card eight matches none of our rules, but it shows how the pictures work. If blue is on, then red is on: *P* arrow *Q*. Which picture breaks that promise?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "defs",
+                "syms"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "ruleA",
+              "at": "if"
+            },
+            {
+              "do": "highlight",
+              "target": "ruleA",
+              "at": "arrow"
+            },
+            {
+              "do": "show",
+              "target": "heads",
+              "at": "breaks"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This one: blue came on, and red did not. Promise broken, so that picture drops out. And if blue never comes on?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "card2",
+                "lamp2b",
+                "lamp2r"
+              ],
+              "at": "blue"
+            },
+            {
+              "do": "slide",
+              "target": "c2",
+              "by": [
+                7.4,
+                0
+              ],
+              "at": "drops"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then the rule promised nothing, so it is kept. Both off stays, and only red stays too.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "lamp3b",
+                "lamp4b"
+              ],
+              "at": "nothing",
+              "until": "Both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card4",
+                "cap4"
+              ],
+              "at": "Both",
+              "until": "only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card3",
+                "cap3"
+              ],
+              "at": "only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The picture that fell, blue on and red not on, is the only one *P* and not *Q* allows. So the first rule is card six; reading across with the key gives six at once.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "c2",
+              "at": "fell",
+              "until": "blue"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lamp2b",
+                "lab2p"
+              ],
+              "at": "blue",
+              "until": "red"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lamp2r",
+                "lab2q"
+              ],
+              "at": "red",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "id": "m6",
+              "tex": "P \\land \\neg Q = [6]",
+              "fresh": true,
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put it back, and turn the arrow around: if red is on, then blue is on. That is the second rule, *Q* arrow *P*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "slide",
+              "target": "c2",
+              "by": [
+                -7.4,
+                0
+              ],
+              "at": "back"
+            },
+            {
+              "do": "hide",
+              "target": "ruleA",
+              "at": "turn"
+            },
+            {
+              "do": "show",
+              "target": "ruleB",
+              "at": "if"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now red without blue breaks the promise, so a different picture falls. *Q* arrow *P* is card five.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "c3",
+              "at": "red"
+            },
+            {
+              "do": "slide",
+              "target": "c3",
+              "by": [
+                7.4,
+                0
+              ],
+              "at": "falls"
+            },
+            {
+              "do": "write",
+              "id": "m5",
+              "tex": "Q \\to P = [5]",
+              "fresh": true,
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The double arrow makes both promises: if *P* then *Q*, and if *Q* then *P*. So both of those pictures fall.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ruleB",
+              "at": "double"
+            },
+            {
+              "do": "show",
+              "target": "ruleC",
+              "at": "double"
+            },
+            {
+              "do": "highlight",
+              "target": "c2",
+              "at": "if",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "c3",
+              "at": "if",
+              "nth": 2,
+              "until": "So"
+            },
+            {
+              "do": "slide",
+              "target": "c2",
+              "by": [
+                7.4,
+                0
+              ],
+              "at": "fall"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What stays is both on and both off. The lamps always match: *P* exactly when *Q*, card nine.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c4"
+              ],
+              "at": "stays"
+            },
+            {
+              "do": "write",
+              "id": "m9",
+              "tex": "P \\leftrightarrow Q = [9]",
+              "fresh": true,
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In question order: six, five, nine.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "answer",
+              "id": "ans1",
+              "tex": "659",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the other way round: three rules in words, and four cards in symbols. The same four pictures sort them out.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ruleC"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "c2",
+                "c3"
+              ],
+              "by": [
+                -7.4,
+                0
+              ]
+            },
+            {
+              "do": "clear",
+              "at": "four"
+            },
+            {
+              "do": "problem",
+              "id": "prob2",
+              "text": "Match each rule to a card: at least one of $P$ and $Q$; $P$ and not $Q$; neither $P$ nor $Q$.",
+              "choices": [
+                "[1] $P \\land \\neg Q$",
+                "[2] $\\neg(P \\lor Q)$",
+                "[7] $P \\lor Q$",
+                "[8] $Q \\to P$"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At least one is on means *P* or *Q*, and the or sign is the wedge, upside down. It allows both on and drops only both off: card seven.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "ruleD",
+              "at": "least"
+            },
+            {
+              "do": "highlight",
+              "target": "ruleD",
+              "at": "wedge",
+              "until": "allows"
+            },
+            {
+              "do": "highlight",
+              "target": "c1",
+              "at": "allows",
+              "until": "drops"
+            },
+            {
+              "do": "slide",
+              "target": "c4",
+              "by": [
+                7.4,
+                0
+              ],
+              "at": "drops"
+            },
+            {
+              "do": "write",
+              "id": "m7",
+              "tex": "P \\lor Q = [7]",
+              "fresh": true,
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*P* and not *Q* keeps just one picture: blue alone. That is card one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ruleD"
+            },
+            {
+              "do": "show",
+              "target": "ruleE"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "c1",
+                "c3"
+              ],
+              "by": [
+                7.4,
+                0
+              ],
+              "at": "keeps"
+            },
+            {
+              "do": "write",
+              "id": "m1",
+              "tex": "P \\land \\neg Q = [1]",
+              "fresh": true,
+              "at": "one",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Neither lamp on is the very picture that at least one dropped.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ruleE"
+            },
+            {
+              "do": "show",
+              "target": "ruleD"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "c1",
+                "c3"
+              ],
+              "by": [
+                -7.4,
+                0
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "c4",
+              "at": "very"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So put not in front of the whole or, and everything flips: what was out comes in, and what was in goes out. That is card two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ruleD",
+              "at": "front"
+            },
+            {
+              "do": "show",
+              "target": "ruleF",
+              "at": "front"
+            },
+            {
+              "do": "slide",
+              "target": "c4",
+              "by": [
+                -7.4,
+                0
+              ],
+              "at": "out"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "c1",
+                "c2",
+                "c3"
+              ],
+              "by": [
+                7.4,
+                0
+              ],
+              "at": "in",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "id": "m2",
+              "tex": "\\neg(P \\lor Q) = [2]",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Card eight is left over. In question order: seven, one, two.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "answer",
+              "id": "ans2",
+              "tex": "712",
+              "at": "seven",
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every rule keeps some of the four pictures, and two rules say the same thing when they keep the same ones. An arrow knocks out exactly one: where its if is true and its then is false.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A rule keeps some of the four pictures"
+            },
+            {
+              "do": "hide",
+              "target": "ruleF"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "c1",
+                "c2",
+                "c3"
+              ],
+              "by": [
+                -7.4,
+                0
+              ]
+            },
+            {
+              "do": "text",
+              "id": "same",
+              "text": "Two rules say the same thing when they keep the same pictures.",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "ruleA",
+              "at": "arrow"
+            },
+            {
+              "do": "slide",
+              "target": "c2",
+              "by": [
+                7.4,
+                0
+              ],
+              "at": "knocks"
+            },
+            {
+              "do": "text",
+              "id": "rule",
+              "text": "$P \\to Q$ is false only when $P$ is true and $Q$ is false.",
+              "at": "if"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read if, then as a promise. It is broken only when the if happens and the then does not.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "c2",
+              "at": "broken"
+            },
+            {
+              "do": "text",
+              "id": "promise",
+              "text": "An if–then is a promise: broken only when the “if” happens and the “then” does not.",
+              "at": "promise"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

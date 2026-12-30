@@ -1,0 +1,43 @@
+{
+  "id": "dm-spanning-cost--net",
+  "title": "The cheapest way to join four stops",
+  "seed": "film",
+  "shots": [
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          { "id": "g", "network": { "A": [-6, 0], "B": [0, 4.6], "C": [0, -4.6], "D": [6, 0] },
+            "links": [["A", "B", 2], ["B", "D", 6], ["A", "C", 6], ["C", "D", 4], ["A", "D", 12]],
+            "regions": { "loop": ["A", "B", "D", "C"] }, "start": true }
+        ]
+      },
+      "beats": [
+        { "say": "Four stops, and five trails we could build. We want every stop joined, for the least length.", "do": [
+          { "do": "problem", "text": "Join all four stops with the least total length. $AB$ 2, $BD$ 6, $AC$ 6, $CD$ 4, $AD$ 12." },
+          { "do": "highlight", "target": "g.dots", "at": "stop" } ] },
+        { "say": "Start with the shortest, two. Build it.", "do": [
+          { "do": "take", "target": "g.AB", "at": "two" },
+          { "do": "tint", "target": ["g.A", "g.B"], "fill": "accent-fill", "at": "Build" },
+          { "do": "write", "tex": "AB:\\; 2", "at": "Build" } ] },
+        { "say": "Next is four. It joins two stops that were still apart.", "do": [
+          { "do": "take", "target": "g.CD", "at": "four", "ink": "blue" },
+          { "do": "tint", "target": ["g.C", "g.D"], "fill": "blue-fill", "at": "joins" },
+          { "do": "write", "tex": "CD:\\; 4", "fresh": true, "at": "joins" } ] },
+        { "say": "Now six. This trail joins the two groups into one.", "do": [
+          { "do": "take", "target": "g.BD", "at": "six" },
+          { "do": "take", "target": "g.CD", "at": "one" },
+          { "do": "tint", "target": "g.dots", "fill": "accent-fill", "at": "one" },
+          { "do": "write", "tex": "BD:\\; 6", "fresh": true, "at": "joins" } ] },
+        { "say": "The other six would only close a loop, so skip it. Twelve closes one too.", "do": [
+          { "do": "tint", "target": "g.loop", "fill": "gold-fill", "at": "loop" },
+          { "do": "skip", "target": "g.AC", "at": "skip" },
+          { "do": "tint", "target": "g.loop", "fill": "none", "at": "Twelve" },
+          { "do": "skip", "target": "g.AD", "at": "Twelve" } ] },
+        { "say": "Three trails join all four stops: two and four and six make twelve.", "do": [
+          { "do": "highlight", "target": ["g.AB", "g.CD", "g.BD"], "at": "Three", "until": "make" },
+          { "do": "answer", "tex": "2 + 4 + 6 = 12\\text{ km}", "at": "make" } ] }
+      ]
+    }
+  ]
+}

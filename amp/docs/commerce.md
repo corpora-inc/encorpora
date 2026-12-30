@@ -3,11 +3,10 @@
 The commerce module is a deterministic, in-memory state-transition library for
 one-student, fixed-term curriculum licenses. It models Stripe, Apple, Google,
 ESA, and free pilot orders. The pure ledger makes no network calls. A PostgreSQL adapter and local
-admin import CLI persist normalized events and project license grants. The optional
-[Stripe adapter](stripe.md) implements annual checkout, signed webhooks, verified
-payment reconciliation and portal access. Operational activation requires verified
-merchant configuration and provider acceptance tests. Apple, Google, and ESA
-provider adapters and tax integration are separate release requirements.
+admin import CLI persist normalized events and project license grants. The
+[Stripe adapter](stripe.md) feeds it card payments, and
+[funded purchases](funded-purchases.md) feed it education-fund payments. There is
+no Apple or Google adapter.
 
 `contracts.ts` exports the TypeScript interfaces. `ledger.ts` exports
 `emptyCommerceState()`, `reduceCommerce(state, event)`, `activeGrants(state,
@@ -121,15 +120,7 @@ Apply all migrations before import. `applyCommerceEvent(pool, input)` validates 
 
 Database credentials confer administrative authority. Do not expose event imports as a parent-controlled approval, settlement or activation endpoint. Schema validation does not authenticate payment. Measured production throughput, connection quotas, provider acceptance and operational reconciliation remain deployment requirements.
 
-## Migration and rollback
-
-Migration `0006-commerce-orders.sql` takes a deployment-time lock, copies each order and exact grant snapshot, verifies source event payloads against the immutable event table, and verifies every commerce access projection. Duplicate identities, missing events/grants, ownership mismatches or projection drift abort the entire migration. The snapshot table is removed only after parity succeeds. No event, grant or learner record is deleted or rewritten by this migration.
-
-Stop API and billing workers for cutover, take a database backup, run the migration runner, deploy the compatible binaries, and verify order reads, refunds and family exports before resuming traffic. Old binaries fail closed because the singleton table no longer exists. This is not a rolling dual-write deployment. If migration fails, its transaction preserves the original schema and data; investigate the mismatch rather than weakening parity checks. After a successful cutover, rollback requires a tested reconstruction or backup-recovery procedure that preserves any financial events received since cutover. Do not restore an old snapshot over newer payment evidence.
-
-Order state includes its own evidence references; large histories still require retention policy and measured query/storage limits. Removing global serialization is not evidence of million-family capacity.
-
-Run `tsx scripts/commerce-event.ts EVENT.json` with `AMP_DATABASE_URL` set in the
+Run `npx tsx scripts/commerce-event.ts EVENT.json` with `AMP_DATABASE_URL` set in the
 process environment. There is no default database. The CLI accepts one regular
 JSON file of at most 64 KiB and prints the resulting order states. Failures print
 a generic rejection without database connection details or student data. It does

@@ -355,7 +355,7 @@ const specs: Spec[] = [
     summary:
       "A definition says exactly which objects get a name. A good definition fits every object with that name and no other object. A short definition can fail by leaving out a condition. For example, two lines that never meet are parallel only if they lie in the same flat surface. To test a definition, look for an object it describes by mistake.",
     objectives: [
-      "Choose the precise definition of an angle, circle, parallel lines, ray or segment.",
+      "Choose the precise definition of an angle, circle, perpendicular or parallel lines, ray or segment.",
       "Find the missing condition in a flawed definition.",
     ],
     goal: "Choose the precise definition of a geometric object, or find the statement that is missing a condition.",

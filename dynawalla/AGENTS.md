@@ -4,19 +4,13 @@
 → small squash PR → gates → auto-merge. It applies here unchanged. Everything below is
 what is *different* about `dynawalla/`.
 
-Program state is in [`docs/`](docs/README.md). Read [`docs/STATUS.md`](docs/STATUS.md)
-first — it tells you what exists.
+[`docs/README.md`](docs/README.md) says what is here and which documents are current.
 
 ## Before you write code
 
-1. **[`docs/ACCEPTANCE_CRITERIA.md`](docs/ACCEPTANCE_CRITERIA.md) is the grading
-   rubric.** Find the item your PR moves and quote its id in the PR body. If your work
-   moves no item, say why it is still worth landing.
-2. **[`docs/MASTER_PLAN.md`](docs/MASTER_PLAN.md) names your PR.** Work out of order only
-   deliberately, and say so.
-3. **Check [`docs/DECISIONS.md`](docs/DECISIONS.md) before proposing an architectural
-   change.** Several ADRs exist specifically to stop a mistake being made twice. If you
-   disagree with one, write a new ADR — never edit an accepted one in place.
+**Check [`docs/DECISIONS.md`](docs/DECISIONS.md) before proposing an architectural
+change.** Several ADRs exist specifically to stop a mistake being made twice. If you
+disagree with one, write a new ADR — never edit an accepted one in place.
 
 ## Rules specific to this tree
 
@@ -50,26 +44,21 @@ first — it tells you what exists.
   slots.
 - **Skill ids are immutable forever.** They are mastery keys on learner devices. A rename
   is a new id plus `status: "deprecated"` + `supersededBy`.
-- **A skill cannot go `active`** without a working generator (CG-7) *and* a registered,
-  tested renderer for its answer schema and every required representation (CG-8). Do not
+- **A skill cannot go `active`** without a working generator (CG-7). A missing renderer
+  declaration fails (CG-8); a declared but unimplemented one is a warning, and a failure
+  under `--strict-renderers`. Do not
   satisfy CG-7 with multiple choice — CG-13 blocks it and
   [ADR-0002](docs/DECISIONS/ADR-0002-v1-scope-cut.md) explains why.
-- **No new user-visible string without all five locales**, including CLDR plural
-  categories. `npm run check:i18n` fails the build. **Translate directly** — do not
-  resurrect the retired OpenAI translation scripts.
-- **The work surface never waits for the world.** Nothing under `src/reactions/` or
-  `src/world/` may import from `src/work/` or `engine/`; a boundary test fails the build
-  if it does. Nothing awaits a reaction.
-- **No streak, no timer, no loss.** The reaction weight function takes no run-length
-  argument and a test asserts its signature.
-- **Touching `src/work`, `src/reactions` or `src/world`?** Link the playtest evidence or
-  say there is none.
+- **User-visible strings of the host live in `dynawalla-app/src/app/strings.ts`**, in
+  English. A game names its languages in `pack.json` (`locales`). There is no i18n gate.
+- **The host ships no content.** `dynawalla-app/src/app/boundary.test.ts` fails the build
+  on a content import, and on a streak or loss surface.
 
 ## If your change touches native code
 
 Read [ADR-0011](docs/DECISIONS/ADR-0011-native-workspace-and-patch-placement.md) in full
 first. `[patch.crates-io]` lives in **each app's own `src-tauri/Cargo.toml`** and must
-stay there; no manifest in this repo has a `[workspace]` section, so each app manifest is
+stay there; no app manifest has a `[workspace]` section, so each app manifest is
 its own implicit workspace root and a `[patch]` anywhere else is silently ignored — which
 swaps Corpán's vendored `llama-cpp-sys-2` for the registry crate, compiling and passing
 every test on the way. (The ADR's `ndk-context` example is the earlier patch, since

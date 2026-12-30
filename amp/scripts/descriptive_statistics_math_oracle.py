@@ -150,7 +150,9 @@ def review_descriptive_statistics_content(data=None):
         require(len({tuple(sorted(v)) for v in values})==12,'Repeated dataset in worksheet')
         lengths={len(v) for v in values}; require(lengths==set(range(5,10)),'Missing dataset length')
         require(sum(len(v)%2==0 for v in values)>=4 and sum(len(v)%2==1 for v in values)>=4,'Missing parity breadth')
-        require(any(len(set(v))==1 for v in values),'Missing all-equal data')
+        # From version 2 no list is one value repeated: its median is that value and
+        # its range and interquartile range are 0, with nothing to compute.
+        require(not any(len(set(v))==1 for v in values),'A dataset of one repeated value')
         require(any(any(x<0 for x in v) for v in values),'Missing signed data')
         require(any(any(x.denominator!=1 for x in v) for v in values),'Missing decimal data')
         require(any(all(x.denominator==1 for x in v) for v in values),'Missing integer data')

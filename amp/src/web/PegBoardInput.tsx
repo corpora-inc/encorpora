@@ -1,4 +1,5 @@
 import { useLayoutEffect, useId, useRef, useState } from "react";
+import { count } from "../math/agreement";
 import {
   loopSticks,
   parsePegBoard,
@@ -281,8 +282,8 @@ export function PegBoardInput({
         </div>
       </div>
       <div className="peg-counts" aria-hidden="true">
-        <span>{a.sticks.length} sticks</span>
-        <span>{topology.corners} corners</span>
+        <span>{count(a.sticks.length, "stick")}</span>
+        <span>{count(topology.corners, "corner")}</span>
         <span>{topology.cycle.length ? "Closed" : "Open"}</span>
       </div>
       <span

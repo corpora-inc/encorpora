@@ -9,4 +9,13 @@ const root = document.getElementById("app")
 if (!root) throw new Error("deepswarm: #app is missing from index.html")
 
 const arcade = await connect(root)
-if (arcade) mountInArcade(root, hostFor(arcade), playFor(arcade))
+if (arcade) {
+  const mounted = mountInArcade(root, hostFor(arcade), playFor(arcade))
+  // The way in for tools/layout.ts, which puts every screen up and measures it (arcade/parts/layout-tool).
+  Object.assign(globalThis, {
+    arcadeTest: {
+      game: mounted.game(),
+      relayout: () => mounted.place((globalThis as { arcadeInsets?: typeof arcade.settings.safeArea }).arcadeInsets ?? arcade.settings.safeArea),
+    },
+  })
+}

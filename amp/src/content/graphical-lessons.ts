@@ -222,7 +222,7 @@ export const graphicalLessons: Lesson[] = [
     senses: { scale: "scale-axis", difference: "difference-subtract" },
     objectives: [
       "Find the two groups a question names.",
-      "Subtract to find how many more.",
+      "Subtract to find how many more, or how many fewer.",
     ],
     sections: [
       {

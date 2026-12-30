@@ -1,0 +1,13 @@
+/* Generated from ui/parts/src/styles/skeleton.css by `npm run vendor` in ui/parts. Do not edit. */
+/* The place of what has not come yet (Skeleton.tsx). A line is as high as a line of the text round it, and drawn thinner inside that height, so
+   the words that take its place stand where it stood. --ui-skeleton: its colour. */
+[data-ui~="skeleton"] { display: grid; }
+[data-ui~="bone"] { display: block; height: 1lh; position: relative; }
+[data-ui~="bone"]::before { content: ""; position: absolute; inset: 0.3em 0; border-radius: var(--ui-radius-small); background: var(--ui-skeleton, color-mix(in srgb, var(--ui-ink) 9%, transparent)); animation: ui-wait 1.6s ease-in-out infinite; }
+[data-ui~="bone"][style]::before { inset: 0; }
+[data-ui~="bone"]:nth-last-child(2):not([style])::before { right: 6%; }
+[data-ui~="bone"]:last-child:not([style])::before { right: 42%; }
+@keyframes ui-wait { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { [data-ui~="bone"]::before { animation: none; } }
+/* Words for a screen reader alone. */
+[data-ui~="unseen"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

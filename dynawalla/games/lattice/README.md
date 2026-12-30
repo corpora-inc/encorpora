@@ -629,13 +629,13 @@ src/
   render/         palette, scene, sparks
   render/hud.ts   where the chrome may be drawn: the safe area, minus two corners
   audio/audio.ts  asset-free Web Audio, C5–C6 pentatonic
-  test/           181 tests: rules, pacing, the ship, the hint, wiring, chrome
+  test/           rules, pacing, the ship, the hint, wiring, chrome
 ```
 
 ## Tests
 
 ```
-npm test        207 tests
+npm test        the unit tests
 npm run tsc     0 errors
 npm run build   the library build
 npm run build:pack   the pack build → dist-pack/

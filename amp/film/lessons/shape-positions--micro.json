@@ -1,0 +1,1117 @@
+{
+  "id": "shape-positions--micro",
+  "title": "Where is the shape? Above, below, beside, in front of, behind",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -6.7,
+          6.4,
+          3.8
+        ],
+        "points": {
+          "U": [
+            0,
+            -0.37
+          ],
+          "L": [
+            0.82,
+            -4.49
+          ],
+          "C": [
+            0,
+            0
+          ],
+          "B": [
+            2.5,
+            0.1
+          ],
+          "CL": [
+            -2.4,
+            2.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "lower",
+            "solid": "prism",
+            "at": "L",
+            "w": 9,
+            "d": 6,
+            "h": 0.4,
+            "fill": "wood",
+            "start": true
+          },
+          {
+            "id": "upper",
+            "solid": "prism",
+            "at": "U",
+            "w": 7,
+            "d": 6,
+            "h": 0.4,
+            "fill": "wood",
+            "start": true
+          },
+          {
+            "id": "ballBack",
+            "solid": "sphere",
+            "at": "B",
+            "r": 0.8,
+            "fill": "warm-fill",
+            "group": "ball",
+            "start": true
+          },
+          {
+            "id": "cube",
+            "solid": "prism",
+            "at": "C",
+            "w": 2,
+            "h": 2,
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "ballFront",
+            "solid": "sphere",
+            "at": "B",
+            "r": 0.8,
+            "fill": "warm-fill",
+            "group": "ball",
+            "start": true
+          },
+          {
+            "id": "nameC",
+            "label": "\\text{cube}",
+            "at": "CL",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "nameS",
+            "label": "\\text{sphere}",
+            "at": "B",
+            "dir": "ne",
+            "far": 1.6,
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "nameS2",
+            "label": "\\text{sphere}",
+            "at": "B",
+            "dir": "e",
+            "far": 2.2,
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a toy shelf. The ball is a sphere, and the box is a cube. The sphere will move around. Each time, where is the sphere?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "header",
+              "text": "Where is the sphere?",
+              "label": "Position words"
+            },
+            {
+              "do": "text",
+              "text": "The ball is a sphere.",
+              "at": "ball"
+            },
+            {
+              "do": "highlight",
+              "target": "ball",
+              "at": "ball",
+              "until": "box"
+            },
+            {
+              "do": "show",
+              "target": "nameS",
+              "at": "sphere"
+            },
+            {
+              "do": "text",
+              "text": "The box is a cube.",
+              "at": "box"
+            },
+            {
+              "do": "highlight",
+              "target": "cube",
+              "at": "box",
+              "until": "move"
+            },
+            {
+              "do": "highlight",
+              "target": "ball",
+              "at": "move",
+              "until": "Each"
+            },
+            {
+              "do": "show",
+              "target": "nameC",
+              "at": "cube"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To answer, we use a position word: a word that tells where one thing is, compared with another thing.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "term",
+              "word": "position word",
+              "meaning": "tells where one thing is, compared with another",
+              "at": "position"
+            },
+            {
+              "do": "highlight",
+              "target": "ball",
+              "at": "one",
+              "until": "compared"
+            },
+            {
+              "do": "highlight",
+              "target": "cube",
+              "at": "another"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Right now, compared with the cube, the sphere is at its side, with a gap between them. It is beside the cube. Next to the cube means the same thing.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ball",
+              "at": "side",
+              "until": "Next"
+            },
+            {
+              "do": "clear",
+              "at": "It"
+            },
+            {
+              "do": "write",
+              "tex": "\\small\\textbf{beside}\\text{ or }\\textbf{next to}",
+              "at": "beside",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now it rolls forward, nearer to us than the cube. The sphere is in front of the cube. Here it hides part of the cube.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "nameS"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  -0.69,
+                  -0.05
+                ]
+              },
+              "at": "rolls",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "\\small\\textbf{in front of}\\text{ the cube}",
+              "at": "front",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "ball",
+              "at": "hides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Out it comes, and around the back. Where did the sphere go?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  2.5,
+                  0.1
+                ]
+              },
+              "at": "Out",
+              "dur": 0.8
+            },
+            {
+              "do": "hide",
+              "target": "ballFront",
+              "at": "and"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  1.375,
+                  1.59
+                ]
+              },
+              "at": "around",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There it is, peeking out. It is farther back than the cube, and the cube hides part of it. The sphere is behind the cube.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ball",
+              "at": "peeking",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "cube",
+              "at": "hides"
+            },
+            {
+              "do": "write",
+              "tex": "\\small\\textbf{behind}\\text{ the cube}",
+              "at": "behind",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It rolls out again, and hops on top. The sphere is above the cube.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  2.5,
+                  0.1
+                ]
+              },
+              "at": "rolls",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "ballFront",
+              "at": "again"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  0,
+                  2.6
+                ]
+              },
+              "at": "hops",
+              "dur": 0.9
+            },
+            {
+              "do": "write",
+              "tex": "\\small\\textbf{above}\\text{ the cube}",
+              "at": "above",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It hops down, rolls off the end, drops to the shelf underneath, and comes back. Where is the sphere now?",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  2.5,
+                  0.1
+                ]
+              },
+              "at": "hops",
+              "dur": 0.7
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  3.61,
+                  -0.18
+                ]
+              },
+              "at": "rolls",
+              "dur": 0.7
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  3.61,
+                  -4.08
+                ]
+              },
+              "at": "drops",
+              "dur": 0.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": [
+                  0,
+                  -3.16
+                ]
+              },
+              "at": "comes",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is under the cube, on the shelf down here. The sphere is below the cube.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ball",
+              "at": "under",
+              "until": "The"
+            },
+            {
+              "do": "write",
+              "tex": "\\small\\textbf{below}\\text{ the cube}",
+              "at": "below",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now say it the other way round. The sphere is below the cube, so the cube is above the sphere.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "nameS2",
+              "at": "say"
+            },
+            {
+              "do": "highlight",
+              "target": "ball",
+              "at": "sphere",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "cube",
+              "at": "so"
+            },
+            {
+              "do": "clear",
+              "at": "below"
+            },
+            {
+              "do": "write",
+              "tex": "\\small\\text{sphere }\\textbf{below}\\text{ cube}",
+              "at": "below",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\small\\text{cube }\\textbf{above}\\text{ sphere}",
+              "at": "above",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -2.7,
+          5.9,
+          3.9
+        ],
+        "points": {
+          "S": [
+            0.67,
+            -0.44
+          ],
+          "K": [
+            -0.59,
+            -0.34
+          ],
+          "Q": [
+            0.1,
+            0.38
+          ],
+          "N": [
+            2.45,
+            -0.66
+          ],
+          "KL": [
+            -3.4,
+            2.0
+          ],
+          "QL": [
+            -0.1,
+            3.35
+          ],
+          "NL": [
+            3.1,
+            2.25
+          ]
+        },
+        "parts": [
+          {
+            "id": "shelf",
+            "solid": "prism",
+            "at": "S",
+            "w": 8,
+            "d": 6,
+            "h": 0.4,
+            "fill": "wood",
+            "start": true
+          },
+          {
+            "id": "cube",
+            "solid": "prism",
+            "at": "Q",
+            "w": 2,
+            "h": 2,
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "can",
+            "solid": "cylinder",
+            "at": "K",
+            "r": 0.9,
+            "h": 2.2,
+            "fill": "gold-fill",
+            "start": true
+          },
+          {
+            "id": "hat",
+            "solid": "cone",
+            "at": "N",
+            "r": 0.9,
+            "h": 2.4,
+            "fill": "violet-fill",
+            "start": true
+          },
+          {
+            "id": "nameK",
+            "label": "\\text{cylinder}",
+            "at": "KL",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "nameQ",
+            "label": "\\text{cube}",
+            "at": "QL",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "nameN",
+            "label": "\\text{cone}",
+            "at": "NL",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a question. A can, a box and a party hat. Which shape is behind the cylinder?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which shape is behind the cylinder?"
+            },
+            {
+              "do": "highlight",
+              "target": "can",
+              "at": "can",
+              "until": "box"
+            },
+            {
+              "do": "highlight",
+              "target": "cube",
+              "at": "box",
+              "until": "party"
+            },
+            {
+              "do": "highlight",
+              "target": "hat",
+              "at": "party",
+              "until": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The question says behind the cylinder. So we compare with the cylinder: find it first. It is the can.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "can",
+              "at": "says",
+              "hold": 1
+            },
+            {
+              "do": "show",
+              "target": "nameK",
+              "at": "cylinder",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "1. Find the cylinder.",
+              "at": "find"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now look behind it. The box is farther back, and the can hides part of it. The box is a cube.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "2. Look behind it.",
+              "at": "look"
+            },
+            {
+              "do": "highlight",
+              "target": "cube",
+              "at": "box"
+            },
+            {
+              "do": "show",
+              "target": "nameQ",
+              "at": "cube"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The party hat is a cone. It is beside the cylinder, not behind it. So the cube is behind the cylinder.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "hat",
+              "at": "hat",
+              "until": "So"
+            },
+            {
+              "do": "show",
+              "target": "nameN",
+              "at": "cone"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{cube}",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the other way round: the cylinder is in front of the cube.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "can",
+              "at": "cylinder"
+            },
+            {
+              "do": "write",
+              "tex": "\\small\\textbf{in front of}\\text{ the cube}",
+              "at": "cylinder",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.6,
+          -1.7,
+          3.9,
+          3.4
+        ],
+        "points": {
+          "S": [
+            0,
+            -0.29
+          ],
+          "K": [
+            0,
+            0
+          ],
+          "T": {
+            "anchor": [
+              "can",
+              "top"
+            ]
+          },
+          "KL": [
+            2.3,
+            1.2
+          ],
+          "QL": [
+            2.0,
+            2.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "shelf",
+            "solid": "prism",
+            "at": "S",
+            "w": 6,
+            "d": 5,
+            "h": 0.4,
+            "fill": "wood",
+            "start": true
+          },
+          {
+            "id": "can",
+            "solid": "cylinder",
+            "at": "K",
+            "r": 1.1,
+            "h": 2.1,
+            "fill": "gold-fill",
+            "start": true
+          },
+          {
+            "id": "cube",
+            "solid": "prism",
+            "at": "T",
+            "w": 1.5,
+            "h": 1.5,
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "nameK",
+            "label": "\\text{cylinder}",
+            "at": "KL",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "nameQ",
+            "label": "\\text{cube}",
+            "at": "QL",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more. Where is the cube? Beside the cylinder, behind it, below it, or above it?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Where is the cube?",
+              "choices": [
+                "beside the cylinder",
+                "behind the cylinder",
+                "below the cylinder",
+                "above the cylinder"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "cube",
+              "at": "cube",
+              "until": "Beside"
+            },
+            {
+              "do": "highlight",
+              "target": "can",
+              "at": "Beside",
+              "until": "above"
+            },
+            {
+              "do": "highlight",
+              "target": "cube",
+              "at": "above"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We compare the cube with the cylinder, so find the cylinder first. The cube sits on top of it. On top means above. The cube is above the cylinder.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "can",
+              "at": "compare",
+              "until": "sits"
+            },
+            {
+              "do": "highlight",
+              "target": "cube",
+              "at": "sits"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{above the cylinder}",
+              "at": "above",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.3,
+          -6.3,
+          5.3,
+          4.0
+        ],
+        "points": {
+          "U": [
+            0,
+            -0.37
+          ],
+          "L": [
+            0,
+            -4.09
+          ],
+          "C": [
+            0,
+            0
+          ],
+          "Pa": [
+            0,
+            2.42
+          ],
+          "Pb": [
+            0,
+            -3.16
+          ],
+          "Ps": [
+            -2.4,
+            1.18
+          ],
+          "Pf": [
+            -0.74,
+            -0.11
+          ],
+          "Ph": [
+            1.45,
+            1.28
+          ],
+          "La": [
+            0,
+            3.5
+          ],
+          "Lb": [
+            1.9,
+            -3.75
+          ],
+          "Ls": [
+            -3.5,
+            2.2
+          ],
+          "Lf": [
+            -3.35,
+            -1.62
+          ],
+          "Lh": [
+            3.3,
+            1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "lower",
+            "solid": "prism",
+            "at": "L",
+            "w": 8,
+            "d": 6,
+            "h": 0.4,
+            "fill": "wood",
+            "start": true
+          },
+          {
+            "id": "upper",
+            "solid": "prism",
+            "at": "U",
+            "w": 8,
+            "d": 6,
+            "h": 0.4,
+            "fill": "wood",
+            "start": true
+          },
+          {
+            "id": "bh",
+            "solid": "sphere",
+            "at": "Ph",
+            "r": 0.6,
+            "fill": "warm-fill"
+          },
+          {
+            "id": "cube",
+            "solid": "prism",
+            "at": "C",
+            "w": 2,
+            "h": 2,
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "ba",
+            "solid": "sphere",
+            "at": "Pa",
+            "r": 0.6,
+            "fill": "warm-fill"
+          },
+          {
+            "id": "bb",
+            "solid": "sphere",
+            "at": "Pb",
+            "r": 0.6,
+            "fill": "warm-fill"
+          },
+          {
+            "id": "bs",
+            "solid": "sphere",
+            "at": "Ps",
+            "r": 0.6,
+            "fill": "warm-fill"
+          },
+          {
+            "id": "bf",
+            "solid": "sphere",
+            "at": "Pf",
+            "r": 0.6,
+            "fill": "warm-fill"
+          },
+          {
+            "id": "wa",
+            "label": "\\text{above}",
+            "at": "La",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "wb",
+            "label": "\\text{below}",
+            "at": "Lb",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "ws",
+            "label": "\\text{beside}",
+            "at": "Ls",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "wf",
+            "label": "\\text{in front of}",
+            "at": "Lf",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "wh",
+            "label": "\\text{behind}",
+            "at": "Lh",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So, first find the shape you compare with. Here it is the cube.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Compared with the cube",
+              "label": "Position words"
+            },
+            {
+              "do": "text",
+              "text": "1. Find the cube first.",
+              "at": "find"
+            },
+            {
+              "do": "highlight",
+              "target": "cube",
+              "at": "cube"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then look above it, below it, beside it, in front of it, and behind it.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "2. Look all around it.",
+              "at": "look"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ba",
+                "wa"
+              ],
+              "at": "above"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bb",
+                "wb"
+              ],
+              "at": "below"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bs",
+                "ws"
+              ],
+              "at": "beside"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bf",
+                "wf"
+              ],
+              "at": "front"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bh",
+                "wh"
+              ],
+              "at": "behind"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In front means nearer to us. Behind means farther back, so the cube can hide part of it.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "bf",
+              "at": "nearer",
+              "until": "Behind"
+            },
+            {
+              "do": "highlight",
+              "target": "bh",
+              "at": "farther",
+              "until": "cube"
+            },
+            {
+              "do": "highlight",
+              "target": "cube",
+              "at": "hide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A position word tells where one shape is, compared with another.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "A position word tells where one shape is, compared with another.",
+              "at": "position"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

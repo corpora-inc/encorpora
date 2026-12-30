@@ -1,0 +1,897 @@
+{
+  "id": "fd-separating-value--micro",
+  "title": "The first number that splits them",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -8.4,
+          8.4,
+          2.5
+        ],
+        "points": {
+          "T": [
+            0,
+            0
+          ],
+          "LP": [
+            3.9,
+            0.1
+          ],
+          "LQ": [
+            6.5,
+            0.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "s",
+            "grid": [
+              3,
+              10
+            ],
+            "at": "T",
+            "size": [
+              2.6,
+              0.8
+            ],
+            "text": "l",
+            "start": true,
+            "cells": [
+              "11",
+              "",
+              "",
+              "12",
+              "",
+              "",
+              "13",
+              "",
+              "",
+              "14",
+              "",
+              "",
+              "15",
+              "",
+              "",
+              "16",
+              "",
+              "",
+              "17",
+              "",
+              "",
+              "18",
+              "",
+              "",
+              "19",
+              "",
+              "",
+              "20",
+              "",
+              ""
+            ]
+          },
+          {
+            "id": "lp",
+            "label": "\\begin{array}{c}P\\\\ \\div 3\\end{array}",
+            "at": "LP",
+            "dir": "n",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "lq",
+            "label": "\\begin{array}{c}Q\\\\ \\div 4\\end{array}",
+            "at": "LQ",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The whole numbers from eleven to twenty, and two tests. *P* means divisible by three. *Q* means divisible by four.",
+          "pause": 1.93,
+          "do": [
+            {
+              "do": "header",
+              "text": "Least integer where $P\\to Q$ and $Q\\to P$ disagree"
+            },
+            {
+              "do": "highlight",
+              "target": "s.col.1",
+              "at": "numbers",
+              "until": "tests"
+            },
+            {
+              "do": "show",
+              "target": "lp",
+              "at": "P"
+            },
+            {
+              "do": "show",
+              "target": "lq",
+              "at": "Q"
+            },
+            {
+              "do": "text",
+              "text": "$P$: divisible by 3.",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "$Q$: divisible by 4.",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An if-then is a promise. If *P*, then *Q* breaks only when *P* is true and *Q* is false. If *Q*, then *P* breaks only when *Q* is true and *P* is false. Otherwise, it holds.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "$P\\to Q$",
+              "meaning": "If $P$, then $Q$.",
+              "at": "promise"
+            },
+            {
+              "do": "text",
+              "text": "$P\\to Q$ breaks: $P$ true, $Q$ false.",
+              "at": "breaks"
+            },
+            {
+              "do": "text",
+              "text": "$Q\\to P$ breaks: $Q$ true, $P$ false.",
+              "at": "breaks",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The promises disagree when one holds and the other breaks. We want the least such integer: the first from the top.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Disagree: one holds, one breaks.",
+              "at": "disagree"
+            },
+            {
+              "do": "highlight",
+              "target": "s.col.1",
+              "at": "least",
+              "until": "first"
+            },
+            {
+              "do": "highlight",
+              "target": "s.row.1",
+              "at": "top"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Paint the tests. Gold for multiples of three: twelve, fifteen, eighteen.",
+          "do": [
+            {
+              "do": "tint",
+              "target": "s.5",
+              "fill": "gold-fill",
+              "at": "twelve"
+            },
+            {
+              "do": "tint",
+              "target": "s.14",
+              "fill": "gold-fill",
+              "at": "fifteen"
+            },
+            {
+              "do": "tint",
+              "target": "s.23",
+              "fill": "gold-fill",
+              "at": "eighteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Blue for multiples of four: twelve, sixteen, twenty.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "tint",
+              "target": "s.6",
+              "fill": "blue-fill",
+              "at": "twelve"
+            },
+            {
+              "do": "tint",
+              "target": "s.18",
+              "fill": "blue-fill",
+              "at": "sixteen"
+            },
+            {
+              "do": "tint",
+              "target": "s.30",
+              "fill": "blue-fill",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now every number has no paint, one color, or both. Which kind makes them disagree?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s.row.1",
+              "at": "no",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "s.row.5",
+              "at": "one",
+              "until": "both"
+            },
+            {
+              "do": "highlight",
+              "target": "s.row.2",
+              "at": "both",
+              "until": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No paint, like eleven. *P* and *Q* are false, so neither promise is tested, and an untested promise holds. They agree.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "given",
+              "target": "s.row.1",
+              "at": "eleven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s.col.2",
+                "s.col.3"
+              ],
+              "ink": "warm",
+              "at": "P",
+              "until": "so"
+            },
+            {
+              "do": "clear",
+              "at": "agree"
+            },
+            {
+              "do": "text",
+              "text": "11: $P$, $Q$ false. Both hold.",
+              "at": "agree"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both colors, like twelve. *P* and *Q* are true, so both promises are kept. They agree.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "given",
+              "target": "s.row.2",
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s.col.2",
+                "s.col.3"
+              ],
+              "ink": "warm",
+              "at": "P",
+              "until": "so"
+            },
+            {
+              "do": "text",
+              "text": "12: $P$, $Q$ true. Both hold.",
+              "at": "kept"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Gold only, like fifteen: three times five, but fifteen divided by four leaves three. So *P* is true and *Q* is false: if *P* then *Q* breaks. If *Q* then *P* holds, since *Q* is false.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "given",
+              "target": "s.row.5",
+              "at": "fifteen"
+            },
+            {
+              "do": "highlight",
+              "target": "s.14",
+              "ink": "gold",
+              "at": "three",
+              "until": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": "s.15",
+              "ink": "blue",
+              "at": "divided",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "s.col.2",
+              "ink": "gold",
+              "at": "P",
+              "until": "Q"
+            },
+            {
+              "do": "highlight",
+              "target": "s.col.3",
+              "ink": "blue",
+              "at": "Q",
+              "until": "If"
+            },
+            {
+              "do": "text",
+              "text": "15: only $P$ true. $P\\to Q$ breaks.",
+              "at": "breaks"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Blue only, like sixteen, is the mirror: *Q* true, *P* false, so if *Q* then *P* breaks.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "given",
+              "target": "s.row.6",
+              "at": "sixteen"
+            },
+            {
+              "do": "highlight",
+              "target": "s.col.3",
+              "ink": "blue",
+              "at": "Q",
+              "until": "P"
+            },
+            {
+              "do": "highlight",
+              "target": "s.col.2",
+              "ink": "gold",
+              "at": "P",
+              "until": "so"
+            },
+            {
+              "do": "text",
+              "text": "16: only $Q$ true. $Q\\to P$ breaks.",
+              "at": "breaks"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So they disagree exactly on one color. Walk down. Eleven, none. Twelve, both. Thirteen, fourteen, none. Fifteen, one color.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "given",
+              "target": "s",
+              "at": "disagree"
+            },
+            {
+              "do": "given",
+              "target": "s.row.1",
+              "at": "Eleven"
+            },
+            {
+              "do": "given",
+              "target": "s.row.2",
+              "at": "Twelve"
+            },
+            {
+              "do": "given",
+              "target": "s.row.3",
+              "at": "Thirteen"
+            },
+            {
+              "do": "given",
+              "target": "s.row.4",
+              "at": "fourteen"
+            },
+            {
+              "do": "given",
+              "target": "s.row.5",
+              "at": "Fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The least integer where they disagree is fifteen.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "15",
+              "at": "fifteen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -8.4,
+          8.4,
+          2.5
+        ],
+        "points": {
+          "T": [
+            0,
+            0
+          ],
+          "LP": [
+            3.9,
+            0.1
+          ],
+          "LQ": [
+            6.5,
+            0.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "s",
+            "grid": [
+              3,
+              10
+            ],
+            "at": "T",
+            "size": [
+              2.6,
+              0.8
+            ],
+            "text": "l",
+            "start": true,
+            "cells": [
+              "11",
+              "",
+              "",
+              "12",
+              "",
+              "",
+              "13",
+              "",
+              "",
+              "14",
+              "",
+              "",
+              "15",
+              "",
+              "",
+              "16",
+              "",
+              "",
+              "17",
+              "",
+              "",
+              "18",
+              "",
+              "",
+              "19",
+              "",
+              "",
+              "20",
+              "",
+              ""
+            ],
+            "fills": [
+              "none",
+              "none",
+              "none",
+              "none",
+              "gold-fill",
+              "blue-fill",
+              "none",
+              "none",
+              "none",
+              "none",
+              "none",
+              "none",
+              "none",
+              "gold-fill",
+              "none",
+              "none",
+              "none",
+              "blue-fill",
+              "none",
+              "none",
+              "none",
+              "none",
+              "gold-fill",
+              "none",
+              "none",
+              "none",
+              "none",
+              "none",
+              "none",
+              "blue-fill"
+            ]
+          },
+          {
+            "id": "lp",
+            "label": "\\begin{array}{c}P\\\\ \\div 3\\end{array}",
+            "at": "LP",
+            "dir": "n",
+            "size": "l",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "lq",
+            "label": "\\begin{array}{c}Q\\\\ \\div 4\\end{array}",
+            "at": "LQ",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Same paint, new question. Will the answer still be fifteen?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Least integer where $P\\lor Q$ and $P\\oplus Q$ disagree"
+            },
+            {
+              "do": "highlight",
+              "target": "s.row.5",
+              "at": "fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*P* or *Q* means at least one test passes. Exclusive or means exactly one passes.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "$P\\lor Q$: at least one passes.",
+              "at": "least"
+            },
+            {
+              "do": "text",
+              "text": "$P\\oplus Q$: exactly one passes.",
+              "at": "Exclusive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One color: both say yes. No paint: both say no. Both colors: at least one says yes, but exactly one says no.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "given",
+              "target": "s.row.5",
+              "at": "One"
+            },
+            {
+              "do": "given",
+              "target": "s.row.1",
+              "at": "No"
+            },
+            {
+              "do": "given",
+              "target": "s.row.2",
+              "at": "Both",
+              "nth": 3
+            },
+            {
+              "do": "text",
+              "text": "Both colors: yes vs. no!",
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So this time we want both colors, and the first is twelve.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "given",
+              "target": "s.row.2",
+              "at": "both"
+            },
+            {
+              "do": "answer",
+              "tex": "12",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve, where the if-thens agreed, is now the answer. Same table, new question, new row.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s.row.2",
+              "at": "Twelve"
+            },
+            {
+              "do": "text",
+              "text": "Same table, new question.",
+              "at": "Same"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -8.4,
+          8.4,
+          2.5
+        ],
+        "points": {
+          "T": [
+            0,
+            0
+          ],
+          "LP": [
+            3.9,
+            0.1
+          ],
+          "LQ": [
+            6.5,
+            0.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "grid": [
+              3,
+              10
+            ],
+            "at": "T",
+            "size": [
+              2.6,
+              0.8
+            ],
+            "text": "l",
+            "start": true,
+            "cells": [
+              "33",
+              "",
+              "",
+              "34",
+              "",
+              "",
+              "35",
+              "",
+              "",
+              "36",
+              "",
+              "",
+              "37",
+              "",
+              "",
+              "38",
+              "",
+              "",
+              "39",
+              "",
+              "",
+              "40",
+              "",
+              "",
+              "41",
+              "",
+              "",
+              "42",
+              "",
+              ""
+            ]
+          },
+          {
+            "id": "lp",
+            "label": "\\begin{array}{c}P\\\\ \\div 8\\end{array}",
+            "at": "LP",
+            "dir": "n",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "lq",
+            "label": "\\begin{array}{c}Q\\\\ \\div 2\\end{array}",
+            "at": "LQ",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more, from thirty-three to forty-two. *P* is divisible by eight, *Q* by two.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Least integer where $P\\lor Q$ and $P\\oplus Q$ disagree"
+            },
+            {
+              "do": "show",
+              "target": "lp",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "lq",
+              "at": "two"
+            },
+            {
+              "do": "text",
+              "text": "$P$: divisible by 8. $Q$: divisible by 2.",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Blue for even numbers. Gold for multiples of eight: here, only forty. Every multiple of eight is even, so gold never comes alone.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "tint",
+              "target": [
+                "t.6",
+                "t.12",
+                "t.18",
+                "t.24",
+                "t.30"
+              ],
+              "fill": "blue-fill",
+              "at": "even"
+            },
+            {
+              "do": "tint",
+              "target": "t.23",
+              "fill": "gold-fill",
+              "at": "forty"
+            },
+            {
+              "do": "text",
+              "text": "Gold never comes alone.",
+              "at": "never"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-four, thirty-six and thirty-eight are blue only. Forty has both: eight times five, two times twenty.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "given",
+              "target": "t.row.2",
+              "at": "Thirty-four"
+            },
+            {
+              "do": "given",
+              "target": "t.row.4",
+              "at": "thirty-six"
+            },
+            {
+              "do": "given",
+              "target": "t.row.6",
+              "at": "thirty-eight"
+            },
+            {
+              "do": "given",
+              "target": "t.row.8",
+              "at": "Forty"
+            },
+            {
+              "do": "write",
+              "tex": "40=8\\times5",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "40=2\\times20",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The least integer where they disagree is forty.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "40",
+              "at": "forty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So: the if-thens disagree on one color, since a promise breaks only when one test passes. At least one and exactly one disagree only on both. Find the paint, then take the first.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which paint makes them disagree?"
+            },
+            {
+              "do": "text",
+              "text": "$P\\to Q$ and $Q\\to P$: one color.",
+              "at": "if-thens"
+            },
+            {
+              "do": "text",
+              "text": "$P\\lor Q$ and $P\\oplus Q$: both colors.",
+              "at": "least"
+            },
+            {
+              "do": "text",
+              "text": "Then take the first.",
+              "at": "Find"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

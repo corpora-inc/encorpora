@@ -200,7 +200,7 @@ test("logarithm properties is a catalog skill with its prerequisites", () => {
   assert.ok(skill);
   assert.equal(skill.gradeBand, "algebra-2");
   assert.equal(skill.strand, "functions");
-  assert.deepEqual(skill.prerequisites, ["logarithms"]);
+  assert.deepEqual(skill.prerequisites, ["logarithms", "exponent-laws"]);
   assert.ok(
     skills
       .find((s) => s.id === "exponential-equations")!

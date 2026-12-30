@@ -7,7 +7,10 @@ import {
   pick,
   type ChoiceOption,
 } from "./chain-kit";
-import { selectFamily, selectModel, selectTemplate, st } from "./select-kit";
+import { selectModel, selectTemplate, st } from "./select-kit";
+import { statementSurface } from "./variation/compose";
+import { measurementWindow } from "./scene/measurement-walkthroughs";
+import type { Scene } from "./scene/spec";
 import { defineAxis, type Random } from "./variation/axes";
 import type { Statement } from "./variation/statement-set";
 
@@ -560,6 +563,16 @@ const reportAxis = defineAxis(
   { weights: [1, 1, 1] },
 );
 
+function resultWindow(p: Precision, unit: string) {
+  return measurementWindow(
+    shownBound(p.lo, p.e),
+    p.shown,
+    shownBound(p.hi, p.e),
+    unit,
+    `Report ${p.report} ${unit.replace("^2", "²")}`,
+  );
+}
+
 function reportCase(m: ReportModel, r: Random) {
   const { p } = m;
   const finer = roundText(p.central, p.e - 1);
@@ -600,6 +613,7 @@ function reportCase(m: ReportModel, r: Random) {
       ? "The significant-figure rule taught in science gives the same place here."
       : "The decimal-place rule for sums and differences, the coarsest place among the readings, gives the same place here.";
   return {
+    walkthrough: resultWindow(p, m.unit),
     prompt: `${m.setup} ${RULE} Which report of the ${m.quantity} is appropriate to the accuracy of the ${m.kind === "convert" ? "measurement" : "measurements"}?`,
     hint: `A reading of $${first.text}$ could be off by up to $${first.half}$ either way. Work out the result for the smallest and largest possible readings: which place value does the width of that range reach?`,
     explanation: [
@@ -794,7 +808,7 @@ function toolModel(r: Random) {
     ),
   ];
   const k = fiveTrue ? pick(r, [2, 3]) : 2;
-  return selectModel({
+  const statements = selectModel({
     variant: `tool-${t.id}`,
     pool,
     total: 5,
@@ -809,6 +823,17 @@ function toolModel(r: Random) {
       "A measurement never shows a value exactly: it fixes a window, and the tool's step sets the window's width.",
     ],
   });
+  return {
+    ...statements,
+    walkthrough: measurementWindow(
+      edge(R - half),
+      Rt,
+      edge(R + half),
+      u,
+      `Step of ${q(t.u, t.u)} ${u}`,
+      true,
+    ),
+  };
 }
 
 interface Report {
@@ -930,7 +955,7 @@ function reportMeaningModel(r: Random) {
       `The true value could also be a little above $${text}$: the window runs up to just under $${U}$.`,
     ),
   ];
-  return selectModel({
+  const statements = selectModel({
     variant: `report-${rep.id}`,
     pool,
     total: pick(r, [4, 5]),
@@ -951,14 +976,31 @@ function reportMeaningModel(r: Random) {
       "A report's stated place, or else its last digit, tells you its tool's step. A trailing zero after a decimal point is part of that claim.",
     ],
   });
+  return {
+    ...statements,
+    walkthrough: measurementWindow(
+      L,
+      text,
+      U,
+      u,
+      `Step of ${stepText(rep.e)} ${u}`,
+      true,
+    ),
+  };
 }
 
 const meaningAxis = defineAxis("variant", ["tool", "report"] as const);
-const meaningFamily = selectFamily(
-  measurementPrecisionTemplates[1]!,
-  (r, a) => (a.variant === "tool" ? toolModel(r) : reportMeaningModel(r)),
-  { variant: meaningAxis },
-);
+const meaningFamily = chainFamily({
+  template: measurementPrecisionTemplates[1]!,
+  axes: { variant: meaningAxis },
+  model: (r, a) =>
+    a.variant === "tool" ? toolModel(r) : reportMeaningModel(r),
+  variant: (m) => m.variant,
+  render: (m, _axes, r, surface) => {
+    const drawn = statementSurface(m, {}, r, surface);
+    return drawn && { ...drawn, walkthrough: m.walkthrough };
+  },
+});
 
 /* --------------------------------------------- critique (Type 3) */
 
@@ -970,6 +1012,7 @@ const critiqueAxis = defineAxis("variant", [
 ] as const);
 
 interface CritiqueCase {
+  walkthrough: Scene;
   id: string;
   prompt: string;
   hint: string;
@@ -1020,6 +1063,7 @@ function overstated(r: Random): CritiqueCase {
   ];
   return {
     id: "overstated-product",
+    walkthrough: resultWindow(p, "m²"),
     prompt: `Nia measures a garden bed as $${A}$ m by $${B}$ m with a tape marked in tenths of a meter, and reports its area as $${p.shown}$ m². ${RULE} Which statement about this report is correct and complete?`,
     hint: `Each side, $${A}$ m and $${B}$ m, could be off by up to half a tenth. Multiply the smallest sides and the largest sides: how wide is the range of areas, and which place does the report claim?`,
     explanation: [
@@ -1104,6 +1148,13 @@ function understated(r: Random): CritiqueCase {
   ];
   return {
     id: `understated-${c.id}`,
+    walkthrough: measurementWindow(
+      q(v - c.u / 2, c.u / 10),
+      t,
+      q(v + c.u / 2, c.u / 10),
+      c.unit,
+      `Tool step of ${q(c.u, c.u)} ${c.unit}`,
+    ),
     prompt: `Using ${c.tool}, Theo measures ${c.what} as $${t}$ ${c.unit} and reports it as "${c.vague(v)}." A good report gives a measurement to the place its tool reads, no finer and no coarser. Which statement about this report is correct and complete?`,
     hint: `The tool showed $${t}$ ${c.unit}. Compare the window that reading fixes with the window "${c.vague(v)}" allows: which is wider?`,
     explanation: [
@@ -1151,6 +1202,13 @@ function mismatched(r: Random): CritiqueCase {
   ];
   return {
     id: "mismatched-sum",
+    walkthrough: measurementWindow(
+      shownBound(lo, -1),
+      p.shown,
+      shownBound(hi, -1),
+      "g",
+      "Report to the tens place",
+    ),
     prompt: `A bowl weighs $${B}$ g on a scale that reads to the nearest $10$ g. A spice packet weighs $${S}$ g on a balance that reads to the nearest $0.01$ g. Pat reports the total as $${p.shown}$ g. ${RULE} Which statement about this report is correct and complete?`,
     hint: `The bowl's reading, $${B}$ g, could be off by up to $5$ g, and the packet's by far less. Add the two half-steps: which place does that uncertainty reach?`,
     explanation: [
@@ -1188,6 +1246,13 @@ function trailing(r: Random): CritiqueCase {
   ];
   return {
     id: "trailing-zero",
+    walkthrough: measurementWindow(
+      (v - 0.05).toFixed(2),
+      t,
+      (v + 0.05).toFixed(2),
+      "kg",
+      "Scale step of 0.1 kg",
+    ),
     prompt: `A luggage scale reads to the nearest $0.1$ kg and shows $${t}$ kg for a suitcase. Kim reports the mass as $${z}$ kg. A good report gives a measurement to the place its tool reads, no finer and no coarser. Which statement about this report is correct and complete?`,
     hint: `Ask what window the scale's reading of $${t}$ kg guarantees, then what window the report $${z}$ kg claims. Are they the same width?`,
     explanation: [

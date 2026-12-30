@@ -3,14 +3,6 @@ import { useRef } from "react";
 import { practiceUnderPay } from "./features/pay/overlay-path";
 export type FamilySection = "learners" | "access" | "privacy" | "security";
 export type PurchaseScreen = "choose" | "annual" | "funded";
-
-/** The account's own settings, at their neutral addresses
- * (docs/architecture/spaces.md, "Account"). */
-export const ACCOUNT_SECTIONS = {
-  security: "/account/security",
-  access: "/account/billing",
-  privacy: "/account/privacy",
-} as const;
 const ALIAS: Record<string, FamilySection> = {
   security: "security",
   billing: "access",

@@ -1,3 +1,4 @@
+import { cleanArrival } from "./clean-arrival";
 import { setupSteps } from "../features/school/paths";
 import { fundedPrograms } from "./funded-programs";
 import { appReturn } from "../features/spaces/returns";
@@ -23,7 +24,6 @@ export { fundedPrograms };
 export type FundedProgramSlug = keyof typeof fundedPrograms;
 export type FundedProgram = (typeof fundedPrograms)[FundedProgramSlug];
 export type FundedPath = FundedProgram["path"];
-export const fundedPath = fundedPrograms["arkansas-efa"].path;
 export const fundedReturnSchema = z.enum([
   "arkansas-efa",
   "new-hampshire-efa",
@@ -102,8 +102,12 @@ const schoolStep = (value: unknown) => {
 export const safeSchoolPath = (value: unknown) =>
   appReturn(value) ?? schoolStep(value);
 
+/** No ad label or analytics field goes with anything this tab sends: Global
+ * Privacy Control, or a tab that came from the children's games
+ * (clean-arrival.ts). */
 export function measurementOptOut() {
   if (typeof navigator === "undefined") return false;
+  if (cleanArrival()) return true;
   const privacy = navigator as Navigator & { globalPrivacyControl?: boolean };
   return privacy.globalPrivacyControl === true;
 }

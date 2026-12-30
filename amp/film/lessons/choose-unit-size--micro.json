@@ -1,0 +1,287 @@
+{
+  "id": "choose-unit-size--micro",
+  "title": "Choose a unit you can picture",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-4.6, -1.4, 7.4, 10.6],
+        "points": {
+          "railL0": [-2.2, -0.9], "railL1": [-2.2, 8.9], "railR0": [2.2, -0.9], "railR1": [2.2, 8.9],
+          "nmL": [-2.2, 0], "nmR": [2.2, 0],
+          "umL": [-2.2, 2], "umR": [2.2, 2],
+          "mmL": [-2.2, 4], "mmR": [2.2, 4],
+          "mL": [-2.2, 6], "mR": [2.2, 6],
+          "kmL": [-2.2, 8], "kmR": [2.2, 8],
+          "uNmP": [-2.5, 0], "uUmP": [-2.5, 2], "uMmP": [-2.5, 4], "uMP": [-2.5, 6], "uKmP": [-2.5, 8],
+          "nNmP": [2.5, 0], "nUmP": [2.5, 2], "nMmP": [2.5, 4], "nMP": [2.5, 6],
+          "s1a": [-1.2, 0.5], "s1b": [-1.2, 1.5],
+          "s2a": [-1.2, 2.5], "s2b": [-1.2, 3.5],
+          "s3a": [-1.2, 4.5], "s3b": [-1.2, 5.5],
+          "d1P": [0.7, 1], "d2P": [0.7, 3], "d3P": [0.7, 5],
+          "C": [-1.2, 0],
+          "capP": [1.4, 9.5]
+        },
+        "parts": [
+          { "id": "railL", "seg": ["railL0", "railL1"], "ink": "wood", "w": 7, "start": true },
+          { "id": "railR", "seg": ["railR0", "railR1"], "ink": "wood", "w": 7, "start": true },
+          { "id": "rungNm", "seg": ["nmL", "nmR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "rungUm", "seg": ["umL", "umR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "rungMm", "seg": ["mmL", "mmR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "rungM", "seg": ["mL", "mR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "rungKm", "seg": ["kmL", "kmR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "uNm", "label": "\\text{nm}", "at": "uNmP", "dir": "w", "size": "l", "start": true },
+          { "id": "uUm", "label": "\\text{µm}", "at": "uUmP", "dir": "w", "size": "l", "start": true },
+          { "id": "uMm", "label": "\\text{mm}", "at": "uMmP", "dir": "w", "size": "l", "start": true },
+          { "id": "uM", "label": "\\text{m}", "at": "uMP", "dir": "w", "size": "l", "start": true },
+          { "id": "uKm", "label": "\\text{km}", "at": "uKmP", "dir": "w", "size": "l", "start": true },
+          { "id": "cap", "label": "\\text{each rung} = 1{,}000 \\text{ of the rung below}", "at": "capP", "dir": "n", "size": "m", "ink": "accent" },
+          { "id": "nNm", "label": "40{,}000{,}000", "at": "nNmP", "dir": "e", "size": "l" },
+          { "id": "nUm", "label": "40{,}000", "at": "nUmP", "dir": "e", "size": "l" },
+          { "id": "nMm", "label": "40", "at": "nMmP", "dir": "e", "size": "xl" },
+          { "id": "nM", "label": "0.04", "at": "nMP", "dir": "e", "size": "l", "ink": "muted" },
+          { "id": "up1", "vector": ["s1a", "s1b"], "ink": "accent", "w": 5 },
+          { "id": "up2", "vector": ["s2a", "s2b"], "ink": "accent", "w": 5 },
+          { "id": "up3", "vector": ["s3a", "s3b"], "ink": "muted", "w": 4, "dash": true },
+          { "id": "d1", "label": "\\div\\,1{,}000", "at": "d1P", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "d2", "label": "\\div\\,1{,}000", "at": "d2P", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "d3", "label": "\\div\\,1{,}000", "at": "d3P", "dir": "c", "size": "m", "ink": "muted" },
+          { "id": "climber", "dot": "C", "ink": "warm", "r": 13 }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The seafloor spreads four times ten to the seventh nanometers a year. Choose the unit that writes this as a number from one up to one thousand.",
+          "pause": 0.4,
+          "do": [
+            { "do": "problem", "text": "The seafloor spreads $4 \\times 10^{7}$ nanometers a year. Choose the unit that writes this as a number from 1 up to 1,000." },
+            { "do": "show", "target": "climber", "at": "nanometers" },
+            { "do": "highlight", "target": "uNm", "at": "nanometers", "until": "Choose" },
+            { "do": "highlight", "target": ["uNm", "uUm", "uMm", "uM", "uKm"], "at": "unit" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The number is in scientific notation. Ten to the seventh is a one with seven zeros, so this is forty million nanometers. Fast or slow? Nobody can picture forty million.",
+          "pause": 0.4,
+          "do": [
+            { "do": "write", "tex": "4 \\times 10^{7}\\ \\text{nm}", "at": "scientific" },
+            { "do": "show", "target": "nNm", "at": "forty" },
+            { "do": "highlight", "target": "nNm", "at": "picture" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A better unit fixes that. This ladder holds the metric units of length: nanometer, micrometer, millimeter, meter, kilometer. Each rung is one thousand of the rung below it.",
+          "pause": 0.6,
+          "do": [
+            { "do": "highlight", "target": ["railL", "railR"], "at": "ladder", "ink": "own", "until": "nanometer" },
+            { "do": "highlight", "target": "uNm", "at": "nanometer", "until": "micrometer" },
+            { "do": "highlight", "target": "uUm", "at": "micrometer", "until": "millimeter" },
+            { "do": "highlight", "target": "uMm", "at": "millimeter", "until": "meter" },
+            { "do": "highlight", "target": "uM", "at": "meter", "until": "kilometer" },
+            { "do": "highlight", "target": "uKm", "at": "kilometer", "until": "Each" },
+            { "do": "show", "target": "cap", "at": "Each" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Climb one rung. A micrometer is a thousand times bigger, so it takes a thousand times fewer of them. Divide by one thousand: forty thousand micrometers.",
+          "pause": 0.8,
+          "do": [
+            { "do": "draw", "target": "up1", "at": "Climb" },
+            { "do": "move", "points": { "C": [-1.2, 2] }, "at": "Climb", "dur": 1.4 },
+            { "do": "highlight", "target": "uUm", "at": "micrometer", "until": "fewer" },
+            { "do": "highlight", "target": "nNm", "at": "fewer", "until": "Divide" },
+            { "do": "show", "target": "d1", "at": "Divide" },
+            { "do": "show", "target": "nUm", "at": "forty" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Dividing by one thousand takes three off the exponent: seven becomes four.",
+          "pause": 0.8,
+          "do": [
+            { "do": "write", "tex": "4 \\times 10^{4}\\ \\text{µm}", "note": "\\div 1{,}000", "at": "exponent" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Climb again. Divide by one thousand: forty millimeters. The exponent drops from four to one.",
+          "pause": 1.2,
+          "do": [
+            { "do": "draw", "target": "up2", "at": "Climb" },
+            { "do": "move", "points": { "C": [-1.2, 4] }, "at": "Climb", "dur": 1.4 },
+            { "do": "show", "target": "d2", "at": "Divide" },
+            { "do": "show", "target": "nMm", "at": "forty" },
+            { "do": "write", "tex": "4 \\times 10^{1}\\ \\text{mm}", "note": "\\div 1{,}000", "at": "exponent" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep climbing? One more rung gives zero point zero four meters. That is less than one: the meter is too big.",
+          "pause": 0.6,
+          "do": [
+            { "do": "draw", "target": "up3", "at": "One" },
+            { "do": "show", "target": ["d3", "nM"], "at": "zero" },
+            { "do": "dim", "target": ["nM", "up3", "d3"], "at": "too" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So stop on millimeters, where the number is at least one and less than one thousand. Forty millimeters a year: about as fast as your fingernails grow.",
+          "pause": 2,
+          "do": [
+            { "do": "highlight", "target": ["rungMm", "uMm", "nMm"], "at": "stop", "ink": "gold", "hold": "shot" },
+            { "do": "dim", "target": ["nNm", "nUm"], "at": "stop" },
+            { "do": "answer", "tex": "4 \\times 10^{7}\\ \\text{nm} = 40\\ \\text{mm}", "at": "Forty" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-4.6, -1.4, 7.4, 7.4],
+        "points": {
+          "railL0": [-2.2, -0.9], "railL1": [-2.2, 6.9], "railR0": [2.2, -0.9], "railR1": [2.2, 6.9],
+          "mgL": [-2.2, 0], "mgR": [2.2, 0],
+          "gL": [-2.2, 2], "gR": [2.2, 2],
+          "kgL": [-2.2, 4], "kgR": [2.2, 4],
+          "tL": [-2.2, 6], "tR": [2.2, 6],
+          "uMgP": [-2.5, 0], "uGP": [-2.5, 2], "uKgP": [-2.5, 4], "uTP": [-2.5, 6],
+          "nMgP": [2.5, 0], "nGP": [2.5, 2],
+          "s1a": [-1.2, 1.5], "s1b": [-1.2, 0.5],
+          "m1P": [0.7, 1],
+          "C": [-1.2, 2]
+        },
+        "parts": [
+          { "id": "railL", "seg": ["railL0", "railL1"], "ink": "wood", "w": 7, "start": true },
+          { "id": "railR", "seg": ["railR0", "railR1"], "ink": "wood", "w": 7, "start": true },
+          { "id": "rungMg", "seg": ["mgL", "mgR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "rungG", "seg": ["gL", "gR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "rungKg", "seg": ["kgL", "kgR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "rungT", "seg": ["tL", "tR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "uMg", "label": "\\text{mg}", "at": "uMgP", "dir": "w", "size": "l", "start": true },
+          { "id": "uG", "label": "\\text{g}", "at": "uGP", "dir": "w", "size": "l", "start": true },
+          { "id": "uKg", "label": "\\text{kg}", "at": "uKgP", "dir": "w", "size": "l", "start": true },
+          { "id": "uT", "label": "\\text{t}", "at": "uTP", "dir": "w", "size": "l", "start": true },
+          { "id": "nG", "label": "0.01", "at": "nGP", "dir": "e", "size": "l" },
+          { "id": "nMg", "label": "10", "at": "nMgP", "dir": "e", "size": "xl" },
+          { "id": "down1", "vector": ["s1a", "s1b"], "ink": "accent", "w": 5 },
+          { "id": "m1", "label": "\\times\\,1{,}000", "at": "m1P", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "climber", "dot": "C", "ink": "warm", "r": 13, "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now something tiny. A large grain of sand has a mass of one times ten to the negative two grams. Choose the unit that writes this as a number from one up to one thousand.",
+          "pause": 0.4,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "A large grain of sand has a mass of $1 \\times 10^{-2}$ grams. Choose the unit that writes this as a number from 1 up to 1,000." },
+            { "do": "highlight", "target": "uG", "at": "grams", "until": "Choose" },
+            { "do": "highlight", "target": ["uMg", "uG", "uKg", "uT"], "at": "unit" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten to the negative two is one hundredth, so this is zero point zero one grams. Less than one: the gram is too big.",
+          "pause": 0.6,
+          "do": [
+            { "do": "write", "tex": "1 \\times 10^{-2}\\ \\text{g}", "at": "Ten" },
+            { "do": "show", "target": "nG", "at": "zero" },
+            { "do": "highlight", "target": "nG", "at": "Less" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So climb down, to milligrams. A smaller unit takes more of them: multiply by one thousand, which adds three to the exponent. Negative two plus three is one.",
+          "pause": 0.8,
+          "do": [
+            { "do": "draw", "target": "down1", "at": "climb" },
+            { "do": "move", "points": { "C": [-1.2, 0] }, "at": "climb", "dur": 1.4 },
+            { "do": "highlight", "target": "uMg", "at": "smaller", "until": "multiply" },
+            { "do": "show", "target": "m1", "at": "multiply" },
+            { "do": "write", "tex": "1 \\times 10^{1}\\ \\text{mg}", "note": "\\times 1{,}000", "at": "Negative" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One times ten to the first is ten. Ten milligrams.",
+          "pause": 2,
+          "do": [
+            { "do": "show", "target": "nMg", "at": "Ten" },
+            { "do": "highlight", "target": ["rungMg", "uMg", "nMg"], "at": "Ten", "ink": "gold", "hold": "shot" },
+            { "do": "dim", "target": "nG", "at": "Ten" },
+            { "do": "answer", "tex": "1 \\times 10^{-2}\\ \\text{g} = 10\\ \\text{mg}", "at": "milligrams" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-4.6, -1.4, 7.4, 9.4],
+        "points": {
+          "railL0": [-2.2, -0.9], "railL1": [-2.2, 8.9], "railR0": [2.2, -0.9], "railR1": [2.2, 8.9],
+          "nmL": [-2.2, 0], "nmR": [2.2, 0],
+          "umL": [-2.2, 2], "umR": [2.2, 2],
+          "mmL": [-2.2, 4], "mmR": [2.2, 4],
+          "mL": [-2.2, 6], "mR": [2.2, 6],
+          "kmL": [-2.2, 8], "kmR": [2.2, 8],
+          "uNmP": [-2.5, 0], "uUmP": [-2.5, 2], "uMmP": [-2.5, 4], "uMP": [-2.5, 6], "uKmP": [-2.5, 8],
+          "nNmP": [2.5, 0], "nUmP": [2.5, 2], "nMmP": [2.5, 4], "nMP": [2.5, 6],
+          "upA": [-1.2, 0.6], "upB": [-1.2, 7.4],
+          "downA": [1.2, 7.4], "downB": [1.2, 0.6]
+        },
+        "parts": [
+          { "id": "railL", "seg": ["railL0", "railL1"], "ink": "wood", "w": 7, "start": true },
+          { "id": "railR", "seg": ["railR0", "railR1"], "ink": "wood", "w": 7, "start": true },
+          { "id": "rungNm", "seg": ["nmL", "nmR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "rungUm", "seg": ["umL", "umR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "rungMm", "seg": ["mmL", "mmR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "rungM", "seg": ["mL", "mR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "rungKm", "seg": ["kmL", "kmR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "uNm", "label": "\\text{nm}", "at": "uNmP", "dir": "w", "size": "l", "start": true },
+          { "id": "uUm", "label": "\\text{µm}", "at": "uUmP", "dir": "w", "size": "l", "start": true },
+          { "id": "uMm", "label": "\\text{mm}", "at": "uMmP", "dir": "w", "size": "l", "start": true },
+          { "id": "uM", "label": "\\text{m}", "at": "uMP", "dir": "w", "size": "l", "start": true },
+          { "id": "uKm", "label": "\\text{km}", "at": "uKmP", "dir": "w", "size": "l", "start": true },
+          { "id": "nNm", "label": "40{,}000{,}000", "at": "nNmP", "dir": "e", "size": "l", "ink": "muted", "start": true },
+          { "id": "nUm", "label": "40{,}000", "at": "nUmP", "dir": "e", "size": "l", "ink": "muted", "start": true },
+          { "id": "nMm", "label": "40", "at": "nMmP", "dir": "e", "size": "xl", "start": true },
+          { "id": "nM", "label": "0.04", "at": "nMP", "dir": "e", "size": "l", "ink": "muted", "start": true },
+          { "id": "upAll", "vector": ["upA", "upB"], "ink": "accent", "w": 5 },
+          { "id": "downAll", "vector": ["downA", "downB"], "ink": "blue", "w": 5 }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One length, written four ways. Bigger unit, smaller number: up the ladder, divide by one thousand. Smaller unit, bigger number: down the ladder, multiply by one thousand.",
+          "pause": 0.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Bigger unit, smaller number" },
+            { "do": "text", "text": "One length, written four ways" },
+            { "do": "highlight", "target": ["nNm", "nUm", "nMm", "nM"], "at": "four", "until": "Bigger" },
+            { "do": "draw", "target": "upAll", "at": "up" },
+            { "do": "text", "text": "Up to a bigger unit: $\\div\\,1{,}000$", "at": "up" },
+            { "do": "draw", "target": "downAll", "at": "down" },
+            { "do": "text", "text": "Down to a smaller unit: $\\times\\,1{,}000$", "at": "down" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stop on the one rung where the number is at least one and less than one thousand. That is the unit you can picture.",
+          "pause": 2.5,
+          "do": [
+            { "do": "highlight", "target": ["rungMm", "uMm", "nMm"], "at": "one", "ink": "gold", "hold": "shot" },
+            { "do": "text", "text": "Stop where $1 \\le \\text{number} < 1{,}000$", "at": "least" }
+          ]
+        }
+      ]
+    }
+  ]
+}

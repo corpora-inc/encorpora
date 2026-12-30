@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "offers",
+  "version": "0.1.0",
+  "title": "Fixture: offers",
+  "pitch": {
+    "child": "A square that moves.",
+    "adult": "A test game for the acceptance check."
+  },
+  "play": "rounds",
+  "categories": [
+    "action"
+  ],
+  "bands": [
+    "3-5"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 20,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": false,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest"
+  ],
+  "skus": {},
+  "awards": {},
+  "events": {},
+  "media": {
+    "image": "card.svg"
+  },
+  "burn": "standard",
+  "stress": false,
+  "bar": true
+}

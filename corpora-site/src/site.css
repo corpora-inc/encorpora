@@ -1,5 +1,14 @@
 /* Site aliases preserve the shared AMP color roles. */
 :root {
+  /* Type is the house's seven steps (ui/parts, tokens.css), and two that grow with the page. */
+  /* ui-own type-size: a page's headline grows with the window, past any step an app needs */
+  --headline: clamp(2.5rem, 5.2vw, 4.75rem);
+  /* ui-own type-size: a headline that shares its row with a picture, or is a long name, is a step quieter */
+  --headline-beside: clamp(2.25rem, 4vw, 3.75rem);
+  --intro-top: clamp(36px, 4.6vw, 72px);
+  --page-max: 1440px;
+  --gutter: clamp(22px, 4.4vw, 72px);
+  --heading: clamp(var(--ui-text-display), 3.5vw, var(--ui-text-hero));
   --ink: var(--color-on-surface);
   --ink-2: var(--color-muted-text);
   --line: var(--color-border);
@@ -13,15 +22,14 @@
   box-sizing: border-box;
 }
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 24px;
 }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Encode Sans Variable", system-ui, sans-serif;
   background: var(--color-surface);
   color: var(--color-on-surface);
   margin: 0;
-  font-size: 16px;
+  font-size: var(--ui-text-body);
   line-height: 1.6;
 }
 a {
@@ -51,27 +59,30 @@ p {
 }
 h1,
 h2 {
-  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.045em;
-  line-height: 1.06;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: balance;
 }
 h1 {
-  font-size: clamp(3rem, 6vw, 5.75rem);
-  margin-bottom: 26px;
+  font-size: var(--headline);
+  letter-spacing: -0.045em;
+  line-height: 0.97;
+  margin-bottom: clamp(20px, 2.4vw, 36px);
 }
 h2 {
-  font-size: clamp(2.2rem, 4vw, 3.75rem);
+  font-size: var(--heading);
   margin-bottom: 24px;
 }
 h3 {
-  font-size: 1.18rem;
+  font-size: var(--ui-text-read);
   line-height: 1.4;
   letter-spacing: -0.02em;
   margin-bottom: 12px;
 }
 h4 {
-  font-size: 1.05rem;
+  font-size: var(--ui-text-body);
 }
 p {
   margin-bottom: 20px;
@@ -82,10 +93,10 @@ em {
 main,
 .site-header,
 footer {
-  max-width: 1280px;
+  max-width: var(--page-max);
   margin: auto;
-  padding-left: 56px;
-  padding-right: 56px;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
 }
 .site-header {
   display: flex;
@@ -93,11 +104,10 @@ footer {
   justify-content: space-between;
   padding-top: 25px;
   padding-bottom: 25px;
-  border-bottom: 1px solid var(--line);
   gap: 16px;
 }
 .brand {
-  font-size: 1.8rem;
+  font-size: var(--ui-text-display);
   font-weight: 750;
   letter-spacing: -0.075em;
   color: var(--ink);
@@ -107,12 +117,13 @@ footer {
 .site-header nav {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 26px;
 }
 .site-header nav > a:not(.button) {
-  font-size: 0.875rem;
+  font-size: var(--ui-text-label);
   font-weight: 600;
   text-decoration: none;
+  color: var(--ink);
 }
 .button,
 button {
@@ -142,7 +153,7 @@ button:hover {
 }
 .site-header .button {
   min-height: 44px;
-  font-size: 0.875rem;
+  font-size: var(--ui-text-label);
   padding: 9px 17px;
   gap: 20px;
 }
@@ -158,26 +169,18 @@ button:hover {
 .skip:focus {
   transform: none;
 }
-.hero h1,
 .section-heading h2 {
   text-wrap: balance;
 }
-.hero {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 64px;
-  align-items: center;
-  padding-top: 80px;
-  padding-bottom: 92px;
-}
 .eyebrow {
-  font-size: 0.72rem;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  font-weight: 700;
+  font-size: var(--ui-text-label);
+  font-weight: 600;
   line-height: 1.5;
   color: var(--ink-2);
   margin-bottom: 25px;
+}
+.eyebrow:has(+ h1) {
+  display: none;
 }
 .eyebrow .dot {
   margin-right: 9px;
@@ -189,11 +192,15 @@ button:hover {
   background: var(--primary);
   border-radius: 50%;
 }
-.lead {
-  font-size: 1.14rem;
-  line-height: 1.65;
-  max-width: 570px;
-  color: var(--ink-2);
+/* The paragraph under a page's headline: one size and ink on every page. */
+.lead,
+.company-lead,
+.article-deck {
+  font-size: var(--ui-text-title);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  max-width: 34em;
+  color: var(--ink);
 }
 .actions {
   display: flex;
@@ -203,12 +210,11 @@ button:hover {
   margin: 30px 0 16px;
 }
 .text-link {
-  font-size: 0.94rem;
+  font-size: var(--ui-text-label);
   font-weight: 600;
-  text-decoration: none;
 }
 .fine {
-  font-size: 0.81rem;
+  font-size: var(--ui-text-small);
   color: var(--ink-2);
   line-height: 1.6;
 }
@@ -217,28 +223,8 @@ button:hover {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 24px;
-  box-shadow: 0 18px 40px -30px #183e3a50;
+  box-shadow: 0 18px 40px -30px var(--color-shadow);
   transform: rotate(1deg);
-}
-.demo-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 18px;
-  margin-bottom: 24px;
-  font-size: 0.7rem;
-  color: var(--ink-2);
-}
-.amp-wordmark {
-  font-weight: 800;
-  font-size: 1.45rem;
-  letter-spacing: -0.05em;
-  color: var(--primary);
-}
-.amp-wordmark .dot {
-  margin-left: 4px;
-  width: 5px;
-  height: 5px;
 }
 .problem {
   background: var(--surface);
@@ -251,16 +237,14 @@ button:hover {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 0.67rem;
+  font-size: var(--ui-text-small);
   line-height: 1.5;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: var(--ink-2);
   margin-bottom: 27px;
 }
 .problem :is(h2, h3) {
   font-family: inherit;
-  font-size: 1.25rem;
+  font-size: var(--ui-text-read);
   line-height: 1.5;
   font-weight: 500;
   letter-spacing: -0.025em;
@@ -274,8 +258,8 @@ button:hover {
 }
 .figure text {
   fill: var(--ink);
-  font-family: Arial, sans-serif;
-  font-size: 20px;
+  font-family: inherit;
+  font-size: var(--ui-text-read);
 }
 .solution {
   margin-top: 30px;
@@ -284,7 +268,7 @@ button:hover {
 }
 .solution summary {
   cursor: pointer;
-  font-size: 0.87rem;
+  font-size: var(--ui-text-small);
   font-weight: 650;
   list-style: none;
   display: flex;
@@ -296,11 +280,11 @@ button:hover {
   display: none;
 }
 .solution[open] summary span {
-  transform: rotate(90deg);
+  transform: rotate(45deg);
 }
 .solution-body {
   padding-top: 18px;
-  font-size: 0.9rem;
+  font-size: var(--ui-text-label);
 }
 .solution-body ol {
   padding-left: 22px;
@@ -312,7 +296,7 @@ button:hover {
   margin-bottom: 0;
 }
 .demo-caption {
-  font-size: 0.73rem;
+  font-size: var(--ui-text-small);
   color: var(--ink-2);
   margin: 18px 0 0;
 }
@@ -328,7 +312,7 @@ button:hover {
   max-width: 540px;
 }
 .section-heading > a {
-  font-size: 0.94rem;
+  font-size: var(--ui-text-label);
 }
 .split {
   display: grid;
@@ -354,15 +338,15 @@ button:hover {
   padding: 0;
 }
 .steps h3 {
-  font-size: 1.1rem;
+  font-size: var(--ui-text-body);
 }
 .steps p {
-  font-size: 0.95rem;
+  font-size: var(--ui-text-label);
   color: var(--ink-2);
   margin: 0;
 }
 .step-number {
-  font-size: 0.76rem;
+  font-size: var(--ui-text-small);
   line-height: 1.8;
   color: var(--primary);
 }
@@ -371,10 +355,10 @@ button:hover {
   padding: 30px;
   border: 1px solid var(--line);
   border-left: 3px solid var(--primary);
-  font-size: 0.95rem;
+  font-size: var(--ui-text-label);
 }
 .lesson-excerpt .eyebrow {
-  font-size: 0.65rem;
+  font-size: var(--ui-text-small);
 }
 .lesson-excerpt > p {
   color: var(--ink-2);
@@ -394,20 +378,51 @@ button:hover {
   margin-bottom: 5px;
 }
 .closing > a:not(.button) {
-  font-size: 0.85rem;
+  font-size: var(--ui-text-small);
 }
 .page-intro {
-  padding: 70px 0 65px;
+  padding: var(--intro-top) 0 65px;
   max-width: 850px;
 }
 .page-intro h1 {
-  font-size: clamp(2.8rem, 5.5vw, 4.8rem);
+  font-size: var(--headline);
 }
 .page-intro .lead {
   max-width: 700px;
 }
 .page-intro .button + .fine {
   margin-top: 14px;
+}
+/* A product's page opens with its words beside a picture of it. */
+.intro-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 64px;
+  align-items: start;
+}
+.intro-row .intro-picture {
+  margin-top: var(--intro-top);
+}
+.intro-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 900px) {
+  .intro-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-bottom: 48px;
+  }
+  .intro-row .page-intro {
+    padding-bottom: 32px;
+  }
+  .intro-row .intro-picture,
+  .command-hero .command-screen {
+    margin-top: 0;
+  }
 }
 .sample-grid {
   display: grid;
@@ -421,16 +436,16 @@ button:hover {
 }
 .sample-grid .problem :is(h2, h3) {
   font-family: inherit;
-  font-size: 1.05rem;
+  font-size: var(--ui-text-body);
 }
 .sample-grid .figure {
   height: 180px;
 }
 .sample-grid .problem-label {
-  font-size: 0.61rem;
+  font-size: var(--ui-text-small);
 }
 .sample-grid .solution summary {
-  font-size: 0.8rem;
+  font-size: var(--ui-text-small);
 }
 .coverage-summary {
   display: flex;
@@ -443,41 +458,53 @@ button:hover {
   max-width: 190px;
 }
 .coverage-summary strong {
-  font-family: Georgia, serif;
-  font-size: 2.6rem;
-  font-weight: 400;
+  font-size: var(--ui-text-hero);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 8px;
 }
-.coverage-summary span {
-  font-size: 0.82rem;
+.coverage-summary strong small {
+  display: block;
+  font-size: var(--ui-text-label);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+  margin-bottom: 6px;
   color: var(--ink-2);
 }
-.coverage-list {
-  border-top: 1px solid var(--line);
-  margin: 30px 0;
+.coverage-summary span {
+  font-size: var(--ui-text-small);
+  color: var(--ink-2);
 }
-.coverage-list details,
 .faq details {
   border-bottom: 1px solid var(--line);
   padding: 20px 0;
 }
-.coverage-list summary,
 .faq summary {
   font-weight: 600;
   cursor: pointer;
-  padding-right: 10px;
 }
-.coverage-list summary span {
-  float: right;
-  font-size: 0.8rem;
+/* Every question opens the same way: a plus that becomes a minus. */
+main details > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+}
+main details > summary::-webkit-details-marker {
+  display: none;
+}
+main details > summary::after {
+  content: "+";
   font-weight: 400;
-  color: var(--ink-2);
 }
-.coverage-list ul {
-  padding-left: 25px;
-  font-size: 0.9rem;
+main details[open] > summary::after {
+  content: "−";
 }
-.coverage-list li {
-  padding: 7px 0;
+main .solution > summary::after {
+  content: none;
 }
 .plans {
   display: flex;
@@ -493,40 +520,31 @@ button:hover {
   border-radius: 9px;
 }
 .plan h3 {
-  font-size: 1.2rem;
+  font-size: var(--ui-text-read);
 }
 .plan p {
-  font-size: 0.9rem;
+  font-size: var(--ui-text-label);
 }
 .plan .price {
-  font-size: 2.5rem;
-  font-family: Georgia, serif;
+  font-size: var(--ui-text-hero);
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 .price span {
-  font-family: system-ui, sans-serif;
-  font-size: 0.8rem;
+  font-size: var(--ui-text-small);
+  font-weight: 400;
+  letter-spacing: 0;
 }
 .plan-note {
   padding: 20px;
   flex: 1;
-  font-size: 0.9rem;
+  font-size: var(--ui-text-label);
 }
 .plan-note p {
   margin-bottom: 10px;
 }
 .plan-note a + p {
   margin-top: 25px;
-}
-.two-column {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 60px;
-}
-.two-column h2 {
-  font-size: 2rem;
-}
-.two-column p {
-  color: var(--ink-2);
 }
 .state-links {
   display: grid;
@@ -559,7 +577,7 @@ button:hover {
   border: 1px solid var(--line-2);
   background: var(--surface-2);
   margin: 30px 0;
-  font-size: 0.94rem;
+  font-size: var(--ui-text-label);
 }
 .notice p:last-child {
   margin-bottom: 0;
@@ -577,9 +595,8 @@ button:hover {
   padding-bottom: 75px;
 }
 .prose h2 {
-  font-family: inherit;
-  font-size: 1.25rem;
-  font-weight: 650;
+  font-size: var(--ui-text-read);
+  font-weight: 700;
   letter-spacing: -0.02em;
   margin: 35px 0 14px;
 }
@@ -596,7 +613,7 @@ button:hover {
 }
 .worksheet-problem h2 {
   font-family: inherit;
-  font-size: 1.1rem;
+  font-size: var(--ui-text-body);
   letter-spacing: 0;
   font-weight: 600;
   line-height: 1.5;
@@ -634,29 +651,67 @@ button:hover {
 footer {
   padding-top: 45px;
   padding-bottom: 35px;
-  border-top: 1px solid var(--line);
+  /* The footer's rule is as wide as the text above it, not as the gutters. */
+  background: linear-gradient(var(--line), var(--line)) top center / calc(100% - 2 * var(--gutter)) 1px no-repeat;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 3fr;
   gap: 30px;
 }
 .footer-lead p {
-  font-size: 0.82rem;
+  font-size: var(--ui-text-small);
   margin-top: 15px;
   color: var(--ink-2);
 }
 footer nav {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 24px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+footer nav h2 {
+  font: inherit;
+  font-size: var(--ui-text-small);
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 0 0 8px;
 }
 footer nav a {
-  font-size: 0.8rem;
+  display: block;
+  font-size: var(--ui-text-small);
   text-decoration: none;
-  padding: 4px 0;
+  padding: 5px 0;
 }
 footer > .fine {
   grid-column: 1/-1;
   margin: 0;
+}
+/* A finger is given 44 px each way; the words stay where a mouse has them. */
+@media (pointer: coarse) {
+  .brand,
+  .text-link,
+  a[data-lone],
+  .breadcrumbs a,
+  footer nav a[href] {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .breadcrumbs,
+  .breadcrumbs ol {
+    align-items: center;
+  }
+  .site-header nav > a:not(.button) {
+    min-width: 44px;
+    padding-block: 11px;
+    text-align: center;
+  }
+  footer nav a[href] {
+    display: flex;
+    padding: 0;
+  }
+  .solution summary {
+    min-height: 44px;
+  }
 }
 .katex {
   font-size: 1.07em;
@@ -671,17 +726,6 @@ footer > .fine {
   overflow: hidden;
 }
 @media (max-width: 900px) {
-  main,
-  .site-header,
-  footer {
-    padding-left: 30px;
-    padding-right: 30px;
-  }
-  .hero {
-    gap: 35px;
-    padding-top: 60px;
-    padding-bottom: 65px;
-  }
   .hero-demo {
     padding: 18px;
   }
@@ -710,9 +754,6 @@ footer > .fine {
   .plan {
     min-width: 250px;
   }
-  .demo-top > span:last-child {
-    display: none;
-  }
   .worksheet {
     grid-template-columns: 1fr;
   }
@@ -724,18 +765,12 @@ footer > .fine {
   }
 }
 @media (max-width: 680px) {
-  main,
-  .site-header,
-  footer {
-    padding-left: 22px;
-    padding-right: 22px;
-  }
   .site-header {
     padding-top: 20px;
     padding-bottom: 20px;
   }
   .brand {
-    font-size: 1.6rem;
+    font-size: var(--ui-text-display);
   }
   .site-header nav {
     gap: 18px;
@@ -747,24 +782,13 @@ footer > .fine {
     padding: 8px 13px;
     gap: 14px;
   }
-  .hero {
-    display: flex;
-    flex-direction: column;
-    gap: 35px;
-    padding-top: 43px;
-    padding-bottom: 50px;
-  }
-  .hero h1 {
-    font-size: 3.35rem;
-  }
-  .hero-copy {
-    width: 100%;
-  }
   .eyebrow {
     margin-bottom: 20px;
   }
-  .lead {
-    font-size: 1.02rem;
+  .lead,
+  .company-lead,
+  .article-deck {
+    font-size: var(--ui-text-read);
   }
   .actions {
     gap: 20px;
@@ -775,22 +799,16 @@ footer > .fine {
     transform: none;
     padding: 19px;
   }
-  .demo-top {
-    margin-bottom: 18px;
-  }
-  .demo-top > span:last-child {
-    display: block;
-  }
   .problem {
     padding: 20px;
   }
   .problem :is(h2, h3) {
     font-family: inherit;
-    font-size: 1.15rem;
+    font-size: var(--ui-text-read);
     min-height: 0;
   }
   .problem-label {
-    font-size: 0.62rem;
+    font-size: var(--ui-text-small);
   }
   .figure {
     margin: 14px 0 20px;
@@ -798,13 +816,9 @@ footer > .fine {
   .section {
     padding: 48px 0;
   }
-  .split,
-  .two-column {
+  .split{
     grid-template-columns: 1fr;
     gap: 28px;
-  }
-  .section h2 {
-    font-size: 2.6rem;
   }
   .steps > li {
     gap: 14px;
@@ -819,20 +833,14 @@ footer > .fine {
   .page-intro {
     padding: 45px 0;
   }
-  .page-intro h1 {
-    font-size: 3rem;
-  }
   .coverage-summary {
     gap: 18px;
   }
   .coverage-summary strong {
-    font-size: 2.1rem;
+    font-size: var(--ui-text-display);
   }
   .coverage-summary span {
-    font-size: 0.7rem;
-  }
-  .coverage-list summary span {
-    font-size: 0.7rem;
+    font-size: var(--ui-text-small);
   }
   .plan,
   .plan-note {
@@ -842,9 +850,6 @@ footer > .fine {
   .plan {
     padding: 24px;
   }
-  .two-column h2 {
-    font-size: 2rem;
-  }
   .prose {
     padding-bottom: 50px;
   }
@@ -853,34 +858,26 @@ footer > .fine {
     gap: 25px;
   }
   footer nav {
-    gap: 8px 16px;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 16px;
   }
   footer nav a {
     padding: 7px 0;
   }
   .solution-body {
-    font-size: 0.85rem;
+    font-size: var(--ui-text-small);
   }
 }
 @media (max-width: 350px) {
-  main,
-  .site-header,
-  footer {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
-  .hero h1 {
-    font-size: 2.9rem;
-  }
   .site-header nav {
     gap: 12px;
   }
   .site-header nav > a:not(.button) {
-    font-size: 0.8rem;
+    font-size: var(--ui-text-small);
   }
   .site-header .button {
     gap: 10px;
-    font-size: 0.8rem;
+    font-size: var(--ui-text-small);
     padding: 8px 10px;
   }
   .hero-demo {
@@ -890,18 +887,7 @@ footer > .fine {
     padding: 17px;
   }
   .problem-label {
-    font-size: 0.6rem;
-  }
-  .demo-top > span:last-child {
-    font-size: 0.6rem;
-  }
-  .page-intro h1 {
-    font-size: 2.65rem;
-  }
-  .coverage-list summary span {
-    float: none;
-    display: block;
-    padding-left: 16px;
+    font-size: var(--ui-text-small);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -989,7 +975,7 @@ footer > .fine {
 
 .breadcrumbs {
   margin-top: 28px;
-  font-size: 0.85rem;
+  font-size: var(--ui-text-small);
 }
 .breadcrumbs ol {
   display: flex;
@@ -1009,6 +995,12 @@ footer > .fine {
 .funding-intro h1 {
   overflow-wrap: anywhere;
 }
+.funding-intro h1,
+.intro-row h1,
+.command-row h1 {
+  font-size: var(--headline-beside);
+  line-height: 1;
+}
 .funding-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 0.55fr);
@@ -1023,7 +1015,7 @@ footer > .fine {
   padding: 28px;
 }
 .funding-status h2 {
-  font-size: 1.6rem;
+  font-size: var(--ui-text-display);
 }
 .funding-product-links {
   display: grid;
@@ -1071,12 +1063,12 @@ footer > .fine {
   }
 }
 
-.directory-count { margin: 28px 0; font-size: 1.2rem; }
-.directory-count span { display: block; font-size: .9rem; margin-top: 8px; }
+.directory-count { margin: 28px 0; font-size: var(--ui-text-read); }
+.directory-count span { display: block; font-size: var(--ui-text-label); margin-top: 8px; }
 .program-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
 .state .program-card { padding: 24px; border: 1px solid var(--line); border-radius: 16px; min-width: 0; margin: 0; }
-.program-card h4 { font-size: 1.35rem; line-height: 1.3; margin: 12px 0; }
-.program-card-status { border-left: 3px solid var(--line); padding-left: 16px; margin: 20px 0; font-size: .9rem; }
+.program-card h4 { font-size: var(--ui-text-title); line-height: 1.3; margin: 12px 0; }
+.program-card-status { border-left: 3px solid var(--line); padding-left: 16px; margin: 20px 0; font-size: var(--ui-text-label); }
 .program-card-status p { margin-top: 6px; }
 .program-card a { overflow-wrap: anywhere; }
 
@@ -1104,29 +1096,24 @@ footer > .fine {
   background-size: 24px 24px;
   transform: rotate(-12deg) scale(1.3);
 }
-.state-identity-code { position: relative; font-size: 4.5rem; line-height: 1; font-weight: 750; letter-spacing: -.06em; }
-.state-identity-name { position: relative; font-size: .75rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+.state-identity-code { position: relative; font-size: var(--ui-text-hero); line-height: 1; font-weight: 750; letter-spacing: -.06em; }
+.state-identity-name { position: relative; font-size: var(--ui-text-small); font-weight: 650; }
 .state-identity-compact { width: 52px; min-height: 56px; padding: 12px 8px; border-radius: 12px; justify-content: center; align-items: center; }
-.state-identity-compact .state-identity-code { font-size: 1.4rem; letter-spacing: -.03em; }
+.state-identity-compact .state-identity-code { font-size: var(--ui-text-title); letter-spacing: -.03em; }
 .state-heading { display: flex; align-items: center; gap: 16px; }
 .funding-intro { max-width: none; display: flex; align-items: flex-start; gap: 40px; }
 .funding-intro-copy { min-width: 0; max-width: 850px; }
 .funding-intro-copy .eyebrow { margin-top: 0; }
-.funding-intro-copy h1 { font-size: clamp(2.25rem, 4.5vw, 4rem); }
 .state .program-card { background: var(--surface-2); }
 .program-card-status { border-color: var(--ink-2); }
 @media (max-width: 760px) {
   .funding-intro { flex-direction: column; gap: 24px; }
   .funding-intro > .state-identity { width: 100%; min-height: 100px; flex-direction: row; align-items: flex-end; padding: 20px 24px; }
-  .funding-intro > .state-identity .state-identity-code { font-size: 3rem; }
+  .funding-intro > .state-identity .state-identity-code { font-size: var(--ui-text-hero); }
 }
 
 /* Optional guided purchase presentation; ordinary program guides retain their layout. */
 .funding-guided .funding-intro {
-  padding: clamp(24px, 4vw, 56px);
-  border: 1px solid var(--color-border);
-  border-radius: 28px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 8%, var(--surface)), var(--surface));
   gap: 32px;
 }
 .funding-guided .funding-intro h1 { max-width: 18ch; text-wrap: balance; }
@@ -1140,7 +1127,7 @@ footer > .fine {
   border-radius: 12px;
   background: var(--surface);
   color: var(--primary);
-  font-size: .85rem;
+  font-size: var(--ui-text-small);
   font-weight: 700;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -1186,17 +1173,17 @@ footer > .fine {
 }
 
 .state-outline { position: relative; width: 100%; max-width: 160px; height: 145px; flex-shrink: 0; fill: color-mix(in srgb, var(--primary) 16%, var(--surface)); stroke: var(--primary); stroke-width: 1.2; stroke-linejoin: round; }
-.state-identity .state-code-small { font-size: 1.25rem; letter-spacing: .06em; }
+.state-identity .state-code-small { font-size: var(--ui-text-read); letter-spacing: .06em; }
 @media (max-width: 760px) {
   .funding-guided .funding-intro > .state-identity { align-items: center; gap: 12px; }
   .funding-guided .state-outline { width: 110px; height: 96px; }
-  .funding-guided .funding-intro > .state-identity .state-code-small { font-size: 1.25rem; }
+  .funding-guided .funding-intro > .state-identity .state-code-small { font-size: var(--ui-text-read); }
 }
 
 .funding-plan-summary { margin-top: 20px; }
 .funding-plan-summary ul { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; padding: 0; margin: 0; }
 .funding-plan-summary li { margin: 0; }
-.funding-plan-summary strong { font-size: 1.25rem; }
+.funding-plan-summary strong { font-size: var(--ui-text-read); }
 .funding-plan-summary .fine { margin: 6px 0 0; }
 .funding-email { max-width: 65ch; overflow-wrap: anywhere; }
 .funding-email a { font-weight: 650; }
@@ -1212,9 +1199,469 @@ footer > .fine {
 
 /* The same invoice form serves state pages and AMP checkout. */
 .invoice-dialog { padding: 0; width: min(560px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 90px #0005; }
-.invoice-dialog::backdrop { background: #10252299; backdrop-filter: blur(4px); }
-.invoice-dialog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+.invoice-dialog::backdrop { background: var(--color-scrim); }
+.invoice-dialog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: var(--ui-text-label); font-weight: 600; }
 .invoice-dialog-toolbar button { min-width: 44px; min-height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .invoice-dialog iframe { display: block; border: 0; width: 100%; height: min(640px, calc(100dvh - 160px)); background: var(--surface); }
-.invoice-dialog-fallback { margin: 0; padding: 8px 16px 14px; font-size: 13px; text-align: center; }
+.invoice-dialog-fallback { margin: 0; padding: 8px 16px 14px; font-size: var(--ui-text-small); text-align: center; }
 body:has(.invoice-dialog[open]) { overflow: hidden; }
+/* Corpora Command: a price list that reads as a table on a desk and as
+   stacked entries on a phone. */
+.command-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 64px;
+  align-items: start;
+}
+.command-hero .command-screen {
+  margin-top: var(--intro-top);
+}
+.command-row-alone {
+  grid-template-columns: minmax(0, 780px);
+}
+.command-hero {
+  padding: 0 0 24px;
+}
+.command-points p,
+.command-points li {
+  color: var(--ink-2);
+}
+.command-points strong {
+  color: var(--ink);
+}
+.command-points ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.command-points li {
+  margin-bottom: 16px;
+}
+.command-points > :last-child {
+  margin-bottom: 0;
+}
+.command-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  gap: 36px 64px;
+}
+.command-columns p {
+  color: var(--ink-2);
+  margin: 0;
+}
+/* A picture of the product. Its place has the picture's own shape before it
+   arrives, so nothing moves when it does. */
+.command-screen {
+  margin: 0;
+  min-width: 0;
+}
+.command-screen img,
+.command-screen-place {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 600;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.command-screen-place {
+  display: grid;
+  place-items: center;
+  font-size: var(--ui-text-small);
+  color: var(--ink-2);
+}
+.command-screen figcaption {
+  font-size: var(--ui-text-small);
+  color: var(--ink-2);
+  margin-top: 14px;
+}
+/* The header's action is longer here than on the other pages. Where the links
+   would crowd it, the menu, which holds them all, stands for them. */
+.site-header .button {
+  white-space: nowrap;
+  display: inline-grid;
+  place-items: center;
+}
+/* The longest label any page gives the action, unseen, in the same cell as the
+   label shown: the button is one width on every page, so nothing beside it moves. */
+.site-header .button > span,
+.site-header .button::after {
+  grid-area: 1 / 1;
+}
+.site-header .button::after {
+  content: attr(data-reserve);
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+@media (max-width: 900px) {
+  .site-header .nav-secondary {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .command-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .command-hero {
+    padding: 0 0 48px;
+  }
+  .command-hero .page-intro {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 680px) {
+  .command-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+@media (max-width: 600px) {
+  .command-screen {
+    width: 100%;
+    max-width: 390px;
+    margin-inline: auto;
+  }
+  .command-screen img,
+  .command-screen-place {
+    aspect-ratio: 390 / 664;
+  }
+}
+.price-list {
+  width: 100%;
+  margin-top: 35px;
+  border-collapse: collapse;
+}
+.price-list th,
+.price-list td {
+  padding: 16px 20px 16px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.price-list thead th {
+  font-size: var(--ui-text-small);
+  font-weight: 650;
+  color: var(--ink-2);
+  padding-bottom: 10px;
+}
+.price-list tbody th {
+  width: 27%;
+  font-weight: 650;
+}
+.price-list td:nth-child(2) {
+  width: 27%;
+}
+.price-list td:last-child {
+  padding-right: 0;
+  color: var(--ink-2);
+}
+.price-list.quoted-list td:last-child {
+  width: auto;
+}
+.price-examples {
+  max-width: 780px;
+  margin-top: 30px;
+}
+.price-examples p {
+  color: var(--ink-2);
+}
+@media (max-width: 760px) {
+  .price-list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .price-list,
+  .price-list tbody,
+  .price-list tr,
+  .price-list th,
+  .price-list td {
+    display: block;
+    width: auto;
+  }
+  .price-list tbody th,
+  .price-list td:nth-child(2) {
+    width: auto;
+  }
+  .price-list tr {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .price-list th,
+  .price-list td {
+    padding: 0 0 6px;
+    border: 0;
+  }
+}
+
+/* The company's home: its range first, then one product to try. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.store-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 11px 22px;
+  border: 1px solid var(--primary);
+  border-radius: 7px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.store-actions { gap: 14px; }
+.coverage-levels { list-style: none; margin: 10px 0 24px; padding: 0; columns: 3; column-gap: 48px; }
+.coverage-levels li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.coverage-levels span { font-size: var(--ui-text-small); color: var(--ink-2); }
+.site-menu-links p { margin: 10px 12px 2px; font-size: var(--ui-text-small); font-weight: 700; color: var(--ink-2); }
+.site-menu-links p:first-child { margin-top: 0; }
+@media (max-width: 900px) {
+  .site-header nav { gap: 20px; }
+  footer { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .coverage-levels { columns: 1; }
+}
+
+/* The header: the same links on every page. Where they do not fit, the menu holds them. */
+.brand {
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+.site-menu {
+  display: none;
+  position: relative;
+}
+.site-menu summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: var(--ui-text-label);
+  font-weight: 600;
+  gap: 8px;
+  list-style: none;
+}
+.site-menu summary::-webkit-details-marker {
+  display: none;
+}
+/* Drawn, not a character: a character's width changes with the system's fonts. */
+.site-menu summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 2px 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.site-menu-links {
+  max-height: min(80vh, 760px);
+  overflow: auto;
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  width: 260px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--surface);
+  box-shadow: 0 12px 30px var(--color-shadow);
+  display: grid;
+}
+.site-menu-links a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--ui-text-label);
+  border-radius: 6px;
+}
+.site-menu-links a:hover {
+  background: var(--surface-2);
+}
+@media (max-width: 900px) {
+  .site-header .nav-secondary {
+    display: none;
+  }
+  .site-menu {
+    display: block;
+  }
+}
+@media (max-width: 700px) {
+  .site-header {
+    position: relative;
+  }
+  .site-menu {
+    position: static;
+  }
+  .site-menu-links {
+    top: calc(100% - 8px);
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    max-height: 70vh;
+  }
+}
+
+/* The company's other pages: a heading, then lists that read down the page. */
+.company-intro {
+  padding: var(--intro-top) 0 clamp(28px, 3vw, 48px);
+}
+.company-intro h1 {
+  max-width: 14em;
+}
+.company-lead {
+  margin: 0;
+}
+.company-intro .actions {
+  margin-top: clamp(24px, 2.6vw, 40px);
+}
+.catalogue {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 0 clamp(24px, 4vw, 72px);
+  padding: 28px 0 clamp(36px, 4vw, 64px);
+  border-top: 1px solid var(--line);
+}
+.catalogue > h2 {
+  font-size: var(--ui-text-title);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0 0 20px;
+}
+.catalogue ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.catalogue li {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 4px clamp(20px, 3vw, 48px);
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.catalogue li:first-child {
+  padding-top: 0;
+}
+.catalogue h3 {
+  font-size: var(--ui-text-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0;
+}
+.catalogue p {
+  font-size: var(--ui-text-read);
+  line-height: 1.45;
+  color: var(--ink-2);
+  margin: 0;
+}
+.catalogue-links {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.catalogue-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-target);
+  font-size: var(--ui-text-label);
+  font-weight: 600;
+}
+.phone-row {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 clamp(40px, 5vw, 80px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 28px);
+}
+.phone-row img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(12px, 1.6vw, 26px);
+  border: 1px solid var(--line);
+}
+.company-note {
+  padding: 0 0 clamp(48px, 6vw, 96px);
+}
+.company-note p {
+  font-size: var(--ui-text-read);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 40em;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .catalogue,
+  .catalogue li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catalogue-links {
+    grid-column: 1;
+  }
+  .phone-row {
+    grid-template-columns: repeat(5, 58%);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-right: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+  }
+  .phone-row li {
+    scroll-snap-align: start;
+  }
+}
+
+/* On a phone the brand, the menu and the action fit inside the gutters
+   whatever the action says, so the header sits the same on every page. */
+@media (max-width: 480px) {
+  .site-header,
+  .site-header nav {
+    gap: 10px;
+  }
+  .site-menu summary {
+    gap: 5px;
+  }
+  .site-header .button {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 374px) {
+  :root {
+    --gutter: 16px;
+  }
+}
+@media (max-width: 400px) {
+  .site-header,
+  .site-header nav {
+    gap: 6px;
+  }
+  .site-header .brand {
+    font-size: var(--ui-text-read);
+  }
+  .site-menu summary {
+    font-size: var(--ui-text-small);
+  }
+  .site-header .button {
+    padding: 8px 9px;
+    font-size: var(--ui-text-small);
+  }
+}

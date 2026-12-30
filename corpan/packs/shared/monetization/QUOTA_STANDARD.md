@@ -139,7 +139,7 @@ model), check `gate.isBlocked()` FIRST and pop the lock instead of doing the
 work — the user can't act anyway, so don't burn RAM/time. The model/setup loads
 only if they subscribe from the lock.
 
-Worked example: `corpan/packs/tutomaton/CAPPED_ENTRY_SPEC.md` — gate the
+Worked example, `corpan/packs/tutomaton/src/chat.ts`: gate the
 mount-time `modelMgr.check()` behind `if (quotaGate.isBlocked())
 quotaGate.requestDailyLock() else void modelMgr.check()`, and load the model in
 `onEntitlementChanged` if they go Plus from the lock.
@@ -176,34 +176,3 @@ Works for ANY registered pack (including OTA packs and tutomaton once converted)
 3. `note()` on each metered action; `isBlocked()` + `requestDailyLock()` at the
    action boundary; if there's expensive entry setup, gate it (§5).
 4. The host already renders the shared `DailyLockOverlay` — no per-pack wall.
-
----
-
-## Tutomaton migration (for the tutomaton agent — DO NOT apply from here)
-
-Tutomaton is owned by another agent with uncommitted work; these are the exact
-steps for that agent to apply in `corpan/packs/tutomaton/src/chat.ts`:
-
-1. Change the import:
-   `import { createDailyQuota, type PaywallGate } from "@shared/monetization"`
-   (drop `createPaywallGate` if unused elsewhere).
-2. Delete the local `FREE_DAILY_LIMIT = 20` and `FREE_DAILY_NAG_EVERY = 5`
-   constants (now in `QUOTAS.tutomaton_daily`).
-3. Replace the `createPaywallGate({ packId: PACK_ID, surface: "tutomaton_daily",
-   mode: "daily", dailyLimit: FREE_DAILY_LIMIT, softNagEvery:
-   FREE_DAILY_NAG_EVERY, unitLabel: "messages", isSubscribed: () => plus })`
-   block (~L283) with:
-   ```ts
-   const quotaGate: PaywallGate = createDailyQuota("tutomaton_daily", {
-     isSubscribed: () => plus,
-   })
-   ```
-4. Behavior is identical — same key (`corpan:gate:tutomaton:tutomaton_daily`),
-   same 20/5/messages, same `mode:"daily"`. The registry additionally declares
-   `legacyKey: "tutomaton.quota"`, so any pre-gate `tutomaton.quota` count is now
-   imported once into the standard key for free (no code needed in chat.ts).
-5. Keep the capped-on-entry work and all cap-UX hunks from `CAPPED_ENTRY_SPEC.md`
-   unchanged — only the gate construction changes.
-
-Verify after: `tutomaton` build clean; the persisted key, limit, and nag are
-unchanged; the legacy import preserves a same-day count on upgrade.

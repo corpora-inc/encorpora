@@ -224,7 +224,8 @@ function peopleOf(pool: Pool, org: { orgId: string; path: string[] }) {
  * Whether the export carries rewards' files (docs/rewards.md, "Privacy"):
  * rewards are open to this school (`AMP_REWARDS` lists every class, the
  * school, an org above it, or a class or org within it), or one of its
- * students has rewards rows, kept after rewards were withdrawn. Otherwise
+ * students has rewards rows, or a class's adults chose its games, kept
+ * after rewards were withdrawn. Otherwise
  * the export is the one it was before rewards existed: no empty files, and
  * no per-page queries for them. One query, asked once per export.
  */
@@ -248,7 +249,9 @@ async function rewardsInExport(
              OR EXISTS(SELECT 1 FROM amp_reward_sessions s WHERE s.learner_id=p.learner_id)
              OR EXISTS(SELECT 1 FROM amp_market_visits v WHERE v.learner_id=p.learner_id)
              OR EXISTS(SELECT 1 FROM amp_game_sessions g WHERE g.learner_id=p.learner_id)
-             OR EXISTS(SELECT 1 FROM amp_game_saves g WHERE g.learner_id=p.learner_id))) AS included`,
+             OR EXISTS(SELECT 1 FROM amp_game_saves g WHERE g.learner_id=p.learner_id)))
+       OR EXISTS(SELECT 1 FROM amp_reward_game_choices x JOIN amp_classes c ON c.id=x.class_id
+         JOIN amp_orgs o ON o.id=c.org_id WHERE o.path @> ARRAY[$1]::uuid[]) AS included`,
     [org.orgId, org.path[0], availability ? [...availability] : []],
   );
   return rows[0]!.included;
@@ -524,6 +527,56 @@ function exportTables(
       columns: `game_id,revision,to_char(updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS updated_at,data::text AS data`,
       key: "game_id",
     }),
+    // Which games a class's adults chose (migration 0195): for the class
+    // (no person), or one student left off a game.
+    {
+      included: rewards,
+      name: "game_choices.csv",
+      header: [
+        "class_id",
+        "class",
+        "person_id",
+        "game_id",
+        "choice",
+        "updated_at",
+      ],
+      rows: () =>
+        (async function* () {
+          for await (const rows of byKeyset<{
+            id: string;
+            class: string;
+            name: string;
+            person: string | null;
+            game: string;
+            choice: string;
+            updated: string;
+          }>(
+            async (last) =>
+              (
+                await pool.query(
+                  `SELECT x.id,x.class_id AS class,c.name,x.person_id AS person,x.game_id AS game,
+                     CASE WHEN x.allowed THEN 'on' ELSE 'off' END AS choice,
+                     to_char(x.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS updated
+                   FROM amp_reward_game_choices x JOIN amp_classes c ON c.id=x.class_id
+                   JOIN amp_orgs o ON o.id=c.org_id
+                   LEFT JOIN amp_people p ON p.id=x.person_id
+                   WHERE o.path @> ARRAY[$1]::uuid[] AND p.deleted_at IS NULL
+                     AND ($2::uuid IS NULL OR x.id>$2::uuid)
+                   ORDER BY x.id LIMIT ${EXPORT_BATCH}`,
+                  [org.orgId, last?.id ?? null],
+                )
+              ).rows,
+          ))
+            yield rows.map((row) => [
+              row.class,
+              row.name,
+              row.person,
+              row.game,
+              row.choice,
+              row.updated,
+            ]);
+        })(),
+    },
     // The time bank (migration 0189): each market session, and the terms
     // (the policy and every reward variable's value) each ledger row was
     // written under, on the student's own day.

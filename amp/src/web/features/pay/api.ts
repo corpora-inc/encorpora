@@ -208,7 +208,6 @@ export const fundingRequestSchema = z.object({
     .nullable()
     .optional(),
 });
-export type FundingRequestView = z.infer<typeof fundingRequestSchema>;
 
 /** One claimed invoice: its program, status and submission deadline. Under
  * Billing's funding-records key, so whatever refreshes Billing refreshes it. */

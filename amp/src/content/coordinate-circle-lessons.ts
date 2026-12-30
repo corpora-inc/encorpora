@@ -325,5 +325,5 @@ export const coordinateCirclePrinciples: Record<string, string> = {
   "perpendicular-slopes":
     "Parallel lines that are not vertical have equal slopes. Perpendicular lines that are not vertical have slopes that multiply to $-1$. A vertical line is perpendicular to a horizontal line.",
   "circle-angles":
-    "An inscribed angle is half the central angle on the same arc. An angle inscribed in a semicircle is a right angle. A tangent is perpendicular to the radius at its point of contact.",
+    "An inscribed angle is half the central angle on the same arc. An angle inscribed in a semicircle is a right angle, and the chord across from a right inscribed angle is a diameter. A tangent is perpendicular to the radius at its point of contact.",
 };

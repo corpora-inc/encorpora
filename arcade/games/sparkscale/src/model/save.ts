@@ -5,11 +5,21 @@
 // (dragons met, decor bought, records) keep the best of both.
 
 import { SPECIES } from "./dragons.ts"
-import { CHARMS, GEYSERS, STATIONS } from "./economy.ts"
+import { CHARMS, GEYSERS, leastScales, STATIONS } from "./economy.ts"
+import { SCRUBS, SLEEPER_AT, SLEEPER_PARTS } from "./places.ts"
+import { emptyCounts, GOAL_KINDS, type Goal, type SessionCounts } from "./goals.ts"
 import { found, WINGS } from "./wings.ts"
-import { newRun, newState, type Run, type State } from "./state.ts"
+import { MOST_PEARLS, MOVE_SECONDS, newRun, newState, PACE_LEAST, type Run, type State } from "./state.ts"
 
-export const SAVE_VERSION = 1
+/**
+ * 1: the first families' saves. 2: the Great Sleeper and the Moon, and prices
+ * that keep pace with the mountains. A save from before loads as it is: its
+ * levels, pearls and pearls earned stay, so a place already grown far can move
+ * on at once, to a mountain on the new prices. 3: some stations need more
+ * otters than others; a line from before is given them, so it is no slower
+ * than it was left. The goals under way are kept.
+ */
+export const SAVE_VERSION = 3
 
 export type Decor = { roof: string; lantern: string; pip: string }
 
@@ -17,6 +27,8 @@ export type SaveData = {
   v: number
   /** When the save was written, by the device's clock (ms): away time counts from here. */
   t: number
+  /** When it was last written at all: `t` stays behind while pearls earned away wait to be taken. */
+  w: number
   state: State
   decor: Decor
   /** Skus bought, as the game last heard (the host's record wins where it has one). */
@@ -27,9 +39,9 @@ export type SaveData = {
 
 export const defaultDecor = (): Decor => ({ roof: "cedar", lantern: "paper", pip: "teal" })
 
-export const emptySave = (seed = 1): SaveData => ({ v: SAVE_VERSION, t: 0, state: newState(seed), decor: defaultDecor(), own: [], seen: 0 })
+export const emptySave = (seed = 1): SaveData => ({ v: SAVE_VERSION, t: 0, w: 0, state: newState(seed), decor: defaultDecor(), own: [], seen: 0 })
 
-const num = (v: unknown, max = Number.MAX_VALUE) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : 0)
+const num = (v: unknown, max = MOST_PEARLS) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : 0)
 const int = (v: unknown, max = 1e9) => Math.floor(num(v, max))
 const str = (v: unknown, fallback: string) => (typeof v === "string" && /^[a-z0-9-]{0,32}$/.test(v) ? v : fallback)
 const strs = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && /^[a-z0-9:-]{1,40}$/.test(x)))].slice(0, 64) : [])
@@ -39,26 +51,54 @@ const nums = (v: unknown, length: number, max: number, round: boolean): number[]
   return Array.from({ length }, (_, i) => (round ? int(a[i], max) : num(a[i], max)))
 }
 
-function readRun(v: unknown): Run {
+/** Levels and crews end here: past any a child can reach, short of where numbers break. */
+const MOST_LEVELS = 2000
+
+function readRun(v: unknown, version: number): Run {
   const run = newRun()
   const d = obj(v)
   if (!d) return run
   run.pearls = num(d["pearls"])
   run.earned = Math.max(num(d["earned"]), run.pearls)
-  run.lv = nums(d["lv"], STATIONS.length, 100000, true)
+  run.lv = nums(d["lv"], STATIONS.length, MOST_LEVELS, true)
   // The Soak Pool is always open.
   run.lv[0] = Math.max(1, run.lv[0] as number)
   // A station opens only after the one before it.
   for (let i = 1; i < run.lv.length; i++) if ((run.lv[i - 1] as number) <= 0) run.lv[i] = 0
-  run.ot = nums(d["ot"], STATIONS.length, 100000, true).map((n, i) => ((run.lv[i] as number) > 0 ? n : 0))
-  run.bought = nums(d["bought"], STATIONS.length, 100000, true)
-  run.gl = nums(d["gl"], GEYSERS.length, 100000, true)
+  run.ot = nums(d["ot"], STATIONS.length, MOST_LEVELS, true).map((n, i) => ((run.lv[i] as number) > 0 ? Math.min(MOST_LEVELS, n * (version < 3 ? (STATIONS[i] as (typeof STATIONS)[number]).need : 1)) : 0))
+  run.bought = nums(d["bought"], STATIONS.length, MOST_LEVELS, true)
+  run.gl = nums(d["gl"], GEYSERS.length, MOST_LEVELS, true)
   for (let g = 1; g < run.gl.length; g++) if ((run.gl[g - 1] as number) <= 0) run.gl[g] = 0
   run.gf = nums(d["gf"], GEYSERS.length, 0.999, false)
-  run.wl = nums(d["wl"], WINGS.length, 100000, true)
+  run.wl = nums(d["wl"], WINGS.length, MOST_LEVELS, true)
   run.rush = 0
   run.hurry = 0
+  run.toll = d["toll"] === undefined ? 1 : Math.max(PACE_LEAST, num(d["toll"], 1e60))
+  run.pace = d["pace"] === undefined ? 1 : Math.max(PACE_LEAST, num(d["pace"], 1))
+  // Friends of one kind add up since the third version. A mountain begun before keeps its pay as it was, and its prices.
+  run.once = version < 3 || d["once"] === true
+  // An older save does not say how long: as long as a mountain should take, so the next asks no more and no less for it.
+  run.played = d["played"] === undefined ? MOVE_SECONDS : num(d["played"], 1e9)
   return run
+}
+
+/** The goals under way and what has been done toward them; anything odd in them, and a visit begins with new ones. */
+function readGoals(s: State, st: Record<string, unknown>): void {
+  s.goals = []
+  const list = Array.isArray(st["goals"]) ? st["goals"].map(obj) : []
+  const counts = obj(st["counts"])
+  if (list.length === 0 || list.length > 3 || !counts) return
+  const goals: Goal[] = []
+  for (const g of list) {
+    const kind = g ? GOAL_KINDS.find((k) => k === g["kind"]) : undefined
+    const at = g && typeof g["at"] === "number" && Number.isInteger(g["at"]) ? g["at"] : -2
+    const places = kind === "open" || kind === "milestone" || kind === "crew" || kind === "look" ? STATIONS.length : kind === "geyser" ? GEYSERS.length : kind === "garden" || kind === "grow" ? WINGS.length : 0
+    if (!g || !kind || (places > 0 ? at < 0 || at >= places : at !== -1)) return
+    goals.push({ kind, at, target: Math.max(1, num(g["target"])), from: num(g["from"]), reward: num(g["reward"]), done: g["done"] === true })
+  }
+  s.goals = goals
+  for (const k of Object.keys(s.counts) as (keyof SessionCounts)[]) s.counts[k] = num(counts[k])
+  s.counts.sets = Math.max(1, int(counts["sets"], 99))
 }
 
 /** Whatever came back from the host, as a save. Anything unreadable is dropped, never thrown on. */
@@ -67,6 +107,7 @@ export function readSave(data: unknown): SaveData {
   const d = obj(data)
   if (!d) return save
   save.t = num(d["t"], 8.64e15)
+  save.w = num(d["w"], 8.64e15) || save.t
   save.seen = int(d["seen"], 2 ** 30)
   save.own = strs(d["own"])
   const decor = obj(d["decor"])
@@ -74,9 +115,13 @@ export function readSave(data: unknown): SaveData {
   const st = obj(d["state"])
   if (!st) return save
   const s = save.state
-  s.run = readRun(st["run"])
+  s.run = readRun(st["run"], typeof d["v"] === "number" ? d["v"] : 0)
   s.mountain = int(st["mountain"], 100000)
-  s.scales = int(st["scales"], 1e15)
+  // Scales are what the mountains gave and are never lost: no cap a child can reach
+  // (a cap of 1e15 once took them back after the twelfth), and never fewer than
+  // the moves made must have brought.
+  const least = leastScales(s.mountain)
+  s.scales = Math.max(least, Math.min(least * 1e9 + 1e9, Math.floor(num(st["scales"]))))
   const charms = obj(st["charms"])
   if (charms) for (const c of CHARMS) if (int(charms[c.id], 99) > 0) s.charms[c.id] = int(charms[c.id], 99)
   const book = obj(st["book"])
@@ -110,19 +155,28 @@ export function readSave(data: unknown): SaveData {
   s.wishIn = Math.min(600, num(st["wishIn"], 600)) || 60
   s.crate = st["crate"] === true
   s.crateIn = Math.min(600, num(st["crateIn"], 600)) || 120
+  s.great = Math.min(int(st["great"]), Math.max(0, Math.min(SLEEPER_PARTS.length, s.mountain - SLEEPER_AT + 1)))
+  s.scrub = int(st["scrub"], SCRUBS - 1)
+  // The Moon is the move after the Sleeper woke: on a mountain already reached, or the next.
+  const moon = int(st["moon"], 100001)
+  s.moon = s.great >= SLEEPER_PARTS.length ? (moon > SLEEPER_AT && moon <= s.mountain + 1 ? moon : s.mountain + 1) : 0
   s.seed = (int(st["seed"], 4294967295) >>> 0) || 1
+  readGoals(s, st)
   return save
 }
 
 /** The save as the host keeps it: a deep copy, numbers rounded so it stays small. */
-export function writeSave(save: SaveData, now: number): SaveData {
+export function writeSave(save: SaveData, now: number, written = now): SaveData {
   const copy = JSON.parse(JSON.stringify(save)) as SaveData
   copy.v = SAVE_VERSION
   copy.t = now
+  copy.w = Math.max(now, written)
   const s = copy.state
-  // What a session makes fresh is not kept.
-  s.goals = []
-  s.counts = { taps: 0, otters: 0, levels: 0, opened: 0, bursts: 0, greeted: 0, nested: 0, earned: 0, dragons: 0, sets: 1 }
+  // Goals all done are not kept: a visit begins with new ones.
+  if (s.goals.every((g) => g.done)) {
+    s.goals = []
+    s.counts = emptyCounts()
+  }
   s.run.rush = 0
   s.run.hurry = 0
   for (const [k, v] of Object.entries(s.book)) s.book[k] = v < 1000 ? Math.round(v * 100) / 100 : Math.round(v)
@@ -130,12 +184,12 @@ export function writeSave(save: SaveData, now: number): SaveData {
   return copy
 }
 
-/** How far along a save is: mountains first, then pearls ever earned. */
-export const progress = (save: SaveData): number => save.state.mountain * 1e300 + Math.min(1e299, save.state.life.earned)
+/** Whether `a` is further along than `b`: mountains first, then pearls ever earned. Two numbers, not one sum: a sum would lose the pearls in its rounding. */
+export const further = (a: SaveData, b: SaveData): boolean => (a.state.mountain !== b.state.mountain ? a.state.mountain > b.state.mountain : a.state.life.earned > b.state.life.earned)
 
 /** Two saves of one child (another device saved first): the further place, with both collections. */
 export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
-  const lead = progress(theirs) > progress(mine) ? theirs : mine
+  const lead = further(theirs, mine) ? theirs : mine
   const out: SaveData = JSON.parse(JSON.stringify(lead)) as SaveData
   const a = mine.state
   const b = theirs.state
@@ -159,5 +213,6 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.seen = mine.seen | theirs.seen
   out.decor = { ...mine.decor }
   out.t = Math.max(mine.t, theirs.t)
+  out.w = Math.max(mine.w, theirs.w)
   return out
 }

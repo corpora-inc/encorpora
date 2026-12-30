@@ -39,6 +39,7 @@ import styles from "./layers.module.css";
 // The dense element resets a sheet's contents read in (`data-dense`): over
 // own practice there is no school frame to have loaded them.
 import "../features/school/SchoolFrame.module.css";
+import { PlayGlyph } from "../ui/PlayGlyph";
 
 /** A skill of the curriculum, as a layer over any page: what it is, where
  * it sits, and its problem types, each opening its lesson over it. Over a
@@ -175,14 +176,9 @@ export function SkillLayer({
                       <span>{type.title ?? "Its lesson"}</span>
                       <span className={styles.rowAction}>
                         {filmed.has(type.id) && (
-                          <svg
-                            className={styles.filmGlyph}
-                            data-film-glyph=""
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                          >
-                            <path d="M8 5.5v13l11-6.5z" />
-                          </svg>
+                          <span className={styles.filmGlyph} data-film-glyph="">
+                            <PlayGlyph />
+                          </span>
                         )}
                         Lesson
                         {filmed.has(type.id) && (

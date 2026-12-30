@@ -418,6 +418,7 @@ export const angleTriangleMethods: Record<string, ProblemMethod> = {
     method: [
       "Write $\\angle A + \\angle B + \\angle C = 180°$ with the given measures or expressions.",
       "Solve for the unknown.",
+      "If only one angle is known, the other two share what is left of 180°. Each is more than 0°, so neither can take all of it.",
       "Check that the three angles add to 180°.",
     ],
     watch: "Include every angle, including a right angle, in the sum.",

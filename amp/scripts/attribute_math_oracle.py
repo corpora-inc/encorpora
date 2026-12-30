@@ -65,7 +65,7 @@ def solve_attribute(public):
             return option(public, lambda l: l == 'They weigh the same.')
         low, high = (figure['left'], figure['right']) if figure['tilt'] == 'left' else (figure['right'], figure['left'])
         target = low if ask[1] == 'heavier' else high
-        return option(public, lambda l: l == f"{target['label']} (the {target['shape']})")
+        return option(public, lambda l: l in (f"The {target['shape']}", f"{target['label']} (the {target['shape']})"))
     if template == 'compare-capacity':
         require(re.fullmatch(r'The \w+ \(A\) was full of water\. All of it was poured into the \w+ \(B\), which was empty\. Which holds more\?', prompt) is not None, 'Capacity wording')
         e = figure['eighths']
@@ -141,6 +141,8 @@ def review_attribute_fixtures():
                    'figure': {'kind': 'mass-balance', 'tilt': 'left', 'left': {'shape': 'ball', 'size': 1, 'label': 'A'}, 'right': {'shape': 'box', 'size': 3, 'label': 'B'}},
                    'response': choice('A (the ball)', 'B (the box)', 'They weigh the same.')}
     require(solve_attribute(heavy_small) == 'o0', 'The lower pan is heavier')
+    named = {**heavy_small, 'response': choice('The ball', 'The box', 'They weigh the same.')}
+    require(solve_attribute(named) == 'o0', 'The lower pan is heavier, by name')
     ribbons = {'templateId': 'order-lengths',
                'prompt': 'The blue ribbon is shorter than the red ribbon. The blue ribbon is longer than the green ribbon. Which ribbon is the shortest?',
                'response': choice('The red ribbon', 'The blue ribbon', 'The green ribbon')}

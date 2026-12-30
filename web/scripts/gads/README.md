@@ -19,11 +19,11 @@ Go to [ads.google.com/aw/apicenter](https://ads.google.com/aw/apicenter) and app
 ### 3. Refresh Token
 
 ```bash
-pip install google-ads
-python -c "from google.ads.googleads.client import GoogleAdsClient; GoogleAdsClient.generate_refresh_token()"
+# needs the packages in ../amp-ads/requirements.txt
+python ../amp-ads/auth-google.py --client <client.json> --output <token.json>
 ```
 
-Follow the prompts — you'll get a `refresh_token`.
+Open the address it prints, sign in, and it writes a new token file; copy its `refresh_token`. Keep both files outside the repository.
 
 ### 4. Config File
 

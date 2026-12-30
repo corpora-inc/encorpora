@@ -12,8 +12,8 @@ import { listShelfGame } from "./games.js";
 /**
  * The arcade's shelf (docs/rewards.md, "Games"): the games built by
  * `npm run shelf` in arcade/kit, read once at start. `AMP_ARCADE_SHELF`
- * names where it is; unset, or rewards offered nowhere, there are no games
- * and nothing here runs.
+ * names where it is; unset, or rewards offered nowhere and the public arcade
+ * (docs/public-arcade.md) off, there are no games and nothing here runs.
  *
  * Where the files are is a `ShelfFiles`: a directory today. Object storage
  * can replace it later by implementing the same two reads; nothing that
@@ -92,6 +92,30 @@ export function directoryFiles(directory: string): ShelfFiles {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
         throw error;
       }
+    },
+  };
+}
+
+/**
+ * The same files, each read from its store once and then kept. A game's file
+ * is asked for by its build's hash, so its bytes never change and a shelf
+ * (a few megabytes in all) is held whole at most. Without this every visitor
+ * to the public arcade (docs/public-arcade.md) would read the disk three
+ * times for each file. Only a file that is there stays kept: a caller asking
+ * for paths that are not costs no memory.
+ */
+export function rememberedFiles(files: ShelfFiles): ShelfFiles {
+  const kept = new Map<string, ReturnType<ShelfFiles["read"]>>();
+  return {
+    where: files.where,
+    read(path) {
+      const held = kept.get(path);
+      if (held) return held;
+      const reading = files.read(path);
+      kept.set(path, reading);
+      const forget = () => void kept.delete(path);
+      reading.then((bytes) => bytes ?? forget(), forget);
+      return reading;
     },
   };
 }
@@ -185,16 +209,19 @@ export function useShelf(shelf: Shelf): void {
 }
 
 /** The shelf the server starts with: none where rewards are offered nowhere
- * (no environment read) or no shelf is configured; else the shelf, read,
- * validated and listed. */
+ * and the public arcade is off (no environment read), or no shelf is
+ * configured; else the shelf, read and validated. Its games are listed for
+ * the meter only where rewards are offered: signed-out play is metered by no
+ * server. */
 export async function arcadeShelf(
   env: Record<string, string | undefined>,
   rewards: RewardsAvailability | undefined,
+  publicArcade = false,
 ): Promise<Shelf | undefined> {
-  if (!rewards) return undefined;
+  if (!rewards && !publicArcade) return undefined;
   const files = shelfFilesFrom(env);
   if (!files) return undefined;
-  const shelf = await loadShelf(files);
-  useShelf(shelf);
+  const shelf = await loadShelf(rememberedFiles(files));
+  if (rewards) useShelf(shelf);
   return shelf;
 }

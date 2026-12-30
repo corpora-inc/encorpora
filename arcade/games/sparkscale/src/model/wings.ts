@@ -7,7 +7,7 @@
 // dumplings for the queue, fireworks to catch, plush dragons of every kind
 // met, wishes.
 
-import { levelMilestones } from "./economy.ts"
+import { levelMilestones, steep } from "./economy.ts"
 
 export type WingKind = "tea" | "pool" | "roof" | "kitchen" | "festival" | "shop" | "well"
 
@@ -27,7 +27,7 @@ export type WingDef = {
 
 export const WINGS: readonly WingDef[] = [
   { id: "tea", name: "Tea House", at: 2, kind: "tea", open: 1500, levelCost: 400, text: "Tea for the line: dragons tip" },
-  { id: "mud", name: "Mud Bath", at: 3, kind: "pool", open: 6e4, levelCost: 2e4, text: "Bog dragons come for the mud" },
+  { id: "mud", name: "Mud Bath", at: 3, kind: "pool", open: 6e4, levelCost: 2e4, text: "Marsh dragons come for the mud" },
   { id: "roof", name: "Roof Garden", at: 4, kind: "roof", open: 2e6, levelCost: 5e5, text: "Clean dragons stay and wave" },
   { id: "kitchen", name: "Kitchen", at: 5, kind: "kitchen", open: 3e5, levelCost: 8e4, text: "Dumplings: the line moves faster" },
   { id: "snow", name: "Snow Plunge", at: 6, kind: "pool", open: 5e7, levelCost: 1e7, text: "Snow dragons come to plunge" },
@@ -40,6 +40,9 @@ export const WINGS: readonly WingDef[] = [
 export const WING_COUNT = WINGS.length
 export const WING_GROWTH = 1.17
 
+/** Levels where a garden place looks grander. */
+export const WING_TIERS = [10, 20, 35, 50] as const
+
 /** Whether a place has been found by a mountain (moves made). */
 export const found = (w: WingDef, mountain: number): boolean => mountain >= w.at
 
@@ -50,7 +53,7 @@ export const foundWings = (mountain: number): WingDef[] => WINGS.filter((w) => f
 export const nextWing = (mountain: number): WingDef | null => WINGS.find((w) => w.at > mountain) ?? null
 
 /** Pearls to go from `level` to `level + 1` (level 0 is not open: the open price). */
-export const wingCost = (w: WingDef, level: number): number => (level <= 0 ? w.open : w.levelCost * WING_GROWTH ** (level - 1))
+export const wingCost = (w: WingDef, level: number): number => (level <= 0 ? w.open : w.levelCost * WING_GROWTH ** (level - 1) * steep(level + 10))
 
 /**
  * A place's strength at a level: 0.2 at level 10, 0.45 at 25, 0.8 at 50, 1.5

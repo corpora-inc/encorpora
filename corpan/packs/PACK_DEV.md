@@ -55,7 +55,7 @@ corpan/packs/<id>/
   read-only via `hostApi.queryPackDb`.
 - `devRevision` is added/bumped automatically in dev (see §6) — don't hand-edit.
 
-Authoritative field list: `corpan-app/src/contentPacks/README.md`.
+Every field: `ContentPackManifest` in `corpan-app/src/contentPacks/types.ts`.
 
 ## 3. Runtime contract
 
@@ -72,11 +72,9 @@ registerGame({
 })
 ```
 
-Selected `hostApi`: `speak(uiCode, text)`, `getRandomEntry()`,
-`getEntryById(id)`, `getStackConfig()` / `onStackConfigChange()`,
-`queryPackDb({ sql, params, dbName })`,
-`searchEntriesByText({ text, languageCodes, limit, offset })`. Full surface:
-`packs/sdk/README.md` and `corpan-app/src/contentPacks/README.md`.
+Everything `hostApi` offers is the `HostApi` type in
+`corpan-app/src/contentPacks/types.ts`. Check an optional member before you call
+it: older apps lack it.
 
 ## 4. `package.json` scripts (standard)
 
@@ -134,7 +132,7 @@ startPackDevServer({
 
 `npm run dev:corpan` then prints
 `http://<lan-ip>:<port>/packs/<id>/manifest.json` — paste it into corpan-app's
-dev pack field (Settings → tap "Corpan" 7× → Packs). It serves with CORS,
+dev pack field (Settings → bottom → tap **Developer Packs** seven times). It serves with CORS,
 runs `vite build --watch`, and the host auto-reloads on each rebuild.
 
 See **`packs/shared/dev/README.md`** for the harness API, the CORS rationale,
@@ -173,9 +171,7 @@ standalone dev.
 ## 9. Packaging & delivery
 
 `npm run pack:all` builds `dist/` and produces a sideloadable zip (manifest +
-dist + assets). Verify with `unzip -l`. Production delivery (catalog, signed
-zips, paywall) is described in `corpan-app/src/contentPacks/DELIVERY_PLAN.md`
-and the Corpán Plus section of `corpan/CLAUDE.md`.
+dist + assets). Verify with `unzip -l`. Release steps: `corpan/PUBLISHING.md`.
 
 ## 10. New-pack checklist
 

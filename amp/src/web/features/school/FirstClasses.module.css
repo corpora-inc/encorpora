@@ -1,0 +1,32 @@
+.day {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  max-width: var(--width-form);
+  margin-inline: auto;
+  padding-block: clamp(var(--space-6), 12vh, 128px);
+  text-align: center;
+}
+.day h2 {
+  font-size: var(--text-title-min);
+  text-wrap: balance;
+}
+@media (min-width: 480px) {
+  .day h2 {
+    font-size: var(--text-heading-1);
+  }
+}
+.day p {
+  max-width: 40ch;
+  color: var(--color-muted-text);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}

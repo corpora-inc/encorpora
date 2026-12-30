@@ -1,0 +1,148 @@
+{
+  "id": "fd-counterexample--cells",
+  "title": "One number breaks the claim",
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -0.3,
+          8.3,
+          3.3
+        ],
+        "points": {
+          "T": [
+            0,
+            3
+          ]
+        },
+        "parts": [
+          {
+            "id": "s",
+            "grid": [
+              8,
+              3
+            ],
+            "at": "T",
+            "size": [
+              1,
+              1
+            ],
+            "cells": {
+              "from": 51,
+              "to": 73
+            },
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Claim: every multiple of eight is a multiple of forty. Look from fifty-one to seventy-three.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s.1",
+              "at": "fifty-one",
+              "until": "to"
+            },
+            {
+              "do": "highlight",
+              "target": "s.23",
+              "at": "seventy-three"
+            },
+            {
+              "do": "text",
+              "text": "Every multiple of 8 is a multiple of 40?"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only the multiples of eight can test it. Fifty-six, sixty-four, seventy-two.",
+          "do": [
+            {
+              "do": "tint",
+              "target": "s.6",
+              "fill": "gold-fill",
+              "at": "Fifty-six"
+            },
+            {
+              "do": "tint",
+              "target": "s.14",
+              "fill": "gold-fill",
+              "at": "sixty-four"
+            },
+            {
+              "do": "tint",
+              "target": "s.22",
+              "fill": "gold-fill",
+              "at": "seventy-two"
+            },
+            {
+              "do": "write",
+              "tex": "56,\\ 64,\\ 72",
+              "fresh": true,
+              "at": "Fifty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "The rest say nothing about the claim.",
+          "do": [
+            {
+              "do": "dim",
+              "target": [
+                "s.1-5",
+                "s.7-13",
+                "s.15-21",
+                "s.23"
+              ],
+              "at": "rest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the least one. Divide fifty-six by forty: sixteen is left over.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s.6",
+              "at": "least"
+            },
+            {
+              "do": "write",
+              "tex": "56 = 40 + 16",
+              "fresh": true,
+              "at": "forty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So fifty-six breaks the claim. It is the least counterexample.",
+          "do": [
+            {
+              "do": "tint",
+              "target": "s.6",
+              "fill": "warm-fill",
+              "at": "breaks"
+            },
+            {
+              "do": "answer",
+              "tex": "56",
+              "at": "least"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

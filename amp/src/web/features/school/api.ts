@@ -142,7 +142,6 @@ const schoolGradingSchema = z.object({
   classes: z.number().int(),
   own: z.number().int(),
 });
-export type SchoolGrading = z.infer<typeof schoolGradingSchema>;
 export const schoolGradingOptions = (session: AuthSession, orgId: string) =>
   queryOptions({
     queryKey: keyFor(session, "org", orgId, "grading"),

@@ -19,6 +19,7 @@ const sources: Record<string, Factory> = {
   "im-k12-2021": async () => (await import("./im/index.js")).im,
   "amp-upper-math": async (math) =>
     (await import("./upper-math.js")).upperMath(math),
+  "saxon-math": async (math) => (await import("./saxon/index.js")).saxon(math),
 };
 // These editions are available as teacher suggestions, independently of the
 // compiler's inventory and review results. Adding a source does not release it.
@@ -27,6 +28,7 @@ const suggested = new Set([
   "eureka-squared-2027",
   "im-k12-2021",
   "amp-upper-math",
+  "saxon-math",
 ]);
 
 function configuredIds() {

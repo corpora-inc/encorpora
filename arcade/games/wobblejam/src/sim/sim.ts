@@ -14,11 +14,11 @@
 // a tray. Walk over a jelly to stack it. Hold the button to wind up a bonk,
 // let go to dash; a bonk that lands spills jellies off the other tower, more
 // for a bigger wind-up, nearly twice as many when the tower is pinned against
-// a wall, a stump, a bumper or another critter. The tallest tower when the
+// a wall, a stump, a bumper or another critter, and then the bonker keeps them all. The tallest tower when the
 // bell rings wins. A tall tower is slower, heavier and wobblier: worth more,
 // and a bigger target.
 
-import { type Arena, type ArenaId, arenaFor, edgeDistance, edgeNormal, spoonDistance } from "./arenas.ts"
+import { type Arena, type ArenaId, type Layout, arenaFor, edgeDistance, edgeNormal, spoonDistance } from "./arenas.ts"
 import { bodyOf, type CastId } from "./cast.ts"
 import { int, range, rand, type Stream } from "./rng.ts"
 
@@ -32,6 +32,8 @@ export const ACCEL = 15
 export const ICE_ACCEL = 2.4
 /** Ticks of winding up for a full-power bonk. */
 export const CHARGE_FULL = 36
+/** A press this long before the rest after a bonk ends is remembered. */
+export const EARLY_TICKS = 12
 /** Speed while winding up. */
 export const CHARGE_SLOW = 0.55
 export const OUT_TICKS = 120
@@ -50,11 +52,16 @@ export const JAM_R = 1.35
 export const SPILL_LOCK = 40
 /** A grudge's memory of who bonked whom: ticks a hit counts towards a splash. */
 const CREDIT_TICKS = 150
+/** Once the child is out of Splash Out (and its splash has been seen), the round has at most this long left. */
+export const GHOST_LEFT = 10 * 60
+/** How far a bubble's puff reaches. */
+export const PUFF_R = 2.6
 
 export type Perk = "sticky" | "bigbonk" | "zoomies" | "magnet" | "bouncy" | "quick"
 export const PERKS: readonly Perk[] = ["sticky", "zoomies", "bigbonk", "magnet", "quick", "bouncy"]
 
-export type Modifier = "gold" | "slick" | "giant" | "rain" | "quick" | "steady" | "breezy"
+/** `tiny` and `moon` come late in the career: small quick critters; everything floats and flies further. */
+export type Modifier = "gold" | "slick" | "giant" | "rain" | "quick" | "steady" | "breezy" | "tiny" | "moon"
 
 /**
  * Something that happens part-way through a round, announced two seconds
@@ -76,6 +83,10 @@ export type CritterConfig = {
   readonly start?: number
   /** The rival's own trick (it has learned it): see `TRICKS`. */
   readonly trick?: boolean
+  /** Out of Splash Out, it floats on as a bubble that can puff (the child). */
+  readonly ghost?: boolean
+  /** Its starting jellies are gold ones (Big Wob's golden tower). */
+  readonly gold?: boolean
 }
 
 export type RoundConfig = {
@@ -97,7 +108,7 @@ export type RoundConfig = {
   /** Happenings, by second of play. */
   readonly happenings?: readonly Happening[]
   /** The arena's second layout. */
-  readonly layout?: 0 | 1
+  readonly layout?: Layout
   /** Night: only the look changes (lanterns, fireflies). */
   readonly night?: boolean
   /** Big Wob gets cross at half time and changes form. */
@@ -165,6 +176,14 @@ export type Critter = {
   /** Has its trick, and the trick's own clock (a hop, a second bonk, a bank). */
   trick: boolean
   tt: number
+  /** The tick it went out of Splash Out for good (0: it has not): the later, the better its place. */
+  goneAt: number
+  /** The button was pressed a moment before the rest ended: the bonk comes as soon as it does. */
+  early: boolean
+  ghost: boolean
+  /** The tower it held when it last splashed, and the jellies that tower became: what a second chance gives back. */
+  had: number[]
+  hadIds: number[]
   st: Stats
 }
 
@@ -214,7 +233,8 @@ export type Event =
   | { t: "end" }
   | { t: "charge"; c: number }
   | { t: "dash"; c: number; pow: number }
-  | { t: "bonk"; a: number; v: number; k: number; snatched: number; pinned: boolean; pow: number; x: number; y: number; nx: number; ny: number }
+  /** `led`: whoever was bonked had the tallest tower just before. `star`: a big gold jelly went straight to the bonker's tray. */
+  | { t: "bonk"; a: number; v: number; k: number; snatched: number; led: boolean; star: boolean; pinned: boolean; pow: number; x: number; y: number; nx: number; ny: number }
   | { t: "clash"; a: number; b: number; x: number; y: number }
   | { t: "shrug"; a: number; v: number; x: number; y: number }
   | { t: "grab"; c: number; k: number; steal: boolean; n: number }
@@ -238,6 +258,7 @@ export type Event =
   | { t: "jam"; c: number; x: number; y: number }
   | { t: "slurp"; c: number }
   | { t: "angry"; c: number }
+  | { t: "puff"; c: number; x: number; y: number; pow: number; n: number }
 
 // ─── Making a round ──────────────────────────────────────────────────────────
 
@@ -249,7 +270,7 @@ export function arenaOf(state: State): Arena {
 
 export function createRound(cfg: RoundConfig, seed: number): State {
   const arena = arenaFor(cfg.arena, cfg.layout ?? 0)
-  const giant = cfg.modifiers.includes("giant")
+  const size = cfg.modifiers.includes("giant") ? 1.3 : cfg.modifiers.includes("tiny") ? 0.78 : 1
   const homes = homeOrder(arena, cfg.critters.length)
   const cs: Critter[] = cfg.critters.map((c, id) => {
     const b = bodyOf(c.cast)
@@ -260,9 +281,9 @@ export function createRound(cfg: RoundConfig, seed: number): State {
       cast: c.cast,
       team: c.team,
       perk: c.perk,
-      r: b.r * (giant ? 1.3 : 1),
+      r: b.r * size,
       mass: b.mass,
-      speed: b.speed,
+      speed: b.speed * (cfg.modifiers.includes("tiny") ? 1.12 : 1),
       grip: b.grip,
       boss: c.cast === "wob",
       x: hx,
@@ -271,7 +292,7 @@ export function createRound(cfg: RoundConfig, seed: number): State {
       vy: 0,
       fx: -hx / len,
       fy: -hy / len,
-      stack: Array.from({ length: c.start ?? 0 }, (_, i) => (i * 5 + id) % KINDS),
+      stack: Array.from({ length: c.start ?? 0 }, (_, i) => (c.gold ? GOLD : (i * 5 + id) % KINDS)),
       lx: 0,
       ly: 0,
       lvx: 0,
@@ -293,6 +314,11 @@ export function createRound(cfg: RoundConfig, seed: number): State {
       calm: 999,
       trick: c.trick === true,
       tt: 0,
+      goneAt: 0,
+      early: false,
+      ghost: c.ghost === true,
+      had: [],
+      hadIds: [],
       st: freshStats(),
     }
   })
@@ -343,14 +369,22 @@ export function score(c: Critter): number {
 
 export const inPlay = (c: Critter) => c.out === 0 && !c.gone
 
-/** Critters by standing: highest score first; ties to more bonks, then to the lower id. */
+/**
+ * Critters by standing: highest score first; ties to more bonks, then to the
+ * lower id. In Splash Out those still in come first, by hearts; then those
+ * who are out, the last to go first.
+ */
 export function standings(state: State): Critter[] {
   return [...state.cs].sort((a, b) => {
     if (state.cfg.mode === "splash" && a.gone !== b.gone) return a.gone ? 1 : -1
+    if (state.cfg.mode === "splash" && a.goneAt !== b.goneAt) return b.goneAt - a.goneAt
     if (state.cfg.mode === "splash" && a.hearts !== b.hearts) return b.hearts - a.hearts
     return score(b) - score(a) || b.st.bonks - a.st.bonks || a.id - b.id
   })
 }
+
+/** The last one on in Splash Out: still on, and everyone else out. */
+export const aloneOn = (state: State, id: number): boolean => state.cs.every((c) => c.gone === (c.id !== id))
 
 /** Team totals, for the team modes: team → score. */
 export function teamScores(state: State): Map<number, number> {
@@ -377,6 +411,29 @@ export function placeOf(state: State, id: number): number {
   }
   return standings(state).findIndex((c) => c.id === id) + 1
 }
+
+/**
+ * Who has the round, for the bell: everyone who came first, or, in the team
+ * modes, their whole side. Teams level at the top have it together.
+ */
+export function winnersOf(state: State): number[] {
+  if (state.cfg.mode === "buddies") {
+    const teams = teamScores(state)
+    const best = Math.max(...teams.values())
+    return state.cs.filter((c) => teams.get(c.team) === best).map((c) => c.id)
+  }
+  if (state.cfg.mode === "boss") {
+    const boss = state.cs.find((c) => c.boss)
+    const side = state.cs.filter((c) => !c.boss)
+    const best = Math.max(...side.map(score))
+    const giant = boss ? score(boss) : 0
+    return [...(best >= giant ? side.filter((c) => score(c) >= giant).map((c) => c.id) : []), ...(boss && giant >= best ? [boss.id] : [])]
+  }
+  return standings(state).slice(0, 1).map((c) => c.id)
+}
+
+/** The number the count-in shows: 3, 2, 1, or 0 once play is on. `step` says each on the tick it changes. */
+export const countOf = (state: Pick<State, "phase" | "count">): number => (state.phase === "count" ? Math.ceil(state.count / (COUNT_TICKS / 3)) : 0)
 
 /** Gusts blow here: the clouds always, any arena on a breezy day. */
 export const windy = (state: State) => arenaOf(state).wind || state.cfg.modifiers.includes("breezy")
@@ -443,8 +500,9 @@ export function step(state: State, rawInputs: readonly (Input | undefined)[]): E
   if (state.phase === "done") return events
   state.tick += 1
   if (state.phase === "count") {
+    const was = state.count === COUNT_TICKS ? 0 : countOf(state)
     state.count -= 1
-    if (state.count > 0 && state.count % 40 === 30 && state.count <= 110) events.push({ t: "count", n: Math.ceil((state.count - 30) / 40) + 1 })
+    if (state.count > 0 && countOf(state) !== was) events.push({ t: "count", n: countOf(state) })
     if (state.count <= 0) {
       state.phase = "play"
       events.push({ t: "go" })
@@ -464,7 +522,10 @@ export function step(state: State, rawInputs: readonly (Input | undefined)[]): E
   const arena = arenaOf(state)
   const inputs = state.cs.map((c) => sanitize(rawInputs[c.id]))
   environment(state, arena, events)
-  for (const c of state.cs) if (inPlay(c)) move(state, arena, c, inputs[c.id] as Input, events)
+  for (const c of state.cs) {
+    if (inPlay(c)) move(state, arena, c, inputs[c.id] as Input, events)
+    else if (c.gone && c.ghost) float(state, arena, c, inputs[c.id] as Input, events)
+  }
   collide(state, events)
   for (const c of state.cs) if (inPlay(c)) bounds(state, arena, c, events)
   for (const c of state.cs) if (inPlay(c)) wobble(state, c, events)
@@ -536,7 +597,9 @@ function environment(state: State, arena: Arena, events: Event[]): void {
     const total = state.cfg.seconds * TICK_HZ
     const played = total - state.left
     const startAt = 25 * TICK_HZ
-    state.shrink = played < startAt ? 1 : Math.max(0.58, 1 - (0.42 * (played - startAt)) / Math.max(1, total - startAt - 20 * TICK_HZ))
+    const want = played < startAt ? 1 : Math.max(0.58, 1 - (0.42 * (played - startAt)) / Math.max(1, total - startAt - 20 * TICK_HZ))
+    // The clock may jump (the child is out, or time ran out): the edge still closes at a walk.
+    state.shrink = Math.max(want, state.shrink - 0.0016)
   } else if (state.hap.squeeze > 0) {
     // The squeeze: the edge closes in over ten seconds, then holds.
     state.hap.squeeze += 1
@@ -615,6 +678,40 @@ function carried(state: State, arena: Arena, x: number, y: number, c: Critter | 
   return [cx, cy]
 }
 
+// ─── A bubble: the child, out of Splash Out, still at play ───────────────────
+
+/**
+ * Out for good, the child floats over the arena in a bubble. It touches
+ * nothing and nothing touches it. Letting go of the button puffs: whoever is
+ * near slides away from it. It cannot win; it can meddle.
+ */
+function float(state: State, arena: Arena, c: Critter, input: Input, events: Event[]): void {
+  if (state.tick - c.goneAt < OUT_TICKS) return
+  c.vx += (input.x * 6.5 - c.vx) * 4 * DT
+  c.vy += (input.y * 6.5 - c.vy) * 4 * DT
+  c.x = Math.max(-arena.w / 2, Math.min(arena.w / 2, c.x + c.vx * DT))
+  c.y = Math.max(-arena.d / 2, Math.min(arena.d / 2, c.y + c.vy * DT))
+  if (input.charge && c.cool === 0) c.charge = Math.min(CHARGE_FULL, c.charge + 1)
+  else if (!input.charge && c.charge > 0) {
+    const pow = powerOf(c.charge, null)
+    let n = 0
+    for (const o of state.cs) {
+      if (!inPlay(o) || o.shield > 0) continue
+      const dx = o.x - c.x
+      const dy = o.y - c.y
+      const d = Math.hypot(dx, dy)
+      if (d > PUFF_R + o.r) continue
+      const k = ((3 + 5 * pow) * (1 - (0.6 * d) / (PUFF_R + o.r))) / Math.sqrt(massOf(o))
+      o.vx += (d > 1e-6 ? dx / d : 1) * k
+      o.vy += (d > 1e-6 ? dy / d : 0) * k
+      n += 1
+    }
+    c.charge = 0
+    c.cool = 45
+    events.push({ t: "puff", c: c.id, x: c.x, y: c.y, pow, n })
+  }
+}
+
 // ─── A critter's own motion ──────────────────────────────────────────────────
 
 function move(state: State, arena: Arena, c: Critter, input: Input, events: Event[]): void {
@@ -626,12 +723,19 @@ function move(state: State, arena: Arena, c: Critter, input: Input, events: Even
     c.fy = input.y / len
   }
 
-  // The bonk: hold to wind up, let go to dash.
+  // The bonk: hold to wind up, let go to dash. A tap made a moment too soon waits for the rest to end.
+  if (input.charge && !c.held && c.cool > 0 && c.cool <= EARLY_TICKS) c.early = true
+  if (c.early && !control) c.early = false
   if (control && c.dash === 0) {
     if (input.charge && c.cool === 0) {
       if (c.charge === 0) events.push({ t: "charge", c: c.id })
       c.charge += 1
+      c.early = false
     } else if (!input.charge && c.charge > 0) {
+      release(state, c, events)
+    } else if (c.early && c.cool === 0) {
+      c.early = false
+      c.charge = 6
       release(state, c, events)
     }
   } else if (c.charge > 0 && !control) c.charge = 0
@@ -819,9 +923,9 @@ export function spillCount(n: number, pow: number, pinned: boolean, grip: number
   return Math.min(n, k)
 }
 
-/** Of `k` jellies a bonk knocks off, how many land straight on the bonker's tray. */
-export function snatchCount(k: number): number {
-  return k >= 1 ? Math.ceil(k / 2) : 0
+/** Of `k` jellies a bonk knocks off, how many land straight on the bonker's tray: half, and off a pinned tower every one. */
+export function snatchCount(k: number, pinned = false): number {
+  return pinned ? k : k >= 1 ? Math.ceil(k / 2) : 0
 }
 
 function bonk(state: State, a: Critter, v: Critter, nx: number, ny: number, events: Event[]): void {
@@ -858,7 +962,7 @@ function bonk(state: State, a: Critter, v: Critter, nx: number, ny: number, even
   const grip = Math.min(0.8, v.grip + (v.perk === "sticky" ? 0.4 : 0))
   let k = spillCount(v.stack.length, pow, pinned, grip, a.perk === "bigbonk")
   if (v.perk === "bouncy" && k > 1) k -= 1
-  const push = (5.5 + 6 * pow) * Math.max(0.5, Math.min(1.6, (2 * ma) / (ma + mv))) * (v.perk === "bouncy" ? 1.35 : 1)
+  const push = (5.5 + 6 * pow) * Math.max(0.5, Math.min(1.6, (2 * ma) / (ma + mv))) * (v.perk === "bouncy" ? 1.35 : 1) * (state.cfg.modifiers.includes("moon") ? 1.3 : 1)
   if (pinned) {
     v.vx = nx * 1.2
     v.vy = ny * 1.2
@@ -876,14 +980,18 @@ function bonk(state: State, a: Critter, v: Critter, nx: number, ny: number, even
   v.hitAge = 0
   v.lvx += nx * (2 + 3 * pow)
   v.lvy += ny * (2 + 3 * pow)
-  // The bonker snatches a share straight onto its own tray; the rest fly. Snoot's swipe takes them all.
-  const snatched = a.trick && a.cast === "snoot" ? k : snatchCount(k)
+  // The bonker snatches a share straight onto its own tray; the rest fly. A pin, and Snoot's swipe, take them all.
+  const snatched = a.trick && a.cast === "snoot" ? k : snatchCount(k, pinned)
+  const top = standings(state)[0]
+  const led = top !== undefined && (top.id === v.id || score(v) >= score(top))
+  let star = false
   for (let i = 0; i < snatched; i++) {
     const kind = v.stack.pop()
     if (kind === undefined) break
     a.stack.push(kind)
     a.st.steals += 1
-    if (kind === GOLD) a.st.golds += 1
+    if (kind === GOLD || kind === STAR) a.st.golds += 1
+    if (kind === STAR) star = true
   }
   a.st.best = Math.max(a.st.best, score(a))
   spill(state, v, k - snatched, nx, ny, 1 + pow)
@@ -901,7 +1009,7 @@ function bonk(state: State, a: Critter, v: Critter, nx: number, ny: number, even
     state.jam.push({ x: v.x, y: v.y, t: JAM_TICKS, by: a.id })
     events.push({ t: "jam", c: a.id, x: v.x, y: v.y })
   }
-  events.push({ t: "bonk", a: a.id, v: v.id, k, snatched, pinned, pow, x: (a.x + v.x) / 2, y: (a.y + v.y) / 2, nx, ny })
+  events.push({ t: "bonk", a: a.id, v: v.id, k, snatched, led, star, pinned, pow, x: (a.x + v.x) / 2, y: (a.y + v.y) / 2, nx, ny })
 }
 
 /** Jellies fly off the top of a tower, mostly the way it was pushed. */
@@ -1050,11 +1158,14 @@ function bank(c: Critter, nx: number, ny: number, vn: number, events: Event[]): 
 
 function goOut(state: State, arena: Arena, c: Critter, events: Event[]): void {
   const lost = c.stack.length
+  c.had = [...c.stack]
+  c.hadIds = []
   const by = c.hitBy >= 0 && c.hitAge < CREDIT_TICKS ? c.hitBy : -1
   events.push({ t: "splash", c: c.id, by, x: c.x, y: c.y, lost })
   // The jellies float back to the shore (or drop back out of the clouds) a little later.
   for (const k of c.stack) {
     const [sx, sy] = shorePoint(state, arena)
+    c.hadIds.push(state.nextId)
     state.ps.push({ id: state.nextId++, k, x: sx, y: sy, z: 4, vx: 0, vy: 0, vz: 0, from: c.id, lock: 0, wash: Math.round(range(state.rng, 0.8, 3.2) * TICK_HZ) })
   }
   c.stack = []
@@ -1071,6 +1182,7 @@ function goOut(state: State, arena: Arena, c: Critter, events: Event[]): void {
     c.hearts = Math.max(0, c.hearts - 1)
     if (c.hearts === 0) {
       c.gone = true
+      c.goneAt = state.tick
       events.push({ t: "gone", c: c.id })
     }
   }
@@ -1122,7 +1234,7 @@ function pieces(state: State, arena: Arena, events: Event[]): void {
     // Flight and bounce.
     if (p.z > 0 || p.vz > 0) {
       // The big golden jelly floats down slowly, for everyone to see and race to.
-      p.vz -= (p.k === STAR && p.from === -1 ? 4.2 : 18) * DT
+      p.vz -= (p.k === STAR && p.from === -1 ? 4.2 : state.cfg.modifiers.includes("moon") ? 6 : 18) * DT
       p.z += p.vz * DT
       if (p.z <= 0) {
         p.z = 0
@@ -1219,7 +1331,7 @@ function pieces(state: State, arena: Arena, events: Event[]): void {
         if (d < reach) {
           c.stack.push(p.k)
           c.st.grabs += 1
-          if (p.k === GOLD) c.st.golds += 1
+          if (p.k === GOLD || p.k === STAR) c.st.golds += 1
           const steal = p.from >= 0 && p.from !== c.id
           if (steal) c.st.steals += 1
           c.st.best = Math.max(c.st.best, score(c))
@@ -1315,6 +1427,10 @@ function timers(state: State, arena: Arena, events: Event[]): void {
       top = s
       leader = c
     }
+    // The child is out for good, and no second chance came: the round does not keep it waiting.
+    // By how long it has been out, so that a round picked up from a save made before this limit has it too.
+    const waited = state.tick - c.goneAt - OUT_TICKS
+    if (c.gone && c.ghost && waited >= 0) state.left = Math.min(state.left, Math.max(TICK_HZ, GHOST_LEFT - waited))
     if (c.out > 0 && !c.gone) {
       c.out -= 1
       if (c.out === 0) {
@@ -1349,7 +1465,8 @@ function freeHome(state: State, arena: Arena, c: Critter): [number, number] {
 
 /**
  * A critter just out of play gets a second chance (the child answered a
- * problem): its jellies still on their way back come home to its tray, it is
+ * problem): the whole tower it held comes home to its tray (whatever washed
+ * up meanwhile leaves the floor; what a rival already took, it keeps), it is
  * back in Splash Out with one heart, and it pops up next tick at its home
  * pad, shielded. Like an input, this is a change to the round from outside;
  * a rooms service would send it as one. False if there is nothing to do.
@@ -1357,11 +1474,14 @@ function freeHome(state: State, arena: Arena, c: Critter): [number, number] {
 export function revive(state: State, id: number): boolean {
   const c = state.cs[id]
   if (!c || state.phase !== "play" || c.out === 0) return false
-  const mine = state.ps.filter((p) => p.from === id && p.wash > 0)
-  c.stack.push(...mine.map((p) => p.k))
-  state.ps = state.ps.filter((p) => !(p.from === id && p.wash > 0))
+  const ids = new Set(c.hadIds)
+  c.stack = [...c.had]
+  state.ps = state.ps.filter((p) => !ids.has(p.id))
+  c.had = []
+  c.hadIds = []
   if (c.gone) {
     c.gone = false
+    c.goneAt = 0
     c.hearts = 1
   }
   c.out = 1
@@ -1395,6 +1515,11 @@ export function restore(text: string): State {
   for (const c of state.cs) {
     c.trick ??= false
     c.tt ??= 0
+    c.goneAt ??= 0
+    c.early ??= false
+    c.ghost ??= false
+    c.had ??= []
+    c.hadIds ??= []
   }
   return state
 }

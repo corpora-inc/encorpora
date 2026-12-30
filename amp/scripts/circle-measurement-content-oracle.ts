@@ -52,6 +52,9 @@ async function main() {
     skills: skills.filter((s) =>
       ["circle-measurement", "arc-sector-measure"].includes(s.id),
     ),
+    prerequisites: Object.fromEntries(
+      skills.map((skill) => [skill.id, skill.prerequisites]),
+    ),
     mappings: actualFacetMappings.filter((m) => ids.includes(m.templateId)),
     coverageValid: manifest.valid,
     bindings: manifest.skills.flatMap((s) =>

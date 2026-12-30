@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { showcaseSlides } from "../src/web/features/pitch/showcase-slides";
 import { publicOrigin } from "../src/web/app/route-head";
 import { withoutMathFontPreloads } from "./lib/math-font-preloads";
-import { prerenderedWords, sheetsFor, withStaticWords } from "./lib/static-words";
+import { appSheets, prerenderedWords, sheetsFor, withStaticWords } from "./lib/static-words";
 import { homeJsonLd } from "./lib/structured-data";
 
 /**
@@ -12,7 +12,7 @@ import { homeJsonLd } from "./lib/structured-data";
  * (`src/web/home-entry.tsx`) in place of the app's. A signed-out visitor from
  * an ad gets the pitch from that entry's small bundle; the app loads after
  * the pitch is up. The browser starts the film's poster, the pitch's code,
- * the prices and the two boot answers with the document. It also carries the
+ * the prices (a visitor's only) and the two boot answers with the document. It also carries the
  * canonical link and structured data that only `/` needs, and the pitch's
  * own markup, prerendered (scripts/build-prerender.ts), for readers that
  * never run it (docs/seo.md).
@@ -70,7 +70,10 @@ const tags = [
     ([file, media]) =>
       `<link rel="preload" as="image" type="image/webp" href="${asset(new RegExp(`^${file}-[\\w-]+\\.webp$`))}" media="${media}" fetchpriority="high" />`,
   ),
-  `<link rel="preload" as="fetch" crossorigin="anonymous" href="/api/v1/billing/prices" />`,
+  // Only the pitch shows prices: public/entry-guard.js makes this a preload
+  // for a visitor, and leaves it for a browser that knows an account, whose
+  // `/` is the app.
+  `<link data-pitch-preload as="fetch" crossorigin="anonymous" href="/api/v1/billing/prices" />`,
   // The two answers `/` waits on to choose the pitch or the app, asked with
   // the document instead of after the main bundle runs. Each matches its
   // fetch exactly (src/web/auth.ts): the configuration with same-origin
@@ -139,9 +142,9 @@ const pitch = (
 if (!pitch) throw new Error("build-home-document: run build-prerender first");
 const sheets = new Map(
   await Promise.all(
-    assets
-      .filter((file) => file.endsWith(".css"))
-      .map(async (file) => [`/assets/${file}`, await readFile(new URL(`assets/${file}`, dist), "utf8")] as const),
+    appSheets(manifest).map(
+      async (file) => [`/${file}`, await readFile(new URL(file, dist), "utf8")] as const,
+    ),
   ),
 );
 const linked = new Set([...home.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"/g)].map((match) => match[1]!));

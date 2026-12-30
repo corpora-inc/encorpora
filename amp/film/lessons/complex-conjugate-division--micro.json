@@ -1,0 +1,1435 @@
+{
+  "id": "complex-conjugate-division--micro",
+  "title": "Divide 3 + i by 2 − i",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -2.7,
+          7.2,
+          5.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X1": [
+            1,
+            0
+          ],
+          "A": [
+            3,
+            1
+          ],
+          "B": [
+            2,
+            -1
+          ],
+          "Bm": [
+            2,
+            -1
+          ],
+          "C": [
+            2,
+            1
+          ],
+          "CL": [
+            0.95,
+            1.2
+          ],
+          "Bc": [
+            2,
+            -1
+          ],
+          "P42": [
+            4,
+            -2
+          ],
+          "Bq": [
+            2,
+            -1
+          ],
+          "Q12": [
+            1,
+            2
+          ],
+          "R5": [
+            5,
+            0
+          ],
+          "Ac": [
+            3,
+            1
+          ],
+          "P62": [
+            6,
+            2
+          ],
+          "Aq": [
+            3,
+            1
+          ],
+          "Q13": [
+            -1,
+            3
+          ],
+          "R55": [
+            5,
+            5
+          ],
+          "XR": [
+            6.7,
+            0
+          ],
+          "YI": [
+            0,
+            5.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nre",
+            "label": "\\text{real}",
+            "at": "XR",
+            "dir": "n",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "nim",
+            "label": "\\text{imaginary}",
+            "at": "YI",
+            "dir": "e",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "a",
+            "vector": [
+              "O",
+              "A"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "b",
+            "vector": [
+              "O",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "cj",
+            "vector": [
+              "O",
+              "Bm"
+            ],
+            "ink": "violet",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "b2",
+            "vector": [
+              "O",
+              "Bc"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "bq",
+            "vector": [
+              "O",
+              "Bq"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "rb",
+            "vector": [
+              "O",
+              "R5"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "a2",
+            "vector": [
+              "O",
+              "Ac"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "aq",
+            "vector": [
+              "O",
+              "Aq"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "ra",
+            "vector": [
+              "O",
+              "R55"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "la",
+            "label": "3+i",
+            "at": "A",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "lb",
+            "label": "2-i",
+            "at": "B",
+            "dir": "s",
+            "ink": "blue",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "lcj",
+            "label": "2+i",
+            "at": "CL",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l42",
+            "label": "4-2i",
+            "at": "P42",
+            "dir": "s",
+            "ink": "blue",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "lq",
+            "label": "1+2i",
+            "at": "Q12",
+            "dir": "e",
+            "ink": "accent",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "R5",
+            "dir": "n",
+            "ink": "blue",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l62",
+            "label": "6+2i",
+            "at": "P62",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "lq2",
+            "label": "-1+3i",
+            "at": "Q13",
+            "dir": "n",
+            "ink": "accent",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l55",
+            "label": "5+5i",
+            "at": "R55",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How do you divide by a complex number? Write three plus i, over two minus i, in the form x plus y i, with x and y real.",
+          "do": [
+            {
+              "do": "header",
+              "tex": "\\dfrac{3+i}{2-i}",
+              "label": "Divide",
+              "keep": true
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{3+i}{2-i} = x + yi",
+              "fresh": true,
+              "at": "Write"
+            },
+            {
+              "do": "text",
+              "text": "$x$ and $y$ are real numbers",
+              "at": "real"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw each number as an arrow from zero. Three plus i goes three right and one up. Two minus i goes two right and one down.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "a",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "la",
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": "b",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "lb",
+              "at": "down"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Dividing by a real number is easy, so we will turn the bottom arrow onto the real line.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Easy: dividing by a real number",
+              "at": "easy"
+            },
+            {
+              "do": "highlight",
+              "target": "b",
+              "at": "bottom",
+              "until": "real",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "at": "real",
+              "nth": 2
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "The tool is the conjugate. For two minus i, it is two plus i: same real part, opposite imaginary part. It tilts up exactly as far as two minus i tilts down.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Conjugate",
+              "meaning": "same real part, opposite imaginary part: $2-i \\to 2+i$",
+              "at": "conjugate"
+            },
+            {
+              "do": "show",
+              "target": "cj",
+              "at": "For"
+            },
+            {
+              "do": "flip",
+              "target": "cj",
+              "over": [
+                "O",
+                "X1"
+              ],
+              "at": "plus",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lcj",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cj",
+                "lcj"
+              ],
+              "at": "up",
+              "until": "two",
+              "untilNth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b",
+                "lb"
+              ],
+              "at": "two",
+              "nth": 3
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply top and bottom by two plus i. That is times one, so the value stays the same.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\dfrac{3+i}{2-i}\\cdot\\cv{\\dfrac{2+i}{2+i}}",
+              "note": "\\cv{\\tfrac{2+i}{2+i}} = 1",
+              "fresh": true,
+              "at": "Multiply"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "b"
+              ],
+              "at": "top",
+              "until": "That"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with the bottom. Times two plus i is two copies of the arrow, plus i times the arrow: a quarter turn of it.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{(2-i)}(2+i)",
+              "fresh": true,
+              "at": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "= 2(2-i) + i(2-i)",
+              "at": "copies"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cj",
+                "lcj"
+              ],
+              "at": "Start"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b",
+                "lb"
+              ],
+              "at": "bottom"
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two copies reach four minus two i.",
+          "do": [
+            {
+              "do": "show",
+              "target": "b2",
+              "at": "Two"
+            },
+            {
+              "do": "slide",
+              "target": "b2",
+              "by": [
+                2,
+                -1
+              ],
+              "at": "Two",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "l42",
+              "at": "four"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The turn is counterclockwise. i itself is one turned a quarter turn, so i times i is a half turn: negative one. And i times two minus i is one plus two i.",
+          "do": [
+            {
+              "do": "show",
+              "target": "bq",
+              "at": "The"
+            },
+            {
+              "do": "turn",
+              "target": "bq",
+              "about": "O",
+              "deg": 90,
+              "at": "turn",
+              "dur": 1.8
+            },
+            {
+              "do": "text",
+              "text": "$i \\cdot i = -1$: a half turn",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "bq",
+              "at": "And",
+              "until": "plus"
+            },
+            {
+              "do": "show",
+              "target": "lq",
+              "at": "one",
+              "nth": 3
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put it on the tip: the path lands exactly on the real line, at five. The i is gone.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "lq",
+              "at": "Put"
+            },
+            {
+              "do": "slide",
+              "target": "bq",
+              "by": [
+                4,
+                -2
+              ],
+              "at": "Put",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "rb",
+              "at": "exactly",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": "l5",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rb",
+                "l5"
+              ],
+              "at": "gone"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "On paper: minus i squared is plus one, the i terms cancel, and four plus one is five.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "= (4-2i) + (2i-i^2)",
+              "at": "paper"
+            },
+            {
+              "do": "write",
+              "tex": "= (4-2i) + (2i+1)",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "= \\cb{5}",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rb",
+                "l5"
+              ],
+              "at": "five"
+            }
+          ],
+          "pause": 2.02
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top, the same way: two copies of three plus i reach six plus two i.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{(3+i)}(2+i)",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "= 2(3+i) + i(3+i)",
+              "at": "way"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "b2",
+                "bq",
+                "l42"
+              ],
+              "at": "The"
+            },
+            {
+              "do": "show",
+              "target": "a2",
+              "at": "copies"
+            },
+            {
+              "do": "slide",
+              "target": "a2",
+              "by": [
+                3,
+                1
+              ],
+              "at": "copies",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "l62",
+              "at": "six"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn a copy a quarter turn: negative one plus three i. Put it on the tip: it lands at five plus five i.",
+          "do": [
+            {
+              "do": "show",
+              "target": "aq",
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": "aq",
+              "about": "O",
+              "deg": 90,
+              "at": "quarter",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lq2",
+              "at": "negative"
+            },
+            {
+              "do": "hide",
+              "target": "lq2",
+              "at": "Put"
+            },
+            {
+              "do": "slide",
+              "target": "aq",
+              "by": [
+                6,
+                2
+              ],
+              "at": "Put",
+              "dur": 1.5
+            },
+            {
+              "do": "draw",
+              "target": "ra",
+              "at": "lands",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": "l55",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "= (6+2i) + (3i+i^2)",
+              "at": "Turn"
+            },
+            {
+              "do": "write",
+              "tex": "= 6 + 2i - 1 + 3i",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "= \\cw{5+5i}",
+              "at": "lands"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the fraction is five plus five i, over five. Divide each part by five: one plus i.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "a2",
+                "aq",
+                "l62"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{3+i}{2-i} = \\dfrac{\\cw{5+5i}}{\\cb{5}}",
+              "fresh": true,
+              "at": "fraction"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ra",
+                "l55"
+              ],
+              "at": "five",
+              "until": "over"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rb",
+                "l5"
+              ],
+              "at": "over",
+              "until": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "= 1 + i",
+              "note": "\\div 5",
+              "at": "one"
+            }
+          ],
+          "pause": 0.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -1.75,
+          3.9,
+          2.25
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            3,
+            1
+          ],
+          "B": [
+            2,
+            -1
+          ],
+          "A2": [
+            3,
+            1
+          ],
+          "B2": [
+            2,
+            -1
+          ],
+          "L1": [
+            1.4,
+            -0.27
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ang",
+            "angle": [
+              "B2",
+              "O",
+              "A2"
+            ],
+            "r": 95,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "a",
+            "vector": [
+              "O",
+              "A"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "b",
+            "vector": [
+              "O",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "3+i",
+            "at": "A",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "2-i",
+            "at": "B",
+            "dir": "s",
+            "ink": "blue",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "mb",
+            "vector": [
+              "O",
+              "B2"
+            ],
+            "ink": "blue",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "ma",
+            "vector": [
+              "O",
+              "A2"
+            ],
+            "ink": "warm",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "l1",
+            "label": "1",
+            "at": "L1",
+            "dir": "c",
+            "ink": "blue",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "l1i",
+            "label": "1+i",
+            "at": "A2",
+            "dir": "n",
+            "ink": "warm",
+            "size": "xl",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So dividing by two minus i means: turn and shrink the pair until two minus i is one.",
+          "do": [
+            {
+              "do": "show",
+              "target": "ang",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mb",
+                "lb"
+              ],
+              "at": "two",
+              "until": "means"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B2": [
+                  1,
+                  0
+                ],
+                "A2": [
+                  1,
+                  1
+                ]
+              },
+              "at": "turn",
+              "dur": 3
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "one"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three plus i goes along, to one plus i. The opening stays forty-five degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ma",
+                "la"
+              ],
+              "at": "Three",
+              "until": "to"
+            },
+            {
+              "do": "show",
+              "target": "l1i",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ma",
+                "l1i"
+              ],
+              "at": "one",
+              "until": "opening"
+            },
+            {
+              "do": "highlight",
+              "target": "ang",
+              "at": "opening"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The answer is one plus i. Check: one plus i, times two minus i, is two plus i, minus i squared: three plus i.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "1+i",
+              "at": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ma",
+                "l1i"
+              ],
+              "at": "answer",
+              "until": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "(1+i)(2-i) = 2 + i - i^2",
+              "fresh": true,
+              "at": "Check"
+            },
+            {
+              "do": "write",
+              "tex": "= 3 + i",
+              "at": "three"
+            }
+          ],
+          "pause": 1.55
+        },
+        {
+          "speaker": "teacher",
+          "say": "A trap: three over two, plus i over negative i, is one half, not one plus i. Make the bottom real first.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "watch",
+              "text": "Make the bottom one real number first. Then divide each part of the top by it.",
+              "at": "trap"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a",
+                "b",
+                "la",
+                "lb"
+              ],
+              "at": "three",
+              "until": "half"
+            },
+            {
+              "do": "write",
+              "id": "wrong",
+              "tex": "\\dfrac{3}{2} + \\dfrac{i}{-i} = \\dfrac{1}{2}",
+              "note": "\\ne 1+i",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "not"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6,
+          -3,
+          1.6,
+          3
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X1": [
+            1,
+            0
+          ],
+          "D": [
+            -4,
+            2
+          ],
+          "Dm": [
+            -4,
+            2
+          ],
+          "E": [
+            -4,
+            -2
+          ],
+          "R20": [
+            0.05,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d",
+            "vector": [
+              "O",
+              "D"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "dm",
+            "vector": [
+              "O",
+              "Dm"
+            ],
+            "ink": "violet",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "ld",
+            "label": "-4+2i",
+            "at": "D",
+            "dir": "n",
+            "ink": "blue",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "le",
+            "label": "-4-2i",
+            "at": "E",
+            "dir": "s",
+            "ink": "violet",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "r20",
+            "vector": [
+              "O",
+              "R20"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "l20",
+            "label": "20",
+            "at": "R20",
+            "dir": "n",
+            "ink": "blue",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Another one: one over negative four plus two i.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\dfrac{1}{-4+2i}",
+              "label": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{1}{-4+2i} = x + yi",
+              "fresh": true,
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "d",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "ld",
+              "at": "negative"
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its conjugate is negative four minus two i. Multiply top and bottom by it.",
+          "do": [
+            {
+              "do": "show",
+              "target": "dm",
+              "at": "Its"
+            },
+            {
+              "do": "flip",
+              "target": "dm",
+              "over": [
+                "O",
+                "X1"
+              ],
+              "at": "conjugate",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": "le",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{1}{-4+2i}\\cdot\\cv{\\dfrac{-4-2i}{-4-2i}}",
+              "fresh": true,
+              "at": "Multiply"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Memorize: a number times its conjugate is *a* squared plus *b* squared, as four plus one made five. Here, sixteen plus four: twenty.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(a+bi)(a-bi) = a^2 + b^2",
+              "label": "Memorize",
+              "at": "Memorize"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d",
+                "ld",
+                "dm",
+                "le"
+              ],
+              "at": "number",
+              "until": "Here"
+            },
+            {
+              "do": "write",
+              "tex": "(-4+2i)(-4-2i)",
+              "fresh": true,
+              "at": "Here"
+            },
+            {
+              "do": "write",
+              "tex": "= (-4)^2 - (2i)^2",
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "= 16 + 4 = 20",
+              "at": "twenty"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ld",
+                "le"
+              ],
+              "at": "Here"
+            },
+            {
+              "do": "view",
+              "to": [
+                -6,
+                -7,
+                22,
+                7
+              ],
+              "at": "Here",
+              "dur": 1.5
+            },
+            {
+              "do": "show",
+              "target": "r20",
+              "at": "twenty"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R20": [
+                  20,
+                  0
+                ]
+              },
+              "at": "twenty",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "l20",
+              "at": "twenty"
+            }
+          ],
+          "pause": 2.15
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top is negative four minus two i. Divide each part by twenty.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "r20",
+                "l20"
+              ],
+              "at": "The"
+            },
+            {
+              "do": "view",
+              "to": [
+                -6,
+                -3,
+                1.6,
+                3
+              ],
+              "at": "The",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "ld",
+                "le"
+              ],
+              "at": "top"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R20": [
+                  0.05,
+                  0
+                ]
+              },
+              "at": "top",
+              "dur": 0.05
+            },
+            {
+              "do": "write",
+              "tex": "\\dfrac{\\cv{-4-2i}}{\\cb{20}} = -\\dfrac{4}{20} - \\dfrac{2}{20}i",
+              "fresh": true,
+              "at": "top"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dm",
+                "le"
+              ],
+              "at": "top",
+              "until": "Divide"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The answer: negative one fifth, minus one tenth i.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "-\\dfrac{1}{5} - \\dfrac{1}{10}i",
+              "at": "negative"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: multiply top and bottom by the conjugate of the bottom. The bottom lands on the real line, and you just divide by a plain number.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Dividing by a complex number"
+            },
+            {
+              "do": "text",
+              "text": "1. Multiply top and bottom by the conjugate of the bottom.",
+              "at": "multiply"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d",
+                "dm"
+              ],
+              "at": "conjugate",
+              "until": "lands"
+            },
+            {
+              "do": "text",
+              "text": "2. The bottom becomes a real number, $a^2+b^2$.",
+              "at": "lands"
+            },
+            {
+              "do": "text",
+              "text": "3. Divide each part of the top by that number.",
+              "at": "divide"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    }
+  ]
+}

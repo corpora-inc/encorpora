@@ -3,7 +3,7 @@ import { withClauseVariants } from "./clause-variants";
 import type { SemanticFigure, TemplateMetadata } from "./contracts";
 import { clauseAxis, clauseProblem } from "./fraction-clause-variants";
 import { array, lineTable } from "./scene/author";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import {
   cardSlot,
   cardTray,
@@ -134,7 +134,9 @@ export const equationSlotsTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "dilation-rule-slots",
-    version: 1,
+    // 2: scale factors such as 3/2 and 2/3, and cards from likelier slips.
+    version: 2,
+    reprintsFrom: 1,
     title: "Write the rule of a dilation",
     skillId: "dilations-similarity",
     gradeBand: "6–8",
@@ -351,6 +353,28 @@ export const cylinderAxes = {
 export const dilationAxes = {
   scale: defineAxis("scale", ["enlargement", "reduction"] as const),
 } as const;
+
+/** Scale factors as [numerator, denominator]. */
+const ENLARGEMENTS = [
+  [2, 1],
+  [3, 1],
+  [4, 1],
+  [5, 1],
+  [3, 2],
+  [3, 2],
+  [5, 2],
+  [4, 3],
+] as const;
+const REDUCTIONS = [
+  [1, 2],
+  [1, 3],
+  [1, 4],
+  [2, 3],
+  [2, 3],
+  [3, 4],
+  [3, 4],
+  [2, 5],
+] as const;
 
 /* ---------- transformations ---------- */
 export const transformationAxes = {
@@ -1022,9 +1046,14 @@ const equationSlotsLegacy = defineGenerate(equationSlotsTemplates, {
 
   "dilation-rule-slots": entry(dilationAxes, ({ meta, seed, r, axes }) => {
     const enlarge = axes.scale === "enlargement";
-    const k: [number, number] = enlarge ? [r(2, 5), 1] : [1, r(2, 4)];
-    const x0 = enlarge ? r(1, 6) : r(1, 5) * k[1];
-    const y0 = enlarge ? r(1, 6) : r(1, 5) * k[1];
+    const wide = wordingSince(2);
+    const k: readonly [number, number] = wide
+      ? pick<readonly [number, number]>(r, enlarge ? ENLARGEMENTS : REDUCTIONS)
+      : enlarge
+        ? [r(2, 5), 1]
+        : [1, r(2, 4)];
+    const x0 = wide ? r(1, 5) * k[1] : enlarge ? r(1, 6) : r(1, 5) * k[1];
+    const y0 = wide ? r(1, 5) * k[1] : enlarge ? r(1, 6) : r(1, 5) * k[1];
     need(x0 !== y0, "different coordinates");
     const x1 = (x0 * k[0]) / k[1];
     const y1 = (y0 * k[0]) / k[1];
@@ -1033,13 +1062,28 @@ const equationSlotsLegacy = defineGenerate(equationSlotsTemplates, {
     // (adding instead of multiplying) are the slips.
     const tray = cardTray(
       distinctCards(
-        [
-          correct,
-          ratioCard(k[1], k[0]),
-          ratioCard(-k[0], k[1]),
-          sig(x1 - x0),
-          sig(y1 - y0),
-        ],
+        wide
+          ? [
+              correct,
+              // Original over image; the change as a part of the original;
+              // the amount added to or taken from each coordinate.
+              ratioCard(k[1], k[0]),
+              ratioCard(Math.abs(k[0] - k[1]), k[1]),
+              // One over the change, so 1/2 is not the only card below 1.
+              ...(k[0] === 1 && k[1] === 2
+                ? [ratioCard(1, Math.max(2, Math.abs(x1 - x0)) + 1)]
+                : []),
+              sig(Math.abs(x1 - x0)),
+              sig(Math.abs(y1 - y0)),
+              ratioCard(k[0] + k[1], k[1]),
+            ]
+          : [
+              correct,
+              ratioCard(k[1], k[0]),
+              ratioCard(-k[0], k[1]),
+              sig(x1 - x0),
+              sig(y1 - y0),
+            ],
         5,
       ),
     );
@@ -1055,6 +1099,7 @@ const equationSlotsLegacy = defineGenerate(equationSlotsTemplates, {
       parts[1]!,
       " $y)$",
     ]);
+    const scale = k[1] === 1 ? `${k[0]}` : frac(k[0], k[1]);
     return multiPartProblem(meta, seed, r, {
       prompt: `A dilation centered at the origin takes the vertex $A(${x0}, ${y0})$ to its image $A'(${x1}, ${y1})$. Complete the rule of the dilation.`,
       layout: "cards",
@@ -1065,8 +1110,8 @@ const equationSlotsLegacy = defineGenerate(equationSlotsTemplates, {
       hint: `Compare the $x$-coordinate ${x0} of $A$ with the $x$-coordinate ${x1} of $A'$: by what number is ${x0} multiplied to get ${x1}? Check it on the $y$-coordinates.`,
       explanation: [
         `A dilation resizes a figure. Centered at the origin, it multiplies both coordinates by the same number, the scale factor $k$.`,
-        `$${x1}\\div ${x0}$ and $${y1}\\div ${y0}$ both equal $${enlarge ? k[0] : frac(1, k[1])}$, so $k=${enlarge ? k[0] : frac(1, k[1])}$.`,
-        `The rule is $(x, y)\\to(${enlarge ? k[0] : frac(1, k[1])}x, ${enlarge ? k[0] : frac(1, k[1])}y)$.`,
+        `$${x1}\\div ${x0}$ and $${y1}\\div ${y0}$ both equal $${scale}$, so $k=${scale}$.`,
+        `The rule is $(x, y)\\to(${scale}x, ${scale}y)$.`,
       ],
     });
   }),

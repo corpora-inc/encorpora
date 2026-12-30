@@ -12,11 +12,6 @@
    moves. Phones, short landscape phones and portrait tablets keep the
    stacked layout. */
 @media (orientation: landscape) and (min-width: 900px) and (min-height: 500px) {
-  /* Each column reserves the home indicator's inset itself, so the answer
-     column and what covers it reach the screen's bottom edge. */
-  .shell.app-shell.immersive {
-    padding-bottom: 0;
-  }
   .practice-surface {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(360px, 42%, 560px);

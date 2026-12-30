@@ -1,6 +1,6 @@
 import { reportError } from "../../../lib/report-error";
 import { useQuery } from "@tanstack/react-query";
-import { CopyButton } from "../parts";
+import { CopyButton } from "../../../ui/CopyButton";
 import {
   useEffect,
   useRef,
@@ -31,6 +31,8 @@ import { Authorization } from "./Authorization";
 import { pilotApi, pilotOptions, purchaseRequestOptions } from "./api";
 import {
   accessView,
+  pilotTerms,
+  STUDY_FREE,
   practiceDate,
   practiceView,
   type AccessView,
@@ -376,9 +378,6 @@ export function recheckRemaining(
   return at - server - (now - year.receivedAt);
 }
 
-/** Practice is over for this class. */
-export const practiceEnded = (view: AccessView) => view.kind === "ended";
-
 /** Starting practice: at once when the class is authorized, else through
  * the authorization sheet (a class that arrived from a roster sync). */
 function useStartPractice(place: Place, pilot: PilotState | undefined) {
@@ -449,9 +448,11 @@ export function RequestSeatsButton({ primary }: { primary: boolean }) {
 /** What starting would run to: "30 days, through Dec 14", or a class
  * joining its teacher's running practice, "Through Dec 14". */
 export const startDetail = (view: Extract<AccessView, { kind: "start" }>) =>
-  view.joining
-    ? `Through ${practiceDate(view.until)}`
-    : `30 days, through ${practiceDate(view.until)}`;
+  view.study
+    ? STUDY_FREE
+    : view.joining
+      ? `Through ${practiceDate(view.until)}`
+      : `30 days, through ${practiceDate(view.until)}`;
 
 /** Today's feed item for practice access: only while there is something to
  * do about it (start, or arrange seats). Active practice needs no item. */
@@ -495,7 +496,7 @@ export function accessFeedEntry(
     case "ending":
       return entry(
         `Practice ends ${practiceDate(view.until)}`,
-        "",
+        "Seats from your school keep it going. The class’s work, grades and reports stay either way.",
         canRequest ? <RequestSeatsButton primary /> : null,
       );
     case "ended":
@@ -519,6 +520,31 @@ export function accessFeedEntry(
   }
 }
 
+/** The pilot's last days, before its grace: asked in time for a school to
+ * say yes. Only on Today; the rest of the pilot needs nothing. */
+const LAST_DAYS = 7;
+export function pilotEndingEntry(
+  view: AccessView,
+  graceEndsAt: string | null | undefined,
+  canRequest: boolean,
+  now = new Date(),
+): FeedEntry | null {
+  if (
+    view.kind !== "active" ||
+    !graceEndsAt ||
+    !canRequest ||
+    Date.parse(view.until) - now.getTime() > LAST_DAYS * 86_400_000
+  )
+    return null;
+  return {
+    id: "practice-last-days",
+    title: `The free pilot ends ${practiceDate(view.until, now)}`,
+    detail: `Practice goes on until ${practiceDate(graceEndsAt, now)}. Seats from your school keep it going after that.`,
+    mark: "status",
+    actions: <RequestSeatsButton primary={false} />,
+  };
+}
+
 /** The Students header's one primary action while practice isn't running:
  * Start practice before, Request seats after. The bar's Start class takes
  * the same place once practice runs, so the header never reflows. */
@@ -540,13 +566,15 @@ export function AccessHeaderAction({
   return null;
 }
 
-/** Class Settings: practice, as a section like every other (its heading,
+/** Class Settings: how long practice is paid for, as a section like every other (its heading,
  * one quiet line, and Request seats for its teacher). */
 export function AccessLine({ place }: { place: Place }) {
-  const { view, requests } = useClassAccess(place);
+  const { view, requests, pilot } = useClassAccess(place);
   const seats = useSheet("seats");
+  const terms = pilotTerms(view, pilot?.graceEndsAt);
   const text =
-    view.kind === "active"
+    terms ??
+    (view.kind === "active"
       ? `Through ${practiceDate(view.until)}`
       : view.kind === "ending"
         ? `Ends ${practiceDate(view.until)}`
@@ -554,7 +582,7 @@ export function AccessLine({ place }: { place: Place }) {
           ? "Ended"
           : view.kind === "partial"
             ? `${view.covered} of ${view.students} students have access`
-            : null;
+            : null);
   if (!text) return null;
   return (
     <section
@@ -564,10 +592,16 @@ export function AccessLine({ place }: { place: Place }) {
     >
       <div className={school.settingsHead}>
         <div>
-          <h2 id="class-practice">Practice</h2>
+          <h2 id="class-practice">
+            {view.kind === "study"
+              ? "AMP study"
+              : terms && view.kind !== "ended"
+                ? "Free pilot"
+                : "Seats"}
+          </h2>
           <p className={school.quiet}>{text}</p>
         </div>
-        {requests && (
+        {requests && view.kind !== "study" && (
           <Button variant="secondary" onClick={seats.show}>
             Request seats
           </Button>
@@ -629,7 +663,11 @@ export function AccessSheets({ place }: { place: Place }) {
       {teaches && view.kind === "start" && pilot && !pilot.authorized && (
         <AuthorizeSheet
           place={place}
-          until={view.until}
+          detail={
+            view.study
+              ? STUDY_FREE
+              : `30 days, through ${practiceDate(view.until)}`
+          }
           open={authorize}
           onClose={authorizeSheet.close}
         />
@@ -732,7 +770,8 @@ function RequestSeatsSheet({
         onOpenChange={(next) => {
           if (!next) onClose();
         }}
-        title="Send to your school’s buyer"
+        title="Request seats"
+        description="A link for whoever approves purchases at your school. They see the seats, your note and how to get a quote, never a student’s name."
       >
         {/* Every state holds the form's height, so the sheet never jumps
             between the form, the link and a wait. */}
@@ -741,7 +780,7 @@ function RequestSeatsSheet({
             <Loading className="amp-loading-whole">Opening the request</Loading>
           ) : existing.error ? (
             <div className={styles.sheetBody}>
-              <p role="alert">The buyer request couldn’t load. Try again.</p>
+              <p role="alert">The request couldn’t load. Try again.</p>
               <Button
                 variant="secondary"
                 aria-busy={existing.isFetching}
@@ -755,8 +794,8 @@ function RequestSeatsSheet({
               {holder !== null && (
                 <p className={styles.quiet} role="status">
                   {holder
-                    ? `${holder} already has a buyer link for this class. You can share it below.`
-                    : "A buyer link already covers this class. You can share it below."}
+                    ? `${holder} already has a link for this class. You can share it below.`
+                    : "A link already covers this class. You can share it below."}
                 </p>
               )}
               <p className={styles.quiet}>
@@ -802,8 +841,8 @@ function RequestSeatsSheet({
             <div className={styles.sheetBody}>
               <p className={styles.quiet} role="status">
                 {holder
-                  ? `${holder} already has a buyer link for this class. Ask ${holder} for it.`
-                  : "Another teacher already has a buyer link for this class. Ask them for it."}
+                  ? `${holder} already has a link for this class. Ask ${holder} for it.`
+                  : "Another teacher already has a link for this class. Ask them for it."}
               </p>
             </div>
           ) : (
@@ -821,8 +860,8 @@ function RequestSeatsSheet({
                 onChange={setCount}
               />
               <TextArea
-                label="Note for the buyer (optional)"
-                hint="The buyer sees this. Leave out students’ names."
+                label="Your note (optional)"
+                hint="Leave out students’ names."
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
                 maxLength={1000}
@@ -858,12 +897,13 @@ function RequestSeatsSheet({
 
 function AuthorizeSheet({
   place,
-  until,
+  detail,
   open,
   onClose,
 }: {
   place: Place;
-  until: string;
+  /** What starting runs to. */
+  detail: string;
   open: boolean;
   onClose: () => void;
 }) {
@@ -906,7 +946,7 @@ function AuthorizeSheet({
           if (!next) onClose();
         }}
         title="Start practice"
-        description={`30 days, through ${practiceDate(until)}`}
+        description={detail}
       >
         <Form className={styles.sheetBody} onSubmit={submit}>
           <Authorization
@@ -1041,9 +1081,7 @@ export function ClosedSignIn({
           ),
         )}
       >
-        {view.joining
-          ? `Through ${practiceDate(view.until)}`
-          : `30 days, through ${practiceDate(view.until)}`}
+        {startDetail(view)}
       </EmptyState>
     );
   if (practice === "waiting")

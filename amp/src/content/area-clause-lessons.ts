@@ -166,13 +166,13 @@ export const areaClauseMethods: Record<string, ProblemMethod> = {
     ],
   },
   "cone-section-area": {
-    goal: "Find a halfway cross-section, or the volume of a cone with that base and height.",
+    goal: "Find the area of a cross-section parallel to the base of a pyramid or cone, or the volume of the solid.",
     watch:
-      "Halving lengths makes the cross-section's area one quarter as large, not one half.",
+      "Measure from the apex, the point at the top. Halving lengths makes the cross-section's area one quarter as large, not one half.",
     method: [
-      "A plane halfway from the apex uses scale 1/2.",
-      "Cross-section area multiplies the base area by the square of the scale.",
-      "A cone's volume is one third of base area times height.",
+      "For a cross-section, divide its distance from the apex by the whole height. That fraction is the scale of every length.",
+      "Multiply the base area by the square of the scale, because area multiplies two lengths.",
+      "For a volume, take one third of base area times height.",
     ],
   },
   "cavalieri-coin-stack": {

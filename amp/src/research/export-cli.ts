@@ -67,6 +67,7 @@ export async function runResearchExport(options: {
   recipients: readonly string[];
   sink: (ciphertext: Readable) => Promise<void>;
   batchSize?: number;
+  researchNotices?: readonly string[];
 }): Promise<ExportResult> {
   const client = await options.pool.connect();
   let failure: Error | undefined;
@@ -76,6 +77,7 @@ export async function runResearchExport(options: {
       study: options.study,
       key: options.key,
       batchSize: options.batchSize,
+      researchNotices: options.researchNotices,
     });
     const hash = createHash("sha256");
     let bytes = 0;

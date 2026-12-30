@@ -1,3 +1,4 @@
+import { areaHeight } from "./trig-walkthroughs";
 import { withArticle } from "./agreement";
 import { generatingVersion } from "./variation/axes";
 import { forcingLegacySurfaces } from "./number-domain-axes";
@@ -1650,6 +1651,7 @@ function triangleAreaSas(r: Random): Built {
     ];
     if (variant === "land-story")
       return {
+        walkthrough: areaHeight(a, b, angle),
         variant,
         prompt: `A triangular lot has two sides of ${a} feet and ${b} feet that meet at an angle of ${angle}°. Use a calculator in degree mode. To the nearest tenth, what is the area of the lot in square feet?`,
         answer,
@@ -1657,6 +1659,7 @@ function triangleAreaSas(r: Random): Built {
         explanation,
       };
     return {
+      walkthrough: areaHeight(a, b, angle),
       variant,
       prompt: `In triangle ${tex("ABC")}, ${tex(`AB=${a}`)}, ${tex(`BC=${b}`)} and ${tex(`m\\angle B=${angle}^\\circ`)}. Use a calculator in degree mode. To the nearest tenth, what is the area of the triangle?`,
       answer,
@@ -1862,9 +1865,11 @@ export function regentsGapCase(templateId: string, seed: string) {
       (generatingVersion() ?? 2) >= 2 &&
       !forcingLegacySurfaces()
     ) {
-      const minus = (text: string) => text.split("$")
-        .map((part, i) => i % 2 ? part : part.replace(/-(?=\d)/g, "−"))
-        .join("$");
+      const minus = (text: string) =>
+        text
+          .split("$")
+          .map((part, i) => (i % 2 ? part : part.replace(/-(?=\d)/g, "−")))
+          .join("$");
       draft.hint = minus(draft.hint);
       draft.explanation = draft.explanation.map(minus);
       for (const option of draft.choices ?? [])

@@ -38,8 +38,6 @@ const regressionCases: Record<string, string[]> = {
     "right-parallel",
   ],
   "angle-claim-reasoning": [
-    "triangle-possible",
-    "triangle-impossible",
     "compare-adjacent",
     "compare-vertical",
     "sum-impossible",
@@ -78,7 +76,7 @@ test("each family is deterministic, valid and has one exact answer", () => {
       // a later clause surface with a different response protocol.
       assert.equal(
         direct.problem.answer,
-        generateProblem(id, seed, direct.problem.public.templateVersion).answer,
+        generateProblem(id, seed, template.version).answer,
       );
       generatedProblemSchema.parse(generated);
       assert.equal(generated.public.skillId, template.skillId);

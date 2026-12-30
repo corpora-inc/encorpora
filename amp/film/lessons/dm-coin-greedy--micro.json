@@ -1,0 +1,2746 @@
+{
+  "id": "dm-coin-greedy--micro",
+  "title": "Make 8 with 1, 4 and 5",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          0.3,
+          12.9,
+          10.8
+        ],
+        "points": {
+          "l1a": [
+            0,
+            9.2
+          ],
+          "l1b": [
+            1.2,
+            9.2
+          ],
+          "l1c": [
+            1.2,
+            10.2
+          ],
+          "l1d": [
+            0,
+            10.2
+          ],
+          "l1m": [
+            0.6,
+            9.7
+          ],
+          "l4a": [
+            1.6,
+            9.2
+          ],
+          "l4b": [
+            6.4,
+            9.2
+          ],
+          "l4c": [
+            6.4,
+            10.2
+          ],
+          "l4d": [
+            1.6,
+            10.2
+          ],
+          "l4m": [
+            4.0,
+            9.7
+          ],
+          "l5a": [
+            6.8,
+            9.2
+          ],
+          "l5b": [
+            12.8,
+            9.2
+          ],
+          "l5c": [
+            12.8,
+            10.2
+          ],
+          "l5d": [
+            6.8,
+            10.2
+          ],
+          "l5m": [
+            9.8,
+            9.7
+          ],
+          "g5a": [
+            6.8,
+            9.2
+          ],
+          "g5b": [
+            12.8,
+            9.2
+          ],
+          "g5c": [
+            12.8,
+            10.2
+          ],
+          "g5d": [
+            6.8,
+            10.2
+          ],
+          "g5m": [
+            9.8,
+            9.7
+          ],
+          "g4a": [
+            1.6,
+            9.2
+          ],
+          "g4b": [
+            6.4,
+            9.2
+          ],
+          "g4c": [
+            6.4,
+            10.2
+          ],
+          "g4d": [
+            1.6,
+            10.2
+          ],
+          "g4m": [
+            4.0,
+            9.7
+          ],
+          "pa1": [
+            0,
+            9.2
+          ],
+          "pa2": [
+            1.2,
+            9.2
+          ],
+          "pa3": [
+            1.2,
+            10.2
+          ],
+          "pa4": [
+            0,
+            10.2
+          ],
+          "pam": [
+            0.6,
+            9.7
+          ],
+          "pb1": [
+            0,
+            9.2
+          ],
+          "pb2": [
+            1.2,
+            9.2
+          ],
+          "pb3": [
+            1.2,
+            10.2
+          ],
+          "pb4": [
+            0,
+            10.2
+          ],
+          "pbm": [
+            0.6,
+            9.7
+          ],
+          "pc1": [
+            0,
+            9.2
+          ],
+          "pc2": [
+            1.2,
+            9.2
+          ],
+          "pc3": [
+            1.2,
+            10.2
+          ],
+          "pc4": [
+            0,
+            10.2
+          ],
+          "pcm": [
+            0.6,
+            9.7
+          ],
+          "sa1": [
+            1.6,
+            9.2
+          ],
+          "sa2": [
+            6.4,
+            9.2
+          ],
+          "sa3": [
+            6.4,
+            10.2
+          ],
+          "sa4": [
+            1.6,
+            10.2
+          ],
+          "sam": [
+            4.0,
+            9.7
+          ],
+          "sb1": [
+            1.6,
+            9.2
+          ],
+          "sb2": [
+            6.4,
+            9.2
+          ],
+          "sb3": [
+            6.4,
+            10.2
+          ],
+          "sb4": [
+            1.6,
+            10.2
+          ],
+          "sbm": [
+            4.0,
+            9.7
+          ],
+          "ta1": [
+            0,
+            5.6
+          ],
+          "ta2": [
+            9.6,
+            5.6
+          ],
+          "ta3": [
+            9.6,
+            6.6
+          ],
+          "ta4": [
+            0,
+            6.6
+          ],
+          "tb1": [
+            0,
+            1.6
+          ],
+          "tb2": [
+            9.6,
+            1.6
+          ],
+          "tb3": [
+            9.6,
+            2.6
+          ],
+          "tb4": [
+            0,
+            2.6
+          ],
+          "gA1": [
+            6,
+            6.6
+          ],
+          "gA2": [
+            9.6,
+            6.6
+          ],
+          "gB1": [
+            4.8,
+            2.6
+          ],
+          "gB2": [
+            9.6,
+            2.6
+          ],
+          "NA": [
+            4.8,
+            5.0
+          ],
+          "NB": [
+            4.8,
+            1.0
+          ],
+          "TL": [
+            11.5,
+            5.0
+          ],
+          "EA": [
+            -0.3,
+            6.1
+          ],
+          "EB": [
+            -0.3,
+            2.1
+          ],
+          "z1": [
+            9.6,
+            6.85
+          ],
+          "z2": [
+            9.6,
+            4.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "endA",
+            "seg": [
+              "z1",
+              "z2"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "trackA",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "ta4",
+            "size": [
+              1.2,
+              1.0
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "trackB",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "tb4",
+            "size": [
+              1.2,
+              1.0
+            ],
+            "ink": "muted"
+          },
+          {
+            "id": "eA",
+            "label": "8",
+            "at": "EA",
+            "dir": "w",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "eB",
+            "label": "8",
+            "at": "EB",
+            "dir": "w",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "L1",
+            "poly": [
+              "l1a",
+              "l1b",
+              "l1c",
+              "l1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "group": "legend"
+          },
+          {
+            "id": "L1t",
+            "label": "1",
+            "at": "l1m",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "legend"
+          },
+          {
+            "id": "L4",
+            "poly": [
+              "l4a",
+              "l4b",
+              "l4c",
+              "l4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "group": "legend"
+          },
+          {
+            "id": "L4t",
+            "label": "4",
+            "at": "l4m",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "legend"
+          },
+          {
+            "id": "L5",
+            "poly": [
+              "l5a",
+              "l5b",
+              "l5c",
+              "l5d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true,
+            "group": "legend"
+          },
+          {
+            "id": "L5t",
+            "label": "5",
+            "at": "l5m",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "legend"
+          },
+          {
+            "id": "G5",
+            "poly": [
+              "g5a",
+              "g5b",
+              "g5c",
+              "g5d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true,
+            "group": "c5"
+          },
+          {
+            "id": "G5t",
+            "label": "5",
+            "at": "g5m",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "c5"
+          },
+          {
+            "id": "G4",
+            "poly": [
+              "g4a",
+              "g4b",
+              "g4c",
+              "g4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "group": "c4try"
+          },
+          {
+            "id": "G4t",
+            "label": "4",
+            "at": "g4m",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "c4try"
+          },
+          {
+            "id": "P1",
+            "poly": [
+              "pa1",
+              "pa2",
+              "pa3",
+              "pa4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "group": "c1a"
+          },
+          {
+            "id": "P1t",
+            "label": "1",
+            "at": "pam",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "c1a"
+          },
+          {
+            "id": "P2",
+            "poly": [
+              "pb1",
+              "pb2",
+              "pb3",
+              "pb4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "group": "c1b"
+          },
+          {
+            "id": "P2t",
+            "label": "1",
+            "at": "pbm",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "c1b"
+          },
+          {
+            "id": "P3",
+            "poly": [
+              "pc1",
+              "pc2",
+              "pc3",
+              "pc4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "group": "c1c"
+          },
+          {
+            "id": "P3t",
+            "label": "1",
+            "at": "pcm",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "c1c"
+          },
+          {
+            "id": "S1",
+            "poly": [
+              "sa1",
+              "sa2",
+              "sa3",
+              "sa4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "group": "s4a"
+          },
+          {
+            "id": "S1t",
+            "label": "4",
+            "at": "sam",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "s4a"
+          },
+          {
+            "id": "S2",
+            "poly": [
+              "sb1",
+              "sb2",
+              "sb3",
+              "sb4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "group": "s4b"
+          },
+          {
+            "id": "S2t",
+            "label": "4",
+            "at": "sbm",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "s4b"
+          },
+          {
+            "id": "gapA",
+            "dim": [
+              "gA1",
+              "gA2"
+            ],
+            "side": "n",
+            "tex": "\\text{gap } 3",
+            "ink": "warm"
+          },
+          {
+            "id": "gapB",
+            "dim": [
+              "gB1",
+              "gB2"
+            ],
+            "side": "n",
+            "tex": "\\text{gap } 4",
+            "ink": "warm"
+          },
+          {
+            "id": "tooLong",
+            "label": "\\text{too long}",
+            "at": "TL",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nA",
+            "label": "\\text{greedy: 4 coins}",
+            "at": "NA",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "nB",
+            "label": "\\text{4 first: 2 coins}",
+            "at": "NB",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Does grabbing the biggest coin first always use the fewest coins? Coins are worth one, four and five. Make eight with as many coins as you like.",
+          "do": [
+            {
+              "do": "header",
+              "text": "Coins 1, 4, 5. Make 8.",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "Biggest coin first: always the fewest coins?",
+              "at": "Does"
+            },
+            {
+              "do": "show",
+              "target": "legend",
+              "at": "Coins"
+            },
+            {
+              "do": "show",
+              "target": [
+                "trackA",
+                "eA"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "legend",
+              "ink": "own",
+              "at": "many"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each coin is a piece as long as its value. Fill the track of eight exactly: no gap, nothing hanging over.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "legend",
+              "ink": "own",
+              "at": "piece",
+              "until": "Fill"
+            },
+            {
+              "do": "highlight",
+              "target": "trackA",
+              "ink": "accent",
+              "at": "track",
+              "until": "hanging"
+            },
+            {
+              "do": "draw",
+              "target": "endA",
+              "at": "hanging"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Taking the biggest piece that fits, every time, is a greedy method. It grabs the most it can now, never looking ahead.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "L5",
+                "L5t"
+              ],
+              "ink": "own",
+              "at": "biggest",
+              "until": "grabs"
+            },
+            {
+              "do": "term",
+              "word": "Greedy method",
+              "meaning": "always take the largest coin that fits",
+              "at": "greedy"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The minimum is the fewest coins that make eight, by any method.",
+          "do": [
+            {
+              "do": "term",
+              "word": "Minimum",
+              "meaning": "the fewest coins that make the total",
+              "at": "minimum"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Always take the largest coin that fits. How many more coins does this use than the minimum?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Always take the largest coin that fits. How many more coins does this use than the minimum?",
+              "at": "Always"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "L5",
+                "L5t"
+              ],
+              "ink": "own",
+              "at": "largest",
+              "until": "How"
+            },
+            {
+              "do": "highlight",
+              "target": "trackA",
+              "ink": "accent",
+              "at": "minimum"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Greedy takes the five. It covers over half the track: it looks like the winning move.",
+          "do": [
+            {
+              "do": "show",
+              "target": "c5",
+              "at": "takes"
+            },
+            {
+              "do": "slide",
+              "target": "c5",
+              "by": [
+                -6.8,
+                -3.6
+              ],
+              "at": "five",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "G5",
+              "ink": "own",
+              "at": "half",
+              "until": "winning"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "But it leaves a gap of three, the empty part of the track. Try the four: it hangs over the end.",
+          "do": [
+            {
+              "do": "show",
+              "target": "gapA",
+              "at": "gap"
+            },
+            {
+              "do": "show",
+              "target": "c4try",
+              "at": "Try"
+            },
+            {
+              "do": "slide",
+              "target": "c4try",
+              "by": [
+                4.4,
+                -3.6
+              ],
+              "at": "four",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "tooLong",
+              "at": "hangs"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So only ones fit. One, two, three. Five plus one plus one plus one: four coins.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "c4try",
+                "tooLong"
+              ],
+              "at": "So"
+            },
+            {
+              "do": "show",
+              "target": "c1a",
+              "at": "One"
+            },
+            {
+              "do": "slide",
+              "target": "c1a",
+              "by": [
+                6,
+                -3.6
+              ],
+              "at": "One",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "c1b",
+              "at": "two"
+            },
+            {
+              "do": "slide",
+              "target": "c1b",
+              "by": [
+                7.2,
+                -3.6
+              ],
+              "at": "two",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "c1c",
+              "at": "three"
+            },
+            {
+              "do": "slide",
+              "target": "c1c",
+              "by": [
+                8.4,
+                -3.6
+              ],
+              "at": "three",
+              "dur": 0.8
+            },
+            {
+              "do": "hide",
+              "target": "gapA",
+              "at": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "5+1+1+1=8",
+              "fresh": true,
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": "nA",
+              "at": "coins"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put a four in first. It looks weaker, and leaves a bigger gap: four.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "trackB",
+                "eB"
+              ],
+              "at": "Put"
+            },
+            {
+              "do": "show",
+              "target": "s4a",
+              "at": "Put"
+            },
+            {
+              "do": "slide",
+              "target": "s4a",
+              "by": [
+                -1.6,
+                -7.6
+              ],
+              "at": "four",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "gapB",
+              "at": "gap"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "But a second four drops in and fills it. Four plus four: two coins.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "L4",
+                "L4t"
+              ],
+              "ink": "own",
+              "at": "But",
+              "until": "drops"
+            },
+            {
+              "do": "show",
+              "target": "s4b",
+              "at": "second"
+            },
+            {
+              "do": "slide",
+              "target": "s4b",
+              "by": [
+                3.2,
+                -7.6
+              ],
+              "at": "drops",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "gapB",
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "4+4=8",
+              "fresh": true,
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": "nB",
+              "at": "coins"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why? The five left a gap of three, and only ones fit it. The four left a gap of four, and one more four fills it exactly.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "G5",
+                "G5t"
+              ],
+              "ink": "own",
+              "at": "five",
+              "until": "only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2",
+                "P3"
+              ],
+              "ink": "own",
+              "at": "ones",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "S1",
+                "S1t"
+              ],
+              "ink": "own",
+              "at": "four",
+              "until": "fills"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "S2",
+                "S2t"
+              ],
+              "ink": "own",
+              "at": "fills"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -0.6,
+          11.4,
+          7.6
+        ],
+        "points": {
+          "TR": [
+            0,
+            6.0
+          ],
+          "dl": [
+            0,
+            6.0
+          ],
+          "dr": [
+            9.6,
+            6.0
+          ],
+          "e1": [
+            9.6,
+            6.0
+          ],
+          "e2": [
+            9.6,
+            0.0
+          ],
+          "q1a": [
+            0,
+            3.6
+          ],
+          "q1b": [
+            1.2,
+            3.6
+          ],
+          "q1c": [
+            1.2,
+            4.6
+          ],
+          "q1d": [
+            0,
+            4.6
+          ],
+          "q1m": [
+            0.6,
+            4.1
+          ],
+          "q4a": [
+            0,
+            2.1
+          ],
+          "q4b": [
+            4.8,
+            2.1
+          ],
+          "q4c": [
+            4.8,
+            3.1
+          ],
+          "q4d": [
+            0,
+            3.1
+          ],
+          "q4m": [
+            2.4,
+            2.6
+          ],
+          "q5a": [
+            0,
+            0.6
+          ],
+          "q5b": [
+            6.0,
+            0.6
+          ],
+          "q5c": [
+            6.0,
+            1.6
+          ],
+          "q5d": [
+            0,
+            1.6
+          ],
+          "q5m": [
+            3.0,
+            1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "track",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "TR",
+            "size": [
+              1.2,
+              1.0
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "len",
+            "dim": [
+              "dl",
+              "dr"
+            ],
+            "side": "n",
+            "tex": "8",
+            "start": true
+          },
+          {
+            "id": "end",
+            "seg": [
+              "e1",
+              "e2"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "O1",
+            "poly": [
+              "q1a",
+              "q1b",
+              "q1c",
+              "q1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "group": "one1"
+          },
+          {
+            "id": "O1t",
+            "label": "1",
+            "at": "q1m",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "one1"
+          },
+          {
+            "id": "O4",
+            "poly": [
+              "q4a",
+              "q4b",
+              "q4c",
+              "q4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "solid": true,
+            "group": "one4"
+          },
+          {
+            "id": "O4t",
+            "label": "4",
+            "at": "q4m",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "one4"
+          },
+          {
+            "id": "O5",
+            "poly": [
+              "q5a",
+              "q5b",
+              "q5c",
+              "q5d"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true,
+            "group": "one5"
+          },
+          {
+            "id": "O5t",
+            "label": "5",
+            "at": "q5m",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "one5"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Is two really the fewest? Only one coin is fewer, so lay each coin alone on the track.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Could 1 coin do it?"
+            },
+            {
+              "do": "draw",
+              "target": "end",
+              "at": "lay"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "One, four, five: each falls short of eight, so no single coin works. Two is the minimum.",
+          "do": [
+            {
+              "do": "show",
+              "target": "one1",
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": "one4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "one5",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "end",
+              "ink": "warm",
+              "at": "short",
+              "until": "single"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "O1",
+                "O4",
+                "O5"
+              ],
+              "ink": "own",
+              "at": "single",
+              "until": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "track",
+              "ink": "accent",
+              "at": "minimum"
+            },
+            {
+              "do": "write",
+              "tex": "1<8,\\ \\ 4<8,\\ \\ 5<8",
+              "fresh": true,
+              "at": "short"
+            },
+            {
+              "do": "text",
+              "text": "So the minimum is 2.",
+              "at": "Two"
+            }
+          ],
+          "pause": 1.04
+        },
+        {
+          "speaker": "teacher",
+          "say": "Greedy used four coins; the minimum is two. Four minus two: two extra coins.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Greedy 4 coins, minimum 2"
+            },
+            {
+              "do": "write",
+              "tex": "4-2=2",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "answer",
+              "tex": "2 \\text{ extra coins}",
+              "at": "extra"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Biggest first lost to two plain fours. Greedy does not always give the fewest coins; one example proves it.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Greedy is not always the fewest.",
+              "at": "Greedy"
+            }
+          ],
+          "pause": 1.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          0.3,
+          13.6,
+          10.8
+        ],
+        "points": {
+          "k1a": [
+            0,
+            9.2
+          ],
+          "k1b": [
+            0.4,
+            9.2
+          ],
+          "k1c": [
+            0.4,
+            10.2
+          ],
+          "k1d": [
+            0,
+            10.2
+          ],
+          "k1m": [
+            0,
+            9.7
+          ],
+          "k12a": [
+            0.8,
+            9.2
+          ],
+          "k12b": [
+            5.6,
+            9.2
+          ],
+          "k12c": [
+            5.6,
+            10.2
+          ],
+          "k12d": [
+            0.8,
+            10.2
+          ],
+          "k12m": [
+            3.2,
+            9.7
+          ],
+          "k18a": [
+            6.0,
+            9.2
+          ],
+          "k18b": [
+            13.2,
+            9.2
+          ],
+          "k18c": [
+            13.2,
+            10.2
+          ],
+          "k18d": [
+            6.0,
+            10.2
+          ],
+          "k18m": [
+            9.6,
+            9.7
+          ],
+          "h18a": [
+            6.0,
+            9.2
+          ],
+          "h18b": [
+            13.2,
+            9.2
+          ],
+          "h18c": [
+            13.2,
+            10.2
+          ],
+          "h18d": [
+            6.0,
+            10.2
+          ],
+          "h18m": [
+            9.6,
+            9.7
+          ],
+          "t12a": [
+            0.8,
+            9.2
+          ],
+          "t12b": [
+            5.6,
+            9.2
+          ],
+          "t12c": [
+            5.6,
+            10.2
+          ],
+          "t12d": [
+            0.8,
+            10.2
+          ],
+          "t12m": [
+            3.2,
+            9.7
+          ],
+          "x12a": [
+            0.8,
+            9.2
+          ],
+          "x12b": [
+            5.6,
+            9.2
+          ],
+          "x12c": [
+            5.6,
+            10.2
+          ],
+          "x12d": [
+            0.8,
+            10.2
+          ],
+          "x12m": [
+            3.2,
+            9.7
+          ],
+          "y12a": [
+            0.8,
+            9.2
+          ],
+          "y12b": [
+            5.6,
+            9.2
+          ],
+          "y12c": [
+            5.6,
+            10.2
+          ],
+          "y12d": [
+            0.8,
+            10.2
+          ],
+          "y12m": [
+            3.2,
+            9.7
+          ],
+          "ta1": [
+            0,
+            5.6
+          ],
+          "ta2": [
+            9.6,
+            5.6
+          ],
+          "ta3": [
+            9.6,
+            6.6
+          ],
+          "ta4": [
+            0,
+            6.6
+          ],
+          "tb1": [
+            0,
+            1.6
+          ],
+          "tb2": [
+            9.6,
+            1.6
+          ],
+          "tb3": [
+            9.6,
+            2.6
+          ],
+          "tb4": [
+            0,
+            2.6
+          ],
+          "u1": [
+            7.2,
+            5.6
+          ],
+          "u2": [
+            7.6,
+            5.6
+          ],
+          "u3": [
+            8.0,
+            5.6
+          ],
+          "u4": [
+            8.4,
+            5.6
+          ],
+          "u5": [
+            8.8,
+            5.6
+          ],
+          "u6": [
+            9.2,
+            5.6
+          ],
+          "u7": [
+            9.6,
+            5.6
+          ],
+          "v1": [
+            7.2,
+            6.6
+          ],
+          "v2": [
+            7.6,
+            6.6
+          ],
+          "v3": [
+            8.0,
+            6.6
+          ],
+          "v4": [
+            8.4,
+            6.6
+          ],
+          "v5": [
+            8.8,
+            6.6
+          ],
+          "v6": [
+            9.2,
+            6.6
+          ],
+          "v7": [
+            9.6,
+            6.6
+          ],
+          "NA": [
+            4.8,
+            5.0
+          ],
+          "NB": [
+            4.8,
+            0.8
+          ],
+          "TL": [
+            10.8,
+            5.0
+          ],
+          "EA": [
+            -0.3,
+            6.1
+          ],
+          "EB": [
+            -0.3,
+            2.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "trA",
+            "poly": [
+              "ta1",
+              "ta2",
+              "ta3",
+              "ta4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "trB",
+            "poly": [
+              "tb1",
+              "tb2",
+              "tb3",
+              "tb4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "eA",
+            "label": "24",
+            "at": "EA",
+            "dir": "w",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "eB",
+            "label": "24",
+            "at": "EB",
+            "dir": "w",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "K1",
+            "poly": [
+              "k1a",
+              "k1b",
+              "k1c",
+              "k1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "K1t",
+            "label": "1",
+            "at": "k1m",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "K12",
+            "poly": [
+              "k12a",
+              "k12b",
+              "k12c",
+              "k12d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "K12t",
+            "label": "12",
+            "at": "k12m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "K18",
+            "poly": [
+              "k18a",
+              "k18b",
+              "k18c",
+              "k18d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "K18t",
+            "label": "18",
+            "at": "k18m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "H18",
+            "poly": [
+              "h18a",
+              "h18b",
+              "h18c",
+              "h18d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true,
+            "group": "c18"
+          },
+          {
+            "id": "H18t",
+            "label": "18",
+            "at": "h18m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "c18"
+          },
+          {
+            "id": "T12",
+            "poly": [
+              "t12a",
+              "t12b",
+              "t12c",
+              "t12d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "group": "c12try"
+          },
+          {
+            "id": "T12t",
+            "label": "12",
+            "at": "t12m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "c12try"
+          },
+          {
+            "id": "X12",
+            "poly": [
+              "x12a",
+              "x12b",
+              "x12c",
+              "x12d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "group": "s12a"
+          },
+          {
+            "id": "X12t",
+            "label": "12",
+            "at": "x12m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "s12a"
+          },
+          {
+            "id": "Y12",
+            "poly": [
+              "y12a",
+              "y12b",
+              "y12c",
+              "y12d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "group": "s12b"
+          },
+          {
+            "id": "Y12t",
+            "label": "12",
+            "at": "y12m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "s12b"
+          },
+          {
+            "id": "U1",
+            "poly": [
+              "u1",
+              "u2",
+              "v2",
+              "v1"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "ones"
+          },
+          {
+            "id": "U2",
+            "poly": [
+              "u2",
+              "u3",
+              "v3",
+              "v2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "ones"
+          },
+          {
+            "id": "U3",
+            "poly": [
+              "u3",
+              "u4",
+              "v4",
+              "v3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "ones"
+          },
+          {
+            "id": "U4",
+            "poly": [
+              "u4",
+              "u5",
+              "v5",
+              "v4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "ones"
+          },
+          {
+            "id": "U5",
+            "poly": [
+              "u5",
+              "u6",
+              "v6",
+              "v5"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "ones"
+          },
+          {
+            "id": "U6",
+            "poly": [
+              "u6",
+              "u7",
+              "v7",
+              "v6"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "ones"
+          },
+          {
+            "id": "gap6",
+            "dim": [
+              "v1",
+              "v7"
+            ],
+            "side": "n",
+            "tex": "\\text{gap } 6",
+            "ink": "warm"
+          },
+          {
+            "id": "tooLong",
+            "label": "\\text{too long}",
+            "at": "TL",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nA",
+            "label": "\\text{greedy: 7 coins}",
+            "at": "NA",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "nB",
+            "label": "\\text{two 12s: 2 coins}",
+            "at": "NB",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "New coins: one, twelve and eighteen. Make twenty-four. How many more coins does greedy use than the minimum?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Coins 1, 12, 18. Make 24."
+            },
+            {
+              "do": "problem",
+              "text": "How many more coins does greedy use than the minimum?",
+              "at": "How"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "K1",
+                "K12",
+                "K18"
+              ],
+              "ink": "own",
+              "at": "one",
+              "until": "Make"
+            },
+            {
+              "do": "highlight",
+              "target": "trA",
+              "ink": "accent",
+              "at": "twenty-four"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Greedy takes the eighteen. The gap is six, and twelve is too long, so six ones. Seven coins.",
+          "do": [
+            {
+              "do": "show",
+              "target": "c18",
+              "at": "takes"
+            },
+            {
+              "do": "slide",
+              "target": "c18",
+              "by": [
+                -6.0,
+                -3.6
+              ],
+              "at": "takes",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "gap6",
+              "at": "gap"
+            },
+            {
+              "do": "show",
+              "target": "c12try",
+              "at": "twelve"
+            },
+            {
+              "do": "slide",
+              "target": "c12try",
+              "by": [
+                6.4,
+                -3.6
+              ],
+              "at": "twelve",
+              "dur": 1.0
+            },
+            {
+              "do": "show",
+              "target": "tooLong",
+              "at": "long"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "c12try",
+                "tooLong"
+              ],
+              "at": "so"
+            },
+            {
+              "do": "show",
+              "target": "ones",
+              "at": "six",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "18+6\\times1=24",
+              "fresh": true,
+              "at": "Seven"
+            },
+            {
+              "do": "show",
+              "target": "nA",
+              "at": "Seven"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two twelves fill it exactly; no single coin reaches twenty-four. The minimum is two.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "trB",
+                "eB"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s12a",
+                "s12b"
+              ],
+              "at": "twelves"
+            },
+            {
+              "do": "slide",
+              "target": "s12a",
+              "by": [
+                -0.8,
+                -7.6
+              ],
+              "at": "twelves",
+              "dur": 1.3
+            },
+            {
+              "do": "slide",
+              "target": "s12b",
+              "by": [
+                4.0,
+                -7.6
+              ],
+              "at": "fill",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": "nB",
+              "at": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "K18",
+                "K18t"
+              ],
+              "ink": "own",
+              "at": "single",
+              "until": "minimum"
+            },
+            {
+              "do": "write",
+              "tex": "12+12=24",
+              "fresh": true,
+              "at": "minimum"
+            }
+          ],
+          "pause": 1.05
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven minus two: greedy uses five extra coins.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Greedy 7 coins, minimum 2"
+            },
+            {
+              "do": "write",
+              "tex": "7-2=5",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "answer",
+              "tex": "5 \\text{ extra coins}",
+              "at": "five"
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -2.3,
+          11.2,
+          9.6
+        ],
+        "points": {
+          "a18a": [
+            0,
+            8.0
+          ],
+          "a18b": [
+            8.64,
+            8.0
+          ],
+          "a18c": [
+            8.64,
+            8.9
+          ],
+          "a18d": [
+            0,
+            8.9
+          ],
+          "a18m": [
+            4.32,
+            8.45
+          ],
+          "a10a": [
+            0,
+            6.8
+          ],
+          "a10b": [
+            4.8,
+            6.8
+          ],
+          "a10c": [
+            4.8,
+            7.7
+          ],
+          "a10d": [
+            0,
+            7.7
+          ],
+          "a10m": [
+            2.4,
+            7.25
+          ],
+          "a1a": [
+            0,
+            5.6
+          ],
+          "a1b": [
+            0.48,
+            5.6
+          ],
+          "a1c": [
+            0.48,
+            6.5
+          ],
+          "a1d": [
+            0,
+            6.5
+          ],
+          "a1m": [
+            0.48,
+            6.05
+          ],
+          "b18a": [
+            0,
+            8.0
+          ],
+          "b18b": [
+            8.64,
+            8.0
+          ],
+          "b18c": [
+            8.64,
+            8.9
+          ],
+          "b18d": [
+            0,
+            8.9
+          ],
+          "b18m": [
+            4.32,
+            8.45
+          ],
+          "c1a": [
+            0,
+            5.6
+          ],
+          "c1b": [
+            0.48,
+            5.6
+          ],
+          "c1c": [
+            0.48,
+            6.5
+          ],
+          "c1d": [
+            0,
+            6.5
+          ],
+          "d1a": [
+            0,
+            5.6
+          ],
+          "d1b": [
+            0.48,
+            5.6
+          ],
+          "d1c": [
+            0.48,
+            6.5
+          ],
+          "d1d": [
+            0,
+            6.5
+          ],
+          "r1": [
+            0,
+            2.7
+          ],
+          "r2": [
+            9.6,
+            2.7
+          ],
+          "r3": [
+            9.6,
+            3.6
+          ],
+          "r4": [
+            0,
+            3.6
+          ],
+          "gp1": [
+            8.64,
+            3.6
+          ],
+          "gp2": [
+            9.6,
+            3.6
+          ],
+          "E": [
+            -0.3,
+            3.15
+          ],
+          "NA": [
+            4.8,
+            1.8
+          ],
+          "w1": [
+            0,
+            -0.6
+          ],
+          "w2": [
+            9.6,
+            -0.6
+          ],
+          "w3": [
+            9.6,
+            0.3
+          ],
+          "w4": [
+            0,
+            0.3
+          ],
+          "E2": [
+            -0.3,
+            -0.15
+          ],
+          "NB": [
+            4.8,
+            -1.5
+          ],
+          "j1a": [
+            0,
+            6.8
+          ],
+          "j1b": [
+            4.8,
+            6.8
+          ],
+          "j1c": [
+            4.8,
+            7.7
+          ],
+          "j1d": [
+            0,
+            7.7
+          ],
+          "j1m": [
+            2.4,
+            7.25
+          ],
+          "j2a": [
+            0,
+            6.8
+          ],
+          "j2b": [
+            4.8,
+            6.8
+          ],
+          "j2c": [
+            4.8,
+            7.7
+          ],
+          "j2d": [
+            0,
+            7.7
+          ],
+          "j2m": [
+            2.4,
+            7.25
+          ]
+        },
+        "parts": [
+          {
+            "id": "tr",
+            "poly": [
+              "r1",
+              "r2",
+              "r3",
+              "r4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "e",
+            "label": "20",
+            "at": "E",
+            "dir": "w",
+            "size": "l",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "A18",
+            "poly": [
+              "a18a",
+              "a18b",
+              "a18c",
+              "a18d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "A18t",
+            "label": "18",
+            "at": "a18m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "A10",
+            "poly": [
+              "a10a",
+              "a10b",
+              "a10c",
+              "a10d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "A10t",
+            "label": "10",
+            "at": "a10m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "A1",
+            "poly": [
+              "a1a",
+              "a1b",
+              "a1c",
+              "a1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "A1t",
+            "label": "1",
+            "at": "a1m",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "B18",
+            "poly": [
+              "b18a",
+              "b18b",
+              "b18c",
+              "b18d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true,
+            "group": "m18"
+          },
+          {
+            "id": "B18t",
+            "label": "18",
+            "at": "b18m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "m18"
+          },
+          {
+            "id": "C1",
+            "poly": [
+              "c1a",
+              "c1b",
+              "c1c",
+              "c1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true
+          },
+          {
+            "id": "D1",
+            "poly": [
+              "d1a",
+              "d1b",
+              "d1c",
+              "d1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true
+          },
+          {
+            "id": "gap2",
+            "dim": [
+              "gp1",
+              "gp2"
+            ],
+            "side": "n",
+            "tex": "\\text{gap } 2",
+            "ink": "warm"
+          },
+          {
+            "id": "nA",
+            "label": "\\text{greedy: 3 coins}",
+            "at": "NA",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "tr2",
+            "poly": [
+              "w1",
+              "w2",
+              "w3",
+              "w4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "e2",
+            "label": "20",
+            "at": "E2",
+            "dir": "w",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "J1",
+            "poly": [
+              "j1a",
+              "j1b",
+              "j1c",
+              "j1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "group": "t10a"
+          },
+          {
+            "id": "J1t",
+            "label": "10",
+            "at": "j1m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "t10a"
+          },
+          {
+            "id": "J2",
+            "poly": [
+              "j2a",
+              "j2b",
+              "j2c",
+              "j2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "group": "t10b"
+          },
+          {
+            "id": "J2t",
+            "label": "10",
+            "at": "j2m",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "t10b"
+          },
+          {
+            "id": "nB",
+            "label": "\\text{two 10s: 2 coins}",
+            "at": "NB",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Coins one, ten and eighteen make twenty. Always take the largest coin that fits. How many coins does this use?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Coins 1, 10, 18. Make 20."
+            },
+            {
+              "do": "problem",
+              "text": "Always take the largest coin that fits. How many coins does this use?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A1",
+                "A10",
+                "A18"
+              ],
+              "ink": "own",
+              "at": "Coins",
+              "until": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "tr",
+              "ink": "accent",
+              "at": "twenty",
+              "until": "Always"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A18",
+                "A18t"
+              ],
+              "ink": "own",
+              "at": "largest",
+              "until": "How"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eighteen leaves a gap of two. Ten won't fit, so one, and one. Three coins.",
+          "do": [
+            {
+              "do": "show",
+              "target": "m18",
+              "at": "Eighteen"
+            },
+            {
+              "do": "slide",
+              "target": "m18",
+              "by": [
+                0,
+                -5.3
+              ],
+              "at": "Eighteen",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": "gap2",
+              "at": "gap"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A10",
+                "A10t"
+              ],
+              "ink": "own",
+              "at": "Ten",
+              "until": "so"
+            },
+            {
+              "do": "show",
+              "target": "C1",
+              "at": "one"
+            },
+            {
+              "do": "slide",
+              "target": "C1",
+              "by": [
+                8.64,
+                -2.9
+              ],
+              "at": "one",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "D1",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "slide",
+              "target": "D1",
+              "by": [
+                9.12,
+                -2.9
+              ],
+              "at": "one",
+              "nth": 2,
+              "dur": 0.8
+            },
+            {
+              "do": "hide",
+              "target": "gap2",
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "18+1+1=20",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "nA",
+              "at": "coins"
+            },
+            {
+              "do": "answer",
+              "tex": "3 \\text{ coins}",
+              "at": "Three"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the answer, but not the fewest: two tens make twenty, two coins.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "tr2",
+                "e2"
+              ],
+              "at": "fewest"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t10a",
+                "t10b"
+              ],
+              "at": "tens"
+            },
+            {
+              "do": "slide",
+              "target": "t10a",
+              "by": [
+                0,
+                -7.4
+              ],
+              "at": "tens",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "t10b",
+              "by": [
+                4.8,
+                -7.4
+              ],
+              "at": "make",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "nB",
+              "at": "two",
+              "nth": 2
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "To test greedy, count its coins. Find the minimum by ruling out every smaller count, and compare the two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Testing greedy"
+            },
+            {
+              "do": "text",
+              "text": "1. Count greedy's coins.",
+              "at": "count"
+            },
+            {
+              "do": "text",
+              "text": "2. Find the minimum: rule out every smaller count.",
+              "at": "minimum"
+            },
+            {
+              "do": "text",
+              "text": "3. Compare the two counts.",
+              "at": "compare"
+            }
+          ],
+          "pause": 2.0
+        }
+      ]
+    }
+  ]
+}

@@ -31,7 +31,12 @@ import {
   type LatticePoint,
   type PointPlotResponse,
 } from "./point-plot";
-import { chooseAxes, defineAxis, type Random } from "./variation/axes";
+import {
+  chooseAxes,
+  defineAxis,
+  wordingSince,
+  type Random,
+} from "./variation/axes";
 import { n, termText, twoTerm } from "./algebra-one-kit";
 
 /**
@@ -128,6 +133,15 @@ const plus = (value: number) => (value < 0 ? ` − ${-value}` : ` + ${value}`);
 /** Explicit TeX. KaTeX rejects a typographic minus, so that sign becomes a hyphen. */
 const tex = (expression: string) => `$${expression.replaceAll("−", "-")}$`;
 const lineText = (m: Fr, b: number) => {
+  // From version 2 a fractional slope is built up, and a zero constant is
+  // left out (version 1 printed "y = 3/2x + 0").
+  if (wordingSince(2)) {
+    const built =
+      m.d === 1
+        ? termText(m.n, "x")
+        : `${m.n < 0 ? "−" : ""}\\frac{${Math.abs(m.n)}}{${m.d}}x`;
+    return `y = ${built}${b === 0 ? "" : plus(b)}`;
+  }
   const slope =
     m.d === 1 && Math.abs(m.n) === 1 ? termText(m.n, "x") : `${ftxt(m)}x`;
   return `y = ${slope}${plus(b)}`;
@@ -847,7 +861,8 @@ export const equationClauseTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "system-intersection-reason",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Why the crossing solves the system",
     skillId: "linear-systems",
     gradeBand: "6–8",
@@ -858,7 +873,8 @@ export const equationClauseTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "system-line-points",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Plot points on a system line",
     skillId: "linear-systems",
     gradeBand: "6–8",
@@ -869,7 +885,8 @@ export const equationClauseTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "system-crossing-estimate",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Estimate where two lines cross",
     skillId: "linear-systems",
     gradeBand: "6–8",
@@ -1555,6 +1572,9 @@ export function plotLine(seed: string): GeneratedProblem {
     SLOPES.filter((s) => s.d <= 2),
   );
   const b = r(-3, 3);
+  // y = x names no number, so its hint would have none to point at.
+  if (wordingSince(2) && b === 0 && m.d === 1 && Math.abs(m.n) === 1)
+    throw new Error("Need a number in the line");
   const grid = {
     xMin: -8,
     xMax: 8,
@@ -1598,7 +1618,9 @@ export function plotLine(seed: string): GeneratedProblem {
         .line({ m: fnum(m2), b: b2 }, { color: "warm", label: "Line 2" })
         .scene({ title: "Line 2 is drawn" }),
     },
-    hint: `The first line is ${tex(lineText(m, b))}. Pick two $x$-values the denominator of ${ftxt(m)} goes into. Multiply by that slope and add ${term(b)}. Those points are on the first line.`,
+    hint: wordingSince(2)
+      ? `The first line is ${tex(lineText(m, b))}. Pick ${m.d === 1 ? "any two whole $x$-values that keep $y$ on the grid" : `two $x$-values that are multiples of ${m.d}, the denominator of the slope, so that $y$ is a whole number`}. Put each one into the equation to find its $y$.`
+      : `The first line is ${tex(lineText(m, b))}. Pick two $x$-values the denominator of ${ftxt(m)} goes into. Multiply by that slope and add ${term(b)}. Those points are on the first line.`,
     explanation: [
       `On ${tex(lineText(m, b))}, an $x$ that ${m.d === 1 ? "is an integer" : `is a multiple of ${m.d}`} gives an integer $y$.`,
       `One such point is $(${answerPoints[0]![0]}, ${answerPoints[0]![1]})$. Another is $(${answerPoints[1]![0]}, ${answerPoints[1]![1]})$.`,

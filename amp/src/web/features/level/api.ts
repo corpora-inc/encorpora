@@ -12,7 +12,6 @@ const trendPoint = z.object({
   sd: z.number().finite().nonnegative(),
 });
 const levelTrendSchema = z.object({ trend: z.array(trendPoint) });
-export type LevelTrendPoint = z.infer<typeof trendPoint>;
 
 /** How a learner's overall estimate moved as their answers came in: the best
  * guess and its likely range, from the start to the latest answer. Under the

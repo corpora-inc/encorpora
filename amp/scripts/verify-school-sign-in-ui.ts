@@ -55,7 +55,7 @@ const widths = (argument("--widths") ?? "320,390,768,1280")
   .split(",")
   .map(Number);
 const themes = ["light", "dark"] as const;
-const REVIEW = "docs/reviews/school-sign-in";
+const REVIEW = process.env.AMP_UI_REVIEW ?? "docs/reviews/school-sign-in";
 const ARTIFACTS = "artifacts/school-sign-in";
 // `AMP_WEB_PORT` (the API takes the next one) keeps parallel local runs apart.
 const webPort = Number(process.env.AMP_WEB_PORT ?? 4396),
@@ -122,6 +122,8 @@ const vite = await createServer({
   cacheDir:
     process.env.AMP_VITE_CACHE_DIR ?? "node_modules/.vite-school-sign-in",
   server: {
+    // Edits elsewhere in the tree never reload a page mid-check.
+    hmr: false,
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,

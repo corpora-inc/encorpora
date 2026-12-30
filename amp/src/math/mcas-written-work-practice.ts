@@ -3,7 +3,7 @@ import type { SimilarTrianglesFigure, TemplateMetadata } from "./contracts";
 import { chainFamily, decimalText, dispatch, gcd, pick } from "./chain-kit";
 import { workModeAxisNoOrder } from "./structured-work-kit";
 import { rowsWork, workSurface, type RowSpec } from "./structured-work-rows";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 
 /**
  * Written work for multipart constructed responses that ask "show or explain
@@ -18,7 +18,9 @@ const capability = "structured-work-v1" as const;
 export const mcasWrittenWorkTemplates: readonly TemplateMetadata[] = [
   {
     id: "similar-triangles-work",
-    version: 1,
+    // 2: the stated angles are those of the stated sides.
+    version: 2,
+    reprintsFrom: 1,
     title: "Show the work: angle, scale factor and sides of similar triangles",
     skillId: "dilations-similarity",
     gradeBand: "9–12",
@@ -41,7 +43,8 @@ export const mcasWrittenWorkTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "scientific-notation-work",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Show the work: scientific notation, quotients and products",
     skillId: "scientific-notation",
     gradeBand: "6–8",
@@ -91,6 +94,35 @@ const factors: [number, number][] = [
   [4, 3],
   [5, 3],
 ];
+/** Whole-number triangles with their angles to the nearest degree. Sides are in
+ * figure order: vertices 1 to 2, 2 to 3, 3 to 1. Kept where the rounded angles
+ * still total 180, so the third found by subtraction is itself correct to the
+ * nearest degree, and where every angle is wide enough to read. */
+const wholeTriangles = (() => {
+  const angle = (opposite: number, u: number, v: number) =>
+    Math.round(
+      (Math.acos((u * u + v * v - opposite * opposite) / (2 * u * v)) * 180) /
+        Math.PI,
+    );
+  const found: {
+    sides: [number, number, number];
+    angles: [number, number, number];
+  }[] = [];
+  for (let a = 3; a <= 9; a++)
+    for (let b = 3; b <= 9; b++)
+      for (let c = 3; c <= 9; c++) {
+        if (a === b || b === c || a === c) continue;
+        if (a + b <= c || a + c <= b || b + c <= a) continue;
+        const angles: [number, number, number] = [
+          angle(b, a, c),
+          angle(c, a, b),
+          angle(a, b, c),
+        ];
+        if (angles[0] + angles[1] + angles[2] !== 180) continue;
+        if (Math.min(...angles) >= 20) found.push({ sides: [a, b, c], angles });
+      }
+  return found;
+})();
 const similar = chainFamily({
   template: mcasWrittenWorkTemplates[0]!,
   axes: {
@@ -98,6 +130,22 @@ const similar = chainFamily({
     direction: defineAxis("direction", ["enlarge", "reduce"] as const),
   },
   model: (r, axes): TriModel => {
+    if (wordingSince(2)) {
+      const { sides, angles } = pick(r, wholeTriangles);
+      const [a, b] = pick(r, factors);
+      const enlarge = axes.direction === "enlarge";
+      return {
+        direction: axes.direction,
+        p: enlarge ? a : b,
+        q: enlarge ? b : a,
+        base: sides,
+        angles: [angles[0], angles[1]],
+        known: r(0, 2),
+        unit: pick(r, ["cm", "m", "in", "ft"] as const),
+        names: pick(r, triangleNames),
+      };
+    }
+    // Version 1 drew the angles apart from the sides.
     const base: [number, number, number] = [r(2, 7), r(2, 7), r(2, 7)];
     const [s0, s1, s2] = base;
     if (new Set(base).size < 3) throw new Error("Need three retry");
@@ -131,6 +179,8 @@ const similar = chainFamily({
       m.q / g === 1 ? `${m.p / g}` : `\\frac{${m.p / g}}{${m.q / g}}`;
     const [alpha, beta] = m.angles;
     const third = 180 - alpha - beta;
+    // Whole-number sides almost never have whole-number angles.
+    const rounded = wordingSince(2) ? ", to the nearest degree" : "";
     const rows: RowSpec[] = [
       {
         label: `Measure of $\\angle ${second[2]}$, in degrees`,
@@ -160,11 +210,11 @@ const similar = chainFamily({
     secondSides[y] = "?";
     const kn = m.known;
     return workSurface(built, {
-      prompt: `Triangle $${first}$ is similar to triangle $${second}$, with ${[...first].map((v, i) => `$${v}$ corresponding to $${second[i]}$`).join(", ")}. In triangle $${first}$, $\\angle ${first[0]}=${alpha}^\\circ$ and $\\angle ${first[1]}=${beta}^\\circ$. The sides of triangle $${first}$ are $${side(first, 0)}=${first3[0]}$, $${side(first, 1)}=${first3[1]}$ and $${side(first, 2)}=${first3[2]}$ ${m.unit}, and $${side(second, kn)}=${second3[kn]}$ ${m.unit}. ${task(axes.mode)}`,
+      prompt: `Triangle $${first}$ is similar to triangle $${second}$, with ${[...first].map((v, i) => `$${v}$ corresponding to $${second[i]}$`).join(", ")}. In triangle $${first}$, $\\angle ${first[0]}=${alpha}^\\circ$ and $\\angle ${first[1]}=${beta}^\\circ$${rounded}. The sides of triangle $${first}$ are $${side(first, 0)}=${first3[0]}$, $${side(first, 1)}=${first3[1]}$ and $${side(first, 2)}=${first3[2]}$ ${m.unit}, and $${side(second, kn)}=${second3[kn]}$ ${m.unit}. ${task(axes.mode)}`,
       hint: `Corresponding angles of similar triangles are equal, and the three angles of a triangle add to $180^\\circ$. The scale factor compares a side of triangle $${second}$ with its corresponding side $${side(first, kn)}$ of triangle $${first}$: ${second3[kn]} and ${first3[kn]} ${m.unit}.`,
       explanation: [
         "Similar triangles have the same shape. Matching angles are equal, and matching sides share one scale factor, the number each side is multiplied by.",
-        `The angles of triangle $${first}$ add to $180^\\circ$, so $\\angle ${first[2]}=180-${alpha}-${beta}=${third}^\\circ$. Corresponding angles are equal, so $\\angle ${second[2]}=${third}^\\circ$.`,
+        `The angles of triangle $${first}$ add to $180^\\circ$, so $\\angle ${first[2]}=180-${alpha}-${beta}=${third}^\\circ$${rounded}. Corresponding angles are equal, so $\\angle ${second[2]}=${third}^\\circ$.`,
         `Scale factor from $${first}$ to $${second}$: $\\frac{${side(second, kn)}}{${side(first, kn)}}=\\frac{${second3[kn]}}{${first3[kn]}}=${factorTex}$.`,
         `Each side of $${second}$ is $${factorTex}$ times its corresponding side: $${side(second, x)}=${first3[x]}\\times${factorTex}=${second3[x]}$ ${m.unit}.`,
         `$${side(second, y)}=${first3[y]}\\times${factorTex}=${second3[y]}$ ${m.unit}.`,
@@ -366,6 +416,41 @@ const contexts = [
     plural: "masses",
   },
 ] as const;
+const sci = (m: number, e: number): Sci => ({ m, e });
+/** From version 2 every quantity is one its object can really have: a whale of
+ * 200,000 to 400,000 pounds, an elephant of 8,000 to 12,000, a tiger of 200 to
+ * 500; a shipping container's load of 5 to 25 metric tons, a brick of 2 to 3
+ * kilograms, a marble of 4 to 20 grams. */
+const realSizes = {
+  animals: {
+    big: [
+      ...[2, 3, 4].map((m) => sci(m, 5)),
+      ...[21, 22, 24, 25, 28, 32, 35, 36, 38].map((m) => sci(m, 4)),
+    ],
+    small: [
+      sci(1, -3),
+      sci(2, -3),
+      ...[11, 12, 13, 14, 15].map((m) => sci(m, -4)),
+    ],
+    first: [sci(8, 3), sci(9, 3), sci(1, 4), sci(11, 3), sci(12, 3)],
+    second: [sci(2, 2), sci(25, 1), sci(3, 2), sci(4, 2), sci(5, 2)],
+    counts: [3200, 3500, 3900, 4000, 4500, 5500],
+  },
+  objects: {
+    big: [
+      ...[5, 6, 7, 8, 9].map((m) => sci(m, 6)),
+      ...[1, 2].map((m) => sci(m, 7)),
+      ...[12, 15, 18, 25].map((m) => sci(m, 6)),
+    ],
+    small: [
+      ...[5, 6, 7, 8, 9].map((m) => sci(m, -4)),
+      ...[1, 2, 3, 4, 5].map((m) => sci(m, -3)),
+    ],
+    first: [sci(2, 3), sci(24, 2), sci(25, 2), sci(28, 2), sci(3, 3)],
+    second: [sci(4, 0), sci(5, 0), sci(6, 0), sci(8, 0), sci(2, 1)],
+    counts: [250, 400, 800, 1600, 3200, 4000],
+  },
+} as const;
 interface SciModel {
   context: (typeof contexts)[number];
   big: Sci;
@@ -382,6 +467,24 @@ const sciNotation = chainFamily({
   },
   model: (r, axes): SciModel => {
     const context = contexts[axes.context === "animals" ? 0 : 1]!;
+    if (wordingSince(2)) {
+      const real = realSizes[axes.context];
+      const first = pick(r, real.first);
+      const second = pick(r, real.second);
+      try {
+        decimalText(first.m * 10 ** first.e, second.m * 10 ** second.e);
+      } catch {
+        throw new Error("Need three retry");
+      }
+      return {
+        context,
+        big: pick(r, real.big),
+        small: pick(r, real.small),
+        first,
+        second,
+        count: pick(r, real.counts),
+      };
+    }
     // Big: m × 10^e with 4 to 7 digits in all.
     const big: Sci = {
       m: pick(r, [1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 25, 36]),

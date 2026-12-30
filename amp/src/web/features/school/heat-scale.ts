@@ -10,8 +10,6 @@
 /** Stops either side of the midpoint. */
 export const HEAT_ARM = 4;
 export const HEAT_STOPS = HEAT_ARM * 2 + 1;
-/** The scale runs from 0 to this many times the midpoint. */
-export const HEAT_SPAN = 2;
 
 /** Where a value sits on the scale: −1 at zero, 0 at the midpoint, +1 at twice
  * the midpoint or more. Null when there's no midpoint to scale by. */
@@ -25,7 +23,8 @@ export function heatPosition(value: number, midpoint: number | null) {
 /** The two stops a position falls between and how far toward the upper one
  * (0 to 1). Exactly on a stop, `mix` is 0 and `from` is that stop. */
 export function heatStops(position: number) {
-  const scaled = ((Math.max(-1, Math.min(1, position)) + 1) / 2) * (HEAT_STOPS - 1);
+  const scaled =
+    ((Math.max(-1, Math.min(1, position)) + 1) / 2) * (HEAT_STOPS - 1);
   const from = Math.min(HEAT_STOPS - 2, Math.floor(scaled));
   const mix = scaled - from;
   return mix >= 1 - 1e-9

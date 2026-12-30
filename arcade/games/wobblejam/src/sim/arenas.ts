@@ -177,18 +177,71 @@ const SECOND: Record<ArenaId, Partial<Arena>> = {
   },
 }
 
-const SECONDS_CACHE = new Map<ArenaId, Arena>()
+/** The third layouts, late in the career: the middle of each arena becomes a place of its own. */
+const THIRD: Record<ArenaId, Partial<Arena>> = {
+  // A square of stumps with a clearing inside.
+  green: {
+    obstacles: [
+      { x: -2.6, y: -2.2, r: 0.8, kind: "stump" },
+      { x: 2.6, y: -2.2, r: 0.8, kind: "stump" },
+      { x: -2.6, y: 2.2, r: 0.8, kind: "stump" },
+      { x: 2.6, y: 2.2, r: 0.8, kind: "stump" },
+    ],
+  },
+  // Two giant mushrooms and two small ones: a pinball table.
+  bloom: {
+    obstacles: [
+      { x: -4, y: 0, r: 1.5, kind: "bumper" },
+      { x: 4, y: 0, r: 1.5, kind: "bumper" },
+      { x: 0, y: -4.2, r: 0.7, kind: "bumper" },
+      { x: 0, y: 4.2, r: 0.7, kind: "bumper" },
+    ],
+  },
+  // A snowman family: one big in the middle, four round it.
+  pond: {
+    obstacles: [
+      { x: 0, y: 0, r: 1.1, kind: "stump" },
+      { x: -3.4, y: -2.6, r: 0.7, kind: "stump" },
+      { x: 3.4, y: -2.6, r: 0.7, kind: "stump" },
+      { x: -3.4, y: 2.6, r: 0.7, kind: "stump" },
+      { x: 3.4, y: 2.6, r: 0.7, kind: "stump" },
+    ],
+  },
+  // A cross of posts: always something to hold you, always an edge behind.
+  clouds: {
+    obstacles: [
+      { x: -4.6, y: 0, r: 0.7, kind: "stump" },
+      { x: 4.6, y: 0, r: 0.7, kind: "stump" },
+      { x: 0, y: -2.2, r: 0.7, kind: "stump" },
+      { x: 0, y: 2.2, r: 0.7, kind: "stump" },
+    ],
+  },
+  // The belts join into a ring that carries everything round.
+  factory: {
+    belts: [
+      { x: 0, y: -6.2, w: 14, d: 1.8, vx: 2.6, vy: 0 },
+      { x: 9.6, y: 0, w: 1.8, d: 8, vx: 0, vy: 2.6 },
+      { x: 0, y: 6.2, w: 14, d: 1.8, vx: -2.6, vy: 0 },
+      { x: -9.6, y: 0, w: 1.8, d: 8, vx: 0, vy: -2.6 },
+    ],
+    spoon: 2.6,
+  },
+}
 
-/** An arena in one of its layouts (0 the first, 1 the second). */
-export function arenaFor(id: ArenaId, layout: 0 | 1 = 0): Arena {
+export type Layout = 0 | 1 | 2
+const LAYOUTS = new Map<string, Arena>()
+
+/** An arena in one of its layouts (0 the first). */
+export function arenaFor(id: ArenaId, layout: Layout = 0): Arena {
   const first = ARENAS[id]
   if (layout === 0) return first
-  let second = SECONDS_CACHE.get(id)
-  if (!second) {
-    second = { ...first, ...SECOND[id] }
-    SECONDS_CACHE.set(id, second)
+  const key = `${id}:${layout}`
+  let arena = LAYOUTS.get(key)
+  if (!arena) {
+    arena = { ...first, ...(layout === 1 ? SECOND : THIRD)[id] }
+    LAYOUTS.set(key, arena)
   }
-  return second
+  return arena
 }
 
 /**

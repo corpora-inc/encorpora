@@ -7,6 +7,7 @@ import {
   triangleProofVariants,
 } from "../src/math/geometric-proof-clauses";
 import type { GeneratedProblem, TemplateMetadata } from "../src/math/contracts";
+import { templates } from "../src/math/engine";
 
 test("independent public-payload oracle checks every clause and rejects changed keys", (t) => {
   const problems: GeneratedProblem[] = [];
@@ -19,9 +20,13 @@ test("independent public-payload oracle checks every clause and rejects changed 
       gradeBand: "9–12",
       description: "Oracle fixture",
     };
+    // The checker reads the version a learner's problem carries.
+    const templateVersion = templates.find((t) => t.id === id)!.version;
     for (const variant of extension.variants)
-      for (let i = 0; i < 60; i++)
-        problems.push(clauseProblem(meta, `oracle-${i}`, variant)!);
+      for (let i = 0; i < 60; i++) {
+        const p = clauseProblem(meta, `oracle-${i}`, variant)!;
+        problems.push({ ...p, public: { ...p.public, templateVersion } });
+      }
   }
   for (const variant of triangleProofVariants)
     for (let i = 0; i < 80; i++)

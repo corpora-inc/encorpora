@@ -5,6 +5,7 @@
 //   catch-logs      every catch logs (console.error or console.warn) or rethrows.
 //   safe-area-env   never read env(safe-area-inset-*): it is zero in a framed game.
 //                   Use --arcade-safe-* or settings.safeArea.
+//   manifest        a game.json in the directory itself is valid (src/manifest.ts).
 //
 //     node arcade/kit/bin/rules.ts <dir>
 //     node arcade/kit/bin/rules.ts --host <dir>
@@ -16,8 +17,10 @@
 // Skips node_modules, dist, .check, fixtures (the check's deliberately broken
 // games) and test files, which hold the bad examples their tests need.
 
-import { readFileSync, readdirSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { extname, join, relative } from "node:path"
+
+import { parseManifest } from "../src/manifest.ts"
 
 export type Finding = { readonly file: string; readonly line: number; readonly rule: string; readonly message: string }
 
@@ -98,8 +101,22 @@ function* files(dir: string): Generator<string> {
   }
 }
 
+/** A game's own game.json, so that a pitch too long is found by the first `npm run lint` and not by CI. */
+export function checkManifest(dir: string): Finding[] {
+  const path = join(dir, "game.json")
+  if (!existsSync(path)) return []
+  const bad = (message: string): Finding => ({ file: "game.json", line: 1, rule: "manifest", message })
+  try {
+    const parsed = parseManifest(JSON.parse(readFileSync(path, "utf8")))
+    return parsed.ok ? [] : parsed.problems.map(bad)
+  } catch (error) {
+    console.error("[rules] game.json is not JSON", error)
+    return [bad("game.json is not JSON")]
+  }
+}
+
 export function checkDirectory(dir: string, place: Place = "game"): Finding[] {
-  const findings: Finding[] = []
+  const findings: Finding[] = checkManifest(dir)
   for (const file of files(dir)) findings.push(...checkSource(relative(dir, file), readFileSync(file, "utf8"), place))
   return findings
 }

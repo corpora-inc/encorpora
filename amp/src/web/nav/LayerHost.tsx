@@ -35,7 +35,7 @@ import { SkillLayer } from "./SkillLayer";
 import { SkillWorkbook } from "../features/workbooks/SkillWorkbook";
 import { WorkbookLayerSlot } from "../features/workbooks/WorkbookLayerSlot";
 import { AreaLayer, areaSourceOf, OVERALL, type AreaSource } from "./AreaLayer";
-import { strandNames } from "../BirthYearPrompt";
+import { strandNames } from "../lib/curriculum-names";
 import {
   CurriculumPractice,
   type OpenedFor,

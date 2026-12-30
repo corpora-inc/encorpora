@@ -1,0 +1,2042 @@
+{
+  "id": "aq-curve--micro",
+  "title": "What a flat prediction misses",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -2.3,
+          10.2,
+          7.6
+        ],
+        "points": {
+          "b1a": [
+            -0.7,
+            0
+          ],
+          "b1b": [
+            0.7,
+            0
+          ],
+          "b1c": [
+            0.7,
+            4.7
+          ],
+          "b1d": [
+            -0.7,
+            4.7
+          ],
+          "b2a": [
+            1.3,
+            0
+          ],
+          "b2b": [
+            2.7,
+            0
+          ],
+          "b2c": [
+            2.7,
+            3.8
+          ],
+          "b2d": [
+            1.3,
+            3.8
+          ],
+          "b3a": [
+            3.3,
+            0
+          ],
+          "b3b": [
+            4.7,
+            0
+          ],
+          "b3c": [
+            4.7,
+            2.9
+          ],
+          "b3d": [
+            3.3,
+            2.9
+          ],
+          "b4a": [
+            5.3,
+            0
+          ],
+          "b4b": [
+            6.7,
+            0
+          ],
+          "b4c": [
+            6.7,
+            3.8
+          ],
+          "b4d": [
+            5.3,
+            3.8
+          ],
+          "b5a": [
+            7.3,
+            0
+          ],
+          "b5b": [
+            8.7,
+            0
+          ],
+          "b5c": [
+            8.7,
+            4.7
+          ],
+          "b5d": [
+            7.3,
+            4.7
+          ],
+          "l1a": [
+            -0.7,
+            4.7
+          ],
+          "l1b": [
+            0.7,
+            4.7
+          ],
+          "l1c": [
+            0.7,
+            5.6
+          ],
+          "l1d": [
+            -0.7,
+            5.6
+          ],
+          "l2a": [
+            -0.7,
+            5.6
+          ],
+          "l2b": [
+            0.7,
+            5.6
+          ],
+          "l2c": [
+            0.7,
+            6.5
+          ],
+          "l2d": [
+            -0.7,
+            6.5
+          ],
+          "r1a": [
+            7.3,
+            4.7
+          ],
+          "r1b": [
+            8.7,
+            4.7
+          ],
+          "r1c": [
+            8.7,
+            5.6
+          ],
+          "r1d": [
+            7.3,
+            5.6
+          ],
+          "r2a": [
+            7.3,
+            5.6
+          ],
+          "r2b": [
+            8.7,
+            5.6
+          ],
+          "r2c": [
+            8.7,
+            6.5
+          ],
+          "r2d": [
+            7.3,
+            6.5
+          ],
+          "G0": [
+            -1.2,
+            0
+          ],
+          "G1": [
+            9.2,
+            0
+          ],
+          "B1": [
+            0,
+            0
+          ],
+          "B2": [
+            2,
+            0
+          ],
+          "B3": [
+            4,
+            0
+          ],
+          "B4": [
+            6,
+            0
+          ],
+          "B5": [
+            8,
+            0
+          ],
+          "T1": [
+            0,
+            6.5
+          ],
+          "T2": [
+            2,
+            3.8
+          ],
+          "T3": [
+            4,
+            2.9
+          ],
+          "T4": [
+            6,
+            3.8
+          ],
+          "T5": [
+            8,
+            6.5
+          ],
+          "P1": [
+            0,
+            4.7
+          ],
+          "P2": [
+            2,
+            4.7
+          ],
+          "P3": [
+            4,
+            4.7
+          ],
+          "P4": [
+            6,
+            4.7
+          ],
+          "P5": [
+            8,
+            4.7
+          ],
+          "M0": [
+            -1.2,
+            4.7
+          ],
+          "M1": [
+            9.2,
+            4.7
+          ],
+          "Q1": [
+            0,
+            -1.6
+          ],
+          "Q2": [
+            2,
+            -1.6
+          ],
+          "Q3": [
+            4,
+            -1.6
+          ],
+          "Q4": [
+            6,
+            -1.6
+          ],
+          "Q5": [
+            8,
+            -1.6
+          ],
+          "L0": [
+            -1.2,
+            3.14
+          ],
+          "L1": [
+            9.2,
+            6.26
+          ],
+          "R1": [
+            0,
+            3.5
+          ],
+          "R2": [
+            2,
+            4.1
+          ],
+          "R4": [
+            6,
+            5.3
+          ],
+          "R5": [
+            8,
+            5.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "ground",
+            "seg": [
+              "G0",
+              "G1"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c1",
+            "poly": [
+              "b1a",
+              "b1b",
+              "b1c",
+              "b1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "cols1"
+          },
+          {
+            "id": "pl1",
+            "poly": [
+              "l1a",
+              "l1b",
+              "l1c",
+              "l1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "cols1"
+          },
+          {
+            "id": "pl2",
+            "poly": [
+              "l2a",
+              "l2b",
+              "l2c",
+              "l2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "cols1"
+          },
+          {
+            "id": "c2",
+            "poly": [
+              "b2a",
+              "b2b",
+              "b2c",
+              "b2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "c3",
+            "poly": [
+              "b3a",
+              "b3b",
+              "b3c",
+              "b3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "c4",
+            "poly": [
+              "b4a",
+              "b4b",
+              "b4c",
+              "b4d"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "c5",
+            "poly": [
+              "b5a",
+              "b5b",
+              "b5c",
+              "b5d"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "cols5"
+          },
+          {
+            "id": "pr1",
+            "poly": [
+              "r1a",
+              "r1b",
+              "r1c",
+              "r1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "cols5"
+          },
+          {
+            "id": "pr2",
+            "poly": [
+              "r2a",
+              "r2b",
+              "r2c",
+              "r2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true,
+            "group": "cols5"
+          },
+          {
+            "id": "t1",
+            "label": "21^\\circ\\text{C}",
+            "at": "B1",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "t2",
+            "label": "22^\\circ\\text{C}",
+            "at": "B2",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "t3",
+            "label": "23^\\circ\\text{C}",
+            "at": "B3",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "t4",
+            "label": "24^\\circ\\text{C}",
+            "at": "B4",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "t5",
+            "label": "25^\\circ\\text{C}",
+            "at": "B5",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "v1",
+            "label": "65",
+            "at": "T1",
+            "dir": "n",
+            "size": "l",
+            "group": "vals"
+          },
+          {
+            "id": "v2",
+            "label": "38",
+            "at": "T2",
+            "dir": "s",
+            "size": "l",
+            "halo": true,
+            "group": "vals"
+          },
+          {
+            "id": "v3",
+            "label": "29",
+            "at": "T3",
+            "dir": "s",
+            "size": "l",
+            "halo": true,
+            "group": "vals"
+          },
+          {
+            "id": "v4",
+            "label": "38",
+            "at": "T4",
+            "dir": "s",
+            "size": "l",
+            "halo": true,
+            "group": "vals"
+          },
+          {
+            "id": "v5",
+            "label": "65",
+            "at": "T5",
+            "dir": "n",
+            "size": "l",
+            "group": "vals"
+          },
+          {
+            "id": "model",
+            "seg": [
+              "M0",
+              "M1"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "m47",
+            "label": "47",
+            "at": "M1",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "u",
+            "curve": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5"
+            ],
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "tilt",
+            "seg": [
+              "L0",
+              "L1"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "f1",
+            "vector": [
+              "R1",
+              "T1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "tgaps"
+          },
+          {
+            "id": "f2",
+            "vector": [
+              "R2",
+              "T2"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "tgaps"
+          },
+          {
+            "id": "f3",
+            "vector": [
+              "P3",
+              "T3"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "tgaps"
+          },
+          {
+            "id": "f4",
+            "vector": [
+              "R4",
+              "T4"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "tgaps"
+          },
+          {
+            "id": "f5",
+            "vector": [
+              "R5",
+              "T5"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "tgaps"
+          },
+          {
+            "id": "e1",
+            "vector": [
+              "P1",
+              "T1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "gaps"
+          },
+          {
+            "id": "e2",
+            "vector": [
+              "P2",
+              "T2"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "gaps"
+          },
+          {
+            "id": "e3",
+            "vector": [
+              "P3",
+              "T3"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "gaps"
+          },
+          {
+            "id": "e4",
+            "vector": [
+              "P4",
+              "T4"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "gaps"
+          },
+          {
+            "id": "e5",
+            "vector": [
+              "P5",
+              "T5"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "gaps"
+          },
+          {
+            "id": "q1",
+            "label": "+18",
+            "at": "Q1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "res"
+          },
+          {
+            "id": "q2",
+            "label": "-9",
+            "at": "Q2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "res"
+          },
+          {
+            "id": "q3",
+            "label": "-18",
+            "at": "Q3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "res"
+          },
+          {
+            "id": "q4",
+            "label": "-9",
+            "at": "Q4",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "res"
+          },
+          {
+            "id": "q5",
+            "label": "+18",
+            "at": "Q5",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "res"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "At twenty-one, twenty-two, twenty-three, twenty-four and twenty-five degrees Celsius, a building's power use is sixty-five, thirty-eight, twenty-nine, thirty-eight and sixty-five kilowatts, in that order.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "header",
+              "text": "Residual = observed − predicted",
+              "label": "Residual at 25°C?"
+            },
+            {
+              "do": "problem",
+              "text": "Power use at 21, 22, 23, 24 and 25 °C: 65, 38, 29, 38 and 65 kW, in order. A flat model predicts the mean."
+            },
+            {
+              "do": "show",
+              "target": "t1",
+              "at": "twenty-one"
+            },
+            {
+              "do": "show",
+              "target": "t2",
+              "at": "twenty-two"
+            },
+            {
+              "do": "show",
+              "target": "t3",
+              "at": "twenty-three"
+            },
+            {
+              "do": "show",
+              "target": "t4",
+              "at": "twenty-four"
+            },
+            {
+              "do": "show",
+              "target": "t5",
+              "at": "twenty-five"
+            },
+            {
+              "do": "draw",
+              "target": "cols1",
+              "at": "sixty-five"
+            },
+            {
+              "do": "show",
+              "target": "v1",
+              "at": "sixty-five"
+            },
+            {
+              "do": "draw",
+              "target": "c2",
+              "at": "thirty-eight"
+            },
+            {
+              "do": "show",
+              "target": "v2",
+              "at": "thirty-eight"
+            },
+            {
+              "do": "draw",
+              "target": "c3",
+              "at": "twenty-nine"
+            },
+            {
+              "do": "show",
+              "target": "v3",
+              "at": "twenty-nine"
+            },
+            {
+              "do": "draw",
+              "target": "c4",
+              "at": "thirty-eight",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "v4",
+              "at": "thirty-eight",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "cols5",
+              "at": "sixty-five",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "v5",
+              "at": "sixty-five",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A flat model predicts the same number at every temperature. This one predicts the mean, the level where the five readings even out.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3",
+                "t4",
+                "t5"
+              ],
+              "at": "every",
+              "until": "This"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ],
+              "at": "mean"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A residual is one miss, with its sign: observed minus predicted, the real reading minus the model's number. What is the residual at twenty-five degrees?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cols1",
+                "c2",
+                "c3",
+                "c4",
+                "cols5"
+              ],
+              "at": "residual",
+              "until": "observed"
+            },
+            {
+              "do": "highlight",
+              "target": "v5",
+              "at": "observed",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cols5",
+                "v5",
+                "t5"
+              ],
+              "at": "twenty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, the mean. The readings add to two hundred thirty-five, and two hundred thirty-five divided by five is forty-seven.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "2\\cdot65+2\\cdot38+29=235",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "235\\div5=47",
+              "at": "divided"
+            },
+            {
+              "do": "draw",
+              "target": "model",
+              "at": "forty-seven"
+            },
+            {
+              "do": "show",
+              "target": "m47",
+              "at": "forty-seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Forty-seven is where the columns even out. Cut each tall column at the line: its top is two blocks.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "vals",
+              "at": "Cut"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "pl1",
+                "pl2",
+                "pr1",
+                "pr2"
+              ],
+              "fill": "gold-fill",
+              "at": "Cut"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pl1",
+                "pl2",
+                "pr1",
+                "pr2"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One block fills each short neighbor. The other two fill the middle.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "slide",
+              "target": "pl1",
+              "by": [
+                2,
+                -0.9
+              ],
+              "at": "One",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "pr1",
+              "by": [
+                -2,
+                -0.9
+              ],
+              "at": "One",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "pl2",
+              "by": [
+                4,
+                0
+              ],
+              "at": "other",
+              "dur": 0.8
+            },
+            {
+              "do": "slide",
+              "target": "pr2",
+              "by": [
+                -4,
+                0
+              ],
+              "at": "other",
+              "dur": 0.8
+            },
+            {
+              "do": "slide",
+              "target": "pl2",
+              "by": [
+                0,
+                -2.7
+              ],
+              "at": "middle",
+              "dur": 0.9
+            },
+            {
+              "do": "slide",
+              "target": "pr2",
+              "by": [
+                0,
+                -1.8
+              ],
+              "at": "middle",
+              "dur": 0.9
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nothing was added or lost, and all five stand at forty-seven: the flat model's prediction, whatever the temperature.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "All five level at $47$: nothing added or lost.",
+              "at": "Nothing"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "model",
+                "m47"
+              ],
+              "at": "forty-seven",
+              "until": "whatever"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2",
+                "t3",
+                "t4",
+                "t5"
+              ],
+              "at": "whatever"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the real readings back, and each one misses the line.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "slide",
+              "target": "pl1",
+              "by": [
+                -2,
+                0.9
+              ],
+              "at": "back",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "pl2",
+              "by": [
+                -4,
+                2.7
+              ],
+              "at": "back",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "pr1",
+              "by": [
+                2,
+                0.9
+              ],
+              "at": "back",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "pr2",
+              "by": [
+                4,
+                1.8
+              ],
+              "at": "back",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "vals",
+              "at": "misses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each miss is a residual. Above the line, the reading is more than predicted: plus. Below the line, it is less: minus.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Above"
+            },
+            {
+              "do": "text",
+              "text": "Above the line: $+$. Below: $-$.",
+              "at": "Above"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "e1",
+                "e5"
+              ],
+              "at": "Above"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "e5"
+              ],
+              "at": "plus",
+              "until": "Below"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "e2",
+                "e3",
+                "e4"
+              ],
+              "at": "Below"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e2",
+                "e3",
+                "e4"
+              ],
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At twenty-five degrees: observed sixty-five, minus predicted forty-seven, is plus eighteen kilowatts.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "e5",
+                "v5"
+              ],
+              "at": "observed"
+            },
+            {
+              "do": "write",
+              "tex": "65-47=+18",
+              "fresh": true,
+              "at": "observed"
+            },
+            {
+              "do": "show",
+              "target": "q5",
+              "at": "plus"
+            },
+            {
+              "do": "answer",
+              "tex": "+18\\text{ kW}",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep that order, *O* before *P*, as in the alphabet, or the sign flips.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "watch",
+              "text": "O before P: observed − predicted.",
+              "at": "order"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e5",
+                "q5"
+              ],
+              "at": "order"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other four work the same way. At twenty-three degrees, twenty-nine minus forty-seven is minus eighteen kilowatts.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "twenty-nine"
+            },
+            {
+              "do": "write",
+              "tex": "29-47=-18",
+              "fresh": true,
+              "at": "twenty-nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e3",
+                "v3"
+              ],
+              "at": "twenty-nine"
+            },
+            {
+              "do": "show",
+              "target": "q3",
+              "at": "minus",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At twenty-two and twenty-four, thirty-eight minus forty-seven is minus nine. At twenty-one, sixty-five again: plus eighteen.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "38-47=-9",
+              "fresh": true,
+              "at": "thirty-eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e2",
+                "e4"
+              ],
+              "at": "thirty-eight",
+              "until": "sixty-five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q2",
+                "q4"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "v1"
+              ],
+              "at": "sixty-five"
+            },
+            {
+              "do": "show",
+              "target": "q1",
+              "at": "eighteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add all five residuals: zero. The thirty-six above the line equals the thirty-six below, just as the blocks filled the gaps.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "18-9-18-9+18=0",
+              "fresh": true,
+              "at": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": "res",
+              "at": "Add",
+              "until": "thirty-six"
+            },
+            {
+              "do": "text",
+              "text": "Above: $18+18=36$. Below: $9+18+9=36$.",
+              "at": "thirty-six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "e5",
+                "q1",
+                "q5"
+              ],
+              "at": "above",
+              "until": "below"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e2",
+                "e3",
+                "e4",
+                "q2",
+                "q3",
+                "q4"
+              ],
+              "at": "below"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the residuals are not scattered: plus at the ends, minus in the middle, the shape of the letter U.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "Ends $+$, middle $-$: a U.",
+              "at": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q5",
+                "e1",
+                "e5"
+              ],
+              "at": "ends",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q2",
+                "q3",
+                "q4",
+                "e2",
+                "e3",
+                "e4"
+              ],
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Could a tilted line do better? Tilt it: the miss at twenty-five shrinks, but the miss at twenty-one grows by just as much.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "dim",
+              "target": [
+                "model",
+                "m47",
+                "res"
+              ],
+              "at": "Tilt"
+            },
+            {
+              "do": "hide",
+              "target": "gaps",
+              "at": "Tilt"
+            },
+            {
+              "do": "draw",
+              "target": "tilt",
+              "at": "Tilt"
+            },
+            {
+              "do": "draw",
+              "target": "tgaps",
+              "at": "Tilt"
+            },
+            {
+              "do": "clear",
+              "at": "shrinks"
+            },
+            {
+              "do": "text",
+              "text": "Tilt: one end's miss shrinks, the other's grows.",
+              "at": "shrinks"
+            },
+            {
+              "do": "highlight",
+              "target": "f5",
+              "at": "shrinks",
+              "until": "but"
+            },
+            {
+              "do": "highlight",
+              "target": "f1",
+              "at": "grows"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same happens at twenty-two and twenty-four, so no tilt shrinks the total miss. That is zero correlation: no overall rise or fall.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "f2",
+              "at": "twenty-two",
+              "until": "twenty-four"
+            },
+            {
+              "do": "highlight",
+              "target": "f4",
+              "at": "twenty-four",
+              "until": "so"
+            },
+            {
+              "do": "text",
+              "text": "Zero correlation: no overall tilt.",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yet the readings follow a clear pattern: a curve through all five misses none of them. A flat line misses the curve.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "tilt",
+                "tgaps"
+              ],
+              "at": "Yet"
+            },
+            {
+              "do": "show",
+              "target": [
+                "model",
+                "m47",
+                "res",
+                "gaps"
+              ],
+              "at": "Yet"
+            },
+            {
+              "do": "draw",
+              "target": "u",
+              "at": "curve"
+            },
+            {
+              "do": "text",
+              "text": "The readings curve. A flat line misses it.",
+              "at": "flat"
+            },
+            {
+              "do": "highlight",
+              "target": "u",
+              "at": "flat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -2.3,
+          10.2,
+          9.0
+        ],
+        "points": {
+          "G0": [
+            -1.2,
+            0
+          ],
+          "G1": [
+            9.2,
+            0
+          ],
+          "B1": [
+            0,
+            0
+          ],
+          "B2": [
+            2,
+            0
+          ],
+          "B3": [
+            4,
+            0
+          ],
+          "B4": [
+            6,
+            0
+          ],
+          "B5": [
+            8,
+            0
+          ],
+          "D1": [
+            0,
+            7.6
+          ],
+          "D2": [
+            2,
+            5.2
+          ],
+          "D3": [
+            4,
+            4.4
+          ],
+          "D4": [
+            6,
+            5.2
+          ],
+          "D5": [
+            8,
+            7.6
+          ],
+          "P1": [
+            0,
+            6
+          ],
+          "P2": [
+            2,
+            6
+          ],
+          "P3": [
+            4,
+            6
+          ],
+          "P4": [
+            6,
+            6
+          ],
+          "P5": [
+            8,
+            6
+          ],
+          "M0": [
+            -1.2,
+            6
+          ],
+          "M1": [
+            9.2,
+            6
+          ],
+          "Q1": [
+            0,
+            -1.6
+          ],
+          "Q2": [
+            2,
+            -1.6
+          ],
+          "Q3": [
+            4,
+            -1.6
+          ],
+          "Q4": [
+            6,
+            -1.6
+          ],
+          "Q5": [
+            8,
+            -1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "ground",
+            "seg": [
+              "G0",
+              "G1"
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "B1",
+              "D1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "stems"
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "B2",
+              "D2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "stems"
+          },
+          {
+            "id": "s3",
+            "seg": [
+              "B3",
+              "D3"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "stems"
+          },
+          {
+            "id": "s4",
+            "seg": [
+              "B4",
+              "D4"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "stems"
+          },
+          {
+            "id": "s5",
+            "seg": [
+              "B5",
+              "D5"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "stems"
+          },
+          {
+            "id": "t1",
+            "label": "19^\\circ\\text{C}",
+            "at": "B1",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t2",
+            "label": "20^\\circ\\text{C}",
+            "at": "B2",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t3",
+            "label": "21^\\circ\\text{C}",
+            "at": "B3",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t4",
+            "label": "22^\\circ\\text{C}",
+            "at": "B4",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "t5",
+            "label": "23^\\circ\\text{C}",
+            "at": "B5",
+            "dir": "s",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "model",
+            "seg": [
+              "M0",
+              "M1"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "m30",
+            "label": "30",
+            "at": "M1",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "e1",
+            "vector": [
+              "P1",
+              "D1"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "e2",
+            "vector": [
+              "P2",
+              "D2"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "e3",
+            "vector": [
+              "P3",
+              "D3"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "e4",
+            "vector": [
+              "P4",
+              "D4"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "e5",
+            "vector": [
+              "P5",
+              "D5"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "d1",
+            "dot": "D1",
+            "ink": "blue",
+            "r": 14,
+            "group": "dots"
+          },
+          {
+            "id": "d2",
+            "dot": "D2",
+            "ink": "blue",
+            "r": 14,
+            "group": "dots"
+          },
+          {
+            "id": "d3",
+            "dot": "D3",
+            "ink": "blue",
+            "r": 14,
+            "group": "dots"
+          },
+          {
+            "id": "d4",
+            "dot": "D4",
+            "ink": "blue",
+            "r": 14,
+            "group": "dots"
+          },
+          {
+            "id": "d5",
+            "dot": "D5",
+            "ink": "blue",
+            "r": 14,
+            "group": "dots"
+          },
+          {
+            "id": "v1",
+            "label": "38",
+            "at": "D1",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "v2",
+            "label": "26",
+            "at": "D2",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "v3",
+            "label": "22",
+            "at": "D3",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "v4",
+            "label": "26",
+            "at": "D4",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "v5",
+            "label": "38",
+            "at": "D5",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "q1",
+            "label": "+8",
+            "at": "Q1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "q2",
+            "label": "-4",
+            "at": "Q2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "q3",
+            "label": "-8",
+            "at": "Q3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "q4",
+            "label": "-4",
+            "at": "Q4",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "q5",
+            "label": "+8",
+            "at": "Q5",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "At nineteen, twenty, twenty-one, twenty-two and twenty-three degrees Celsius, power use is thirty-eight, twenty-six, twenty-two, twenty-six and thirty-eight kilowatts, in that order.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Residuals at 23°C and 21°C?",
+              "label": "Flat model: predict the mean"
+            },
+            {
+              "do": "problem",
+              "text": "At 19, 20, 21, 22 and 23 degrees Celsius, power use is 38, 26, 22, 26 and 38 kilowatts, in order."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s1",
+                "d1"
+              ],
+              "at": "thirty-eight"
+            },
+            {
+              "do": "show",
+              "target": "v1",
+              "at": "thirty-eight"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s2",
+                "d2"
+              ],
+              "at": "twenty-six"
+            },
+            {
+              "do": "show",
+              "target": "v2",
+              "at": "twenty-six"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s3",
+                "d3"
+              ],
+              "at": "twenty-two"
+            },
+            {
+              "do": "show",
+              "target": "v3",
+              "at": "twenty-two"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s4",
+                "d4"
+              ],
+              "at": "twenty-six",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "v4",
+              "at": "twenty-six",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s5",
+                "d5"
+              ],
+              "at": "thirty-eight",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "v5",
+              "at": "thirty-eight",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They add to one hundred fifty, and one hundred fifty divided by five is thirty: the flat prediction.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2\\cdot38+2\\cdot26+22=150",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "150\\div5=30",
+              "at": "divided"
+            },
+            {
+              "do": "draw",
+              "target": "model",
+              "at": "flat"
+            },
+            {
+              "do": "show",
+              "target": "m30",
+              "at": "flat"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At twenty-three degrees, thirty-eight minus thirty is plus eight kilowatts: above the line.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "38-30=+8",
+              "at": "minus"
+            },
+            {
+              "do": "draw",
+              "target": "e5",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "q5",
+              "at": "plus"
+            },
+            {
+              "do": "answer",
+              "tex": "+8\\text{ kW at }23^\\circ\\text{C}",
+              "at": "above"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the middle, at twenty-one degrees, twenty-two minus thirty is minus eight kilowatts: below the line.",
+          "pause": 1.94,
+          "do": [
+            {
+              "do": "clear",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "22-30=-8",
+              "at": "minus"
+            },
+            {
+              "do": "draw",
+              "target": "e3",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "q3",
+              "at": "minus",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "-8\\text{ kW at }21^\\circ\\text{C}",
+              "at": "below"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: the mean is the flat prediction. Each residual is observed minus predicted, plus above the line and minus below. And when the residuals form a pattern, the model is missing something.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Residual = observed − predicted"
+            },
+            {
+              "do": "text",
+              "text": "Predict the mean.",
+              "at": "mean"
+            },
+            {
+              "do": "text",
+              "text": "Above the line $+$, below it $-$.",
+              "at": "plus"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "e1",
+                "e2",
+                "e4"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q1",
+                "q2",
+                "q4"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "text",
+              "text": "A pattern in the residuals: the model is missing something.",
+              "at": "pattern"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q2",
+                "q3",
+                "q4",
+                "q5"
+              ],
+              "at": "pattern"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

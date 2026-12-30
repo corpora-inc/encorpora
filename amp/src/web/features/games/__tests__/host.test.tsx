@@ -604,6 +604,10 @@ test("every end of the visit reaches the game: time up for the bank or the day's
       visitStop({ read: true, on: on(ended), open: null }),
       String(ended),
     ).toBe("closed");
+  // The game turned off, the visit elsewhere in the market: refused.
+  expect(visitStop({ read: true, on: on(null), open, refused: true })).toBe(
+    "closed",
+  );
   // Rewards turned off under the page.
   expect(visitStop({ read: true, on: null, open: null })).toBe("closed");
 });

@@ -1,63 +1,9 @@
-# ¡AHA! internal beta delivery
+# ¡AHA! release to the internal testing tracks
 
 Package / bundle identifier: `inc.corpora.aha`. Read the release version from
 `aha-app/src-tauri/tauri.conf.json`; do not infer a delivered build from this file.
 
-## Delivery status
-
-As of September 28, 2026:
-
-| Target | Verified distribution evidence | Remaining blocker |
-|---|---|---|
-| TestFlight internal | Version `0.1.0`, build `0.1.0.29843614`: signed upload, Apple `VALID` processing, assignment to the existing nonempty internal group, and `IN_BETA_TESTING` verified | Actual tester installation and restart confirmation remain unverified |
-| Google Play internal | Version `0.1.0`, build `29843596`: signed AAB, exact newly completed internal release verified through the official API, and saved existing audience verified through Console attestation | Physical store installation remains unverified |
-
-The [updated iOS release](https://github.com/corpora-inc/encorpora/actions/runs/36458896328)
-verified the signed upload, Apple `VALID` processing, and `IN_BETA_TESTING` for the
-existing nonempty internal group. The retained IPA's bundle, visible name, ASCII
-executable and version were independently checked. Its SHA-256 is
-`2967596c6b90fbe7aff8d5a6deb3b87ca8d7b33ee18bde7343dae5a02bf99065`.
-
-The [updated Android release](https://github.com/corpora-inc/encorpora/actions/runs/36456923121)
-passed bundle identity, signing, 16 KiB compatibility, completed-track and audience
-verification. Its signed AAB SHA-256 is
-`3dab167e1e04a82c41ce432281a31902b300fd8d49e9db67370c05bfbcd6e927`.
-That combined run stopped on iOS before native compilation due to the test-clock
-race fixed in #845; it must not be described as a successful whole workflow.
-
-The earlier [Android artifact run](https://github.com/corpora-inc/encorpora/actions/runs/36358416568)
-passed package, signing, and 16 KiB checks. Its initial Console upload was completed
-through the official publishing API, with retained pre/post track evidence and no
-duplicate upload. The [iOS run](https://github.com/corpora-inc/encorpora/actions/runs/36359478967)
-built and uploaded successfully but failed its final check on an unsupported Apple
-relationship-read endpoint. A reviewed corrected helper subsequently verified that
-same existing build and group; the original workflow is still a failed run.
-
-On September 28, the existing authorized owner email list was confirmed saved and
-selected for AHA's internal track after reloading Play Console. Existing audience
-selections were left unchanged. Private screenshot and Console-observation evidence
-support the build-scoped audience attestation; this does not prove installation.
-
-An authorized tester must still install through each store and confirm the native
-learning/restart journey. Live paid AI acceptance awaits production activation.
-Operational details, retained evidence, and signing configuration belong in the [private infrastructure runbooks](https://github.com/corpora-inc/infra-private), never public logs or screenshots.
-
-## External TestFlight follow-through
-
-On September 28 the owner authorized an additional AHA-only external tester.
-The external group and tester membership were created, build `0.1.0.29843614`
-was assigned, and Apple accepted the beta review submission. Latest readback:
-`WAITING_FOR_BETA_REVIEW`; automatic notification is enabled. EMAIL invitation
-type does not establish actual delivery, acceptance or installation.
-
-Existing internal TestFlight access remains active without external beta review.
-The owner accepted the external route; do not add App Store Connect roles to
-avoid review. Review metadata accurately describes local practice and the pending
-paid-AI activation. Follow approval, invitation and actual installation in
-[#848](https://github.com/corpora-inc/encorpora/issues/848). Audience and contact
-details stay in the private infrastructure runbook.
-
-## Reproducible release path
+## Release
 
 `.github/workflows/release-aha.yml` handles AHA tags (`aha-v<version>`) and manual
 runs on `main`. It does not react to other products’ changes. Tag versions must

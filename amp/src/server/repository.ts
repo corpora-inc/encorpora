@@ -28,7 +28,11 @@ import {
 import { skills } from "../curriculum/catalog";
 import { templates } from "../math/engine";
 import { historicalTemplates } from "../math/historical-templates";
-import { recordPrint } from "../schools/help-events.js";
+import {
+  answerHelpKinds,
+  recordPrint,
+  type AnswerHelp,
+} from "../schools/help-events.js";
 import type { CurriculumGoal } from "../curriculum/alignment/contracts.js";
 import { learnerCurriculumGoals } from "../schools/curriculum.js";
 import { learnerClassLooks } from "../schools/learner-class-settings.js";
@@ -153,7 +157,8 @@ import type { ProblemFlag } from "../feedback/problem-flags";
 import type { FilmFlag } from "../feedback/film-flags";
 import { saveFilmFlag } from "../feedback/film-flag-store.js";
 import type { RewardsAvailability } from "../rewards/availability.js";
-import { RewardStore } from "../rewards/store.js";
+import { REWARDS_START, type RewardsStart } from "../rewards/settings.js";
+import { RewardStore, rewardsPossibleSql } from "../rewards/store.js";
 import type { WorkbookRecord } from "../workbook/contracts";
 import {
   UNCHOSEN_ADULT_START,
@@ -286,6 +291,10 @@ export interface LearnerTransaction {
    * counts and their latest answers on it, as a teacher reads a student's. */
   skillWork(skillId: string): Promise<StudentSkillResponse>;
   problem(id: string): Promise<SavedProblem | undefined>;
+  /** Help this learner's devices said was opened on a problem
+   * (`amp_help_events`), whichever device or page load it was. Absent where
+   * nothing is recorded (a visit before an account). */
+  helpOpened?(problemId: string): Promise<AnswerHelp[]>;
   saveProblem(problem: SavedProblem): Promise<void>;
   saveProblems(problems: readonly SavedProblem[]): Promise<void>;
   saveAttempt(outcome: Outcome): Promise<void>;
@@ -345,6 +354,8 @@ export type AdoptedVisit = {
   digest: string;
   problems: readonly SavedProblem[];
   outcomes: readonly Outcome[];
+  /** The problem planned after them, unanswered: practice opens on it. */
+  next: SavedProblem | null;
 };
 export interface Repository {
   /** The anonymous free-trial allowance and its placement length. */
@@ -449,6 +460,9 @@ export class PostgresRepository implements Repository {
       /** Where rewards are offered (`AMP_REWARDS`, rewards/availability.ts).
        * Absent: nowhere, and the answer path does no rewards work. */
       rewards?: RewardsAvailability;
+      /** Whether each kind of account's rewards start on
+       * (rewards/settings.ts). Absent: the product's. */
+      rewardsStart?: RewardsStart;
     } = {},
   ) {
     this.pool = createDatabasePool({ connectionString, ...options.pool });
@@ -607,8 +621,11 @@ export class PostgresRepository implements Repository {
           403,
           "Parent consent is required before collecting learning data",
         );
+      // Where rewards are offered, the same read says whether they could be on
+      // for this learner, so practice with them off asks nothing more.
+      const { rewards, rewardsStart = REWARDS_START } = this.options;
       const found = await client.query(
-        "SELECT * FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR UPDATE",
+        `SELECT *${rewards ? `,${rewardsPossibleSql("$1", rewardsStart)} AS rewards_possible` : ""} FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR UPDATE`,
         [learnerId, accountId],
       );
       if (!found.rowCount) throw new ApiError(404, "Learner not found");
@@ -626,7 +643,8 @@ export class PostgresRepository implements Repository {
           learnerId,
           this.limits,
           found.rows[0],
-          this.options.rewards,
+          found.rows[0].rewards_possible ? rewards : undefined,
+          rewardsStart,
         ),
       );
       await client.query("COMMIT");
@@ -940,6 +958,7 @@ export class PgTransaction implements LearnerTransaction {
       this.db,
       this.learnerId,
       this.rewardsAvailability,
+      this.rewardsStart,
     ));
   }
   async practiceChange(requestId: string) {
@@ -983,6 +1002,7 @@ export class PgTransaction implements LearnerTransaction {
     private learnerRow?: Record<string, unknown>,
     /** Where rewards are offered (`AMP_REWARDS`); absent, nowhere. */
     private rewardsAvailability?: RewardsAvailability,
+    private rewardsStart: RewardsStart = REWARDS_START,
   ) {}
   async startingPoint(): Promise<PracticeStartingPoint> {
     const result = await this.db.query(
@@ -1447,6 +1467,16 @@ export class PgTransaction implements LearnerTransaction {
     );
     return result.rows[0]?.content as SavedProblem | undefined;
   }
+  async helpOpened(problemId: string) {
+    const { rows } = await this.db.query(
+      `SELECT DISTINCT e.kind::text AS kind FROM amp_help_events e
+        JOIN amp_instances i ON i.id=e.problem_id AND i.learner_id=e.learner_id
+       WHERE e.learner_id=$1 AND e.problem_id=$2 AND e."at">=i.created_at-interval '1 day'
+         AND e.kind::text=ANY($3::text[])`,
+      [this.learnerId, problemId, answerHelpKinds],
+    );
+    return rows.map((row) => row.kind as AnswerHelp);
+  }
   async saveProblem(problem: SavedProblem) {
     await this.db.query(
       "INSERT INTO amp_instances(id,learner_id,content) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET content=EXCLUDED.content WHERE amp_instances.learner_id=EXCLUDED.learner_id",
@@ -1697,7 +1727,9 @@ export class PgTransaction implements LearnerTransaction {
    * A visit's answers become this learner's first, as if answered here: each
    * problem and answer stored in order (evidence, the free problems used and
    * the activation milestones follow as for any answer), the visit's start
-   * kept so the level is the one it showed, and today's level saved. Only a
+   * kept so the level is the one it showed, and today's level saved. The
+   * problem its result named is stored unanswered, as if served here, so
+   * practice resumes on it (`resumeProblemId`). Only a
    * learner with no answers takes a visit, and one visit makes one learner:
    * a retry finds it already taken.
    */
@@ -1717,6 +1749,15 @@ export class PgTransaction implements LearnerTransaction {
     this.learnerRow = undefined;
     await this.saveProblems(visit.problems);
     for (const outcome of visit.outcomes) await this.saveAttempt(outcome);
+    if (visit.next) {
+      const practice = await this.practiceSettings();
+      await this.saveProblem({
+        ...visit.next,
+        practiceEpoch: practice.epoch,
+        practiceRevision: practice.revision,
+        workingTogether: practice.workingTogether,
+      });
+    }
     await this.saveLevelDay(await this.frontier());
     return "adopted" as const;
   }

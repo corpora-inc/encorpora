@@ -1,15 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { track } from "../../lib/analytics";
-import { Checklist } from "./Checklist";
 import { keepOffer, studyOffer } from "./offer-words";
 import styles from "./Try.module.css";
 
 /**
  * Sign-up after a finished visit ("Keep your starting point"): the warm-up's
- * answers as the result showed them, one dot each (checked when right), what
- * a free account keeps, and the study as the other way, which keeps the
- * answers too. `right` is each answer as this browser holds it
- * (`visitPresence`).
+ * answers as the result showed them, one dot each (checked when right), that
+ * it is free, and the study as the other way, which keeps the answers too.
+ * What an account keeps was the result's to say, one tap ago. `right` is each
+ * answer as this browser holds it (`visitPresence`).
  */
 export function KeepPitch({ right }: { right: readonly boolean[] }) {
   const count = right.filter(Boolean).length;
@@ -31,9 +30,8 @@ export function KeepPitch({ right }: { right: readonly boolean[] }) {
             </i>
           ))}
         </span>
-        Starting point set
+        {keepOffer.free}
       </p>
-      <Checklist items={keepOffer.items} />
       <Link
         to="/research/pilot"
         className={styles.studyLink}

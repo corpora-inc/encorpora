@@ -2,6 +2,12 @@
 
 type Child = Node | string | null | undefined | false
 
+let pressed: () => void = () => {}
+/** What happens at every press of a button: its sound. */
+export function onPress(then: () => void): void {
+  pressed = then
+}
+
 export function h<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   props: { class?: string; text?: string; label?: string; on?: () => void; disabled?: boolean; attrs?: Record<string, string> } = {},
@@ -20,6 +26,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(
     const on = props.on
     el.addEventListener("click", (event) => {
       event.stopPropagation()
+      pressed()
       on()
     })
   }
@@ -44,7 +51,10 @@ export function picture(className: string, w: number, hgt: number, paint: (g: Ca
   const g = c.getContext("2d")
   if (g) {
     g.scale(dpr, dpr)
+    // Left as it was found: a picture that lives is drawn again in the same frame of its own.
+    g.save()
     paint(g, w, hgt)
+    g.restore()
   }
   return c
 }
@@ -54,4 +64,15 @@ export function starRow(bits: number, label: string | null = null): HTMLElement 
   const row = h("span", { class: "stars", ...(label ? { label } : {}) })
   for (let i = 0; i < 3; i++) row.append(h("span", { class: (bits >> i) & 1 ? "star on" : "star" }))
   return row
+}
+
+/** Where an element stands in the screen, in pixels: its place in the layout, whatever it is doing just now (rising, glowing, bobbing). */
+export function boxOf(el: HTMLElement): { x: number; y: number; w: number; h: number } {
+  let x = 0
+  let y = 0
+  for (let at: HTMLElement | null = el; at; at = at.offsetParent as HTMLElement | null) {
+    x += at.offsetLeft
+    y += at.offsetTop
+  }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight }
 }

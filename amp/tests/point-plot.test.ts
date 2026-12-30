@@ -761,8 +761,10 @@ test("a contextual line is graphed on labeled scaled axes", () => {
     const grid = response.grid;
     assert.ok(grid.step === 1 || grid.step === 2);
     assert.notEqual(grid.xLabel, "x");
-    assert.match(problem.public.prompt, /Each horizontal gridline is/);
-    assert.match(problem.public.prompt, /Each vertical gridline is/);
+    assert.match(
+      problem.public.prompt,
+      /Each grid square is \d+ \w+ wide and \d+ \w+ tall\./,
+    );
     const on = latticeOnLine(grid, problem.pointGrading);
     assert.ok(on.length >= 4);
     assert.equal(gradeAnswer(problem, problem.answer), true);

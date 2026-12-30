@@ -265,6 +265,17 @@ IMPRECISE = {
     'A circle is the set of all points that are a given distance from a given point.',
     'A circle is a closed curve with no corners.',
     'A ray is the part of a line between two points.',
+    # Any crossing pair; parallel lines; only one position of the pair.
+    'Two lines are perpendicular when they intersect.',
+    'Two lines in a plane are perpendicular when they do not intersect.',
+    'Two lines are perpendicular when one is horizontal and the other is vertical.',
+    # Also fits a ray; describes a ray; a number, not a set of points.
+    'A line segment is a part of a line.',
+    'A line segment is the part of a line that starts at one point and extends without end in one direction.',
+    'A line segment is the distance between two points.',
+    # Describes a line; also fits a segment.
+    'A ray is a line that extends without end in both directions.',
+    'A ray is a part of a line.',
 }
 
 
@@ -279,6 +290,9 @@ def definitions(public):
         'Which is the precise definition of parallel lines?': 'parallel',
         'Which is the precise definition of an angle?': 'angle',
         'Which is the precise definition of a circle?': 'circle',
+        'Which is the precise definition of perpendicular lines?': 'perp',
+        'Which is the precise definition of a line segment?': 'segment',
+        'Which is the precise definition of a ray?': 'ray',
     }
     require(p in topics, 'Unrecognised definition prompt')
     for label in labels:

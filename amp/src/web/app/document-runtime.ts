@@ -1,5 +1,6 @@
 import { errorDetails } from "../../analytics/error-details";
 import { startRuntimeRecovery } from "../lib/chunk-recovery";
+import { takeArrivalWord } from "../lib/clean-arrival";
 import { captureOpenAIEntry } from "../lib/openai-acquisition";
 import { startEngagement } from "../lib/engagement";
 import {
@@ -39,6 +40,7 @@ export function startDocumentRuntime(): DocumentRuntime {
       words.remove();
   // After consent-entry has removed any private fragment from the URL.
   discardStalePurchaseReturn();
+  takeArrivalWord();
   startRuntimeRecovery();
   captureOpenAIEntry();
   const engagement = startEngagement({ awaitRoute: true });

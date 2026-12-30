@@ -54,7 +54,8 @@ test("a full prism's visible cubes are the three faces, not the volume", () => {
 
 test("named units on unit-cube-volume keep the classic sentence at version 1", () => {
   const kinds = new Set<string>();
-  let classic = 0;
+  let classic = 0,
+    storageCubes = 0;
   for (let i = 0; i < 400; i++) {
     const seed = `named-${i}`;
     const current = generateProblem("unit-cube-volume", seed);
@@ -71,13 +72,24 @@ test("named units on unit-cube-volume keep the classic sentence at version 1", (
     assert.equal(gradeAnswer(stored, stored.answer), true);
     if (current.variant?.axes?.units == null) {
       classic++;
-      assert.equal(current.public.templateVersion, 2);
+      assert.equal(current.public.templateVersion, 3);
       assert.deepEqual(asRecorded(current, 1), stored);
       continue;
     }
     const unit = current.variant.axes.units;
     kinds.add(unit);
-    assert.equal(current.public.templateVersion, 2);
+    assert.equal(current.public.templateVersion, 3);
+    // Version 2 called a box "a storage cube" over a drawing that was a cube
+    // one time in a few (3 by 3 by 6 was "a cube"). It reprints as saved.
+    assert.doesNotMatch(current.public.prompt, /storage cube/, seed);
+    const second = generateProblem("unit-cube-volume", seed, 2);
+    if (/storage cube/.test(second.public.prompt)) {
+      storageCubes++;
+      assert.equal(
+        current.public.prompt,
+        second.public.prompt.replace("storage cube", "storage bin"),
+      );
+    } else assert.deepEqual(asRecorded(current, 2), second);
     const phrase = unitOf(current.public.prompt);
     const joined = [
       current.public.prompt,
@@ -91,13 +103,16 @@ test("named units on unit-cube-volume keep the classic sentence at version 1", (
     assert.ok(current.public.response.kind === "number");
     assert.ok(current.public.response.label.includes(phrase), seed);
     assert.equal(phrase, unitOf(current.public.prompt));
-    if (unit === "ft") assert.match(current.public.prompt, /crate|storage|bale/);
+    if (unit === "ft")
+      assert.match(current.public.prompt, /crate|storage|bale/);
     if (unit === "cm") assert.equal(phrase, "cubic centimeters");
     if (unit === "in") assert.equal(phrase, "cubic inches");
     if (unit === "ft") assert.equal(phrase, "cubic feet");
     if (unit === "improvised")
       assert.ok(
-        ["blocks", "sugar cubes", "dice", "ice cubes", "bales"].includes(phrase),
+        ["blocks", "sugar cubes", "dice", "ice cubes", "bales"].includes(
+          phrase,
+        ),
       );
     const figure = current.public.figure!;
     assert.equal(figure.kind, "scene");
@@ -112,15 +127,17 @@ test("named units on unit-cube-volume keep the classic sentence at version 1", (
     } else {
       assert.equal(solid.solid.form, "steps");
       const total =
-        solid.solid.width *
-        solid.solid.columns.reduce((a, b) => a + b, 0);
+        solid.solid.width * solid.solid.columns.reduce((a, b) => a + b, 0);
       assert.equal(Number(current.answer), total);
       assert.ok(total >= 12 && total <= 45);
     }
     assert.equal(gradeAnswer(current, current.answer), true);
-    assert.ok(!current.hint.includes(current.answer) || current.answer.length < 3);
+    assert.ok(
+      !current.hint.includes(current.answer) || current.answer.length < 3,
+    );
   }
   assert.ok(classic >= 160, `classic ${classic}`);
+  assert.ok(storageCubes >= 5, `storage cubes ${storageCubes}`);
   assert.deepEqual([...kinds].sort(), ["cm", "ft", "improvised", "in"]);
 });
 
@@ -170,9 +187,9 @@ function joinedHasCubicUnits(p: {
   hint: string;
   explanation: string[];
 }) {
-  return [p.public.prompt, p.hint, ...p.explanation].join(" ").includes(
-    "cubic units",
-  );
+  return [p.public.prompt, p.hint, ...p.explanation]
+    .join(" ")
+    .includes("cubic units");
 }
 
 test("packing equals the edge product", async () => {
@@ -206,25 +223,39 @@ test("packing equals the edge product", async () => {
     generatedProblemSchema.parse(select);
     assert.equal(select.public.response.kind, "multi-select");
     assert.equal(select.public.response.selectionCount, 3);
-    const selectSolid = select.public.figure!.kind === "scene"
-      ? select.public.figure.scene.elements.find((e) => e.type === "isoSolid")
-      : undefined;
-    assert.ok(selectSolid && selectSolid.type === "isoSolid" && selectSolid.solid.form === "cubes");
+    const selectSolid =
+      select.public.figure!.kind === "scene"
+        ? select.public.figure.scene.elements.find((e) => e.type === "isoSolid")
+        : undefined;
+    assert.ok(
+      selectSolid &&
+        selectSolid.type === "isoSolid" &&
+        selectSolid.solid.form === "cubes",
+    );
     const selectVolume =
-      selectSolid.solid.length * selectSolid.solid.width * selectSolid.solid.height;
+      selectSolid.solid.length *
+      selectSolid.solid.width *
+      selectSolid.solid.height;
     const keyed = JSON.parse(select.answer) as string[];
     assert.equal(keyed.length, 3);
     const chosen = select.public.response.options.filter((o) =>
       keyed.includes(o.id),
     );
     const valueOf = (label: string) => {
-      const times = label.replace(/[()]/g, "").split("×").map((part) => Number(part));
+      const times = label
+        .replace(/[()]/g, "")
+        .split("×")
+        .map((part) => Number(part));
       if (label.includes("+") && label.includes("×")) {
         const [prod, add] = label.split("+").map((s) => s.trim());
         const [a, b] = prod!.split("×").map(Number);
         return a! * b! + Number(add);
       }
-      if (label.includes("+")) return label.split("+").map(Number).reduce((a, b) => a + b, 0);
+      if (label.includes("+"))
+        return label
+          .split("+")
+          .map(Number)
+          .reduce((a, b) => a + b, 0);
       return times.reduce((a, b) => a * b, 1);
     };
     for (const option of select.public.response.options) {
@@ -250,9 +281,12 @@ test("packing equals the edge product", async () => {
     for (const option of picture.public.response.options) {
       layoutScene(option.scene);
       const drawn = option.scene.elements.find((e) => e.type === "isoSolid");
-      assert.ok(drawn && drawn.type === "isoSolid" && drawn.solid.form === "cubes");
+      assert.ok(
+        drawn && drawn.type === "isoSolid" && drawn.solid.form === "cubes",
+      );
       assert.ok((drawn.solid.lift ?? 0) > 0);
-      const product = drawn.solid.length * drawn.solid.width * drawn.solid.height;
+      const product =
+        drawn.solid.length * drawn.solid.width * drawn.solid.height;
       const askedProduct = layers * base;
       const isAsked =
         drawn.solid.height === layers &&
@@ -262,7 +296,8 @@ test("packing equals the edge product", async () => {
         assert.equal(isAsked, true);
         assert.equal(option.id, picture.answer);
       }
-      if (option.id === picture.answer) assert.ok(!picture.hint.includes(option.label));
+      if (option.id === picture.answer)
+        assert.ok(!picture.hint.includes(option.label));
     }
     assert.equal(matches, 1);
     assert.equal(gradeAnswer(picture, picture.answer), true);

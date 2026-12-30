@@ -2,6 +2,8 @@
  * file's CSV header and the codebook that ships inside every extract, so the
  * two never disagree (docs/research-export.md). */
 
+import { DATA_USE_STUDY } from "../policy/data-use.js";
+
 export type ColumnType = "id" | "integer" | "number" | "boolean" | "text";
 export type Column = {
   name: string;
@@ -323,12 +325,22 @@ const GENERAL = [
   "manifest.json lists each file's rows, bytes and SHA-256. It carries no date, and every file in the ZIP has the same fixed time.",
 ];
 
+/** The standing study's records can begin before enrolment. */
+const notesOf = (study: string) =>
+  study === DATA_USE_STUDY
+    ? [
+        ...GENERAL,
+        'In this study, "enrolment" in every description is the start of the records the participant\'s permission covers, which can be before the permission was given.',
+        "In this study, learner_level is also empty when the last stored level is from the day those records start or earlier.",
+      ]
+    : GENERAL;
+
 export function codebookJson(study: string) {
   return {
     format: "amp-research-extract",
     version: EXTRACT_VERSION,
     study,
-    notes: GENERAL,
+    notes: notesOf(study),
     files: EXTRACT_FILES,
   };
 }
@@ -337,7 +349,7 @@ export function codebookMarkdown(study: string): string {
   const lines = [
     `# AMP research extract codebook (study ${study}, version ${EXTRACT_VERSION})`,
     "",
-    ...GENERAL.map((note) => `- ${note}`),
+    ...notesOf(study).map((note) => `- ${note}`),
   ];
   for (const file of EXTRACT_FILES) {
     lines.push(

@@ -1,6 +1,11 @@
 .group {
   display: grid;
   grid-template-columns: repeat(var(--segments), minmax(0, 1fr));
+  /* Never wider than what holds it: in a grid or a row its names, which do
+     not wrap, would otherwise set its least width, and at 320 px the last
+     segment went past the card's edge. */
+  min-width: 0;
+  max-width: 100%;
   gap: var(--space-2);
   padding: var(--space-1);
   border: 1px solid var(--color-border);
@@ -159,6 +164,18 @@
 .compact.dense .label {
   font-size: var(--text-table);
   font-weight: 600;
+}
+
+/* The narrowest phones: a cell is as wide as its own name needs, so a long
+   one never leaves its outline and a short one gives the room. */
+@media (max-width: 359.98px) {
+  .compact.dense:not(.crowded) {
+    grid-template-columns: repeat(var(--segments), minmax(min-content, 1fr));
+    gap: 0;
+  }
+  .compact.dense:not(.crowded) .segment {
+    padding-inline: var(--space-1);
+  }
 }
 
 /* A form field's control: inside a field wrapper marked

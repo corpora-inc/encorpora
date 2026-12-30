@@ -64,7 +64,7 @@ export const SPECIES: readonly Species[] = [
   { id: "crystal", name: "Crystal Dragon", rare: true, from: 2, weight: 2, body: "#9ff2e4", belly: "#effffb", wing: "#5fcbbb", horn: "#ffffff", feature: "crystal", perk: { kind: "geyserLump", base: 3, step: 0.5 }, perkText: "Geysers burst bigger" },
   { id: "rainbow", name: "Rainbow Dragon", rare: true, from: 3, weight: 1, body: "#ff7a7a", belly: "#fff6c8", wing: "#7a8cff", horn: "#ffffff", feature: "rainbow", perk: { kind: "all", base: 2, step: 0.15 }, perkText: "Everything pays more" },
   { id: "thunder", name: "Thunder King", rare: true, from: 4, weight: 1, body: "#3d3470", belly: "#b9aef5", wing: "#251e4d", horn: "#ffe36a", feature: "storm", perk: { kind: "rush", base: 2.5, step: 0.2 }, perkText: "Rushes last longer" },
-  { id: "bog", name: "Bog Dragon", rare: false, from: 3, weight: 3, body: "#8a6a44", belly: "#d8c08a", wing: "#5e4528", horn: "#f2e6c8", feature: "leaf", perk: { kind: "geyserLump", base: 1.5, step: 0.15 }, perkText: "Geysers burst bigger", pool: "mud" },
+  { id: "bog", name: "Marsh Dragon", rare: false, from: 3, weight: 3, body: "#8a6a44", belly: "#d8c08a", wing: "#5e4528", horn: "#f2e6c8", feature: "leaf", perk: { kind: "geyserLump", base: 1.5, step: 0.15 }, perkText: "Geysers burst bigger", pool: "mud" },
   { id: "puddle", name: "Puddle Wyrm", rare: false, from: 3, weight: 2, body: "#a08a5a", belly: "#efe0b0", wing: "#77663e", horn: "#ffffff", feature: "fin", perk: { kind: "splash", base: 1.5, step: 0.15 }, perkText: "Taps splash bigger", pool: "mud" },
   { id: "snowpuff", name: "Snow Puff", rare: false, from: 6, weight: 3, body: "#eef6ff", belly: "#ffffff", wing: "#c4dcf2", horn: "#9fd8ff", feature: "fluff", perk: { kind: "away", base: 1.5, step: 0.1 }, perkText: "More pearls while away", pool: "snow" },
   { id: "icicle", name: "Icicle Drake", rare: false, from: 6, weight: 2, body: "#9fd8ff", belly: "#e9fbff", wing: "#5fa8d8", horn: "#ffffff", feature: "crystal", perk: { kind: "geyserSpeed", base: 1.5, step: 0.1 }, perkText: "Geysers fill faster", pool: "snow" },
@@ -114,17 +114,18 @@ export function sparkleAt(species: Species): number {
   if (species.pool !== undefined) return SPARKLE_POOL * 3 ** (POOL_GUESTS.indexOf(species) % 2)
   // The kinds of the high mountains come late and sparkle sooner after.
   const i = COMMONS.indexOf(species)
-  return SPARKLE_BATHS * 2.5 ** (species.from > 10 ? i - 9 : i)
+  return SPARKLE_BATHS * SPARKLE_STEP ** (species.from > 10 ? i - 9 : i)
 }
 
 /**
- * Baths for the first common kind to sparkle (each next one about twice as
- * many), dips for a pool guest, greetings for a visitor. Simulated, the
- * kinds come to sparkle one by one from about the tenth visit to the
- * thirtieth and on.
+ * Baths for the first common kind to sparkle (each next one half as many
+ * again), dips for a pool guest, greetings for a visitor. Simulated, the
+ * kinds come to sparkle one by one from about the sixth visit to the
+ * hundredth.
  */
-export const SPARKLE_BATHS = 2e7
-export const SPARKLE_POOL = 1e4
+export const SPARKLE_BATHS = 2.5e4
+export const SPARKLE_STEP = 1.75
+export const SPARKLE_POOL = 2500
 export const SPARKLE_GREETS = 15
 
 export const sparkling = (species: Species, visits: number): boolean => visits >= sparkleAt(species)

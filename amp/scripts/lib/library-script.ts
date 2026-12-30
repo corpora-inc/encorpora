@@ -62,22 +62,31 @@ const sceneArtFiles: Plugin = {
   },
 };
 
+/** A module a public page loads when a visitor reaches for it, as built. */
+export type BuiltModule = {
+  js: BuiltFile;
+  css: BuiltFile;
+  files: BuiltFile[];
+};
+
 /**
- * The library's film player (`src/web/library-film.ts`): an ES module the
- * page imports when a visitor reaches for a film, and its stylesheet. Built
+ * One such module (`src/web/<name>.ts` or `.tsx`) and its stylesheet, built
  * by Vite, as the app builds the same code, in a build of its own so the
  * app's chunks never change for it. Its assets are named as the app's build
  * names them (content hashes), so a coin the app already serves is the same
  * file.
  */
-export async function filmPlayerScript(): Promise<{
-  js: BuiltFile;
-  css: BuiltFile;
-  files: BuiltFile[];
-}> {
+async function pageModule(
+  name: string,
+  entry: string,
+  /** Where the files are served, for a module with parts of its own to load
+   * (a lazy chunk's stylesheet is asked for by its address). */
+  base?: string,
+): Promise<BuiltModule> {
   const output = (await viteBuild({
     configFile: false,
     root: new URL(".", amp).pathname,
+    ...(base ? { base } : {}),
     logLevel: "warn",
     publicDir: false,
     plugins: [sceneArtFiles],
@@ -90,7 +99,7 @@ export async function filmPlayerScript(): Promise<{
       copyPublicDir: false,
       reportCompressedSize: false,
       rollupOptions: {
-        input: { "library-film": new URL("src/web/library-film.ts", amp).pathname },
+        input: { [name]: new URL(entry, amp).pathname },
         preserveEntrySignatures: "exports-only",
         // zod's comments that Rollup reads as misplaced annotations: the
         // app's build says the same and drops them.
@@ -100,22 +109,37 @@ export async function filmPlayerScript(): Promise<{
         output: {
           format: "es",
           entryFileNames: "[name]-[hash].js",
-          chunkFileNames: "library-film-[name]-[hash].js",
+          chunkFileNames: `${name}-[name]-[hash].js`,
           assetFileNames: "[name]-[hash][extname]",
         },
       },
     },
   })) as RollupOutput | RollupOutput[];
-  const files = (Array.isArray(output) ? output : [output])
-    .flatMap((result) => result.output)
-    .map(
-      (file): BuiltFile => ({
-        name: file.fileName.replace(/^assets\//, ""),
-        contents: file.type === "chunk" ? file.code : file.source,
-      }),
-    );
-  const js = files.find((file) => /^library-film-[\w-]+\.js$/.test(file.name) && !file.name.startsWith("library-film-library-film"));
-  const css = files.find((file) => /^library-film-[\w-]+\.css$/.test(file.name));
-  if (!js || !css) throw new Error("The film player built no script or stylesheet");
-  return { js, css, files: files.filter((file) => file !== js && file !== css) };
+  const chunks = (Array.isArray(output) ? output : [output]).flatMap(
+    (result) => result.output,
+  );
+  const built = (file: (typeof chunks)[number]): BuiltFile => ({
+    name: file.fileName.replace(/^assets\//, ""),
+    contents: file.type === "chunk" ? file.code : file.source,
+  });
+  const entryChunk = chunks.find((file) => file.type === "chunk" && file.isEntry);
+  const css = chunks.find(
+    (file) => file.type === "asset" && new RegExp(`^(?:assets/)?${name}-[\\w-]+\\.css$`).test(file.fileName),
+  );
+  if (!entryChunk || !css) throw new Error(`${name} built no script or stylesheet`);
+  return {
+    js: built(entryChunk),
+    css: built(css),
+    files: chunks.filter((file) => file !== entryChunk && file !== css).map(built),
+  };
 }
+
+/** The library's film player (`src/web/library-film.ts`), imported when a
+ * visitor reaches for a film. */
+export const filmPlayerScript = () =>
+  pageModule("library-film", "src/web/library-film.ts");
+
+/** The public arcade's player (`src/web/arcade-player.tsx`), imported when a
+ * visitor reaches for a game or the avatar maker. */
+export const arcadePlayerScript = () =>
+  pageModule("arcade-player", "src/web/arcade-player.tsx", "/assets/");

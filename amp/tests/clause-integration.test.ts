@@ -113,7 +113,9 @@ test("clause variants are reachable, grade their answers, and declare every answ
         meta.version -
         1 -
         (clauseRevisions[meta.id] ?? 0) -
-        (clauseExtensions[meta.id] ? 1 : 0);
+        (clauseExtensions[meta.id]
+          ? 1 + (clauseExtensions[meta.id]!.wording ?? 0)
+          : 0);
       for (let i = 0; i < 8; i++) {
         const old = generateProblem(meta.id, `stored:${i}`, before);
         assert.ok(

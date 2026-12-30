@@ -6,6 +6,7 @@ import type {
 } from "./contracts";
 import { table } from "./scene/author";
 import { assemble, random, shuffle, type Draft } from "./distribution-practice";
+import { wordingSince } from "./variation/axes";
 import { sweepChoose, sweepVariant } from "./number-domain-axes";
 
 /**
@@ -35,7 +36,8 @@ export const dataDisplayStateTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "frequency-table-build",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     ...choice,
     requiredFigureCapability: "data-displays-v1",
     title: "Build a frequency table",
@@ -43,7 +45,7 @@ export const dataDisplayStateTemplates: readonly TemplateMetadata[] = [
     gradeBand: "3–5",
     difficultyOffset: 0.6,
     description:
-      "Count whole-number data from a list or a dot plot into a frequency table, including a value that never occurs and equal-width intervals.",
+      "Count whole-number data from a list or a dot plot into a frequency table, including a value that never occurs.",
   },
   {
     id: "circle-graph-read",
@@ -476,7 +478,8 @@ export function frequencyTableCase(seed: string) {
   checkSeed(seed);
   const meta = byId("frequency-table-build");
   const r = random(meta.id, seed);
-  const variant = r(0, 5);
+  // 3 and 4 count in intervals, grade 4 work that only version 1 draws.
+  const variant = wordingSince(2) ? pick(r, [0, 1, 2, 5]) : r(0, 5);
   const grouped = variant === 3 || variant === 4;
   const total = (a: number[]) => a.reduce((x, y) => x + y, 0);
   let values: number[] = [];

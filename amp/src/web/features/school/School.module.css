@@ -41,7 +41,39 @@
   display: flex;
   gap: var(--space-2);
 }
+/* As wide as its years, never the page. */
+.years {
+  max-width: var(--width-form);
+}
 .toolbar {
+  margin-bottom: var(--space-4);
+}
+.toolbar:has(.toolbarCount) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.toolbar[hidden] {
+  display: none;
+}
+.toolbar:has(.toolbarCount) > :first-child {
+  flex: 0 1 320px;
+}
+.toolbarCount {
+  color: var(--color-muted-text);
+  font-variant-numeric: var(--numeric);
+}
+.toolbarAction {
+  margin-inline-start: auto;
+}
+@media (max-width: 639px) {
+  .toolbar:has(.toolbarCount) > :first-child {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+.belowTools {
   margin-bottom: var(--space-4);
 }
 .note {
@@ -81,6 +113,8 @@
 .rowLink {
   display: inline-flex;
   align-items: center;
+  /* A short name ("Bob") is still a finger wide. */
+  min-width: var(--target-size);
   min-height: 44px;
   color: inherit;
   font-weight: 600;
@@ -149,6 +183,7 @@ button.accountTrigger:hover:not(:disabled) {
   min-width: 0;
 }
 .classChecks legend {
+  margin-bottom: var(--space-2);
   padding: 0;
 }
 .studentCard {
@@ -201,14 +236,12 @@ button.accountTrigger:hover:not(:disabled) {
   padding-bottom: var(--space-4);
 }
 .sheetForm input,
-.sheetForm textarea,
-.invite input {
+.sheetForm textarea {
   box-sizing: border-box;
   width: 100%;
   font-weight: 400;
 }
-.sheetForm label,
-.invite label {
+.sheetForm label {
   font-size: var(--text-table);
   font-weight: 600;
 }
@@ -224,14 +257,11 @@ button.accountTrigger:hover:not(:disabled) {
   padding: 0;
   border: 0;
 }
+/* Side by side where two names fit. The sheet scrolls, never this list. */
 .classCheckList {
   display: grid;
-  /* Rows at their content's height: in a list that scrolls, an auto row would
-     stop at the row's minimum and let its checkbox spill out. */
-  grid-auto-rows: max-content;
-  gap: var(--space-1);
-  max-height: 268px;
-  overflow: auto;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-2);
 }
 .dangerZone {
   display: grid;
@@ -279,53 +309,6 @@ button.danger:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
-/* Copy, in one size whatever it says. */
-button.copy {
-  position: relative;
-  display: inline-grid;
-  min-height: var(--target-size);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-primary);
-  font: inherit;
-  font-weight: 650;
-  line-height: 1.25;
-  white-space: nowrap;
-  cursor: pointer;
-}
-button.copy:hover:not(:disabled) {
-  filter: none;
-  background: var(--color-secondary);
-}
-button.copy:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-button.copy[data-done="copied"] {
-  border-color: var(--color-success-accent);
-  background: var(--color-success);
-  color: var(--color-on-success);
-}
-/* The primary copy keeps the primary button's look, with the same stacked
-   label so Copied never changes its width. */
-button.copyPrimary {
-  display: inline-grid;
-}
-.copySizer,
-.copyText {
-  grid-area: 1 / 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-align: center;
-}
-.copySizer {
-  visibility: hidden;
-}
-
 /* The invitation: a narrow Page's column (InviteScreen). */
 .inviteCard {
   gap: var(--space-5);
@@ -447,6 +430,7 @@ button.copyPrimary {
 .classRoster {
   display: grid;
   gap: var(--space-4);
+  margin-top: var(--space-7);
 }
 .rosterHead {
   display: flex;
@@ -460,108 +444,40 @@ button.copyPrimary {
   display: flex;
 }
 
-/* Staff. */
-.staffLayout {
-  display: grid;
-  gap: var(--space-6);
-}
-@media (min-width: 1100px) {
-  .staffLayout {
-    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-    align-items: start;
-  }
-}
-.invite {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface-sunken);
-  color: var(--color-on-surface-sunken);
-}
-.inviteSend {
-  justify-self: start;
-}
-.staffList {
-  display: grid;
-}
-/* One row a person: who, their classes, their roles, then what can be done.
-   A table's columns from 768 px; stacked on a phone. */
-.staffRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-1) var(--space-4);
-  align-items: center;
-  min-height: 48px;
-  padding-block: var(--space-3);
-  box-shadow: inset 0 -1px 0 var(--color-border);
-}
-.staffText {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-}
-.staffText strong {
+/* Staff: the shared list. */
+.staffName {
   font-weight: 600;
-}
-.staffText span,
-.staffClasses {
-  color: var(--color-muted-text);
-  font-size: var(--text-table);
   overflow-wrap: anywhere;
 }
-.staffClasses:empty {
-  display: none;
+/* No picture before the name: the words, then what is unusual. */
+.staffCard {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
-.staffClasses {
-  grid-column: 1;
-}
-.staffBadges {
-  grid-row: 1;
-  grid-column: 2;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-1);
-}
-.staffActions {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.staffRow > :last-child:not(.staffActions):not(.staffBadges) {
-  grid-column: 1 / -1;
-}
-@media (min-width: 768px) {
-  .staffRow {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr) auto;
-  }
-  .staffClasses,
-  .staffClasses:empty {
-    display: block;
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .staffBadges {
-    grid-column: 3;
-    justify-content: flex-start;
-  }
-  .staffActions {
-    grid-row: 1;
-    grid-column: 4;
-    justify-content: flex-end;
-  }
+div.staffCard {
+  cursor: default;
 }
 
 /* IT handoff. */
 .helpBody {
   display: grid;
+  max-width: var(--page-standard);
   gap: var(--space-6);
 }
-.helpLead {
-  font-size: var(--text-body);
+.helpHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.helpPoints {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 68ch;
   line-height: 1.5;
+}
+.helpPoints strong {
+  font-weight: 600;
 }
 .helpSection {
   display: grid;
@@ -615,7 +531,7 @@ button.copyPrimary {
    with its dates, so the year reads as one view rather than a list. */
 @media (min-width: 768px) {
   .sessionList {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     column-gap: var(--space-5);
   }
 }
@@ -926,6 +842,11 @@ button.copyPrimary {
   list-style: none;
   box-shadow: inset 0 1px 0 var(--color-border);
 }
+/* After a section that ends in rows, their last line is the links' first. A
+   section still loading, or that did not load, draws none. */
+.settingsSection:is([data-rows-end], :has([data-rows-end])) + .settingsLinks {
+  box-shadow: none;
+}
 .settingsLink {
   display: flex;
   align-items: center;
@@ -943,6 +864,10 @@ button.copyPrimary {
 }
 .settingsLink strong {
   font-weight: 600;
+}
+.settingsLink small {
+  color: var(--color-muted-text);
+  font-size: var(--text-table);
 }
 .settingsLink > span:last-child {
   color: var(--color-muted-text);
@@ -983,4 +908,8 @@ button.copyPrimary {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   white-space: nowrap;
+}
+/* A district's class, on a phone: its school on a line of its own. */
+.rowSchool {
+  display: block;
 }

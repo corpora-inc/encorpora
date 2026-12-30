@@ -4,7 +4,9 @@
 
 import type { LevelRef } from "../levels.ts"
 import { trackOf } from "../levels.ts"
-import { type Body, coast, createSim, type Sim, step, TICK, TICK_HZ } from "../sim/sim.ts"
+import { Bag, Rng } from "../../../../parts/rng/index.ts"
+import { Guide } from "../sim/guide.ts"
+import { type Body, coast, gateReady, createSim, type Sim, step, TICK, TICK_HZ } from "../sim/sim.ts"
 import { Recorder, type Tape, TapePlayer } from "../sim/tape.ts"
 import type { Track } from "../sim/track.ts"
 import type { Vehicle } from "../sim/vehicles.ts"
@@ -12,13 +14,16 @@ import type { Art } from "./art.ts"
 import type { Backdrop } from "./backdrop.ts"
 import { Camera, type Frame } from "./camera.ts"
 import { P, Particles } from "./particles.ts"
-import { drawScene, emptyPose, type Pose, type Rider } from "./scene.ts"
+import { Ribbon } from "./ribbon.ts"
+import { landingAt, Lesson, type Pad } from "./lesson.ts"
+import { drawScene, emptyPose, type Mood, type Pose, type Rider } from "./scene.ts"
+import { crashShow, CRASHES, FINISHES, finishShow, OPENS, openShow, type Show, SHUTS, shutShow } from "./shows.ts"
 import type { Sound } from "./sound.ts"
 import type { Paint, Palette, WheelSet } from "./theme.ts"
 
 export type Look3 = { readonly paint: Paint; readonly wheels: WheelSet; readonly decal: string }
 
-export type Ghost = { readonly tape: Tape; readonly vehicle: Vehicle; readonly look: Look3; readonly startBoost: number }
+export type Ghost = { readonly tape: Tape; readonly vehicle: Vehicle; readonly look: Look3; readonly startBoost: number; /** Times turned back at a gate before it began. */ readonly misses?: number }
 
 export type Finish = {
   readonly ticks: number
@@ -28,15 +33,26 @@ export type Finish = {
   readonly perfects: number
   readonly bestAir: number
   readonly startBoost: number
+  /** Times turned back at a gate before this run began: its replay needs them. */
+  readonly misses?: number
 }
 
-export type Stunt = { readonly flips: number; readonly back: boolean; readonly perfect: boolean }
+export type Stunt = { readonly flips: number; readonly back: boolean; readonly perfect: boolean; /** Seconds in the air. */ readonly air: number }
+
+/** Seconds in the air that make a jump a long one. */
+export const LONG_JUMP = 1.3
 
 export type RunHooks = {
+  /** The flag is crossed: called on that very tick, so nothing that follows can lose it. */
   readonly onFinish: (finish: Finish) => void
+  /** The flourish after the flag is over: time for the card. */
+  readonly onSettled: () => void
   readonly onStunt: (stunt: Stunt) => void
   readonly onCrash: () => void
-  readonly onCheckpoint: () => void
+  /** Flag `n` of the road, from 1. */
+  readonly onCheckpoint: (n: number) => void
+  /** A flip gate opened, or turned the buggy back; `misses`: how many times it has, as the next run takes them on. */
+  readonly onGate: (open: boolean, misses: number) => void
   /** Called on the first input of each attempt. */
   readonly onStart: () => void
   readonly others: () => readonly Rider[]
@@ -50,6 +66,21 @@ const FINISH_HOLD_MS = 1100
 
 /** How far ahead (m) a crossing starts to pull the camera back. */
 const CROSSING_LOOK = 40
+/** On an upright phone, later: the buggy stays large until the jump is near. */
+const CROSSING_LOOK_UPRIGHT = 24
+/** How far ahead the guide looks each frame (ticks). */
+const GUIDE_TICKS = 60
+/** And how far ahead of the child it drives (ticks): a length or two in front, in plain sight. */
+const GUIDE_LEAD = 32
+/** Where the arch's middle stands from the finish line, and how far past it the camera rests: the arch, and room to stop. */
+const REST_PAST = 2.8
+
+/** One bag of each, for the whole visit: no two crashes or finishes alike in a row. */
+const rng = new Rng(Math.floor(Math.random() * 2 ** 32))
+const crashes = new Bag(CRASHES, rng)
+const opens = new Bag(OPENS, rng)
+const shuts = new Bag(SHUTS, rng)
+const finishes = new Bag(FINISHES, rng)
 
 export class LevelRun {
   readonly level: LevelRef
@@ -63,7 +94,9 @@ export class LevelRun {
   private freezeUntil = 0
   private restartAt = 0
   private finishedAt = 0
-  private reported = false
+  private settled = false
+  /** Clean landings worth saying: after a flip or a long jump. */
+  private cleans = 0
   private readonly prev = emptyPose()
   private readonly cur = emptyPose()
   private readonly gPrev = emptyPose()
@@ -80,20 +113,40 @@ export class LevelRun {
   private lastVY = 0
   readonly particles = new Particles()
   readonly camera = new Camera()
+  /** Grows with clean landings in a row. */
+  readonly ribbon = new Ribbon()
   private time = 0
   private springAge: number[]
+  /** Per gate: seconds since its bar went up, or since it last turned the buggy back, and how it moves then. */
+  private readonly gateAge: { open: number; shut: number; show: Show }[]
+  /** The one who shows how to flip, after the first time turned back. */
+  private guide: Guide | null = null
+  private guideOff = false
+  private readonly teacher = new Lesson()
+  private readonly guidePose = emptyPose()
+  private readonly guidePrev = emptyPose()
+  private readonly guideCur = emptyPose()
+  /** Seconds the driver goes on looking glad, or shaken. */
+  private glad = 0
+  private shaken = 0
   private flash = 0
   started = false
 
   private readonly vehicle: Vehicle
   private readonly look: Look3
   private readonly startBoost: number
+  /** Times turned back at a gate before this run began. */
+  private misses: number
   private readonly ghost: Ghost | null
   private readonly hooks: RunHooks
   private readonly sound: Sound
   private readonly settings: RunSettings
+  /** The road has been rebuilt since this child left it: a sign stands at its start. */
+  newRoad = false
+  /** Going on from a flag: the world holds still until a pedal is pressed. */
+  private waiting = false
 
-  constructor(level: LevelRef, vehicle: Vehicle, look: Look3, startBoost: number, ghost: Ghost | null, hooks: RunHooks, sound: Sound, settings: RunSettings) {
+  constructor(level: LevelRef, vehicle: Vehicle, look: Look3, startBoost: number, ghost: Ghost | null, hooks: RunHooks, sound: Sound, settings: RunSettings, resume: { readonly tape: Tape; readonly attempts: number; /** Driven on the roads before these. */ readonly before?: boolean } | null = null, misses = 0) {
     this.level = level
     this.track = trackOf(level)
     this.vehicle = vehicle
@@ -104,14 +157,78 @@ export class LevelRun {
     this.sound = sound
     this.settings = settings
     this.springAge = this.track.springs.map(() => 9)
+    this.gateAge = this.track.flipGates.map(() => ({ open: 9, shut: 9, show: SHUTS[0] as Show }))
+    this.misses = misses
     this.sim = this.fresh()
+    if (resume) this.resumeAt(resume.tape, resume.attempts, resume.before ?? false)
+  }
+
+  /**
+   * Drive the kept inputs again, at once: the same run, at its flag. A tape
+   * ends on the tick its flag was taken, so one from the roads `before` these
+   * has come to the same place if it takes a flag on its last tick, and only
+   * then. Else the road is new, and a sign at its start says so.
+   */
+  private resumeAt(tape: Tape, attempts: number, before: boolean): void {
+    const player = new TapePlayer(tape)
+    let ticks = 0
+    let flagLast = false
+    for (let i = 0; i < tape.length; i += 2) ticks += tape[i] as number
+    for (let t = 0; t < ticks; t++) {
+      const input = player.next()
+      this.recorder.push(input)
+      step(this.sim, input)
+      flagLast = this.sim.events.some((event) => event.kind === "checkpoint")
+      for (const event of this.sim.events) this.grow(event)
+      this.sim.events.length = 0
+      if (this.ghostSim && this.ghostPlayer && this.ghostSim.status !== "finished") step(this.ghostSim, this.ghostPlayer.next())
+    }
+    if (this.ghostSim) {
+      this.ghostSim.events.length = 0
+      snapshot(this.ghostSim, this.gCur)
+      copyPose(this.gCur, this.gPrev)
+    }
+    if (this.sim.status !== "running" || this.sim.checkpoint < 0 || (before && !flagLast)) {
+      this.sim = this.fresh()
+      this.newRoad = before
+      return
+    }
+    this.attempts = attempts
+    this.started = true
+    this.waiting = true
+    snapshot(this.sim, this.cur)
+    copyPose(this.cur, this.prev)
+    this.follow()
+  }
+
+  /** The inputs so far, for keeping the run at a flag. */
+  get tape(): Tape {
+    return this.recorder.tape
+  }
+
+  get vehicleId(): string {
+    return this.vehicle.id
+  }
+
+  /** Going on from a flag, and waiting for a pedal. */
+  get held(): boolean {
+    return this.waiting
+  }
+
+  get boostAtStart(): number {
+    return this.startBoost
+  }
+
+  get missesAtStart(): number {
+    return this.misses
   }
 
   private fresh(): Sim {
-    const sim = createSim(this.track, this.vehicle, { startBoost: this.startBoost })
+    const sim = createSim(this.track, this.vehicle, { startBoost: this.startBoost, gateMisses: this.misses })
+    this.guide = null
     this.recorder = new Recorder()
     if (this.ghost) {
-      this.ghostSim = createSim(this.track, this.ghost.vehicle, { startBoost: this.ghost.startBoost })
+      this.ghostSim = createSim(this.track, this.ghost.vehicle, { startBoost: this.ghost.startBoost, gateMisses: this.ghost.misses ?? 0 })
       this.ghostPlayer = new TapePlayer(this.ghost.tape)
       snapshot(this.ghostSim, this.gCur)
       copyPose(this.gCur, this.gPrev)
@@ -119,10 +236,13 @@ export class LevelRun {
     snapshot(sim, this.cur)
     copyPose(this.cur, this.prev)
     this.particles.clear()
+    this.ribbon.drop()
+    this.ribbon.clear()
     this.acc = 0
     this.restartAt = 0
     this.finishedAt = 0
-    this.reported = false
+    this.settled = false
+    this.cleans = 0
     this.started = false
     this.squash = this.squashV = 0
     this.lastVX = this.lastVY = 0
@@ -131,6 +251,18 @@ export class LevelRun {
 
   get status(): Sim["status"] {
     return this.sim.status
+  }
+
+  /** The pad to press now, for the hand to show. `flipped`: the child has made a flip, ever. */
+  lesson(flipped: boolean): Pad | null {
+    if (this.waiting) return null
+    const gate = this.track.flipGates[this.sim.gatesOpen]
+    return this.teacher.pad(this.sim, flipped, gate !== undefined && gate.x - this.sim.chassis.x < 130 && !gateReady(this.sim))
+  }
+
+  /** For the pilot, which looks and never changes it. */
+  get world(): Sim {
+    return this.sim
   }
 
   /** Seconds on the run's clock. */
@@ -168,8 +300,16 @@ export class LevelRun {
   /** Start the level over: a crash, or the child asked. Free, instant, forever. */
   restart(): void {
     this.attempts += 1
+    // The help a gate has come to give goes on.
+    this.misses = this.sim.gateMisses
+    this.waiting = false
     this.sim = this.fresh()
     this.sound.respawn()
+  }
+
+  /** As it is drawn now. */
+  get drawn(): Readonly<Pose> {
+    return this.pose
   }
 
   snapCamera(frame: Frame): void {
@@ -183,6 +323,13 @@ export class LevelRun {
     this.camera.calm = this.settings.reducedMotion()
     this.particles.calm = this.camera.calm
     for (let i = 0; i < this.springAge.length; i++) this.springAge[i] = (this.springAge[i] as number) + dt
+    for (const age of this.gateAge) {
+      age.open += dt
+      age.shut += dt
+    }
+    this.glad = Math.max(0, this.glad - dt)
+    this.shaken = Math.max(0, this.shaken - dt)
+    this.guide?.think(GUIDE_TICKS)
 
     if (this.restartAt > 0 && now >= this.restartAt) this.restart()
 
@@ -219,6 +366,7 @@ export class LevelRun {
     // Dust from tyres on the ground.
     this.emitDust(dt)
     this.particles.update(dt, this.track.gravity)
+    this.ribbon.update(dt, ch.x - ch.c * 1.2, ch.y - ch.s * 1.2)
     this.flash = Math.max(0, this.flash - dt * 3)
 
     // Interpolate for drawing.
@@ -228,44 +376,62 @@ export class LevelRun {
     this.pose.headX = this.headX
     this.pose.headY = this.headY
     this.pose.boost = this.sim.boost > 0
+    this.pose.mood = this.mood(ch)
+    this.pose.age = this.time
+    this.pose.turn = ch.w
+    this.pose.lean = this.sim.wheelAir > 2 ? this.sim.leaning : 0
+    if (this.guide) lerpPose(this.guidePrev, this.guideCur, alpha, this.guidePose)
     if (this.ghostSim) {
       lerpPose(this.gPrev, this.gCur, alpha, this.gPose)
       this.gPose.boost = this.ghostSim.boost > 0
     }
-    this.camera.update(dt, this.pose.x, this.pose.y, ch.vx, ch.vy, frame, this.sim.wheelAir > 10 && this.sim.status === "running", this.crossingAhead(this.pose.x))
+    this.camera.update(dt, this.pose.x, this.pose.y, ch.vx, ch.vy, frame, this.sim.wheelAir > 10 && this.sim.status === "running", this.crossingAhead(this.pose.x, frame), this.sim.status === "finished" ? { x: this.track.finishX + REST_PAST, y: this.track.finishY } : null, this.airborne ? landingAt(this.sim) : null)
 
     // Sound.
-    this.sound.frame(this.sim, input)
+    this.sound.frame(this.sim, input, this.progress, dt)
 
-    if (now >= this.finishedAt + FINISH_HOLD_MS) this.finishNow()
+    if (this.finishedAt > 0 && !this.settled && now >= this.finishedAt + FINISH_HOLD_MS) {
+      this.settled = true
+      this.hooks.onSettled()
+    }
   }
 
-  /** Report a crossed flag now, without waiting out the hold (time is up). Once per finish. */
-  finishNow(): void {
-    if (this.finishedAt <= 0 || this.reported) return
-    this.reported = true
+  /** How the driver looks: glad of a landing, wide-eyed in the air, eyes shut in a crash. */
+  private mood(ch: Body): Mood {
+    if (this.sim.status === "finished" || this.glad > 0) return "glad"
+    if (this.sim.status === "crashed" || this.shaken > 0) return "shaken"
+    return this.sim.wheelAir > 40 && ch.vy < 2 ? "wide" : "calm"
+  }
+
+  private finish(): void {
     this.hooks.onFinish({
       ticks: this.sim.finishTick,
       tape: this.recorder.tape,
       attempts: this.attempts,
       flips: this.sim.stats.flips,
-      perfects: this.sim.stats.perfects,
+      perfects: this.cleans,
       bestAir: this.sim.stats.bestAir,
       startBoost: this.startBoost,
+      misses: this.misses,
     })
   }
 
   /** The far side of the next crossing, once it is close (or while crossing it). */
-  private crossingAhead(x: number): { x: number; y: number } | null {
+  private crossingAhead(x: number, frame: Frame): { x: number; y: number } | null {
+    const look = Camera.upright(frame) ? CROSSING_LOOK_UPRIGHT : CROSSING_LOOK
     for (const feature of this.track.features) {
       if (!feature.to || feature.to.x < x) continue
-      return feature.x - x < CROSSING_LOOK ? feature.to : null
+      return feature.x - x < look ? feature.to : null
     }
     return null
   }
 
   private tick(input: number, now: number): void {
     const sim = this.sim
+    if (this.waiting) {
+      if (input === 0) return
+      this.waiting = false
+    }
     copyPose(this.cur, this.prev)
     if (sim.status === "finished") {
       coast(sim)
@@ -288,9 +454,40 @@ export class LevelRun {
     }
     for (const event of sim.events) this.react(event, now)
     sim.events.length = 0
+    this.guideOn(input)
+  }
+
+  /** The guide drives beside the child, a tick for a tick, until the gate or its own end. */
+  private guideOn(input: number): void {
+    const { guide } = this
+    // It sets off when the child does.
+    if (!guide || (!this.guideOff && input === 0)) return
+    if (!this.guideOff) for (let t = 0; t < GUIDE_LEAD; t++) guide.step()
+    this.guideOff = true
+    copyPose(this.guideCur, this.guidePrev)
+    guide.step()
+    snapshot(guide.sim, this.guideCur)
+    if (guide.done || guide.sim.gatesOpen > this.sim.gatesOpen) this.guide = null
+  }
+
+  /** At a flag, on the way to a gate that has turned this child back: someone goes along and shows how. */
+  private follow(): void {
+    const gate = this.track.flipGates[this.sim.gatesOpen]
+    if (this.sim.gateMisses === 0 || !gate || gateReady(this.sim) || gate.x - this.sim.chassis.x > 170) return
+    this.guide = new Guide(this.sim)
+    this.guideOff = false
+    snapshot(this.guide.sim, this.guideCur)
+    copyPose(this.guideCur, this.guidePrev)
+  }
+
+  /** What a landing or a crash does to the ribbon. */
+  private grow(event: Sim["events"][number]): void {
+    if (event.kind === "stunt") this.ribbon.landed(event.flips, event.perfect)
+    else if (event.kind === "hard" || (event.kind === "crash" && event.why !== "gate")) this.ribbon.drop()
   }
 
   private react(event: Sim["events"][number], now: number): void {
+    this.grow(event)
     const sim = this.sim
     const ch = sim.chassis
     const calm = this.settings.reducedMotion()
@@ -306,7 +503,9 @@ export class LevelRun {
         break
       }
       case "stunt": {
-        this.hooks.onStunt({ flips: event.flips, back: event.back, perfect: event.perfect })
+        if (event.perfect && (event.flips > 0 || event.air >= LONG_JUMP)) this.cleans += 1
+        if ((event.flips > 0 || event.perfect) && this.shaken === 0) this.glad = event.flips > 0 ? 1.4 : 0.8
+        this.hooks.onStunt({ flips: event.flips, back: event.back, perfect: event.perfect, air: event.air })
         if (event.perfect) {
           // Hit-stop: a short freeze that sells the landing.
           this.freezeUntil = now + 70
@@ -314,19 +513,45 @@ export class LevelRun {
         }
         break
       }
+      case "gate": {
+        const gate = this.track.flipGates[event.index] as Track["flipGates"][number]
+        ;(this.gateAge[event.index] as { open: number }).open = 0
+        openShow(this.particles, opens.draw(), gate.x, gate.y)
+        this.hooks.onGate(true, sim.gateMisses)
+        break
+      }
       case "crash": {
-        this.camera.shake(0.5)
-        for (let i = 0; i < 14; i++) {
-          const a = Math.random() * Math.PI * 2
-          const sp = 1 + Math.random() * 3
-          this.particles.spawn(P.puff, ch.x, ch.y + 0.3, Math.cos(a) * sp, Math.sin(a) * sp, 0.5 + Math.random() * 0.3, 0.35, "#ffffff")
+        if (event.why === "gate") {
+          const gate = this.track.flipGates[sim.gatesOpen]
+          const age = this.gateAge[sim.gatesOpen]
+          if (gate && age) {
+            age.show = shuts.draw()
+            age.shut = 0
+            shutShow(this.particles, age.show, gate.x, gate.y)
+          }
+          this.hooks.onGate(false, sim.gateMisses)
+          break
         }
+        this.shaken = 0.8
+        this.camera.shake(0.5)
+        crashShow(this.particles, crashes.draw(), ch.x, ch.y)
         this.hooks.onCrash()
         if (sim.checkpoint < 0) this.restartAt = now + RESTART_MS
         break
       }
+      case "hard": {
+        // Down on the tail: a thump, a shower of road, a shaken driver.
+        this.shaken = 0.7
+        this.camera.shake(0.45)
+        this.squashV += 3
+        this.burst(sim.wheels[0], 14, 1)
+        for (let i = 0; i < 4; i++) this.particles.spawn(P.star, ch.x - 0.6, ch.y + 1.1, (Math.random() - 0.5) * 4, 3 + Math.random() * 2, 0.7, 0.26, "#ffd23f")
+        break
+      }
       case "respawn": {
+        this.ribbon.clear()
         copyPose(this.cur, this.prev)
+        this.follow()
         for (let i = 0; i < 10; i++) {
           const a = Math.random() * Math.PI * 2
           this.particles.spawn(P.puff, ch.x + Math.cos(a), ch.y + Math.sin(a) * 0.6, Math.cos(a), Math.sin(a), 0.4, 0.3, "#ffffff")
@@ -342,16 +567,13 @@ export class LevelRun {
       case "plank":
         break
       case "checkpoint":
-        this.hooks.onCheckpoint()
+        this.hooks.onCheckpoint(event.index + 1)
+        this.follow()
         break
       case "finish": {
         this.finishedAt = now
-        const fx = this.track.finishX
-        const colors = ["#ff5a7a", "#ffd23f", "#5cf2d0", "#7fa8ff", "#ff9a3c", "#ffffff"]
-        for (let i = 0; i < (calm ? 24 : 70); i++) {
-          const side = i % 2 === 0 ? -1.9 : 1.9
-          this.particles.spawn(P.confetti, fx + side, this.track.finishY + 4.4, side * (0.5 + Math.random() * 3) + ch.vx * 0.3, 4 + Math.random() * 7, 1.6 + Math.random() * 1.2, 0.28, colors[i % colors.length] as string)
-        }
+        this.finish()
+        finishShow(this.particles, finishes.draw(), this.track.finishX, this.track.finishY, calm)
         break
       }
     }
@@ -415,6 +637,7 @@ export class LevelRun {
       if (this.ghostSim && this.ghost && this.started) {
         riders.push({ pose: this.gPose, vehicle: this.ghost.vehicle, paint: this.ghost.look.paint, wheels: this.ghost.look.wheels, decal: this.ghost.look.decal, alpha: 0.38, marker: null })
       }
+      if (this.guide?.ready) riders.push({ pose: this.guidePose, vehicle: this.vehicle, paint: this.look.paint, wheels: this.look.wheels, decal: this.look.decal, alpha: 0.55, marker: "#ffd23f" })
       riders.push({ pose: this.pose, vehicle: this.vehicle, paint: this.look.paint, wheels: this.look.wheels, decal: this.look.decal, alpha: 1, marker: null })
     }
     drawScene({
@@ -430,9 +653,12 @@ export class LevelRun {
       sim: this.sim,
       riders,
       particles: this.particles,
+      ribbon: this.scenery ? null : this.ribbon,
       time: this.time,
       seed,
       springAge: this.springAge,
+      gateAge: this.gateAge,
+      newRoad: this.newRoad,
       tick: this.sim.tick,
     })
     if (this.flash > 0) {

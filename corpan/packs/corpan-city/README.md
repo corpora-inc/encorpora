@@ -13,8 +13,7 @@ pack with its own server.
 > walks **Tokyo 2050** building business French toward Paris. Skinning is
 > per-player; the socket space is shared.
 
-The full architecture lives in the approved plan (see the project plan doc).
-This README tracks the buildable structure.
+`docs/` holds the design notes. Many were written before the code, and some describe things that were not built. The contracts and the code decide.
 
 ## Layout
 
@@ -23,9 +22,10 @@ corpan-city/
 ├── contracts/        # @corpan-city/contracts — Zod schemas + types (the spine)
 │   └── src/
 ├── src/              # Babylon client (pack UI, IIFE bundle)
-├── server/           # co-located TS backend (Colyseus realtime + Fastify API)
+├── server/           # co-located TS backend (Colyseus presence server)
 ├── content/          # data-driven scenes / quests / paths / topologies
-├── art/              # 2D sprite + 3D town asset pipelines
+├── docs/             # design notes
+├── qa/               # browser checks
 ├── manifest.json     # Corpán pack manifest
 └── vite.config.ts    # IIFE build → dist/app.js
 ```
@@ -33,7 +33,7 @@ corpan-city/
 ## Contracts
 
 `@corpan-city/contracts` is the single source of truth for every boundary
-(client ↔ Colyseus ↔ API). It exports both **Zod schemas** (runtime validation
+(client ↔ server). It exports both **Zod schemas** (runtime validation
 at boundaries) and **inferred TypeScript types** (compile-time). Import via the
 path alias:
 
@@ -47,3 +47,7 @@ import { RoomTopology, Scene, Quest, parseScene } from "@corpan-city/contracts"
 - `npm run test:run` — vitest (contract conformance)
 - `npm run build` — production IIFE bundle → `dist/`
 - `npm run dev` — vite dev server
+- `npm run server` — the presence server, on port 2567 (`npm run server:install` first)
+- `npm run check-translations` — every locale has every string
+
+Without a server URL the game is single-player. Deploying the server: [server/DEPLOY.md](server/DEPLOY.md).
