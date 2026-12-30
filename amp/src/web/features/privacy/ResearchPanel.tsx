@@ -61,7 +61,9 @@ export function ResearchPanel({
   // or lapsed on one with the way back (research/StudyPlaceCard.tsx).
   const place = research.sharing ? research.place : undefined;
   // These words are the notice too, for an account no screen had told.
-  usePlaceShown(!!place && "held" in place && place.unseen === true);
+  const shown = usePlaceShown<HTMLParagraphElement>(
+    !!place && "held" in place && place.unseen === true,
+  );
   const placeLine = !place
     ? null
     : restoring.full
@@ -77,7 +79,7 @@ export function ResearchPanel({
           : `You stopped sharing with the AMP study on ${DAY.format(new Date(research.stoppedAt ?? research.since))}. Free study access ended then.`}
       </p>
       {placeLine && (
-        <p className={styles.prose} data-research-place="">
+        <p ref={shown} className={styles.prose} data-research-place="">
           {placeLine.fact} {placeLine.more}
         </p>
       )}

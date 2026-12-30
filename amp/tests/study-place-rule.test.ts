@@ -31,6 +31,7 @@ import {
 } from "../src/research/join-terms.js";
 import { STUDY_CLASS_GRACE_DAYS } from "../src/schools/pilot-access.js";
 import {
+  afterClose,
   capForecast,
   dayIn,
   dayOverEverywhere,
@@ -81,6 +82,7 @@ const holder = (over: Partial<PlaceRow> = {}): PlaceRow => ({
   unsent: 0,
   expired: [],
   expired_why: null,
+  notice_why: null,
   now: NOW,
   ...over,
 });
@@ -460,6 +462,36 @@ test("fresh notices are bounded: after two in a row that ran out without a lapse
   assert.equal(decidePlace(quiet([30, 150])).action, "notice");
 });
 
+test("a notice run out and not yet closed: what the next run does once it is", () => {
+  // Its second in a row: once closed, the account is stuck, for the open
+  // notice's own reason. The report counts it as that, not as one to tell
+  // again.
+  const second = told(60, {
+    last_at: ago(120),
+    expired: [ago(90)],
+    expired_why: "reminder-window-ended",
+    notice_why: "reminder-provider-422",
+  });
+  assert.deepEqual(decidePlace(second), { action: "close", reason: "expired" });
+  assert.deepEqual(afterClose(second, "expired"), {
+    action: "stuck",
+    reason: "reminder-provider-422",
+  });
+  // Its first: told again.
+  const first = told(60, {
+    last_at: ago(120),
+    notice_why: "reminder-not-sent",
+  });
+  assert.deepEqual(decidePlace(first), { action: "close", reason: "expired" });
+  assert.equal(afterClose(first, "expired").action, "notice");
+  // A mail that could not be sent: told again, three times at most.
+  assert.equal(afterClose(first, "unsent").action, "notice");
+  assert.deepEqual(afterClose({ ...first, unsent: 2 }, "unsent"), {
+    action: "waiting",
+    stopped: "unsent",
+  });
+});
+
 test("the brake's forecast: who could not lapse inside their notice's days if 25 lapse a day", () => {
   const at = Date.parse("2027-03-10T12:00:00Z");
   const window = PLACE_LAPSE_WINDOW_DAYS * DAY;
@@ -553,7 +585,7 @@ const content = (over: Partial<PlaceMailContent> = {}): PlaceMailContent => ({
   firstName: "Rosa",
   inClass: false,
   classHeld: false,
-  practiced: "2027-01-12",
+  since: "2027-01-12",
   until: "2027-02-11",
   firstWords: false,
   ...over,
@@ -577,27 +609,24 @@ test("the notice: the approved words, the dates as calendar dates", () => {
   assert.deepEqual(paragraphs(notice.text).slice(0, 8), [
     "Hi Rosa,",
     "The AMP study has 1,000 places, and we keep them for accounts that are practicing. To keep a place, someone on the account practices at least once every 30 days. One answered problem counts.",
-    "Nobody on your account has practiced since January 12.",
+    "Nobody on your account has practiced in AMP since January 12.",
     "Your place is held until February 11. One answered problem before then keeps it: https://amp.corpora.inc/",
     "If the place lapses, free study access ends. Progress stays, sharing continues until you stop it, and you can take the place back with one click while places remain.",
     "Reply with any question. I read every reply.",
     "Skylar\nfounder",
     "Questions? Reply, or write to support@corpora.inc.",
   ]);
-  // Never practiced; an educator's class; the first members' sentence.
-  assert.ok(
-    mail("notice", { practiced: null }).text.includes(
-      "\n\nNobody on your account has practiced yet.\n\n",
-    ),
-  );
+  // One sentence, true whichever the day is: an answer's, a removal's or
+  // the day the account took its place. Never "yet", never when anyone
+  // practiced. An educator's class; the first members' sentence.
+  for (const inClass of [false, true]) {
+    const text = mail("notice", { inClass }).text;
+    assert.doesNotMatch(text, /practiced yet|last practiced/);
+    assert.equal(text.match(/Nobody [^.]*\./g)?.length, 1);
+  }
   assert.ok(
     mail("notice", { inClass: true }).text.includes(
-      "\n\nNobody in your class has practiced since January 12.\n\n",
-    ),
-  );
-  assert.ok(
-    mail("notice", { inClass: true, practiced: null }).text.includes(
-      "\n\nNobody in your class has practiced yet.\n\n",
+      "\n\nNobody in your class has practiced in AMP since January 12.\n\n",
     ),
   );
   assert.equal(

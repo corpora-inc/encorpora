@@ -505,6 +505,10 @@ export interface ClaimRecord {
   intentKey: string;
   approvedAt: Date;
   approval: string;
+  /** The words differ from those of an earlier try whose outcome nobody
+   * knows, and still go (the place rule's lapse note alone,
+   * study-place/run.ts): the record takes the words that go now. */
+  reworded?: boolean;
 }
 /** A row claimed for one send, under its lease. */
 export interface LeasedRow {
@@ -540,7 +544,8 @@ export async function leaseRow(
      ON CONFLICT(outbox_id) DO UPDATE SET status='sending',claimed_at=now(),claim_id=excluded.claim_id,
          sender=excluded.sender,recipient=excluded.recipient,subject=excluded.subject,body=excluded.body,
          content_hash=excluded.content_hash
-       WHERE amp_acquisition_messages.status='cancelled'`,
+       WHERE amp_acquisition_messages.status='cancelled'
+         OR ($15::boolean AND amp_acquisition_messages.status='sending')`,
     [
       randomUUID(),
       row.user_id,
@@ -562,6 +567,7 @@ export async function leaseRow(
       record.approval,
       lease,
       row.id,
+      record.reworded === true,
     ],
   );
   return { id: row.id, lease, mail };
@@ -596,9 +602,12 @@ export async function abandonRow(
 export async function dispatchRow(
   send: Transport,
   { id, mail }: LeasedRow,
+  /** A key of the caller's own for this row, where one row may go in more
+   * than one set of words (the place rule's lapse note, study-place/run.ts). */
+  key = `amp-parent-followup-${id}`,
 ): Promise<Awaited<ReturnType<Transport>>> {
   try {
-    return await send(mail, `amp-parent-followup-${id}`);
+    return await send(mail, key);
   } catch {
     /* Same key and payload on retry. */
     return null;

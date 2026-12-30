@@ -240,8 +240,6 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_study_place_holds: "none",
   amp_study_place_lane: "none",
   amp_study_place_notices: "account",
-  // The time kept of practice whose learner was removed (migration 0213).
-  amp_study_place_practice: "account",
   // Study enrolment (migration 0156): with the account, because a learner
   // kept as a payment's tombstone doesn't cascade.
   amp_research_participants: "account",
@@ -848,10 +846,6 @@ export async function deleteAccount(
       // What the place rule recorded of it (migration 0212).
       await client.query(
         "DELETE FROM amp_study_place_notices WHERE account_id=$1",
-        [accountId],
-      );
-      await client.query(
-        "DELETE FROM amp_study_place_practice WHERE account_id=$1",
         [accountId],
       );
       await client.query(

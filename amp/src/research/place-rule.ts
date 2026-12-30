@@ -10,7 +10,7 @@ import type { Pool, PoolClient } from "pg";
 import {
   PLACE_ACTIVITY,
   STUDY_ONLY,
-  TEACHES_A_CLASS,
+  TEACHES_OTHERS,
 } from "../parent-followup/audience.js";
 import {
   POSSIBLY_A_CHILD,
@@ -45,7 +45,8 @@ export interface PlaceRow {
   consented_at: Date;
   /** The last time it took a lapsed place back. */
   restored_at: Date | null;
-  /** `PLACE_ACTIVITY`: the newest step of anyone the place covers. */
+  /** `PLACE_ACTIVITY`: the newest step of anyone the place covers, or a
+   * removal of learning data, on its own day, when that is newer. */
   last_at: Date | null;
   /** The zone its days are named in: its open notice's own, kept from when
    * the notice was made, else the account's when the product knows one
@@ -55,8 +56,9 @@ export interface PlaceRow {
    * Never read from enrollments: every parent is enrolled as the teacher of
    * the family's own class (family/family-class.ts). */
   educator: boolean;
-  /** An educator who teaches a class now: the words say "in your class".
-   * Any other member's say "on your account". */
+  /** An educator who teaches a class of others now (`TEACHES_OTHERS`): the
+   * words say "in your class". Any other member's say "on your account",
+   * an educator's too whose only class is their own family's. */
   in_class: boolean;
   /** Study access holds a class of its open: a "Just my class" school it
    * started (migration 0211). Narrower than `educator`. */
@@ -98,6 +100,9 @@ export interface PlaceRow {
   expired: Date[];
   /** Why the newest of those ran out without a lapse (`PLACE_EXPIRED_WHY`). */
   expired_why: string | null;
+  /** Why its open notice would have run out, were it to close `expired`
+   * now: the same reasons, read the same way. */
+  notice_why: string | null;
   now: Date;
 }
 
@@ -340,6 +345,36 @@ export function decidePlace(row: PlaceRow): PlaceDecision {
   };
 }
 
+/** What the next run decides once this one has closed the account's notice
+ * (`close`, for `unsent` or `expired`): the same row without the notice,
+ * with it counted among the closed. The report reads it, so an account
+ * whose second notice has run out is counted as stuck, which it is, and not
+ * as one to tell again. */
+export function afterClose(
+  row: PlaceRow,
+  reason: "unsent" | "expired",
+): PlaceDecision {
+  return decidePlace({
+    ...row,
+    notice_id: null,
+    notice_channel: null,
+    notice_days: null,
+    notice_created_at: null,
+    noticed_at: null,
+    reminded_at: null,
+    reminder_accepted_at: null,
+    notice_stopped: null,
+    notice_delivery: null,
+    notice_why: null,
+    unsent: row.unsent + (reason === "unsent" ? 1 : 0),
+    expired:
+      reason === "expired"
+        ? [row.notice_created_at!, ...row.expired]
+        : row.expired,
+    expired_why: reason === "expired" ? row.notice_why : row.expired_why,
+  });
+}
+
 /** The outbox stage of a notice's mail of one kind: one row per notice and
  * kind (migration 0212). */
 export const placeMailStage = (
@@ -376,18 +411,20 @@ export const PLACE_CLASS_HELD = (account: string) =>
  * went, or none was due, and the place still did not lapse in its
  * `PLACE_LAPSE_WINDOW_DAYS`: the day's lapses were spent, the rule was off
  * or held, the job was down. */
-export const PLACE_EXPIRED_WHY = (c: string) =>
+const EXPIRED_WHY = (x: string) =>
   `(SELECT CASE
-       WHEN x.channel='app' OR xp.unsubscribed_at IS NOT NULL THEN 'not-lapsed-in-time'
+       WHEN ${x}.channel='app' OR xp.unsubscribed_at IS NOT NULL THEN 'not-lapsed-in-time'
        WHEN xo.id IS NULL THEN 'reminder-not-queued'
        WHEN xo.accepted_at IS NOT NULL AND xo.delivery_status IS DISTINCT FROM 'failed' THEN 'not-lapsed-in-time'
        WHEN xo.accepted_at IS NOT NULL THEN 'reminder-delivery-failed'
        WHEN xo.stopped_reason IS NULL OR xo.stopped_reason='notice-closed' THEN 'reminder-not-sent'
        ELSE 'reminder-'||xo.stopped_reason END
-     FROM amp_study_place_notices x
-     LEFT JOIN amp_parent_followup_outbox xo ON xo.user_id=substr(x.account_id,5)
-       AND xo.stage='study-place-reminder-'||replace(x.id::text,'-','')
-     LEFT JOIN amp_parent_followups xp ON xp.user_id=substr(x.account_id,5)
+     FROM (SELECT 1) xn
+     LEFT JOIN amp_parent_followup_outbox xo ON xo.user_id=substr(${x}.account_id,5)
+       AND xo.stage='study-place-reminder-'||replace(${x}.id::text,'-','')
+     LEFT JOIN amp_parent_followups xp ON xp.user_id=substr(${x}.account_id,5))`;
+export const PLACE_EXPIRED_WHY = (c: string) =>
+  `(SELECT ${EXPIRED_WHY("x")} FROM amp_study_place_notices x
      WHERE x.account_id=${c}.account_id AND x.study=${c}.study AND x.closed_reason='expired'
      ORDER BY x.created_at DESC LIMIT 1)`;
 
@@ -429,7 +466,7 @@ export async function readPlaces(
          ${PLACE_ACTIVITY("c.account_id")} AS last_at,
          COALESCE(n.zone,${PLACE_ZONE("c.account_id")}) AS zone,
          c.role='educator' AS educator,
-         (c.role='educator' AND ${TEACHES_A_CLASS("c.account_id")}) AS in_class,
+         (c.role='educator' AND ${TEACHES_OTHERS("c.account_id")}) AS in_class,
          ${PLACE_CLASS_HELD("c.account_id")} AS class_held,
          ${STUDY_ONLY("c.account_id")} AS study_only,
          ${POSSIBLY_A_CHILD("c.account_id")} AS possibly_child,
@@ -455,6 +492,7 @@ export async function readPlaces(
          ARRAY(SELECT t.created_at FROM amp_study_place_notices t WHERE t.account_id=c.account_id AND t.study=c.study
            AND t.closed_reason='expired' ORDER BY t.created_at DESC LIMIT ${PLACE_EXPIRED_NOTICES}) AS expired,
          ${PLACE_EXPIRED_WHY("c")} AS expired_why,
+         CASE WHEN n.id IS NOT NULL THEN ${EXPIRED_WHY("n")} END AS notice_why,
          now() AS now
        FROM amp_research_consents c
        JOIN amp_access_gifts g ON g.source='research' AND g.reference=c.study||':'||c.account_id
@@ -672,7 +710,14 @@ export async function placeReport(
     else if (decision.action === "active") report.active++;
     else if (decision.action === "close") {
       if (decision.reason === "practiced") report.practicedSinceNotice++;
-      else report.toTellAgain++;
+      else {
+        // The run closes the notice; what it does next is what counts.
+        const next = afterClose(row, decision.reason);
+        if (next.action === "stuck") bump(report.stuck, next.reason);
+        else if (next.action === "waiting")
+          bump(report.waiting, next.stopped ?? "queued");
+        else report.toTellAgain++;
+      }
     } else if (decision.action === "notice") {
       report.notice[decision.channel]++;
       if (decision.days === PLACE_NOTICE_DAYS_FIRST_WORDS)

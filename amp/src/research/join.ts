@@ -30,7 +30,6 @@ import {
   placeStanding,
   type PlaceStanding,
 } from "./place.js";
-import { dropPlacePractice } from "./place-practice.js";
 import { holdsPlace, mayTakePlace } from "./places.js";
 
 type Database = Pick<Pool | PoolClient, "query">;
@@ -225,7 +224,6 @@ export async function stopSharing(
     await endStudyAccess(client, accountId, study);
     // A notice about the place it had is over with it.
     await closePlaceNotices(client, accountId, study, "left");
-    await dropPlacePractice(client, accountId);
     const state = await studyState(client, accountId, study);
     if (!state) throw new JoinError(404, "not_in_study");
     return state;

@@ -65,32 +65,68 @@ export function useRestorePlace() {
   return { busy, full, error, restore, dismiss: () => setError("") };
 }
 
-/** Tells the server the card is on the screen, once, while the page is the
- * one being looked at: for an account with no confirmed address this card
- * is the only notice, and its days run from when it was shown
- * (src/research/place.ts `placeShown`). A failure is tried again the next
- * time the card is shown; until one succeeds the place can't lapse. */
-export function usePlaceShown(unseen: boolean) {
+/** How much of the words must be inside the window, and for how long,
+ * before they count as shown: most of them, held a moment. A card that is
+ * drawn below the fold, or scrolled past, was not read. */
+export const SHOWN_SHARE = 0.6;
+export const SHOWN_MS = 1000;
+
+/** Tells the server the place's words were shown, once: for an account with
+ * no confirmed address they are the only notice, and its days run from when
+ * they were seen (src/research/place.ts `placeShown`). Seen means the
+ * element the returned ref is on is itself inside the window of a tab that
+ * is being looked at, most of it, for a moment: drawn on a page is not
+ * enough, since on a class's Today the card sits under the class. A browser
+ * that cannot say so never counts, and a failure is tried again the next
+ * time the words come into view; until one succeeds the place can't lapse. */
+export function usePlaceShown<E extends Element>(unseen: boolean) {
   const session = useSession();
   const current = useRef(session);
   current.current = session;
+  const [node, setNode] = useState<E | null>(null);
   useEffect(() => {
-    if (!unseen) return;
+    if (!unseen || !node || typeof IntersectionObserver === "undefined") return;
     let told = false;
-    const tell = () => {
-      if (told || document.visibilityState !== "visible") return;
-      told = true;
-      // Nothing here is the person's to do or to read: the failure is
-      // logged, and the card says so again the next time it is shown.
-      placeShown(current.current).catch((failure: unknown) => {
-        reportError(failure, "record that the study place card was shown");
-        told = false;
-      });
+    let inView = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const settle = () => {
+      if (!inView || document.visibilityState !== "visible") {
+        clearTimeout(timer);
+        timer = undefined;
+        return;
+      }
+      if (told || timer !== undefined) return;
+      timer = setTimeout(() => {
+        timer = undefined;
+        told = true;
+        // Nothing here is the person's to do or to read: the failure is
+        // logged, and the words say so again the next time they are seen.
+        placeShown(current.current).catch((failure: unknown) => {
+          reportError(failure, "record that the study place card was shown");
+          told = false;
+        });
+      }, SHOWN_MS);
     };
-    tell();
-    document.addEventListener("visibilitychange", tell);
-    return () => document.removeEventListener("visibilitychange", tell);
-  }, [unseen]);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        inView =
+          !!entry &&
+          entry.isIntersecting &&
+          entry.intersectionRatio >= SHOWN_SHARE;
+        settle();
+      },
+      { threshold: [0, SHOWN_SHARE, 1] },
+    );
+    observer.observe(node);
+    document.addEventListener("visibilitychange", settle);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", settle);
+      clearTimeout(timer);
+    };
+  }, [unseen, node]);
+  return setNode;
 }
 
 /**
@@ -106,7 +142,9 @@ export function StudyPlaceCard({ me }: { me: SignedInMe }) {
   const { busy, full, error, restore, dismiss } = useRestorePlace();
   const place = me.research?.sharing ? me.research.place : undefined;
   const shows = !!place && !isStudentDevice();
-  usePlaceShown(shows && "held" in place && place.unseen === true);
+  const shown = usePlaceShown<HTMLElement>(
+    shows && "held" in place && place.unseen === true,
+  );
   if (!place || !shows) return null;
   const lapsed = "lapsed" in place;
   const words = full
@@ -116,6 +154,7 @@ export function StudyPlaceCard({ me }: { me: SignedInMe }) {
       : placeWords.held(place.held);
   return (
     <section
+      ref={shown}
       className={card.card}
       data-study-place={full ? "full" : lapsed ? "lapsed" : "held"}
       aria-labelledby="study-place"

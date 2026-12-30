@@ -568,7 +568,10 @@ async function keepingAPlace(page: Page, account: string, tag: string) {
   );
   await page.reload();
   await home.waitFor();
-  // The card, on the screen, says so; that is when the account was told.
+  // The card says so once it is itself in view for a moment (it can sit
+  // below what a small screen shows first); that is when the account was
+  // told.
+  await home.scrollIntoViewIfNeeded();
   let shown = false;
   for (let tries = 0; tries < 50 && !shown; tries++) {
     shown = (await notice())?.told === true;

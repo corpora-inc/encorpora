@@ -632,7 +632,7 @@ export function studyPlacePreviews(): {
         firstName: "Jordan",
         inClass: false,
         classHeld: false,
-        practiced: "2027-01-12",
+        since: "2027-01-12",
         until: "2027-02-11",
         firstWords: false,
         ...content,
@@ -641,13 +641,13 @@ export function studyPlacePreviews(): {
   return [
     {
       id: "study-place-notice-family",
-      title: "Study place · notice · a family that practiced before",
+      title: "Study place · notice · a family",
       email: place("notice"),
     },
     {
-      id: "study-place-notice-never",
-      title: "Study place · notice · never practiced, no clear first name",
-      email: place("notice", { practiced: null, firstName: null }),
+      id: "study-place-notice-no-name",
+      title: "Study place · notice · no clear first name",
+      email: place("notice", { firstName: null }),
     },
     {
       id: "study-place-notice-educator",

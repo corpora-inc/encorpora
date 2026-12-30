@@ -22,7 +22,7 @@
  * a notice is one open row per account, a mail one outbox row per notice
  * and kind, and a lapse is decided again under the account's lock.
  */
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { endStudyAccess } from "../../access-grants/repository.js";
 import {
@@ -48,7 +48,7 @@ import {
   readPlaces,
   type PlaceRow,
 } from "../../research/place-rule.js";
-import { PLACE_ACTIVITY, STUDY_ONLY, TEACHES_A_CLASS } from "../audience.js";
+import { PLACE_ACTIVITY, STUDY_ONLY, TEACHES_OTHERS } from "../audience.js";
 import {
   POSSIBLY_A_CHILD,
   STUDY_PLACE_PREFIX,
@@ -375,7 +375,7 @@ const ROW = `SELECT o.id,o.user_id,o.stage,o.payload,o.attempts,o.first_dispatch
     COALESCE(n.zone,${PLACE_ZONE("'amp|'||o.user_id")}) AS zone,
     ((SELECT sc.role FROM amp_research_consents sc WHERE sc.account_id=n.account_id AND sc.study=n.study
         ORDER BY sc.consented_at DESC,sc.id DESC LIMIT 1)='educator'
-      AND ${TEACHES_A_CLASS("'amp|'||o.user_id")}) IS TRUE AS in_class,
+      AND ${TEACHES_OTHERS("'amp|'||o.user_id")}) IS TRUE AS in_class,
     ${PLACE_CLASS_HELD("'amp|'||o.user_id")} AS class_held,
     ${STUDY_ONLY("'amp|'||o.user_id")} AS study_only,
     (SELECT count(*)::int FROM amp_acquisition_messages hm WHERE hm.user_id=o.user_id
@@ -538,7 +538,7 @@ function compose(config: MailConfig, row: MailRow): FollowupMail {
       firstName: clearFirstName(row.account_name),
       inClass: row.in_class,
       classHeld: row.class_held,
-      practiced: row.last_at ? dayIn(row.last_at, row.zone) : null,
+      since: dayIn(since, row.zone),
       until: dayIn(until, row.zone),
       firstWords: row.notice_days !== null && row.notice_days > 14,
     },
@@ -548,6 +548,17 @@ function compose(config: MailConfig, row: MailRow): FollowupMail {
 /** The same mail to the same reader, word for word. */
 const sameWords = (a: FollowupMail, b: FollowupMail) =>
   a.to === b.to && a.subject === b.subject && a.text === b.text;
+
+/** The provider key of a lapse note: the row's and its words' together. The
+ * note names no day, so when its words change while an earlier try has no
+ * answer (the member's name, the class), the new words still go: under a key
+ * of their own, where the row's would refuse them as a second message. The
+ * same mail has the same key however often it is tried. */
+const lapseNoteKey = (id: string, mail: FollowupMail) =>
+  `amp-parent-followup-${id}-${createHash("sha256")
+    .update(JSON.stringify([mail.to, mail.subject, mail.text]))
+    .digest("hex")
+    .slice(0, 16)}`;
 
 type Step = {
   delivery: Delivery;
@@ -644,21 +655,33 @@ async function deliverOne(
     // a day, and words kept from an earlier try (the provider's limit, the
     // rule off or held since) would name a day the rule no longer holds the
     // place through, or one already past.
-    const mail = compose(config, row);
-    // While an earlier try's outcome is unknown, only the same words may go
-    // again (one provider key per row, worker.ts). Words that have changed
-    // since are not sent: the row stops, and the rule tells the account
-    // afresh, with a notice and a date of its own (`decidePlace`).
-    if (row.payload && row.attempts > 0 && !sameWords(row.payload, mail)) {
-      await stopRow(db, row.id, "words-changed");
-      await db.query("COMMIT");
-      return { delivery: { stopped: "words-changed" } };
+    let mail = compose(config, row);
+    let reworded = false;
+    // While an earlier try's outcome is unknown, only the same mail may go
+    // again under the row's key (one provider key per row, worker.ts).
+    if (row.payload && row.attempts > 0) {
+      if (sameWords(row.payload, mail))
+        // The same words: the mail of that try goes again as it was stored,
+        // so the provider is asked the same thing, whatever a deploy has
+        // changed in the markup, the headers or the sender since.
+        mail = row.payload;
+      else if (kind !== "lapsed") {
+        // A notice or a reminder whose words have changed is not sent: the
+        // row stops, and the rule tells the account afresh, with a notice
+        // and a date of its own (`decidePlace`).
+        await stopRow(db, row.id, "words-changed");
+        await db.query("COMMIT");
+        return { delivery: { stopped: "words-changed" } };
+      }
+      // A lapse note still goes, in its words of now (`lapseNoteKey`).
+      else reworded = true;
     }
     job = await leaseRow(db, row, mail, {
       purpose: "followup",
       intentKey: row.stage,
       approvedAt: ledger.now,
       approval: `template:${STUDY_PLACE_TEMPLATES[kind]}`,
+      reworded,
     });
     await db.query("COMMIT");
   } catch (error) {
@@ -684,7 +707,11 @@ async function deliverOne(
     await returnRow(pool, job);
     return { delivery: { deferred: "words-changed" } };
   }
-  const answer = await dispatchRow(send, job);
+  const answer = await dispatchRow(
+    send,
+    job,
+    kind === "lapsed" ? lapseNoteKey(job.id, job.mail) : undefined,
+  );
   if (answer && "limited" in answer) {
     await returnRow(pool, job);
     return {
