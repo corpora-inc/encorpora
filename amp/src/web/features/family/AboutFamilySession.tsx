@@ -8,7 +8,7 @@ export const AboutFamilySession = () => (
   <>
     <p>
       Watch from here while your kids work on other devices. To set one up, use
-      “{ANOTHER_DEVICE}” under their name.
+      “{ANOTHER_DEVICE}”.
     </p>
     <ul>
       <li>See each answer, and who needs help.</li>

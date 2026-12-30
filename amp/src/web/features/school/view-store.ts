@@ -124,7 +124,9 @@ export function useScreenView<T extends View = Record<string, ViewValue>>() {
     select: (state) => state.location.pathname,
   });
   const scope = viewScope(accountId, pathname);
-  const view = useViewStore((state) => state.views[scope] ?? EMPTY) as Partial<T>;
+  const view = useViewStore(
+    (state) => state.views[scope] ?? EMPTY,
+  ) as Partial<T>;
   const set = useCallback(
     (patch: { [K in keyof T]?: ViewValue }) =>
       useViewStore.getState().patch(scope, patch as View),

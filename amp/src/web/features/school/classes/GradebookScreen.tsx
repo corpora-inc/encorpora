@@ -30,11 +30,13 @@ import { useStaffSession } from "./api";
 import {
   keptPerson,
   offersWholeClass,
+  peopleShown,
   useClassHost,
   wholeClass,
   type ClassHost,
 } from "./host";
 import { EvidenceSheet } from "./EvidenceSheet";
+import { AcceptGrades } from "./AcceptGrades";
 import { FinalField, Suggested } from "./grade-parts";
 import { CurveSheet, CurveStrip } from "./GradeCurve";
 import { LmsSheet, lmsLabel } from "./LmsSheet";
@@ -214,15 +216,17 @@ function ExportSheet({
  * and stepping back to it follows the school again; a family's starts at "Not
  * set". Changes settle before they save, so stepping isn't a stream of
  * writes. */
-/** Exported for Settings, where a small class sets it. */
+/** Used by a class's Settings. */
 export function WeeklyTarget({
   place,
   book,
   onError,
+  hideLabel = false,
 }: {
   place: Place;
   book: GradebookResponse;
   onError: (message: string) => void;
+  hideLabel?: boolean;
 }) {
   const session = useSession();
   const save = useSetTarget(session, place);
@@ -243,6 +247,7 @@ export function WeeklyTarget({
   return (
     <Stepper
       label="Weekly target"
+      hideLabel={hideLabel}
       value={value}
       min={inherited === null ? 0 : 15}
       max={300}
@@ -289,6 +294,7 @@ function ExampleGrade({ name }: { name: string }) {
             low: 85,
             high: 90,
             letters: "B to A−",
+            letter: "B+",
             components: [],
             curve: null,
           }}
@@ -362,9 +368,7 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
   // Only a person this page shows ever opens, whatever the address says.
   const open = keptPerson(host, uuidOr(evidence.id));
   const editable = !!data?.canEdit && term?.state === "open";
-  const rows = (data?.students ?? []).filter(
-    (row) => !host.keep || host.keep(row.id),
-  );
+  const rows = peopleShown(host, data?.students ?? []);
   // Whatever acts on the whole class (export, closing the term, the curve)
   // is offered only where this page shows the whole class, so what it says
   // it will change is exactly what the server changes.
@@ -567,16 +571,12 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
                         ? host.href("today")
                         : family
                           ? "family/learners"
-                          : classUrl(place.org, place.class, "settings"),
+                          : classUrl(place.org, place.class, "import"),
                     }}
-                    // The add sheet opens over the screen it lands on: a
-                    // family's own children, or the class's students.
+                    // A family's own children: the add sheet opens over the
+                    // screen it lands on.
                     state={
-                      (given
-                        ? sheetState("add-children")
-                        : family
-                          ? undefined
-                          : sheetState("add")) as never
+                      (given ? sheetState("add-children") : undefined) as never
                     }
                     className={buttonClass("primary")}
                   >
@@ -612,14 +612,27 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
                 <div className={styles.toolbarMain}>
                   {term.state === "closed" ? (
                     <Badge>Closed</Badge>
-                  ) : data.canEdit && whole ? (
-                    // The class's weekly target grades everyone in it: set
-                    // only where this page shows the whole class.
+                  ) : data.canEdit && whole && (given || family) ? (
+                    // A family sets it here; it grades everyone in the
+                    // class, so only where all of them are shown.
                     <WeeklyTarget
                       place={place}
                       book={data}
                       onError={setError}
                     />
+                  ) : data.canEdit && whole && !data.targetLocked ? (
+                    // A school class sets it in its Settings.
+                    <Link
+                      to="/$"
+                      params={{
+                        _splat: classUrl(place.org, place.class, "settings"),
+                      }}
+                      className={buttonClass("quiet", "", "start")}
+                    >
+                      {data.weeklyTargetMinutes
+                        ? `Weekly target: ${data.weeklyTargetMinutes} min`
+                        : "Set a weekly target"}
+                    </Link>
                   ) : (
                     <span className={styles.lockedTarget}>
                       {data.weeklyTargetMinutes
@@ -633,6 +646,18 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
                     ? "Grades in a closed term are frozen."
                     : `${entered} of ${rows.length} final grades entered`}
                 </span>
+                {editable && whole && (
+                  <AcceptGrades
+                    // Another term has its own step to take back.
+                    key={term.id}
+                    place={place}
+                    term={term.id}
+                    rows={rows}
+                    words={words}
+                    onMessage={setMessage}
+                    onError={setError}
+                  />
+                )}
                 <div className={styles.toolbarActions}>
                   {whole && (
                     <Button variant="quiet" onClick={exportSheet.show}>
@@ -645,16 +670,25 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
                       {lmsLabel(data.lms)}
                     </Button>
                   )}
-                  <ViewLink
-                    to={host.href("report-cards")}
-                    view={{ term: term.id }}
-                    // Beside Export, never pulled over it: a start-aligned
-                    // quiet button lines up with a column, and this one sits
-                    // in a row.
-                    className={buttonClass("quiet")}
-                  >
-                    Report cards
-                  </ViewLink>
+                  {given && curved && editable && whole && (
+                    <Button variant="quiet" onClick={curveSheet.show}>
+                      Grading scale
+                    </Button>
+                  )}
+                  {host.reportCards !== undefined ? (
+                    host.reportCards
+                  ) : (
+                    <ViewLink
+                      to={host.href("report-cards")}
+                      view={{ term: term.id }}
+                      // Beside Export, never pulled over it: a start-aligned
+                      // quiet button lines up with a column, and this one sits
+                      // in a row.
+                      className={buttonClass("quiet")}
+                    >
+                      Report cards
+                    </ViewLink>
+                  )}
                   {editable && whole && (
                     <Button
                       variant="secondary"
@@ -665,7 +699,8 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
                   )}
                 </div>
               </div>
-              {curved && (
+              {/* How a few siblings spread over the letters says nothing. */}
+              {curved && !given && (
                 <CurveStrip
                   book={shown!}
                   term={term}
@@ -678,10 +713,11 @@ export function GradebookScreen({ host: given }: { host?: ClassHost } = {}) {
                 rows={rows}
                 rowKey={(row) => row.id}
                 sort={
-                  parseSort(search.sort) ?? {
-                    column: "student",
-                    direction: "ascending",
-                  }
+                  parseSort(search.sort) ??
+                  // A host's own order (a family's children) until sorted.
+                  (host.order
+                    ? undefined
+                    : { column: "student", direction: "ascending" })
                 }
                 onSortChange={(next) =>
                   set({ sort: `${next.column}:${next.direction}` })

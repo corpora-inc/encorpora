@@ -170,7 +170,7 @@ export const watchStop = (page: Page, below = "[data-family-kids]") =>
           ? "report"
           : cockpit
             ? cockpit
-            : document.querySelector('[data-family-live="rest"]')
+            : document.querySelector("[data-family-start]")
               ? "resting"
               : document.querySelector("[data-family-live]")
                 ? "held"

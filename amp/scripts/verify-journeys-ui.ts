@@ -72,7 +72,8 @@ const journeys = new Set(
 );
 const apiPort = webPort + 1;
 const origin = `http://127.0.0.1:${webPort}`;
-const committed = `docs/reviews/journeys/${engine}`;
+const committed =
+  process.env.AMP_UI_REVIEW ?? `docs/reviews/journeys/${engine}`;
 const scratch = `artifacts/journeys-ui/${engine}`;
 await mkdir(committed, { recursive: true });
 await mkdir(scratch, { recursive: true });
@@ -760,7 +761,7 @@ async function parentJourney(
   await shot(page, 1, "continue", width, theme);
   await pay
     .locator('[data-method="card"]')
-    .getByRole("button", { name: /Continue to Stripe|Resume checkout/ })
+    .getByRole("button", { name: /Continue to payment|Resume checkout/ })
     .click();
   await payInCheckout(page, 1, width, theme);
   // Done puts them on the child's page, the parent's own screen, with the
@@ -951,7 +952,7 @@ async function adultJourney(
   await pay.getByRole("heading", { name: "Choose your plan" }).waitFor();
   const go = pay
     .locator('[data-method="card"]')
-    .getByRole("button", { name: /Continue to Stripe|Resume checkout/ });
+    .getByRole("button", { name: /Continue to payment|Resume checkout/ });
   await go.waitFor();
   await pay.getByText("$120", { exact: false }).first().waitFor();
   await measured(page, `${label} continue`);
@@ -1093,16 +1094,8 @@ async function tutorJourney(
   await page.getByLabel("Nickname or initials, Student 1").fill("KJ");
   await measured(page, `${label} students`);
   await shot(page, 4, "students", width, theme);
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.waitForURL(/\/start\/tutor\/join$/);
-  await heading(page, "How they join");
-  await measured(page, `${label} how they join`);
-  await shot(page, 4, "setup-join", width, theme);
-  await page.getByRole("link", { name: "Next", exact: true }).click();
-  await page.waitForURL(/\/start\/tutor\/ready$/);
-  await heading(page, "Your class is ready");
-  await shot(page, 4, "setup-ready", width, theme);
-  await page.getByRole("button", { name: "Go to Today" }).click();
+  // One screen, then the group's Today: the code and the parents to invite.
+  await page.getByRole("button", { name: "Create class" }).click();
   // Other families' children only: the tutoring group is its class's
   // classroom, never a family; its people are the class's Students.
   await page.waitForURL(CLASS_TODAY);
@@ -1118,19 +1111,19 @@ async function tutorJourney(
     )
   ).rows.map((row) => row.name);
   check(`${label} three numbered students`, names.length === 3, names);
-  const others = page.getByRole("region", { name: "From other families" });
+  const others = page.getByRole("region", { name: "Parents" });
   for (const name of names)
     await others.getByText(name, { exact: true }).waitFor();
   check(
     `${label} the quiet count on each student`,
     (await others
-      .getByText("100 free problems left", { exact: true })
+      .getByText("100 free problems left", { exact: false })
       .count()) === 3,
   );
   await measured(page, `${label} people`);
   await shot(page, 4, "people", width, theme);
   const first = others.locator("li", { hasText: names[0]! });
-  await first.getByRole("button", { name: "Send to their parent" }).click();
+  await first.getByRole("button", { name: "Invite parent" }).click();
   const sheet = page.getByRole("dialog", {
     name: `Send ${names[0]}’s parent a link`,
   });
@@ -1392,7 +1385,9 @@ async function journey7(
   await page.waitForURL(/\/start\/parent$/);
   await heading(page, "Add your kids");
   await pickYear(page, "Birth year, Child 1");
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Start practice", exact: true })
+    .click();
   // One child practices first: their first problem opens on this device,
   // and signing out gives it back to the parent, on Today.
   await page.locator("[data-problem-id]").first().waitFor();

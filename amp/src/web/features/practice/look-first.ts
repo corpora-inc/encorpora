@@ -17,13 +17,24 @@
  */
 import { queryClient } from "../../lib/query";
 import { canShowColorful } from "./look-ahead";
-import { preloadLookHostScreen } from "./LookHost";
-import { loadDress } from "./look";
+import type { PracticeState } from "../../../learning/practice-settings";
+import { lookHostScreenReady, preloadLookHostScreen } from "./LookHost";
+import { dressReady, loadDress } from "./look";
 import {
   practiceSettingsOptions,
   type PracticeScope,
 } from "./practice-settings";
 import { logAhead } from "../../lib/ahead";
+
+/** The points badge's module, once a learner with rewards on brought it. */
+let badge: typeof import("../market/practice-ahead") | null = null;
+
+/** Whether everything `lookBeforePaint` brings for these settings is here
+ * already, so a move inside the app has nothing to wait for. */
+export const lookInHand = (scope: PracticeScope, state: PracticeState) =>
+  lookHostScreenReady() &&
+  (state.effectiveLook !== "bold" || !canShowColorful() || dressReady()) &&
+  (!state.rewards || !!badge?.rewardsInHand(scope));
 
 export async function lookBeforePaint(scope: PracticeScope) {
   const [state] = await Promise.all([
@@ -36,7 +47,7 @@ export async function lookBeforePaint(scope: PracticeScope) {
   // is logged; practice still paints, and the badge follows.
   const rewards = state.rewards
     ? import("../market/practice-ahead")
-        .then((module) => module.rewardsBeforePaint(scope))
+        .then((module) => (badge = module).rewardsBeforePaint(scope))
         .catch((error: unknown) =>
           logAhead("The points badge didn’t load ahead", error),
         )

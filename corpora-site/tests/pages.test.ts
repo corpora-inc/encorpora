@@ -8,13 +8,16 @@ import { configSchema } from "../src/config.js";
 import { product } from "../src/product.js";
 import { levelGuide, levels, skillsFor } from "../src/resources/catalog.js";
 import { apps, corpan } from "../src/apps.js";
-import { commandFigures } from "../src/home.js";
+import { exact, figures, under } from "../src/figures.js";
 import { readdirSync } from "node:fs";
 import { commandFixture } from "./command-fixture.js";
 import { guidedFundingFixture } from "./funding-fixture.js";
 import { ico } from "../src/icons.js";
 import { title } from "../src/pages.js";
 import { dataUse, effectiveLabel } from "../../amp/src/policy/data-use.js";
+import { report, researchPage } from "../../amp/src/research/report.js";
+import { collaborators } from "../src/research.js";
+import { partnerEmail } from "../src/page-copy.js";
 test("pages encode configured content and keep scripts first-party", () => {
   const config = configSchema.parse({
     operator: {
@@ -36,7 +39,7 @@ test("pages encode configured content and keep scripts first-party", () => {
   assert.ok(html.includes('name="robots" content="noindex, nofollow"'));
   assert.ok(!html.includes("<script"));
 });
-test("the AMP page claims the complete curriculum and proves it with catalog counts", () => {
+test("the AMP page claims the complete curriculum and shows its size from the catalog", () => {
   assert.ok(product.summary.templatesPresent > 0);
   const html = renderToStaticMarkup(
     createElement(Page, { route: "/amp/", config: configSchema.parse({}) }),
@@ -44,9 +47,7 @@ test("the AMP page claims the complete curriculum and proves it with catalog cou
   assert.ok(
     html.includes("A complete math curriculum, from counting to precalculus."),
   );
-  assert.ok(
-    html.includes(product.summary.templatesPresent.toLocaleString("en-US")),
-  );
+  assert.ok(html.includes(`more than</small> ${figures.problemTypes}`));
   // The levels list accounts for every skill that has problems.
   assert.equal(
     levels.reduce((sum, level) => sum + skillsFor(level).length, 0),
@@ -74,12 +75,54 @@ test("the home page and navigation show every product", () => {
   // The header names the two largest products and the page that lists the rest.
   for (const path of ["/amp/", "/command/", "/apps/"])
     assert.ok(header.includes(`href="${path}"`), path);
+  // "Work with us" reaches the founder, not the support queue.
+  const close = main.split('id="work-with-us"')[1]!;
+  assert.ok(close.includes(`href="mailto:${partnerEmail}"`));
+  assert.ok(!close.includes("support@example.test"));
 });
 
-test("the home page counts for Corpora Command what its own page counts", () => {
-  const config = configSchema.parse({ supportEmail: "support@example.test", command: commandFixture });
+test("the research page repeats AMP's published studies and names nobody who has not agreed", () => {
+  const config = configSchema.parse({ supportEmail: "support@example.test", appUrl: "https://amp.example.test/" });
+  const html = renderToStaticMarkup(createElement(Page, { route: "/research/", config }));
+  const main = html.split("<main")[1]!.split("</main>")[0]!;
+  const header = html.split("<header")[1]!.split("</header>")[0]!;
+  // The header's link leads here from every page, and this page speaks for the company.
+  assert.ok(header.includes('href="/research/"'));
+  assert.ok(header.includes("<span>Work with us</span>"));
+  // The studies and the report are AMP's own account of them, word for word.
+  for (const phase of researchPage.testing.phases)
+    assert.ok(main.includes(phase.name) && main.includes(phase.what.replaceAll("’", "’")), phase.name);
+  assert.ok(main.includes(`href="https://amp.example.test${report.pdf}"`));
+  assert.ok(main.includes('href="https://amp.example.test/research/pilot"'));
+  // A collaborator is named only from the list of those who agreed.
+  assert.equal(collaborators.length, 0);
+  assert.ok(main.includes("Each is named here once they have agreed to be."));
+  for (const name of collaborators) assert.ok(main.includes(name.name));
+});
+
+test("no page states an exact count of anything that grows", () => {
+  const config = configSchema.parse({ supportEmail: "support@example.test", appUrl: "https://amp.example.test/", command: commandFixture });
+  // A floor is under the count and round, so it stays true as the product grows.
+  for (const [name, value] of Object.entries(exact)) {
+    assert.ok(under(value) < value, name);
+    assert.equal(under(value) % (value > 20 ? 10 : 1), 0, name);
+  }
+  for (const [value, floor] of [[423, 400], [450, 400], [470, 450], [1_617, 1_600], [51, 50], [540_000, 500_000]] as const)
+    assert.equal(under(value), floor);
+  const counted = (["skills", "problemTypes", "films", "characters", "atlasArticles", "atlasQuestions", "commandChapters"] as const)
+    .map((name) => exact[name].toLocaleString("en-US"));
+  for (const route of routesFor(config)) {
+    const html = renderToStaticMarkup(createElement(Page, { route, config }));
+    const seen = (html.match(/<main.*<\/main>/s)?.[0] ?? "")
+      .replace(/<(script|style|svg)[^>]*>.*?<\/\1>/gs, " ")
+      .replace(/<[^>]*>/g, " ");
+    for (const figure of counted)
+      assert.ok(!new RegExp(`(?<![\\d,.$])${figure}(?![\\d,])`).test(seen), `${figure} on ${route}`);
+    assert.ok(!/\b(?:\d+|eight|thirteen) games\b/i.test(seen), `a count of games on ${route}`);
+  }
+  // The home page and Corpora Command's own page give the same floors.
   const page = (route: string) => renderToStaticMarkup(createElement(Page, { route, config }));
-  for (const figure of [String(commandFigures.chapters), commandFigures.items.replace("+", "")])
+  for (const figure of [figures.commandChapters, figures.commandItems])
     for (const route of ["/", "/command/"]) assert.ok(page(route).includes(figure), `${figure} on ${route}`);
 });
 
@@ -91,6 +134,9 @@ test("the apps page links each app to the stores it ships in", () => {
     for (const { link } of app.platforms)
       assert.ok(html.includes(link.replaceAll("&", "&amp;")), link);
   assert.deepEqual(corpan.platforms.map((p) => p.name), ["iOS", "Android"]);
+  // The experiments are listed at the workshop, which this page ends on.
+  assert.ok(html.includes('href="https://encorpora.io/"'));
+  for (const elsewhere of ["Yìjīng", "PaKO"]) assert.ok(!html.includes(elsewhere), elsewhere);
 });
 
 test("Corpán's language claim holds for the locales it ships", () => {

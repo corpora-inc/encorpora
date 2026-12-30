@@ -18,6 +18,19 @@
  *      about their students.
  *   3. An adult learner, signed out: the application, sign-up, sharing,
  *      their birth year, their first problem.
+ *   4. A parent when every place is taken: the application, sign-up and
+ *      sharing as before; Join the study answers in the card, "All 1,000
+ *      places are taken", with Open AMP as its one action. The database
+ *      holds no choice and no access for them, and their application,
+ *      waiting. Open AMP leads to the account's own AMP: for a new account,
+ *      where it starts.
+ *
+ * What taking part means, under the card, says how a place is kept.
+ *
+ * Keeping a place (journey 1, before Privacy): the place rule's own job
+ * tells the quiet account, then lapses it; the home's card and Account,
+ * Privacy say "held until <day>", then "lapsed on <day>" with Take your place
+ * back, which gives the place back with nothing agreed again.
  *
  * The application asks one thing at a time: "I am" alone, then the
  * questions that answer needs opening under it, with nothing above them
@@ -38,8 +51,12 @@ import { registerAnalyticsRoutes } from "../src/analytics/routes";
 import { registerFamilyRoutes } from "../src/family/routes";
 import { dataUse, effectiveAt } from "../src/policy/data-use";
 import { registerParentFollowupRoutes } from "../src/parent-followup/routes";
-import { researchConsent } from "../src/research/join-terms";
+import { STUDY_PLACES, researchConsent } from "../src/research/join-terms";
+import { pilotPage } from "../src/research/report";
 import { registerResearchJoinRoutes } from "../src/research/join-routes";
+import { runPipelineCommand } from "../src/acquisition/pipeline";
+import { STUDY_PLACE_TEMPLATES } from "../src/parent-followup/contracts";
+import { runStudyPlaces } from "../src/parent-followup/study-place/run";
 import { registerSchoolRoutes } from "../src/schools/routes";
 import {
   accountsAuth,
@@ -118,6 +135,14 @@ await registerResearchJoinRoutes(app, {
   authenticate,
   origin,
 });
+// The place rule's three mails, read and approved, as they must be before
+// the job tells or lapses anyone.
+for (const templateVersion of Object.values(STUDY_PLACE_TEMPLATES))
+  await runPipelineCommand(db, {
+    action: "approve-template",
+    templateVersion,
+    reference: "synthetic approval for the walk",
+  });
 await app.listen({ host: "127.0.0.1", port: apiPort });
 const vite = await createServer({
   cacheDir:
@@ -202,6 +227,21 @@ async function application(page: Page, as: "parent" | "learner", tag: string) {
   await page.getByRole("heading", { name: "Apply to join" }).waitFor();
   await measured(page, `${tag} application`);
   await shot(page, `${tag}-1-page`);
+  // How a place is kept, with what taking part means, outside the card.
+  const kept = page
+    .locator("section", {
+      has: page.getByRole("heading", { name: pilotPage.exchange.heading }),
+    })
+    .last();
+  const keptWords = await kept.innerText();
+  check(
+    `${tag} the page says how a place is kept`,
+    (await kept
+      .getByRole("heading", { name: pilotPage.places.heading })
+      .isVisible()) &&
+      pilotPage.places.paragraphs.every((words) => keptWords.includes(words)),
+    keptWords,
+  );
   const card = page.locator("[data-join-step=apply]");
   // The application starts on the first screen: its first question's
   // answers are in full view before any scroll (docs/research-join.md).
@@ -441,6 +481,190 @@ async function dataUseAsk(page: Page, account: string, tag: string) {
   check(`${tag} off is recorded`, (await use())[0]?.live === false);
 }
 
+/** As if `days` had passed for the place rule: what happened moves back. */
+async function pass(days: number) {
+  for (const statement of [
+    "UPDATE amp_research_consents SET consented_at=consented_at-$1::interval",
+    "UPDATE amp_access_gifts SET activated_at=activated_at-$1::interval WHERE source='research' AND ends_at>now()+interval '1 day'",
+    "UPDATE amp_attempts SET created_at=created_at-$1::interval",
+    `UPDATE amp_study_place_notices SET created_at=created_at-$1::interval,quiet_since=quiet_since-$1::interval,
+       noticed_at=noticed_at-$1::interval,reminded_at=reminded_at-$1::interval,lapsed_at=lapsed_at-$1::interval`,
+    "UPDATE amp_parent_followup_outbox SET accepted_at=accepted_at-$1::interval,send_by=send_by-$1::interval WHERE stage LIKE 'study-place-%'",
+    "UPDATE amp_acquisition_messages SET sent_at=sent_at-$1::interval",
+  ])
+    await db.query(statement, [`${days} days`]);
+}
+
+/** One run of the place rule's lane, as the follow-up job runs it with
+ * `study_lapse` named, with a provider that accepts and sends nothing. */
+const placeRun = () =>
+  runStudyPlaces(
+    db,
+    {
+      origin,
+      sender: "AMP <hello@example.com>",
+      postalAddress: "100 Example Street, Springfield, ST 00000",
+      apiKey: "synthetic",
+    },
+    async () => ({ accepted: `re_${randomUUID()}` }),
+    { on: true, slice: null, spacingMs: 0, log: () => {} },
+  );
+
+/**
+ * Keeping a place (docs/research-join.md): the job itself tells a quiet
+ * account and later lapses it, and the account's home and Account, Privacy
+ * say so. Told: "held until <day>", and what keeps it. Lapsed: the day,
+ * that progress is kept, and the one button; pressed, the place is back and
+ * the card is gone, with nothing agreed again.
+ */
+async function keepingAPlace(page: Page, account: string, tag: string) {
+  const home = page.locator("[data-study-place]");
+  const day =
+    /^Your study place (is held until|lapsed on) [A-Z][a-z]+ \d{1,2}\.$/;
+  await page.goto(origin);
+  await page.locator("[data-family-kids]").waitFor();
+  check(
+    `${tag} a practicing account's home says nothing`,
+    !(await home.count()),
+  );
+  // The home as it is without the card: the card adds nothing that spills,
+  // overlaps or is too small to press, and moves nothing once drawn.
+  await settle(page, 300);
+  const without = new Set((await probe(page)).overlaps);
+  const withCard = async (label: string) => {
+    await settle(page, 300);
+    const geometry = await probe(page);
+    const overlaps = geometry.overlaps.filter((pair) => !without.has(pair));
+    check(`${label} overflow`, geometry.overflow === 0, geometry.overflow);
+    check(
+      `${label} targets`,
+      geometry.smallTargets.length === 0,
+      geometry.smallTargets,
+    );
+    check(`${label} overlaps`, overlaps.length === 0, overlaps);
+    const { cls, shifts } = await shellRecord(page);
+    check(`${label} CLS`, cls <= 0.01, { cls, shifts: shifts.slice(-6) });
+  };
+
+  // 17 quiet days: the job tells the account.
+  await pass(17);
+  const told = await placeRun();
+  // (An earlier width's members are in the same database and quiet too.)
+  const notice = async () =>
+    (
+      await db.query(
+        `SELECT noticed_at IS NOT NULL AS told,lapsed_at IS NOT NULL AS lapsed
+         FROM amp_study_place_notices WHERE account_id=$1 AND closed_at IS NULL`,
+        [account],
+      )
+    ).rows[0];
+  // This account's address is not confirmed, so its notice is the card in
+  // the app, and counts from when the card is first on its screen: made by
+  // the job, not told yet.
+  check(
+    `${tag} the job made the notice, which waits to be shown`,
+    told.noticed >= 1 && (await notice())?.told === false,
+    told,
+  );
+  await page.reload();
+  await home.waitFor();
+  // The card says so once it is itself in view for a moment (it can sit
+  // below what a small screen shows first); that is when the account was
+  // told.
+  await home.scrollIntoViewIfNeeded();
+  let shown = false;
+  for (let tries = 0; tries < 50 && !shown; tries++) {
+    shown = (await notice())?.told === true;
+    if (!shown) await page.waitForTimeout(200);
+  }
+  check(`${tag} the card on the screen told the account`, shown);
+  const held = await home.innerText();
+  check(
+    `${tag} the home says the place is held, and what keeps it`,
+    (await home.getAttribute("data-study-place")) === "held" &&
+      day.test(held.split("\n")[0]!.trim()) &&
+      held.includes("One answered problem keeps it.") &&
+      !(await home.getByRole("button").count()),
+    held,
+  );
+  await withCard(`${tag} place held`);
+  await shot(page, `${tag}-8a-place-held`, true);
+  await page.goto(`${origin}/account/privacy/research`);
+  const line = page.locator("[data-research-place]");
+  await line.waitFor();
+  check(
+    `${tag} Privacy says the same`,
+    (await line.innerText()).replace(/\s+/g, " ").trim() ===
+      held.replace(/\s+/g, " ").trim(),
+    await line.innerText(),
+  );
+  await shot(page, `${tag}-8b-place-held-privacy`);
+
+  // Told in the app on day 17 of quiet, with no reminder: its place is
+  // held through day 44 of quiet. 29 more days, day 46, with that day over
+  // everywhere: the job lapses it. The choice to share stays in force.
+  await pass(29);
+  const lapsed = await placeRun();
+  check(
+    `${tag} the job lapsed the place`,
+    lapsed.lapsed >= 1 && (await notice())?.lapsed === true,
+    lapsed,
+  );
+  const after = await db.query(
+    `SELECT (SELECT count(*)::int FROM amp_research_consents WHERE study='rr3' AND account_id=$1 AND withdrawn_at IS NULL) AS sharing,
+       (SELECT count(*)::int FROM amp_access_gifts WHERE source='research' AND account_id=$1 AND ends_at>now()+interval '11 minutes') AS access`,
+    [account],
+  );
+  check(
+    `${tag} lapsed: sharing in force, study access ended`,
+    after.rows[0].sharing === 1 && after.rows[0].access === 0,
+    after.rows,
+  );
+  await page.reload();
+  await line.waitFor();
+  check(
+    `${tag} Privacy says the place lapsed, and offers it back`,
+    /^Your study place lapsed on [A-Z][a-z]+ \d{1,2}\. Progress is kept\.$/.test(
+      (await line.innerText()).replace(/\s+/g, " ").trim(),
+    ) && (await page.locator("[data-research-restore]").count()) === 1,
+    await line.innerText(),
+  );
+  await shot(page, `${tag}-8c-place-lapsed-privacy`);
+  await page.goto(origin);
+  await home.waitFor();
+  const gone = await home.innerText();
+  check(
+    `${tag} the home says the place lapsed and progress is kept`,
+    (await home.getAttribute("data-study-place")) === "lapsed" &&
+      day.test(gone.split("\n")[0]!.trim()) &&
+      gone.includes("Progress is kept."),
+    gone,
+  );
+  await withCard(`${tag} place lapsed`);
+  await shot(page, `${tag}-8d-place-lapsed`, true);
+  // One click takes it back.
+  await home.getByRole("button", { name: "Take your place back" }).click();
+  await home.waitFor({ state: "detached" });
+  const back = await db.query(
+    `SELECT (SELECT count(*)::int FROM amp_access_gifts WHERE source='research' AND account_id=$1 AND revoked_at IS NULL AND ends_at>now()+interval '1 day') AS access,
+       (SELECT closed_reason FROM amp_study_place_notices WHERE account_id=$1 ORDER BY created_at DESC LIMIT 1) AS closed,
+       (SELECT count(*)::int FROM amp_research_consents WHERE study='rr3' AND account_id=$1) AS choices`,
+    [account],
+  );
+  check(
+    `${tag} the place is back, with nothing agreed again`,
+    back.rows[0].access === 1 &&
+      back.rows[0].closed === "restored" &&
+      back.rows[0].choices === 1,
+    back.rows,
+  );
+  await withCard(`${tag} place taken back`);
+  await shot(page, `${tag}-8e-place-back`);
+  await page.reload();
+  await page.locator("[data-family-kids]").waitFor();
+  check(`${tag} not said again after a reload`, !(await home.count()));
+}
+
 async function recorded(account: string, tag: string) {
   const consent = await db.query(
     "SELECT version,withdrawn_at FROM amp_research_consents WHERE study='rr3' AND account_id=$1",
@@ -551,12 +775,17 @@ try {
           exact: true,
         })
         .click();
-      await page.getByRole("button", { name: "Next", exact: true }).click();
+      // One child on a new account: the kids step's button starts practice.
+      await page
+        .getByRole("button", { name: "Start practice", exact: true })
+        .click();
       await firstProblem(page, account, tag);
 
-      // Account, Privacy: the study's panel, and stopping. The device goes
-      // back to the parent first.
+      // The device goes back to the parent.
       await returnToParent(page);
+      await keepingAPlace(page, account, tag);
+
+      // Account, Privacy: the study's panel, and stopping.
       await page.goto(`${origin}/account/privacy/research`);
       const panel = page.locator("[data-research-panel]");
       await panel.waitFor();
@@ -673,6 +902,88 @@ try {
       await page.getByRole("button", { name: "Start practicing" }).click();
       await firstProblem(page, account, tag);
       await page.context().close();
+    }
+    // 4. Every place taken: accounts that hold one, made as rows, up to the
+    // study's number; taken away again for the next width.
+    {
+      const tag = `full-${width}`;
+      const held = await db.query(
+        `SELECT count(*)::int AS n FROM amp_research_consents c WHERE c.study='rr3' AND c.withdrawn_at IS NULL
+           AND EXISTS(SELECT 1 FROM amp_access_gifts g WHERE g.source='research'
+             AND g.reference='rr3:'||c.account_id AND g.revoked_at IS NULL AND g.ends_at>now())`,
+      );
+      const fill = STUDY_PLACES - held.rows[0].n;
+      await db.query(
+        `INSERT INTO amp_research_consents(account_id,study,version,role)
+         SELECT 'amp|place-holder-'||n,'rr3',$1,'parent' FROM generate_series(1,$2::int) n`,
+        [researchConsent.version, fill],
+      );
+      await db.query(
+        `INSERT INTO amp_access_gifts(id,recipient_email,months,source,reference,campaign,covers,account_id,activated_at,ends_at)
+         SELECT gen_random_uuid(),NULL,NULL,'research','rr3:amp|place-holder-'||n,'rr3','family','amp|place-holder-'||n,now(),'2100-01-01T00:00:00Z'
+         FROM generate_series(1,$1::int) n`,
+        [fill],
+      );
+      const page = await newPage(browser, width);
+      await application(page, "parent", tag);
+      const account = await signUp(page, tag);
+      await agree(page, tag);
+      const card = page.locator("[data-join-full]");
+      await card.waitFor();
+      check(
+        `${tag} the card says every place is taken, once, with one action`,
+        (await card.getByRole("heading").innerText()) ===
+          pilotPage.form.full.heading &&
+          (await card.innerText()).includes(pilotPage.form.full.body) &&
+          (await card.getByRole("button").count()) === 1 &&
+          (await page.getByRole("alert").count()) === 0,
+        await card.innerText(),
+      );
+      // The choice's card was taller: the answer is on screen, from its
+      // heading to its button, not scrolled away above.
+      const seen = await card.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        return { top: box.top, bottom: box.bottom, height: innerHeight };
+      });
+      check(
+        `${tag} the answer is on screen`,
+        seen.top >= 0 && seen.bottom <= seen.height,
+        seen,
+      );
+      await measured(page, `${tag} full`);
+      await shot(page, `${tag}-6-every-place-taken`);
+      const waits = await db.query(
+        `SELECT (SELECT count(*)::int FROM amp_research_consents WHERE account_id=$1 AND study='rr3') AS choices,
+           (SELECT count(*)::int FROM amp_access_gifts WHERE account_id=$1) AS gifts,
+           (SELECT waiting_since IS NOT NULL FROM amp_research_applications WHERE account_id=$1) AS waiting`,
+        [account],
+      );
+      check(
+        `${tag} nothing granted or recorded as a choice; the application waits`,
+        waits.rows[0].choices === 0 &&
+          waits.rows[0].gifts === 0 &&
+          waits.rows[0].waiting === true,
+        waits.rows,
+      );
+      await card
+        .getByRole("button", { name: pilotPage.form.full.action })
+        .click();
+      await page.waitForURL(
+        (address) => address.pathname !== "/research/pilot",
+      );
+      check(
+        `${tag} Open AMP leads where a new account starts`,
+        new URL(page.url()).pathname.startsWith("/start"),
+        page.url(),
+      );
+      await shot(page, `${tag}-7-open-amp`);
+      await page.context().close();
+      await db.query(
+        "DELETE FROM amp_access_gifts WHERE account_id LIKE 'amp|place-holder-%'",
+      );
+      await db.query(
+        "DELETE FROM amp_research_consents WHERE account_id LIKE 'amp|place-holder-%'",
+      );
     }
   }
 } catch (error) {

@@ -20,7 +20,7 @@ RENDER_PORT="${AMP_RENDER_PORT:-4702}"
 # A loopback-only token for the local render service (not a secret).
 RENDER_TOKEN="local-design-preview-render-token-0123456789"
 DB_NAME="${AMP_PREVIEW_DB:-amp_design_pass}"
-PG="postgres://amp:amp@127.0.0.1:55490"
+PG="${AMP_PREVIEW_PG:-postgres://amp:amp@127.0.0.1:55490}"
 DB_URL="$PG/$DB_NAME"
 ORIGIN="http://127.0.0.1:$WEB_PORT"
 RUN="${AMP_PREVIEW_RUN:-${TMPDIR:-/tmp}/amp-design-preview}"
@@ -106,6 +106,17 @@ install_consent_policy() {
   [ -n "${AMP_CONSENT_POLICY_FILE:-}" ] || return 0
   AMP_DATABASE_URL="$DB_URL" npx tsx scripts/consent-policy.ts "$AMP_CONSENT_POLICY_FILE"
 }
+# As production runs: a class's course is where its students start
+# (docs/architecture/family-api.md, "First course placement"); a new database
+# has it off.
+course_placement() {
+  psql "$DB_URL" -qc "UPDATE amp_course_placement SET enabled=true" >/dev/null
+}
+# As the product will run (docs/rewards-switch-on.md): games start on for a
+# family's children and for someone learning for themselves.
+rewards_start() {
+  psql "$DB_URL" -qc "UPDATE amp_rewards_start SET enabled=true" >/dev/null
+}
 seed() {
   AMP_DATABASE_URL="$DB_URL" AMP_PREVIEW_ORIGIN="$ORIGIN" npx tsx scripts/design-personas.ts
 }
@@ -115,12 +126,12 @@ case "${1:-start}" in
       psql "$PG/postgres" -c "CREATE DATABASE $DB_NAME" >/dev/null
     # The API migrates nothing itself, so migrate first, with the API not yet
     # answering.
-    migrate; install_consent_policy
+    migrate; course_placement; rewards_start; install_consent_policy
     start_render; start_api; start_web; seed
     echo "Preview: $ORIGIN/dev/personas" ;;
   stop) stop_one web; stop_one api; stop_one render ;;
   # A branch's new migrations apply before it serves: never an old schema.
-  restart) stop_one web; stop_one api; stop_one render; migrate; install_consent_policy; start_render; start_api; start_web; echo "Preview: $ORIGIN/dev/personas" ;;
+  restart) stop_one web; stop_one api; stop_one render; migrate; course_placement; rewards_start; install_consent_policy; start_render; start_api; start_web; echo "Preview: $ORIGIN/dev/personas" ;;
   reseed)
     stop_one web; stop_one api; stop_one render
     psql "$PG/postgres" -c "DROP DATABASE IF EXISTS $DB_NAME WITH (FORCE)" >/dev/null

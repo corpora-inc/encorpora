@@ -3,9 +3,10 @@
  * invoice page after it, for the two accounts it can be (docs/funded-
  * purchases.md, "Access while payment is pending"):
  *
- * - fresh: an invoice starts access while Arizona ESA pays, so the strip
- *   and the note under Create invoice say practice starts at once, and the
- *   invoice page says the learner has full access now;
+ * - fresh: an invoice starts access while Arizona ESA pays, so the line
+ *   under the plan's Continue, the strip at the Program step and the note
+ *   under Create invoice say practice starts at once, and the invoice page
+ *   says the learner has full access now;
  * - limit: three earlier invoices started that access and were cancelled
  *   unpaid (the limit, pending-access.ts), so nothing promises access: the
  *   note says the invoice is emailed and practice starts when the program
@@ -213,6 +214,13 @@ const STRIP: Record<State, string[]> = {
   fresh: ["Create the invoice", "Start right away", "Your program pays"],
   limit: ["Create the invoice", "Your program pays", "Full access starts"],
 };
+/** Under the plan's Continue, where an account whose program is known starts. */
+const PLAN: Record<State, string> = {
+  fresh:
+    "Full access starts as soon as you create the invoice. Arizona ESA pays it after.",
+  limit:
+    "Arizona ESA can take a few days to pay. Full access starts when it does.",
+};
 const note = (state: State, email: string) =>
   state === "fresh"
     ? `${NAMES.fresh} gets full access as soon as it’s created. We email the invoice to ${email}.`
@@ -239,7 +247,10 @@ async function sheet(state: State, width: number, theme: string) {
     await page.waitForTimeout(100);
   check(
     `${at}: while the answer is held, no promise shows`,
-    held > 0 && (await page.locator("[data-pay-instant]").count()) === 0,
+    held > 0 &&
+      (await page
+        .locator("[data-pay-instant], [data-pay-plan-starts]")
+        .count()) === 0,
     held,
   );
   await page.locator('[data-pay="choose"]').waitFor();
@@ -247,6 +258,19 @@ async function sheet(state: State, width: number, theme: string) {
   await onFunds(page);
   await settled(page);
   check(`${at}: the account's invoices were held back`, held > 0, held);
+  const promised = words(
+    await funds(page).locator("[data-pay-plan-starts]").innerText(),
+  );
+  check(`${at}: the line under the plan`, promised === PLAN[state], promised);
+  check(`${at}: Plan arrives without a shift`, (await shift(page)) < 0.01);
+  check(`${at}: Plan has no sideways scroll`, (await sideways(page)) <= 1);
+  await shot(page, `${state}-1-plan-${width}-${theme}`);
+  // Back at Program, how it goes, in three parts; the same program again
+  // goes on to the plan.
+  await funds(page)
+    .getByRole("button", { name: "Program", exact: true })
+    .click();
+  await funds(page).getByText("Step 1 of 3", { exact: true }).waitFor();
   const strip = (
     await funds(page).locator("[data-pay-instant] li").allInnerTexts()
   ).map(words);
@@ -275,9 +299,13 @@ async function sheet(state: State, width: number, theme: string) {
         }),
       ),
   );
-  check(`${at}: Plan arrives without a shift`, (await shift(page)) < 0.01);
-  check(`${at}: Plan has no sideways scroll`, (await sideways(page)) <= 1);
-  await shot(page, `${state}-1-plan-${width}-${theme}`);
+  check(`${at}: Program has no sideways scroll`, (await sideways(page)) <= 1);
+  await shot(page, `${state}-1-program-${width}-${theme}`);
+  await funds(page)
+    .getByRole("radio", { name: /Arizona/ })
+    .click();
+  await funds(page).getByText("Step 2 of 3", { exact: true }).waitFor();
+  await shift(page);
   await funds(page).getByRole("button", { name: "Continue" }).click();
   await funds(page).getByText("Step 3 of 3", { exact: true }).waitFor();
   await settled(page);

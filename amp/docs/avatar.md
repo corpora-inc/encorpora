@@ -29,7 +29,7 @@ Look C, Bloom (`looks/bloom/`), is built and waiting behind the seam: soft, roun
 - **Only what is seen.** A view draws while it is on screen (IntersectionObserver) and the tab is visible. Badges and still views draw only when something changes.
 - **Reduced motion.** No idle motion, no hop, no camera move: the avatar stands still, a change cross-fades, and a new item shows a happy face for a moment.
 - **Tiers.** A ten-frame probe (GPU-synced) picks high, medium or low: pixel ratio, particle counts, lit materials, lights, antialiasing. A second of frames over 45 ms steps down a tier; a tier never steps back up, so the picture never flickers between two.
-- **Never blank.** The flat drawing paints first. Without WebGL, or when the context is lost, it stays.
+- **One picture.** Where the 3D view is on its way, the box waits in the market's night and the view fades in; an item's tile does the same. The flat drawing never paints first and gives way a moment later: that read as a screen that starts unstyled. It is the picture of a figure that asks for it (practice's badge) and the stand-in where WebGL can't run, its code doesn't load, or the context is lost.
 - **Bundle.** `three`, the engine and the look's 3D half are their own chunks, loaded on first use. The app's entry carries the studio's route and nothing more.
 - `window.__ampAvatar()` reports the tier, the probe and frame times.
 

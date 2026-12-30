@@ -122,6 +122,8 @@ import { AnswerInput } from "./ui/AnswerInput";
 import { Form } from "./ui/Form";
 import { watchVisualFrame } from "./lib/visual-frame";
 import { FocusDialog } from "./FocusDialog";
+import { explanationAloud, problemAloud } from "./features/practice/aloud";
+import { ListenButton } from "./features/practice/Listen";
 type ReportSheet = typeof import("./ReportProblemSheet");
 /** The report sheet's module, once in hand: each later problem's workspace
  * starts with it, so no verdict waits on a render that brings it. */
@@ -194,6 +196,9 @@ type Props = {
   skip?: () => void;
   /** Explicit difficulty recovery, offered only after a neutral skip. */
   easier?: () => void;
+  /** Offers to read the problem out loud: a grade where many can't read yet
+   * (features/practice/Listen.tsx `canListen`). */
+  listen?: boolean;
   /** This problem allows a calculator (computation is not the skill). */
   calculator?: boolean;
   /** A request error to show at the answer rather than at the top of the app. */
@@ -1709,6 +1714,30 @@ export function PracticeWorkspace(props: Props) {
   function tools(feedback = false) {
     return (
       <div className="practice-tools">
+        {props.listen &&
+          (!outcome ? (
+            <ListenButton
+              key={problem.id}
+              title="Hear this problem read out loud"
+              lines={() => problemAloud(problem)}
+            />
+          ) : (
+            // Wherever the reason is on screen, or one tap from it.
+            (stepsInline || !outcome.correct) && (
+              <ListenButton
+                key={outcome.id}
+                title="Hear why read out loud"
+                lines={() =>
+                  explanationAloud(
+                    outcome,
+                    answerShownInProblem || figures
+                      ? null
+                      : displayResponse(outcome.answer),
+                  )
+                }
+              />
+            )
+          ))}
         {outcome ? (
           !stepsInline && (
             <button

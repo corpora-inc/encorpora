@@ -8,7 +8,14 @@ import { randomUUID } from "node:crypto";
 import type { Connect } from "vite";
 import type { ShellFixture } from "../app-shell-fixture";
 import { SchoolRepository } from "../../src/schools/repository";
+import {
+  attemptSchema,
+  batchInputSchema,
+  recordAttempt,
+  serveBatch,
+} from "../../src/server/practice-serve";
 import { PLAYERS } from "../house-screens";
+import { practiceResponse } from "../ui-practice-answer";
 
 /** Readies the family, and gives who the screens are opened for
  * (house-screens.ts `houseScreens`). */
@@ -68,6 +75,32 @@ export async function houseFamily(fixture: ShellFixture): Promise<{
      SELECT $1,current_date-n,'practice',(10+n*3)*60000 FROM generate_series(1,6) AS n
      ON CONFLICT (learner_id,day,surface,skill_id) DO UPDATE SET active_ms=EXCLUDED.active_ms`,
     [fixture.paid.jordan.id],
+  );
+  // The child's level, found as every child's is: the next problem is asked
+  // for, which reads their answers and keeps their level for today
+  // (server/practice-serve.ts), and it is answered. Without it the page says
+  // where they start and draws no chart (Child.tsx, `starts`).
+  await fixture.repository.transaction(
+    fixture.paid.account,
+    fixture.paid.jordan.id,
+    async (tx) => {
+      const served = await serveBatch(
+        tx,
+        fixture.paid.jordan.id,
+        batchInputSchema.parse({ count: 1 }),
+        {},
+      );
+      const problem = (await tx.problem(served.problems[0]!.id))!;
+      await recordAttempt(
+        tx,
+        attemptSchema.parse({
+          problemId: problem.public.id,
+          requestId: randomUUID(),
+          response: practiceResponse(problem, true),
+        }),
+        {},
+      );
+    },
   );
   return {
     learner: fixture.paid.jordan.id,

@@ -17,7 +17,7 @@ export type ProductScreen = {
 export const productScreens = {
   board: {
     id: "board",
-    alt: "The Start class board: a large class code and QR code, with each student’s name lighting up as they arrive.",
+    alt: "The sign-in board: a large class code and QR code, with each student’s name lighting up as they arrive.",
     wide: { width: 1280, height: 900 },
     narrow: { width: 780, height: 1688 },
   },

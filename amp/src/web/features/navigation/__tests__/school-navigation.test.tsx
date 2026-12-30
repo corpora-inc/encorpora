@@ -111,11 +111,7 @@ test.each([["admin", "teacher"], ["teacher"]] as OrgResource["roles"][])(
     const { tabs, start } = navigation({ kind: "family", roles });
     expect(tabs.map((tab) => tab.id)).toEqual([
       "today",
-      "map",
-      "gradebook",
-      "roster",
-      "time",
-      "workbooks",
+      "students",
       "settings",
     ]);
     void start;
@@ -124,7 +120,9 @@ test.each([["admin", "teacher"], ["teacher"]] as OrgResource["roles"][])(
 
 test("a tutoring group's past year keeps its grades and time", () => {
   expect(
-    navigation({ kind: "family", past: true }).tabs.map((tab) => tab.id),
+    navigation({ kind: "family", past: true }).tabs.flatMap((tab) =>
+      tab.views!.map((view) => view.id),
+    ),
   ).toEqual(["gradebook", "time"]);
   expect(navigation().tabs.some((tab) => tab.id === "calendar")).toBe(false);
 });
@@ -133,12 +131,15 @@ test("review regression: a current class beyond the first 500 keeps its tabs and
   const result = navigation({ listed: false });
   expect(result.tabs.map((tab) => tab.id)).toEqual([
     "today",
+    "students",
+    "settings",
+  ]);
+  expect(result.tabs[1]!.views!.map((view) => view.id)).toEqual([
     "map",
     "gradebook",
-    "roster",
     "time",
     "workbooks",
-    "settings",
+    "roster",
   ]);
   expect(result.start).toBe(true);
 });
@@ -148,7 +149,9 @@ test("past classes keep records without Start class; an unresolved year grants n
     start: false,
   });
   expect(
-    navigation({ past: true, listed: false }).tabs.map((tab) => tab.id),
+    navigation({ past: true, listed: false }).tabs.flatMap((tab) =>
+      tab.views!.map((view) => view.id),
+    ),
   ).toEqual(["gradebook", "time"]);
   // An unresolved year grants no tabs and no Start class (the hook also
   // reports whether the place is a demo or a one-class school).

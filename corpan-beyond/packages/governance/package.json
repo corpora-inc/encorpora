@@ -1,0 +1,20 @@
+{
+  "name": "@corpan-beyond/governance",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Experiment governance: registered experiments with delayed retention probes as the primary endpoint, engagement as guardrail, and the lifecycle by which a flag earns its way to a default",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "tsc": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@corpan-beyond/schema": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}

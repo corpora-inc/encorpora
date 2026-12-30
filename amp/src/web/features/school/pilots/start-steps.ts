@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { AGREEMENT_VERSION } from "../../../../schools/agreement";
+import type { Listed } from "./class-list";
 
 /* A teacher's class setup (`/school/start`), step by step: each step is its
    own URL, and the shared stepper (ui/FlowSteps) links back to the done
@@ -41,6 +42,9 @@ export type StartDraft = {
   authorized: boolean;
   /** Student names as typed, one a line. Kept in memory only. */
   names: string;
+  /** What a file or a paste said beside those names: student IDs and email
+   * addresses. Kept in memory only. */
+  listed: readonly Listed[];
   /** The class this setup made, until another is begun: its steps show
    * that class, saved, and never ask for it again. */
   made: StartMade | null;
@@ -54,6 +58,7 @@ const blank: Omit<StartDraft, "owner"> = {
   signerName: null,
   authorized: false,
   names: "",
+  listed: [],
   made: null,
 };
 
@@ -145,11 +150,34 @@ export function draftFor(draft: StartDraft, owner: string): StartDraft {
   return draft.owner === owner ? draft : { owner, ...blank };
 }
 
-/** Pasted or typed names, one per line; a spreadsheet's columns (tabs)
- * become spaces, and blank lines go. */
+/** A list's own heading, pasted with it. */
+const HEADING =
+  /^(?:(?:student|full|first|last)?\s*names?|students?|last(?: name)?,? first(?: name)?|first(?: name)?,? last(?: name)?)$/i;
+/** "King, Jr.": the comma is the name's own. */
+const SUFFIX = /^(?:jr|sr|ii|iii|iv)\.?$/i;
+
+/** Pasted or typed names, as a class list comes: one per line, numbered or
+ * not, a spreadsheet's columns (tabs) joined, its heading and blank lines
+ * dropped. A list written "Last, First" reads first name first, as the class
+ * will see it; one such line alone is left as typed. */
 export function parseNames(text: string) {
-  return text
+  const lines = text
     .split(/\r?\n/)
-    .map((line) => line.replace(/\t+/g, " ").replace(/\s+/g, " ").trim())
+    .map((line) =>
+      line
+        .replace(/[\t\s]+/g, " ")
+        .trim()
+        .replace(/^(?:\d{1,3}[.)]|[-*\u2022])\s+/, ""),
+    )
     .filter(Boolean);
+  if (lines.length > 1 && HEADING.test(lines[0]!)) lines.shift();
+  const lastFirst = (line: string) => {
+    const parts = line.split(",").map((part) => part.trim());
+    return parts.length === 2 && parts[0] && parts[1] && !SUFFIX.test(parts[1])
+      ? `${parts[1]} ${parts[0]}`
+      : null;
+  };
+  return lines.filter(lastFirst).length > 1
+    ? lines.map((line) => lastFirst(line) ?? line)
+    : lines;
 }

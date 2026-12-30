@@ -20,6 +20,10 @@ import { VISIT_ANSWERS } from "../../../learning/visit-start";
  *   `beforeMaking`). A short growth report at the end and records under a
  *   study ID are the study's own terms (src/research/report.ts `pilotPage`,
  *   src/research/join-terms.ts `researchConsent`).
+ * - The study has a fixed number of places, each kept by practice. The
+ *   study page and the words a person agrees to say so before anyone joins
+ *   (`pilotPage.places`, `researchConsent`); the offer here stays the one
+ *   line, and never says how many places are open.
  *
  * No price: the offer is what is free, never a number.
  */
@@ -33,7 +37,6 @@ export const keepOffer = {
 
 /** The AMP study (`/research/pilot`). */
 export const studyOffer = {
-  eyebrow: "Research study",
   title: "Join the AMP study",
   lede: "Full AMP, free, starting today.",
   /** Under its button at the head of the result. */

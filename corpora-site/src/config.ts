@@ -103,7 +103,9 @@ export const configSchema = z
       .strictObject({
         currency: z.literal("USD"),
         listYear: z.number().int().min(2026).max(2100),
-        firstDeliveries: text.max(40),
+        // No longer shown: the page gives no delivery date, which would go
+        // stale. Accepted so a configuration that still carries it builds.
+        firstDeliveries: text.max(40).optional(),
         openPerPageMinor: minor,
         privatePerPageMinor: minor,
         // Source pages built into courses as part of the first year's licence,

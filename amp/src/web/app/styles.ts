@@ -43,5 +43,6 @@ import "../lesson-video.css";
 // everything above.
 import "../lesson-sheet.css";
 import "../lesson-reading.css";
+import "../features/films/film-card.css";
 // After everything it sits on: the one treatment for a wait on the server.
 import "../ui/loading.css";

@@ -11,54 +11,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { APPS_INFO } from "@/lib/appsInfo";
 import { withBasePath } from "@/lib/basePath";
+import packs from "@/data/corpan-packs.json";
 
-const PACKS = [
-  {
-    id: "hover-runner",
-    name: "Hover Runner",
-    description: "3D fun in Hover Runner: lock in correct translations with the All-Hearing Ear and avoid wrong ones.",
-    avatar: "/logos/hover-runner-avatar.png",
-    landingUrl: "/corpan/packs/hover-runner/",
-    status: "live",
-    packType: "game",
-  },
-  {
-    id: "hanzipan",
-    name: "Hanzipan",
-    description: "A premium Mandarin character studio with stroke guidance, feedback, and infinite contextual examples.",
-    avatar: "/logos/hanzipan-avatar.png",
-    landingUrl: "/corpan/packs/hanzipan/",
-    status: "live",
-    packType: "game",
-  },
-  {
-    id: "juice-squeeze",
-    name: "Juice Squeeze",
-    description: "Fast-paced phrase building with splashy juice rewards and native audio feedback.",
-    avatar: "/logos/juice-squeeze-avatar.png",
-    landingUrl: "/corpan/packs/juice-squeeze/",
-    status: "prototype",
-    packType: "game",
-  },
-  {
-    id: "stargate-reader",
-    name: "Stargate Reader",
-    description: "Immersive 3D audiobook: words stream through space in sync with narrated audio.",
-    avatar: "/logos/stargate-reader-avatar.png",
-    landingUrl: "/corpan/packs/stargate-reader/",
-    status: "live",
-    packType: "reader",
-  },
-  {
-    id: "earthgate-reader",
-    name: "Earthgate Reader",
-    description: "Calm, earth-toned audiobook reader with word-level highlighting synced to narrated audio.",
-    avatar: "/logos/earthgate-reader-avatar.png",
-    landingUrl: "/corpan/packs/earthgate-reader/",
-    status: "live",
-    packType: "reader",
-  },
-];
+// Every pack the public packs page lists, from the same registry
+// (web/data/packs.json through web/scripts/generate-corpan-packs.js).
+const PACK_TYPES: Record<string, string> = {
+  game: "Game",
+  reader: "Reader",
+  tutomaton: "Tutor",
+  social: "Social",
+  core: "Built in",
+};
 
 const FeaturedApps = () => {
   return (
@@ -97,7 +60,7 @@ const FeaturedApps = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.3 }}
         >
-          {APPS_INFO.filter((app) => app.featured).map((app, index) => {
+          {APPS_INFO.map((app, index) => {
             const iconSrc = app.icon ? withBasePath(app.icon) : "";
 
             return (
@@ -155,7 +118,7 @@ const FeaturedApps = () => {
                       Not `uppercase`: that renders "iOS coming soon" as
                       "IOS COMING SOON". */}
                   {app.status && (
-                    <p className="mb-4 text-xs tracking-widest text-gray-400">
+                    <p className="mb-4 text-xs tracking-widest text-gray-500">
                       {app.status}
                     </p>
                   )}
@@ -232,7 +195,7 @@ const FeaturedApps = () => {
         </motion.div>
 
         {/* Corpan Packs */}
-        <div className="mt-20 text-center">
+        <div id="packs" className="mt-20 text-center">
           <motion.h3
             className="text-2xl sm:text-3xl font-bold mb-3 tracking-tight"
             initial={{ opacity: 0, y: 20 }}
@@ -240,7 +203,7 @@ const FeaturedApps = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            Corpan Packs
+            Corpán Packs
           </motion.h3>
           <motion.p
             className="text-gray-600 max-w-xl mx-auto text-base mb-10"
@@ -249,7 +212,8 @@ const FeaturedApps = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            Interactive experiences that run inside Corpan.
+            Games, readers, a tutor and more that run inside Corpán. Packs
+            marked Preview show in the app with developer mode on.
           </motion.p>
         </div>
 
@@ -260,34 +224,43 @@ const FeaturedApps = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.3 }}
         >
-          {PACKS.map((pack, index) => (
+          {packs.map((pack, index) => (
             <motion.div
               key={pack.id}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: 0.1 * index }}
-              className="bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300"
+              transition={{ duration: 0.4, delay: 0.05 * (index % 3) }}
+              className="bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col"
             >
-              <div className="p-6">
+              <div className="p-6 flex flex-col flex-1">
                 <div className="flex items-center gap-4 mb-4">
-                  <div className="w-12 h-12 rounded-lg bg-gray-50 flex items-center justify-center overflow-hidden">
+                  <div className="w-12 h-12 shrink-0 rounded-lg bg-gray-50 flex items-center justify-center overflow-hidden">
                     <img
-                      src={withBasePath(pack.avatar)}
-                      alt={`${pack.name} avatar`}
+                      src={withBasePath(pack.avatarUrl)}
+                      alt=""
+                      loading="lazy"
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div>
                     <h4 className="text-lg font-bold">{pack.name}</h4>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-gray-400 uppercase tracking-wider font-medium">
-                        {pack.packType === "reader" ? "Reader" : "Game"}
+                      <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">
+                        {PACK_TYPES[pack.packType] ?? "Pack"}
                       </span>
+                      {pack.channel === "preview" && (
+                        <>
+                          <span className="text-xs text-gray-300">·</span>
+                          <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">
+                            Preview
+                          </span>
+                        </>
+                      )}
                       {pack.status === "prototype" && (
                         <>
                           <span className="text-xs text-gray-300">·</span>
-                          <span className="text-xs text-gray-400 uppercase tracking-wider font-medium">
+                          <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">
                             Prototype
                           </span>
                         </>
@@ -295,21 +268,31 @@ const FeaturedApps = () => {
                     </div>
                   </div>
                 </div>
-                <p className="text-gray-600 mb-5 text-sm leading-relaxed">
-                  {pack.description}
+                <p className="text-gray-600 mb-5 text-sm leading-relaxed flex-1">
+                  {pack.tagline}
                 </p>
-                <Link href={withBasePath(pack.landingUrl)}>
-                  <Button
-                    variant="outline"
-                    className="w-full font-medium rounded-lg"
-                  >
-                    Try it &rarr;
-                  </Button>
-                </Link>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="w-full font-medium rounded-lg"
+                >
+                  <a href={withBasePath(pack.landingUrl)}>
+                    {pack.channel === "preview" ? "See it" : "Try it"} &rarr;
+                  </a>
+                </Button>
               </div>
             </motion.div>
           ))}
         </motion.div>
+
+        <p className="mt-10 text-center">
+          <a
+            href={withBasePath("/corpan/packs/")}
+            className="inline-block py-3 text-sm font-semibold text-gray-500 hover:text-black transition"
+          >
+            All packs, with downloads <span className="ml-2">&rarr;</span>
+          </a>
+        </p>
 
         <motion.div
           className="h-px w-24 bg-gradient-to-r from-transparent via-black to-transparent mx-auto mt-16 opacity-20"

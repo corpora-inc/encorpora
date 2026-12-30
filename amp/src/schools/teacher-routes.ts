@@ -30,6 +30,7 @@ import {
   classContext,
   gradebookRows,
   setFinalGrade,
+  setFinalGrades,
   setGradeCurve,
   setWeeklyTarget,
   termById,
@@ -41,6 +42,7 @@ import {
   closeTermSchema,
   evidenceQuerySchema,
   finalGradeSchema,
+  finalGradesSchema,
   gradeCurveWriteSchema,
   gradebookExportSchema,
   gradebookQuerySchema,
@@ -91,7 +93,9 @@ const download = (
     .header("Content-Disposition", `attachment; filename="${filename}"`)
     .send(body);
 
-/** The class's own teacher, where the class's AI help is on. */
+/** The class's own teacher, where the class's AI help is on: a school's
+ * class or a tutoring group. The ready-made tasks send no student's record,
+ * so nothing more is asked here. */
 async function teacherInsights(
   pool: Pool,
   actor: Actor,
@@ -102,7 +106,7 @@ async function teacherInsights(
   if (
     !insights ||
     !actor.classes.some(
-      (c) => c.classId === target.classId && c.role === "teacher" && !c.family,
+      (c) => c.classId === target.classId && c.role === "teacher",
     )
   )
     return null;
@@ -112,11 +116,13 @@ async function teacherInsights(
     : null;
 }
 
-/** The same teacher's own questions. Which classes' records an AI model may
- * read is asked again where they are read (ai/insights/class-records.ts). */
+/** The same teacher's own questions, in a school's class only: a tutoring
+ * group's records never go to a model. Which classes' records one may read
+ * is asked again where they are read (ai/insights/class-records.ts). */
 async function recordInsights(...asking: Parameters<typeof teacherInsights>) {
-  const [pool, , target, { insights }] = asking;
+  const [pool, actor, target, { insights }] = asking;
   return insights &&
+    !actor.classes.some((c) => c.classId === target.classId && c.family) &&
     (await teacherInsights(...asking)) &&
     (await aiMayReadRecords(pool, target.classId))
     ? insights
@@ -301,6 +307,29 @@ export function defineTeacherRoutes(define: typeof defineSchoolRoute) {
         term,
         student,
         body.value,
+        actorPerson(actor, target),
+      );
+    },
+  });
+  define({
+    method: "POST",
+    url: `${CLASS}/gradebook/finals`,
+    action: "grades.write",
+    target: classParam,
+    bodyLimit: 128 * 1024,
+    handler: async ({ request, actor, target, pool, repository, services }) => {
+      const body = finalGradesSchema.parse(request.body);
+      const context = await classContext(
+        pool,
+        target.classId,
+        services.now?.(),
+      );
+      const term = termById(await termsFor(pool, context), body.term);
+      return setFinalGrades(
+        repository,
+        context,
+        term,
+        body.changes,
         actorPerson(actor, target),
       );
     },
@@ -625,9 +654,10 @@ export function defineTeacherRoutes(define: typeof defineSchoolRoute) {
         subtitle: record.classes
           .map((entry) =>
             entry.familyDisplayName !== undefined
-              ? (entry.familyDisplayName ?? "Your family")
+              ? entry.familyDisplayName
               : entry.name,
           )
+          .filter(Boolean)
           .join(", "),
         facts: [
           ...(record.classes.some(

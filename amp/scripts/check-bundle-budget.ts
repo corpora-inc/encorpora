@@ -148,8 +148,20 @@ const budget = {
    * limit: `/me` says whether rewards are open to your own practice, and
    * `/account` has a loader, so its Rewards section is there from the first
    * frame (docs/rewards.md, "Your own rewards"). The section, its loader and
-   * its words are in the settings' chunks. 18 B are for names. */
-  entryJs: 302.5 * KB + 836 + 12 + 388 + 46 + 32 + 32 + 96,
+   * its words are in the settings' chunks. 18 B are for names.
+   * 2026-12-28: 311,346 B, 144 B over the limit: a device handed to a child
+   * straight into their games is known as that hand-over arriving, and a
+   * parent taking it back is ended by the next navigation, both before any
+   * screen (lib/family-practice-history.ts); a class's or a school's start
+   * opens sign-up, not sign-in (app/sign-in-gate.ts); a school's new year is
+   * read ahead only by who may start it (app/school-routes.tsx); and a page
+   * asks for the math fonts once (app/preload-math-fonts.ts). 18 B are for names.
+   * 2026-12-28: down to 308,690 B, 2.6 KB under the limit: what builds the new
+   * address of a link nothing names any more loads when one is opened
+   * (app/legacy-alias-hops.ts), and the ad-measurement notices load with
+   * Privacy, not with `/me`'s contract (advertising/measurement-view.ts). The
+   * limit comes down with it. */
+  entryJs: 302 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:
@@ -358,64 +370,128 @@ const linked = (pattern: RegExp) => {
   if (!path) throw new Error(`check-bundle-budget: no library file ${pattern}`);
   return path;
 };
-check("library JS", gz(linked(/<script defer="" src="\/(assets\/library-[\w-]+\.js)"/)), budget.libraryJs);
-check("library gate", gz(linked(/<script src="\/(assets\/library-gate-[\w-]+\.js)"/)), budget.libraryGate);
+check(
+  "library JS",
+  gz(linked(/<script defer="" src="\/(assets\/library-[\w-]+\.js)"/)),
+  budget.libraryJs,
+);
+check(
+  "library gate",
+  gz(linked(/<script src="\/(assets\/library-gate-[\w-]+\.js)"/)),
+  budget.libraryGate,
+);
 // The public pages' pre-paint gate (docs/seo.md, "First paint").
 const schoolsPage = read("schools/index.html").toString();
-const gateFile = /<script src="\/(assets\/static-paint-gate-[\w-]+\.js)"><\/script>/.exec(schoolsPage)?.[1];
-if (!gateFile) throw new Error("check-bundle-budget: no static-paint gate on /schools");
+const gateFile =
+  /<script src="\/(assets\/static-paint-gate-[\w-]+\.js)"><\/script>/.exec(
+    schoolsPage,
+  )?.[1];
+if (!gateFile)
+  throw new Error("check-bundle-budget: no static-paint gate on /schools");
 check("public pages' gate", gz(gateFile), budget.staticPaintGate);
-check("library CSS", gz(linked(/<link rel="stylesheet" href="\/(assets\/library-[\w-]{8}\.css)"/)), budget.libraryCss);
+check(
+  "library CSS",
+  gz(linked(/<link rel="stylesheet" href="\/(assets\/library-[\w-]{8}\.css)"/)),
+  budget.libraryCss,
+);
 // The film player: named by a page with a film, loaded on play.
 const watchPage = read("films/count-objects/index.html").toString();
 const named = (name: string) => {
-  const path = new RegExp(`<meta name="${name}" content="/(assets/library-film-[\\w-]+\\.(?:js|css))"`).exec(watchPage)?.[1];
+  const path = new RegExp(
+    `<meta name="${name}" content="/(assets/library-film-[\\w-]+\\.(?:js|css))"`,
+  ).exec(watchPage)?.[1];
   if (!path) throw new Error(`check-bundle-budget: no ${name} on a watch page`);
   return path;
 };
-check("library film player JS", gz(named("amp-film-player")), budget.libraryFilmJs);
-check("library film player CSS", gz(named("amp-film-css")), budget.libraryFilmCss);
+check(
+  "library film player JS",
+  gz(named("amp-film-player")),
+  budget.libraryFilmJs,
+);
+check(
+  "library film player CSS",
+  gz(named("amp-film-css")),
+  budget.libraryFilmCss,
+);
 // Search: named by every page, loaded when a visitor reaches for it.
 const searchNamed = (name: string, extension: string) => {
-  const path = new RegExp(`<meta name="${name}" content="/(assets/library-search-[\\w-]+\\.${extension})"`).exec(libraryPage)?.[1];
-  if (!path) throw new Error(`check-bundle-budget: no ${name} on a library page`);
+  const path = new RegExp(
+    `<meta name="${name}" content="/(assets/library-search-[\\w-]+\\.${extension})"`,
+  ).exec(libraryPage)?.[1];
+  if (!path)
+    throw new Error(`check-bundle-budget: no ${name} on a library page`);
   return path;
 };
-check("library search JS", gz(searchNamed("amp-find", "js")), budget.librarySearchJs);
+check(
+  "library search JS",
+  gz(searchNamed("amp-find", "js")),
+  budget.librarySearchJs,
+);
 // The films published: what holds every film has a limit that grows with them.
 const films = new Set(
   Object.values(
     JSON.parse(
-      readFileSync(new URL("../src/content/films/manifest.json", import.meta.url), "utf8"),
+      readFileSync(
+        new URL("../src/content/films/manifest.json", import.meta.url),
+        "utf8",
+      ),
     ) as Record<string, { id: string }>,
   ).map((film) => film.id),
 ).size;
-const forFilms = (each: number, base = 0) => Math.ceil((base + films * each) / KB) * KB;
+const forFilms = (each: number, base = 0) =>
+  Math.ceil((base + films * each) / KB) * KB;
 {
   const index = searchNamed("amp-find-index", "json");
   // Stored as [counts, pages, weights] (library/search/wire.ts): no pages, no nearness by meaning.
-  const near = (JSON.parse(read(index).toString()) as { near?: [unknown, { length: number }, unknown] }).near;
+  const near = (
+    JSON.parse(read(index).toString()) as {
+      near?: [unknown, { length: number }, unknown];
+    }
+  ).near;
   const semantic = !!near && near[1].length > 0;
-  const limit = forFilms(budget.librarySearchIndexEach, budget.librarySearchIndexBase);
+  const limit = forFilms(
+    budget.librarySearchIndexEach,
+    budget.librarySearchIndexBase,
+  );
   check(
     semantic ? "library search index" : "library search index (words only)",
     gz(index),
-    semantic ? limit : Math.floor((limit * budget.librarySearchIndexWordsOnly) / KB) * KB,
+    semantic
+      ? limit
+      : Math.floor((limit * budget.librarySearchIndexWordsOnly) / KB) * KB,
   );
 }
 const filmsPage = read("films/index.html").toString();
-const filmsIndex = /<meta name="amp-find-index" content="\/(assets\/library-search-films-[\w-]+\.json)"/.exec(filmsPage)?.[1];
-const filmsSaid = /<meta name="amp-find-said" content="\/(assets\/library-search-said-[\w-]+\.json)"/.exec(filmsPage)?.[1];
-if (!filmsIndex || !filmsSaid) failures.push("/films doesn't name its index and narration");
+const filmsIndex =
+  /<meta name="amp-find-index" content="\/(assets\/library-search-films-[\w-]+\.json)"/.exec(
+    filmsPage,
+  )?.[1];
+const filmsSaid =
+  /<meta name="amp-find-said" content="\/(assets\/library-search-said-[\w-]+\.json)"/.exec(
+    filmsPage,
+  )?.[1];
+if (!filmsIndex || !filmsSaid)
+  failures.push("/films doesn't name its index and narration");
 else {
   // Both hold every film, so their limits grow with the films published.
-  check("films search index", gz(filmsIndex), forFilms(budget.librarySearchFilmsEach));
-  check("films narration", gz(filmsSaid), forFilms(budget.librarySearchSaidEach));
+  check(
+    "films search index",
+    gz(filmsIndex),
+    forFilms(budget.librarySearchFilmsEach),
+  );
+  check(
+    "films narration",
+    gz(filmsSaid),
+    forFilms(budget.librarySearchSaidEach),
+  );
 }
 if (/<(?:script|link)[^>]+library-search-/.test(libraryPage))
   failures.push("a library page loads search before it is asked for");
 // A page never loads the player itself: only its name is in the document.
-if (/<(?:script|link)[^>]+library-film-/.test(watchPage) || /<(?:script|link)[^>]+library-film-/.test(libraryPage))
+if (
+  /<(?:script|link)[^>]+library-film-/.test(watchPage) ||
+  /<(?:script|link)[^>]+library-film-/.test(libraryPage)
+)
   failures.push("a library page loads the film player before play");
 // A library page loads no app code, ever: its address is its page.
 if (entry.some((file) => libraryPage.includes(`src="/${file}"`)))

@@ -70,8 +70,10 @@ async function fixture(
     [learner, account],
   );
   const family = (await listFamilies(db, account)).families[0]!.familyId;
-  const ask = (question: string, earlier: InsightAsk["earlier"] = []) =>
-    service.ask(account, family, { question, earlier });
+  const ask = (
+    question: InsightAsk["question"],
+    earlier: InsightAsk["earlier"] = [],
+  ) => service.ask(account, family, { question, earlier });
   return { db, service, asked, model, account, learner, family, ask };
 }
 
@@ -104,6 +106,68 @@ test(
     // Nothing asked or answered is kept.
     const { rows } = await f.db.query("SELECT calls,surface FROM amp_ai_usage");
     assert.deepEqual(rows, [{ calls: 2, surface: "family" }]);
+  },
+);
+
+test(
+  "a child renamed since the page opened: the old name never reaches the model",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    await f.db.query(
+      `INSERT INTO amp_grants(id,learner_id,channel,external_order_id,status,starts_at,ends_at)
+       VALUES($1,$2,'pilot',$1,'active',now()-interval '1 day',now()+interval '1 year')`,
+      [randomUUID(), f.learner],
+    );
+    // Asked while the child was Zebulon; the tab keeps the conversation.
+    const first = await f.ask("How is Zebulon doing?");
+    assert.equal(first.asked, "How is Student 1 doing?");
+    await f.db.query("UPDATE amp_learners SET name='Blue' WHERE id=$1", [
+      f.learner,
+    ]);
+    const learner = f.learner;
+    const turn = {
+      question: first.asked!,
+      reply: first.reply!,
+      people: first.people,
+    };
+    for (const [question, words] of [
+      [{ ready: "next", learner }, "What should Student 1 work on next?"],
+      [
+        { ready: "help", learner, skill: "fraction-addition" },
+        "How can I help Student 1 with ",
+      ],
+      [{ follow: 0 }, "What should Student 1 work on?"],
+    ] as const) {
+      const answer = await f.ask(question, [turn]);
+      assert.ok(answer.asked!.startsWith(words), answer.asked!);
+      assert.equal(answer.records, "Blue did 0 problems this week.");
+    }
+    const sent = JSON.stringify(f.asked);
+    for (const secret of ["ebulon", "Blue", f.learner])
+      assert.ok(!sent.includes(secret), secret);
+  },
+);
+
+test(
+  "a ready question about a child who isn't this family's is refused, unasked",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    await assert.rejects(f.ask({ ready: "how", learner: randomUUID() }), {
+      statusCode: 404,
+    });
+    await assert.rejects(
+      f.ask({ ready: "help", learner: f.learner, skill: "Zebulon" }),
+      { statusCode: 404 },
+    );
+    assert.equal(f.asked.length, 0);
+    // A follow-up to an answer that no longer holds asks nothing.
+    const lost = await f.ask({ follow: 0 }, [
+      { question: "How?", reply: good, people: "9:gone" },
+    ]);
+    assert.equal(lost.reply, null);
+    assert.equal(f.asked.length, 0);
   },
 );
 
@@ -248,10 +312,85 @@ test("no level change is given across a reset", { skip }, async (t) => {
   await day(40, 5);
   const before = async () =>
     (await familyRecords(f.db, f.account, f.family)).children[0]!.before;
-  assert.equal(await before(), 5);
+  assert.equal((await before())?.level, 5);
   await f.db.query(
     `INSERT INTO amp_practice_changes(learner_id,request_id,change,result,created_at) VALUES($1,gen_random_uuid(),'{"kind":"reset"}','{}',now()-interval '10 days')`,
     [f.learner],
   );
   assert.equal(await before(), null);
 });
+
+test(
+  "help is what was opened before answering; paper is counted as paper",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    const answer = async (outcome: object, daysAgo = 0) => {
+      const id = randomUUID();
+      const { rows } = await f.db.query<{ at: string }>(
+        "SELECT (now()-make_interval(days=>$1))::timestamptz AS at",
+        [daysAgo],
+      );
+      const at = new Date(rows[0]!.at).toISOString();
+      await f.db.query(
+        "INSERT INTO amp_instances(id,learner_id,content) VALUES($1,$2,$3)",
+        [id, f.learner, { public: { skillId: "fraction-addition" } }],
+      );
+      await f.db.query(
+        `INSERT INTO amp_attempts(id,learner_id,problem_id,request_id,outcome,created_at)
+         VALUES($1,$2,$1,$1,$3,$4)`,
+        [
+          id,
+          f.learner,
+          {
+            id,
+            problemId: id,
+            skillId: "fraction-addition",
+            createdAt: at,
+            assisted: false,
+            correct: true,
+            ...outcome,
+          },
+          at,
+        ],
+      );
+    };
+    const paper = { evidenceSource: "paper", evidenceWeight: 0.5 };
+    await answer({});
+    await answer({ assisted: true });
+    await answer({ assisted: true, correct: false });
+    await answer(paper);
+    await answer(paper);
+    await answer({ ...paper, correct: false });
+    // Typed from paper and checked by AMP: right without help.
+    await answer({ evidenceSource: "paper" });
+    // In the 28 days, not this week; then in neither.
+    await answer(paper, 10);
+    await answer(paper, 40);
+    const { week, month } = (await familyRecords(f.db, f.account, f.family))
+      .children[0]!;
+    const counted = ({ correct, independent, helped, paper }: typeof week) => ({
+      correct,
+      independent,
+      helped,
+      paper,
+    });
+    assert.deepEqual(counted(week), {
+      correct: 5,
+      independent: 2,
+      helped: 1,
+      paper: { right: 2, marked: 3 },
+    });
+    assert.deepEqual(counted(month), {
+      correct: 6,
+      independent: 2,
+      helped: 1,
+      paper: { right: 3, marked: 4 },
+    });
+    await f.ask("How is the week?");
+    const sent = JSON.stringify(f.asked);
+    assert.match(sent, /right with help this week/);
+    for (const secret of ["ebulon", f.learner, "2017"])
+      assert.ok(!sent.includes(secret), secret);
+  },
+);

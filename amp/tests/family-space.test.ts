@@ -269,6 +269,12 @@ test("a family's address is its own frame, Today at its root and a child's page 
     (shellFrame(`/family/${A}/reports/grades`) as { active: string }).active,
     "today",
   );
+  // The family's games (what is on, the limits, who played) are settings,
+  // from Today's games or from Settings: never marked Today.
+  assert.equal(
+    (shellFrame(`/family/${A}/rewards`) as { active: string }).active,
+    "settings",
+  );
   assert.equal(shellFrame("/family")?.kind, "plain");
 });
 
@@ -342,11 +348,10 @@ test("the bar's question mark: a family that may ask, with a child to ask about;
   assert.equal(at("/ask", true).space, "family");
 });
 
-test("two destinations: a child's page and the records are reached from Today", () => {
+test("two destinations: the family's records are reached from Today", () => {
   const family = projection(A, "holder", [kid("pip", "Pip")]);
   for (const [leaf, active] of [
     ["", "today"],
-    ["kids/pip", "today"],
     ["time", "today"],
     ["reports", "today"],
     ["reports/grades", "today"],
@@ -414,7 +419,35 @@ test("Q-209: a child's Pathways and Inventory are their own addresses, with thei
     // A child's practice is their own session (their page, Today): no
     // adult's /practice from here.
     assert.deepEqual(space.actions, []);
+    // Across to another child keeps the screen; up to the family is Today.
+    const across = space.destinations.filter((entry) =>
+      entry.id.startsWith("child:"),
+    );
+    assert.ok(across.length > 1);
+    for (const entry of across)
+      assert.equal(
+        entry.path,
+        `family/${A}/kids/${entry.id.slice("child:".length)}/${screen}`,
+      );
+    assert.equal(
+      space.destinations.find((entry) => entry.id === "today")?.path,
+      `family/${A}`,
+    );
   }
+  // From a child's page, across is to the other's page.
+  const page = resolveSpace(
+    { pathname: `/family/${A}/kids/wren`, space: "family" },
+    adult(power),
+    { family: familyA },
+  );
+  if (page.space !== "family") throw new Error(page.space);
+  for (const entry of page.destinations.filter((entry) =>
+    entry.id.startsWith("child:"),
+  ))
+    assert.equal(
+      entry.path,
+      `family/${A}/kids/${entry.id.slice("child:".length)}`,
+    );
   // A child who isn't this family's: unavailable, never another child.
   const stranger = resolveSpace(
     { pathname: `/family/${A}/kids/zed/pathways`, space: "family" },
@@ -426,13 +459,79 @@ test("Q-209: a child's Pathways and Inventory are their own addresses, with thei
   assert.equal(stranger.learner, null);
   assert.deepEqual(stranger.tabs, []);
   assert.deepEqual(stranger.destinations, []);
-  // The child's page keeps the family's own tabs.
+});
+
+test("a child's page has their own bar: their name, Overview marked, the family over it", () => {
   const page = resolveSpace(
     { pathname: `/family/${A}/kids/wren`, space: "family" },
     adult(power),
     { family: familyA },
   );
-  assert.equal(page.tabs[0]?.path, `family/${A}`);
+  if (page.space !== "family") throw new Error(page.space);
+  // The same bar as their Pathways and Inventory: the row never changes
+  // under a parent going between the three.
+  assert.equal(page.label, "Wren");
+  assert.equal(page.active, "overview");
+  assert.deepEqual(
+    page.tabs.map((tab) => tab.path),
+    [
+      `family/${A}/kids/wren`,
+      `family/${A}/kids/wren/pathways`,
+      `family/${A}/kids/wren/inventory`,
+    ],
+  );
+  // The name leads up to the family (navigation/PlaceMenu.tsx).
+  assert.deepEqual(page.above, [
+    { id: A, name: "Pell family", kind: "family", path: `family/${A}` },
+  ]);
+  for (const screen of ["pathways", "inventory"]) {
+    const record = resolveSpace(
+      { pathname: `/family/${A}/kids/wren/${screen}`, space: "family" },
+      adult(power),
+      { family: familyA },
+    );
+    assert.deepEqual(record.above, page.above);
+  }
+  // A sheet over their page (a workbook's day) is their Overview's.
+  const sheet = resolveSpace(
+    {
+      pathname: `/family/${A}/kids/wren/workbooks/2026-12-01`,
+      space: "family",
+    },
+    adult(power),
+    { family: familyA },
+  );
+  assert.equal(sheet.label, "Wren");
+  assert.equal(sheet.active, "overview");
+  // Today and Settings name the family, with nothing over it.
+  const today = resolveSpace(
+    { pathname: `/family/${A}`, space: "family" },
+    adult(power),
+    { family: familyA },
+  );
+  assert.deepEqual(today.above, []);
+  // A reader who may not read a child's progress: the other two screens
+  // are shut to them, so the page keeps the family's bar.
+  const shut = resolveSpace(
+    { pathname: `/family/${A}/kids/wren`, space: "family" },
+    adult(power),
+    {
+      family: projection(A, "second-parent", [
+        kid("wren", "Wren", { capabilities: caps({ readProgress: false }) }),
+      ]),
+    },
+  );
+  assert.equal(shut.tabs[0]?.path, `family/${A}`);
+  assert.equal(shut.active, "today");
+  assert.deepEqual(shut.above, []);
+  // A child who isn't this family's: the family's bar, nobody named.
+  const stranger = resolveSpace(
+    { pathname: `/family/${A}/kids/zed`, space: "family" },
+    adult(power),
+    { family: familyA },
+  );
+  assert.equal(stranger.tabs[0]?.path, `family/${A}`);
+  assert.deepEqual(stranger.above, []);
 });
 
 test("each child's rights are a learner target of their own", () => {

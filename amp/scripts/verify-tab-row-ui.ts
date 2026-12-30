@@ -1,5 +1,5 @@
 /** The app bar's tab row on a phone (ui/Tabs.tsx): for the longest label set
- * each kind of place has (a teacher's class, a family, a tutor's class, a
+ * each kind of place has (a teacher's class, a family, a tutor's group, a
  * school's admin, a district), with the open tab shown and held under More,
  * at 320–412 px: every shown tab whole and inside the gutters, no sideways
  * scroll, no fading edge, and More openable without moving the row.
@@ -95,6 +95,7 @@ try {
               faded: getComputedStyle(strip).maskImage !== "none",
               page: document.documentElement.scrollWidth,
               words,
+              more: shown.some((el) => el.closest("[data-tabs-more]")),
             };
           });
           assert.ok(!row.scrolls, `${tag}: the row never scrolls`);
@@ -103,8 +104,8 @@ try {
           // Whole tabs at their spacing, then More: the /me row at 320 holds
           // two and More (ui/Tabs).
           assert.ok(
-            row.words.length >= 3,
-            `${tag}: at least two tabs and More`,
+            row.words.length >= (row.more ? 3 : 2),
+            `${tag}: at least two tabs, beside More where there is one`,
           );
           // Labels never run together: at least --space-3 (12 px, ui/Tabs
           // FIT_STEPS) between the words of neighbouring tabs.

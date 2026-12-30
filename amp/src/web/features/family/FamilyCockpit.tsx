@@ -85,8 +85,6 @@ export type FamilyCockpitProps = {
   can: CockpitPermissions;
   /** The family's own children in its class: person → learner. */
   people: ReadonlyMap<string, string>;
-  /** Each child's "Show grade level" setting, by learner. */
-  levelShown: ReadonlyMap<string, boolean>;
 };
 
 const helpMarks = (row: LiveRow) => <HelpMarks help={row} />;
@@ -104,7 +102,6 @@ export function FamilyCockpit({
   place,
   can,
   people,
-  levelShown,
 }: FamilyCockpitProps) {
   const navigate = useNavigate();
   const link: StudentLink = useMemo(
@@ -149,8 +146,8 @@ export function FamilyCockpit({
         navigate({ to: "/$", params: { _splat: reportAddress(id) } })
       }
       short={{
-        levelShown: (personId) =>
-          levelShown.get(people.get(personId) ?? "") ?? false,
+        // A grown-up's view, whatever the child's own switch shows the child.
+        levelShown: () => true,
         phoneAside: helpMarks,
       }}
     />

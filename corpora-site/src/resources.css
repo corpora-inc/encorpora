@@ -1,10 +1,14 @@
 .resource-hero {
-  padding: 58px 0 64px;
+  padding: var(--intro-top) 0 64px;
+}
+.resource-hero.with-visual h1 {
+  font-size: var(--headline-beside);
+  line-height: 1;
 }
 .resource-hero.with-visual {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
-  align-items: center;
+  align-items: start;
   gap: 56px;
 }
 .resource-hero h1 {

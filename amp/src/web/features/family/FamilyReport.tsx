@@ -13,7 +13,6 @@ import {
 import { LoadFailed } from "../school/classes/teacher-shared";
 import { FamilyFrame, familyHref, useFamilyPlace } from "./FamilyFrame";
 import { peopleOf } from "./redirects";
-import { familyDashboardOptions } from "./dashboard-api";
 
 /** A stored session's report, in a family's words. */
 export const FAMILY_REPORT_WORDS: ReportWords = {
@@ -50,16 +49,8 @@ export function FamilyReportScreen() {
     retry: (count, error) =>
       !(error instanceof AppError && (error.status ?? 500) < 500) && count < 2,
   });
-  // Each child's "Show grade level" setting, as on their dashboard.
-  const dashboard = useQuery({
-    ...familyDashboardOptions(session, family),
-    refetchOnMount: false,
-  }).data;
   const kit: ReportKit = useMemo(() => {
     const people = peopleOf(data?.children ?? [], own?.id ?? "");
-    const shown = new Map(
-      dashboard?.children.map((kid) => [kid.id, kid.gradeLevelShown]),
-    );
     return {
       words: FAMILY_REPORT_WORDS,
       link: ({ personId, className, children }) => {
@@ -77,9 +68,8 @@ export function FamilyReportScreen() {
           <span className={className}>{children}</span>
         );
       },
-      levelShown: (personId) => shown.get(people.get(personId) ?? "") ?? false,
     };
-  }, [data, own?.id, dashboard, family]);
+  }, [data, own?.id, family]);
   const today = (
     <Link
       to="/$"

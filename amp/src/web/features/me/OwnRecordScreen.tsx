@@ -3,6 +3,7 @@ import { RouteSheetOutlet } from "../../nav/RouteSheet";
 import { measured } from "../../../learning/level-check";
 import { Link } from "@tanstack/react-router";
 import { DataUseAsk } from "../research/DataUseAsk";
+import { StudyPlaceCard } from "../research/StudyPlaceCard";
 import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
 import { useRef, type ReactNode } from "react";
 import { strandNames } from "../../lib/curriculum-names";
@@ -37,8 +38,10 @@ import type { OwnPractice } from "../../../account/adult-contracts";
 import type { Frontier } from "../pathways/model";
 import { ownPracticeOptions } from "./api";
 import { useHeroAction } from "../../lib/shell-slots";
+import { OwnGamesNews } from "./OwnGamesNews";
 import styles from "./Own.module.css";
 import { practiceParams } from "../spaces/identity";
+import { PlayGlyph } from "../../ui/PlayGlyph";
 
 /** The adult's own place, under the app frame's bar (logo, the Progress tabs
  * and Practice). The record reads in the teacher's dense styles, whose
@@ -191,9 +194,7 @@ export function OwnRecordScreen() {
                   params={practiceParams(data.learner.id)}
                   className={buttonClass("primary", styles.start)}
                 >
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M4.5 2.8v10.4L13 8 4.5 2.8Z" />
-                  </svg>
+                  <PlayGlyph />
                   {started ? "Keep practicing" : "Start practicing"}
                 </Link>
               ) : undefined
@@ -212,6 +213,9 @@ export function OwnRecordScreen() {
               progress
             />
           )}
+          {/* An adult in the study who has not started is the one most
+              likely to be told about their place. */}
+          {me?.signedIn && <StudyPlaceCard me={me} />}
         </div>
       </OwnPage>
     );
@@ -269,6 +273,8 @@ export function OwnRecordScreen() {
           </p>
         </header>
         {pause}
+        {/* Practice earns the time to play: nothing to say while it waits. */}
+        {data.learner.active && <OwnGamesNews />}
         <LevelRange
           title={null}
           labelledBy="me-title"
@@ -288,6 +294,7 @@ export function OwnRecordScreen() {
             progress
           />
         )}
+        {me?.signedIn && <StudyPlaceCard me={me} />}
         {me?.signedIn && <DataUseAsk me={me} />}
         {shown.objectives && (
           <section className={teacher.recordSection}>

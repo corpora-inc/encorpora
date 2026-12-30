@@ -97,6 +97,7 @@ import { staarGapLessons } from "./staar-gap-lessons";
 import { texasK2Lessons } from "./texas-k2-lessons";
 import { satAlgebraStructureLessons } from "./sat-algebra-structure-lessons";
 import { remainingGapLessons } from "./remaining-gap-lessons";
+import type { ExampleParts } from "./example-parts";
 import { dataDisplayStateLessons } from "./data-display-state-lessons";
 import { vectorMatrixLessons } from "./vectors-matrices-lessons";
 import { statisticsProbabilityLessons } from "./statistics-probability-lessons";
@@ -276,6 +277,8 @@ export interface Lesson {
     prompt: string;
     figure?: SemanticFigure;
     choices?: string[];
+    /** A multi-part example's sentence, blanks and options. */
+    parts?: ExampleParts;
     steps: string[];
     answer: string;
     answerUnit?: string;

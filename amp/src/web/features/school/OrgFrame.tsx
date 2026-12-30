@@ -7,6 +7,8 @@ import { Button, buttonClass } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
 import { LoadingScreen } from "../../ui/LoadingScreen";
 import { Page } from "../../ui/Page";
+import { tabOf } from "../../ui/Tabs";
+import { useLocationMatch, useSpace } from "../spaces/useSpace";
 import { currentSession, orgOptions } from "./api";
 import type { SchoolCrumb } from "./SchoolFrame";
 import frame from "./SchoolFrame.module.css";
@@ -14,6 +16,8 @@ import { SubTabsShown } from "./parts";
 
 export type NavId =
   | "overview"
+  | "practice"
+  | "standing"
   | "schools"
   | "integrations"
   | "privacy"
@@ -29,6 +33,14 @@ export type NavId =
   | "settings"
   | "family"
   | `class:${string}`;
+
+/** Slides the row, never the page, so this link shows. */
+const intoSight = (link: HTMLAnchorElement | null) => {
+  const row = link?.parentElement;
+  if (!link || !row) return;
+  const end = link.offsetLeft + link.offsetWidth - row.offsetLeft;
+  if (end > row.clientWidth) row.scrollLeft = end - row.clientWidth;
+};
 
 /** Content under AppShell; related screens stay reachable from their group. */
 export function OrgFrame({
@@ -50,6 +62,7 @@ export function OrgFrame({
     refetchOnMount: false,
   });
   const pathname = useLocation({ select: (location) => location.pathname });
+  const space = useSpace(useLocationMatch());
   if (org.isPending)
     return (
       <Page width="wide" className={frame.content} data-dense>
@@ -94,30 +107,14 @@ export function OrgFrame({
       </Page>
     );
   }
-  const can = new Set(org.data.can ?? []);
-  const related =
-    nav === "classes" || nav === "students" || nav === "import"
-      ? [
-          ["classes", "All classes", "classes.read"],
-          ...(org.data.kind !== "family"
-            ? [["students", "Students", "students.read"]]
-            : []),
-          ...(org.data.kind === "school"
-            ? [["import", "Import students", "roster.import"]]
-            : []),
-        ]
-      : nav === "staff" || nav === "sign-in-help"
-        ? [
-            ["staff", "All staff", "staff.read"],
-            ["sign-in-help", "Sign-in help", "staff.read"],
-          ]
-        : [];
-  // The group's screens as one row of sub-tabs, the open one marked, so the
-  // row never changes shape between them. The top tab names the area; the
-  // first sub-tab names its own page, never the area again.
-  const links = related.filter(([, , permission]) =>
-    can.has(permission as never),
-  );
+  // The open tab's views, as one row under the bar, the open one marked, so
+  // the row never changes shape between them (spaces/tabs.ts).
+  const views = tabOf(space?.tabs ?? [], space?.active ?? null)?.views ?? [];
+  const here = pathname.replace(/^\/+|\/+$/g, "");
+  // The view on screen: its own address, else the one it was opened from (a
+  // session's report, under Time).
+  const open =
+    views.find((view) => view.path === here)?.id ?? space?.active ?? null;
   // Settings and its pages are one focused column, standard width; the
   // rest (classes, tables, dashboards) are wide (ui/Page).
   const focused =
@@ -126,8 +123,7 @@ export function OrgFrame({
     nav === "privacy" ||
     nav === "integrations" ||
     nav === "license" ||
-    nav === "calendar" ||
-    nav === "sign-in-help";
+    nav === "calendar";
   return (
     <Page
       width={focused ? "standard" : "wide"}
@@ -138,29 +134,28 @@ export function OrgFrame({
     >
       {/* Which class is the shell bar's place name, at every width: the
           page never says it again. */}
-      {links.length > 1 && (
+      {views.length > 1 && (
         <nav className={frame.links} aria-label="In this section">
-          {links.map(([path, label]) => (
+          {views.map((view) => (
             <Link
-              key={path}
+              key={view.id}
               to="/$"
-              params={{ _splat: `school/${orgId}/${path}` }}
-              // One current sub-tab, decided here: never the router's
-              // prefix match as well.
+              params={{ _splat: view.path }}
+              // One current view, decided here: never the router's prefix
+              // match as well.
               activeOptions={{ exact: true, includeSearch: false }}
               activeProps={{}}
-              aria-current={
-                pathname.replace(/\/+$/, "") === `/school/${orgId}/${path}`
-                  ? "page"
-                  : undefined
-              }
+              aria-current={view.id === open ? "page" : undefined}
+              // A phone's row may be longer than the screen: the open view
+              // is always in sight.
+              ref={view.id === open ? intoSight : undefined}
             >
-              {label}
+              {view.label}
             </Link>
           ))}
         </nav>
       )}
-      <SubTabsShown.Provider value={links.length > 1}>
+      <SubTabsShown.Provider value={views.length > 1}>
         {children}
       </SubTabsShown.Provider>
       {/* Details opened over this page (?open=): it stays, they stack. */}

@@ -84,6 +84,18 @@
   min-height: 44px;
   border-top: 1px solid var(--color-border);
 }
+/* Who was away: names alone, in lines across the page. */
+.group[data-group="not-signed-in"] {
+  grid-column: 1 / -1;
+}
+.group[data-group="not-signed-in"] .people {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-5);
+}
+.group[data-group="not-signed-in"] .people li {
+  border: 0;
+}
 .person {
   color: inherit;
   font-weight: 600;

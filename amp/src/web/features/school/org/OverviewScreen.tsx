@@ -7,11 +7,10 @@ import {
 } from "../class-columns";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { sheetState } from "../../../nav/sheet";
-import { useScreenView } from "../view-store";
-import { ViewLink } from "../ViewLink";
-import { useMemo, type ReactNode } from "react";
-import { formatDay, formatLastDay } from "../../../../schools/calendar";
+import { sheetState, useSheet } from "../../../nav/sheet";
+import { useOpenView } from "../view-store";
+import { useMemo } from "react";
+import { formatLastDay } from "../../../../schools/calendar";
 import type {
   AttentionItem,
   ClassUsage,
@@ -22,7 +21,7 @@ import { Button, buttonClass } from "../../../ui/Button";
 import { DataGrid, type DataGridColumn } from "../../../ui/DataGrid";
 import { EmptyState } from "../../../ui/EmptyState";
 import { InfoPopover } from "../../../ui/InfoPopover";
-import { Segmented } from "../../../ui/Segmented";
+import { RowLink, RowList } from "../../../ui/RowList";
 import { LoadingScreen } from "../../../ui/LoadingScreen";
 import { currentSession, orgOptions } from "../api";
 import {
@@ -32,23 +31,31 @@ import {
   type TipCard,
 } from "../classes/teacher-shared";
 import { OrgFrame } from "../OrgFrame";
+import { PageHead } from "../parts";
 import { classPath, orgPath } from "../paths";
-import { TrendChart, type TrendMeasure } from "./charts";
-import { StandingCurves } from "../standing/StandingCurves";
-import { intervalWords } from "../standing/format";
-import { RuleNote } from "../RuleNote";
+import { LeaderNote } from "./LeaderNote";
+import { growthLine, hasLeaderNote } from "./leader-note";
+import { TrendChart } from "./charts";
+import { growthRangeWords, growthShort, growthWords } from "./growth-words";
 import { compareClassNames } from "../sort";
-import { summarize } from "../../../../schools/practice-stats";
-import { measureOf, MEASURES } from "../practice/heat";
-import { DoseResponse, type DoseDots } from "./DoseResponse";
-import { overviewOptions, practiceOptions } from "./org-api";
-import { PracticeMap } from "./PracticeMap";
+import { useInvitedTeachers, type InvitedTeachers } from "../invited-teachers";
+import { PrintSchoolCards } from "../cards/SchoolCards";
+import { FirstClasses } from "../FirstClasses";
+import {
+  practiceWords,
+  StartSchoolPractice,
+  useSchoolPractice,
+} from "../pilots/SchoolPractice";
+import { AddSchool } from "./AddSchool";
+import { overviewOptions, practiceOptions, unlicensed } from "./org-api";
+import { doingWell, quietRows, type Quiet } from "./quiet";
 import { institutionPilotView, pilotLeft } from "../pilots/presentation";
 import styles from "./Org.module.css";
 
 const DAY = 86_400_000;
 const dayAt = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
-/** "Quarter 2, week 3 of 9", when the term is a real one. */
+/** "Quarter 2, week 3 of 9", when the term is a real one; a whole year is
+ * its name alone. */
 function termLine(view: OverviewResponse) {
   const { term, today } = view;
   const weeks = Math.max(
@@ -61,17 +68,10 @@ function termLine(view: OverviewResponse) {
   );
   return term.name === "Last 12 weeks"
     ? ""
-    : `${term.name}, week ${week} of ${weeks}`;
+    : weeks > 30
+      ? term.name
+      : `${term.name}, week ${week} of ${weeks}`;
 }
-const growthWords = (growth: number | null) =>
-  growth === null
-    ? "—"
-    : growth >= 0.05
-      ? `+${growth.toFixed(1)}`
-      : growth <= -0.05
-        ? `−${Math.abs(growth).toFixed(1)}`
-        : "0.0";
-
 /** Practiced this week: the share of the roster as a bar, then the count.
  * `compact`, on a phone: the count, the bar a hairline under it. */
 function ActiveCell({
@@ -83,7 +83,8 @@ function ActiveCell({
   students: number;
   compact?: boolean;
 }) {
-  const share = students ? (active / students) * 100 : 0;
+  if (!students) return <span className={styles.activeWords}>—</span>;
+  const share = (active / students) * 100;
   return (
     <span className={compact ? styles.activeCompact : styles.activeCell}>
       <span className={styles.activeTrack} aria-hidden="true">
@@ -106,39 +107,37 @@ type Usage = {
   growthHigh: number | null;
   placed: number;
 };
-/** Growth as its median, "+0.3"; its 95% range and n are a tap away. */
-function GrowthCell({ row }: { row: Usage }) {
-  if (row.growth === null || !row.placed)
-    return <span title="Not settled yet">{growthWords(row.growth)}</span>;
-  return <FigureTip tip={growthTip(row)}>{growthWords(row.growth)}</FigureTip>;
+/** Growth as its median, in grade words; where it likely sits and how many
+ * students it is from are a tap away. */
+function GrowthCell({ row, short = false }: { row: Usage; short?: boolean }) {
+  // No one there to grow, as the column beside it says.
+  if (!row.students) return <span>—</span>;
+  const words = short ? growthShort(row) : growthWords(row);
+  // Nobody settled yet: there is no more to open.
+  if (row.growth === null || !row.placed) return <span>{words}</span>;
+  return <FigureTip tip={growthTip(row)}>{words}</FigureTip>;
 }
-const growthTip = (row: Usage): TipCard => ({
-  title: `${row.name}, growth this term`,
-  figure: growthWords(row.growth),
-  unit: "grades, median",
-  stats: [
-    ...(row.growthLow !== null && row.growthHigh !== null
-      ? [
-          {
-            label: "95% range",
-            value: intervalWords({ low: row.growthLow, high: row.growthHigh }),
-          },
-        ]
-      : []),
-    {
-      label: "Settled",
-      value: `${number(row.placed)} of ${number(row.students)}`,
-    },
-  ],
-});
+const growthTip = (row: Usage): TipCard => {
+  const range = growthRangeWords(row);
+  return {
+    title: `${row.name}, growth this term`,
+    figure: growthWords(row),
+    unit: "median student",
+    stats: [
+      ...(range ? [{ label: "Likely", value: range }] : []),
+      {
+        label: "Settled",
+        value: `${number(row.placed)} of ${number(row.students)}`,
+      },
+    ],
+  };
+};
 const growthLabel = (row: Usage) =>
-  row.growth === null || !row.placed
-    ? "Not settled yet"
-    : `${growthWords(row.growth)} grades${
-        row.growthLow !== null && row.growthHigh !== null
-          ? `, 95% range ${intervalWords({ low: row.growthLow, high: row.growthHigh })}`
-          : ""
-      }, from ${number(row.placed)} settled ${row.placed === 1 ? "student" : "students"}`;
+  !row.students
+    ? "No students yet"
+    : row.growth === null || !row.placed
+      ? growthWords(row)
+      : `${growthWords(row)}, from ${number(row.placed)} settled ${row.placed === 1 ? "student" : "students"}`;
 const usageColumns = <Row extends Usage>(): DataGridColumn<Row>[] => [
   {
     id: "students",
@@ -171,7 +170,7 @@ const usageColumns = <Row extends Usage>(): DataGridColumn<Row>[] => [
   {
     id: "growth",
     header: "Growth this term",
-    width: 132,
+    width: 156,
     align: "end",
     firstSort: "descending",
     compare: (a, b) => (a.growth ?? -99) - (b.growth ?? -99),
@@ -190,26 +189,33 @@ const usageFigures = <Row extends Usage>(): ListFigure<Row>[] => [
     ),
   },
   { column: "minutes", label: "Minutes", width: 52 },
-  { column: "growth", label: "Growth", width: 46 },
+  {
+    column: "growth",
+    label: "Growth",
+    width: 68,
+    cell: (row) => <GrowthCell row={row} short />,
+  },
 ];
 
 function ClassTable({
   orgId,
   rows,
   self,
+  invited,
 }: {
   orgId: string;
   rows: ClassUsage[];
   self: string | null;
+  invited: InvitedTeachers;
 }) {
   const columns = useMemo<DataGridColumn<ClassUsage>[]>(
     () => [
       // The same Class and Teacher columns as the Classes tab's list.
       classColumn<ClassUsage>((row) => classPath(orgId, row.id)),
-      teacherColumn<ClassUsage>(self),
+      teacherColumn<ClassUsage>(self, invited),
       ...usageColumns<ClassUsage>(),
     ],
-    [orgId, self],
+    [orgId, self, invited],
   );
   return (
     <ClassList
@@ -217,20 +223,19 @@ function ClassTable({
       columns={columns}
       rows={rows}
       href={(row) => classPath(orgId, row.id)}
-      detail={(row) => <TeacherNames teachers={row.teachers} self={self} />}
+      detail={(row) => (
+        <TeacherNames
+          teachers={row.teachers}
+          self={self}
+          invited={invited.get(row.id)}
+        />
+      )}
       figures={usageFigures<ClassUsage>()}
     />
   );
 }
 
-export function SchoolTable({
-  rows,
-  action,
-}: {
-  rows: SchoolUsage[];
-  /** The list's one action, beside its sort: "Add school". */
-  action?: ReactNode;
-}) {
+function SchoolTable({ rows }: { rows: SchoolUsage[] }) {
   const columns = useMemo<DataGridColumn<SchoolUsage>[]>(
     () => [
       {
@@ -271,34 +276,103 @@ export function SchoolTable({
         `${number(row.classes)} ${row.classes === 1 ? "class" : "classes"}`
       }
       figures={usageFigures<SchoolUsage>()}
-      action={action}
     />
   );
 }
 
-function Attention({ items }: { items: readonly AttentionItem[] }) {
-  if (!items.length)
-    return <p className={styles.quiet}>Nothing needs you today.</p>;
+/** Everything that wants a look, one row each and the whole row the way
+ * there: what the school must do, the classes practicing least, then the one
+ * to praise. */
+function WhereToLook({
+  attention,
+  quiet,
+  hrefOf,
+  about,
+}: {
+  attention: readonly AttentionItem[];
+  quiet: readonly Quiet[];
+  hrefOf: (row: Quiet) => string;
+  /** Who to ask: a class's teachers. */
+  about: (row: Quiet) => string;
+}) {
+  const open = useOpenView();
+  if (!attention.length && !quiet.length) return null;
+  const rules = [
+    ...attention.flatMap((item) => item.rule ?? []),
+    ...(quiet.some((row) => row.why === "quiet")
+      ? [
+          "Quiet means under half of the weekly target over the last four finished weeks, and well under everyone else here.",
+        ]
+      : []),
+    ...(quiet.some((row) => row.why === "stopped")
+      ? [
+          "A class where nobody has practiced is shown from Wednesday, once a third of the students here have.",
+        ]
+      : []),
+    ...(quiet.some((row) => row.why === "well")
+      ? [
+          "Doing well is the one furthest past its weekly target over the last four finished weeks, with most of its students practicing.",
+        ]
+      : []),
+  ];
   return (
-    <ul className={styles.attention}>
-      {items.map((item) => (
-        <li key={item.id}>
-          <h3>{item.title}</h3>
-          <p>{item.detail}</p>
-          {item.rule && <RuleNote>{item.rule}</RuleNote>}
-          <ViewLink
-            to={orgPath(item.action.org, item.action.path)}
-            view={item.action.search ?? {}}
-            className={buttonClass("secondary", styles.attentionAction)}
-          >
-            {item.action.label}
-          </ViewLink>
-        </li>
-      ))}
-    </ul>
+    <section aria-labelledby="overview-look" className={styles.look}>
+      <div className={styles.usageHead}>
+        <InfoPopover
+          title="How this list is made"
+          details={
+            <div className={styles.lookRules}>
+              {rules.map((rule) => (
+                <p key={rule} className={styles.doseDetail}>
+                  {rule}
+                </p>
+              ))}
+            </div>
+          }
+        >
+          <h2 id="overview-look" className={styles.usageTitle}>
+            Where to look
+          </h2>
+        </InfoPopover>
+      </div>
+      <RowList label="Where to look">
+        {attention.map((item) => {
+          const to = orgPath(item.action.org, item.action.path);
+          return (
+            <RowLink
+              key={item.id}
+              title={item.title}
+              meta={item.detail}
+              to={to}
+              onClick={() => open(to, item.action.search ?? {})}
+            />
+          );
+        })}
+        {quiet.map((row) => (
+          <RowLink
+            key={row.id}
+            title={
+              row.why === "quiet"
+                ? `${row.name} is quiet`
+                : row.why === "well"
+                  ? `${row.name} is doing well`
+                  : `Nobody in ${row.name} has practiced this week`
+            }
+            meta={[about(row), quietWords(row)].filter(Boolean).join(" · ")}
+            to={hrefOf(row)}
+          />
+        ))}
+      </RowList>
+    </section>
   );
 }
+const quietWords = (row: Quiet) =>
+  row.weeks
+    ? `${number(Math.round(row.minutes))} minutes a student a week lately, target ${number(row.target)}`
+    : `Target ${number(row.target)} minutes a student a week`;
 
+/** The seats, in one quiet line at the foot; the license has the rest. Left
+ * out while the list above already speaks of the license or of seats. */
 function Seats({
   orgId,
   seats,
@@ -306,182 +380,119 @@ function Seats({
   orgId: string;
   seats: OverviewResponse["seats"];
 }) {
-  const share = seats.seats
-    ? Math.min(100, (seats.used / seats.seats) * 100)
-    : 0;
-  const ended = !!seats.endsAt && Date.parse(seats.endsAt) <= Date.now();
   const zone =
     useQuery(orgOptions(currentSession(), orgId)).data?.timezone ?? "UTC";
   // No seats in force while the institution's pilot runs: the pilot is
-  // what lets students practice, so the card says so.
+  // what lets students practice, so the line says so.
   const pilot =
     seats.pilot && !seats.seats ? institutionPilotView(seats.pilot) : null;
+  if (!pilot && !seats.endsAt) return null;
   return (
-    <section aria-labelledby="overview-seats" className={styles.seats}>
-      <h2 id="overview-seats">Seats</h2>
-      {pilot ? (
-        <p className={styles.seatFigure}>{pilotLeft(pilot)}</p>
-      ) : (
-        <>
-          <p className={styles.seatFigure}>
-            {number(seats.used)} of {number(seats.seats)} in use
-          </p>
-          <span className={styles.seatTrack} aria-hidden="true">
-            <span className={styles.seatFill} style={{ width: `${share}%` }} />
-          </span>
-        </>
-      )}
-      <div className={styles.seatFoot}>
-        <p className={styles.seatDates}>
-          {pilot
-            ? `Through ${formatLastDay(pilot.until, zone)}`
-            : seats.endsAt
-              ? `${ended ? "Ended" : seats.evaluation ? "Evaluation, through" : "Through"} ${formatLastDay(seats.endsAt, zone)}`
-              : "No license yet"}
-          {!pilot && seats.sharedWith
-            ? `. Shared across ${seats.sharedWith}.`
-            : ""}
-        </p>
-        <Link
-          to="/$"
-          params={{ _splat: orgPath(orgId, "license") }}
-          className={buttonClass("quiet")}
-        >
-          See the license
-        </Link>
-      </div>
-    </section>
+    <p className={styles.seatLine}>
+      <Link to="/$" params={{ _splat: orgPath(orgId, "license") }}>
+        {pilot
+          ? `${pilotLeft(pilot)}, through ${formatLastDay(pilot.until, zone)}`
+          : `${number(seats.used)} of ${number(seats.seats)} seats in use, ${seats.evaluation ? "evaluation " : ""}through ${formatLastDay(seats.endsAt!, zone)}`}
+      </Link>
+    </p>
   );
 }
+const ABOUT_SEATS = new Set(["no-license", "license-ending", "seats"]);
 
-/** The term's practice as data: classes by week, cold to hot against the
- * weekly target, then whether more practice went with more growth. Its own
- * read; until it lands, a block the size of what it will draw. */
-function Practice({
-  part,
-  orgId,
-  rows,
-  measure,
-  sort,
-  dots,
-  onDots,
-}: {
-  /** "map": classes by week, under Weekly practice and governed by its
-   * toggle. "dose": practice against growth, a section of its own. */
-  part: "map" | "dose";
-  orgId: string;
-  rows: number;
-  measure: TrendMeasure;
-  sort: unknown;
-  dots: DoseDots;
-  onDots: (dots: DoseDots) => void;
-}) {
-  const session = currentSession();
-  const practice = useQuery(practiceOptions(session, orgId));
-  const data = practice.data;
-  if (rows === 0) return null;
-  const target =
-    summarize(data?.rows.map((row) => row.target) ?? [])?.median ?? 60;
-  if (part === "map")
-    return (
-      <div className={styles.practiceMapBlock}>
-        {/* The Weekly practice toggle above governs this map as well. */}
-        <h3 id="overview-practice" className={styles.sectionTitle}>
-          Practice by week
-        </h3>
-        {data ? (
-          <PracticeMap
-            data={data}
-            orgId={orgId}
-            measure={measure}
-            sort={sort}
-          />
-        ) : practice.isError ? (
-          <div className={styles.practiceFailed} role="alert">
-            <p>
-              The practice map didn’t load. Check your connection, then try
-              again.
-            </p>
-            <Button variant="secondary" onClick={() => void practice.refetch()}>
-              Try again
-            </Button>
-          </div>
-        ) : (
-          <div
-            className={styles.practiceSkeleton}
-            style={{ height: 120 + rows * 44 }}
-            aria-busy="true"
-          />
-        )}
-      </div>
-    );
-  return (
-    <section aria-labelledby="overview-dose">
-      <h2 id="overview-dose" className={styles.sectionTitle}>
-        Practice and growth
-      </h2>
-      {data ? (
-        <DoseResponse data={data} dots={dots} onDots={onDots} target={target} />
-      ) : (
-        !practice.isError && (
-          <div
-            className={styles.practiceSkeleton}
-            style={{ height: 420 }}
-            aria-busy="true"
-          />
-        )
-      )}
-    </section>
-  );
-}
-
-function FirstRun({ orgId, canImport }: { orgId: string; canImport: boolean }) {
-  return (
-    <EmptyState
-      title="Add your students to see this fill in"
-      action={
-        canImport ? (
-          <Link
-            to="/$"
-            params={{ _splat: orgPath(orgId, "import") }}
-            className={buttonClass("primary")}
-          >
-            Import a roster
-          </Link>
-        ) : undefined
-      }
-    >
-      {canImport ? undefined : "Your school’s admin adds them."}
-    </EmptyState>
-  );
-}
-
-/** A head's morning read, or a superintendent's: the week in a sentence, how the
- * term is going, where students stand, what needs them, and every class or school
- * with how it's using AMP. A district's is the same screen rolled up. */
+/** A head's morning read, or a superintendent's: whether AMP is being used,
+ * whether it is working, where to look, then every class or school. The
+ * charts behind it are the views beside this one (Practice, Levels). A
+ * district's is the same screen rolled up. */
 export function OverviewScreen() {
   const { org: orgId } = useParams({ strict: false }) as { org: string };
   const session = currentSession();
   const overview = useQuery(overviewOptions(session, orgId));
+  const practice = useQuery(practiceOptions(session, orgId)).data;
   const org = useQuery(orgOptions(session, orgId)).data;
+  const invited = useInvitedTeachers(orgId, org?.can);
   const canImport = org?.can?.includes("roster.import") === true;
   const view = overview.data;
   const district = view ? view.org.kind !== "school" : false;
-  // The chart's measure, the rows' order and the dots: this screen's view
-  // (view-store.ts).
-  const [search, setSearch] = useScreenView<{
-    chart: string;
-    rows: string;
-    dot: string;
-  }>();
-  const measure: TrendMeasure = measureOf(search.chart);
-  const dots: DoseDots = search.dot === "classes" ? "classes" : "students";
-  const setMeasure = (next: TrendMeasure) =>
-    setSearch({ chart: next === "problems" ? "problems" : undefined });
+  const quiet = useMemo(() => {
+    if (!practice) return [];
+    const well = doingWell(practice);
+    return [...quietRows(practice), ...(well ? [well] : [])];
+  }, [practice]);
+  const grown = view && practice ? growthLine(view, practice) : "";
   const placed = [...(view?.classes ?? []), ...(view?.schools ?? [])].reduce(
     (sum, row) => sum + row.placed,
     0,
   );
+  // A school's first day: nothing here until it has a class.
+  const first =
+    !!view && !district && !view.classes?.length && !view.week.students;
+  // A district's: nothing until it has a school.
+  const noSchools = !!view && district && !view.schools?.length;
+  // With no license, its classes' own free days decide who can practice:
+  // they say so, in place of the lines about a license and seats.
+  const practiceDays = useSchoolPractice(
+    (view?.classes ?? [])
+      .filter((row) => row.students > 0)
+      .map((row) => row.id),
+    !!view &&
+      !district &&
+      unlicensed(view) &&
+      org?.can?.includes("pilot.read") === true,
+  );
+  const free =
+    practiceDays.kind === "start" ||
+    practiceDays.kind === "active" ||
+    practiceDays.kind === "study" ||
+    practiceDays.kind === "ending"
+      ? practiceDays
+      : null;
+  // Nobody has practiced yet: the screen says what comes next, and leaves
+  // out who hasn't signed in, since that is everyone.
+  const unbegun =
+    !!view &&
+    view.week.students > 0 &&
+    view.trend.every((week) => week.minutes === 0) &&
+    !view.week.active;
+  // A new year on a new roster: the classes came over empty, and nobody is
+  // in one until this year's list comes in.
+  const empty =
+    !!view?.classes?.length &&
+    view.week.students > 0 &&
+    view.classes.every((row) => !row.students) &&
+    canImport;
+  const unseated = view?.attention.some((item) => item.id === "no-license");
+  const attention: AttentionItem[] = [
+    ...(empty
+      ? [
+          {
+            id: "empty-classes",
+            title: "This year’s classes are empty",
+            detail: "Import the roster to put students in them.",
+            action: { label: "Import", org: orgId, path: "import" },
+          },
+        ]
+      : []),
+    ...(view?.attention ?? []),
+  ].filter(
+    (item) =>
+      // With no license, everyone waits for a seat: said once.
+      (!unseated || item.id !== "seats") &&
+      (!free || (item.id !== "no-license" && item.id !== "seats")) &&
+      (!unbegun || district || item.id !== "never-signed-in"),
+  );
+  // Adding a school is a sheet over the district's list (nav/sheet.ts).
+  const canAdd = district && org?.can?.includes("schools.add") === true;
+  const { open: adding, onOpenChange: setAdding } = useSheet("add");
+  const addSchool = canAdd ? (
+    <Button variant="primary" onClick={() => setAdding(true)}>
+      Add school
+    </Button>
+  ) : undefined;
+  const canPractice = !!free || (!!view && !unlicensed(view));
+  const teachersOf = (row: Quiet) =>
+    (view?.classes?.find((item) => item.id === row.id)?.teachers ?? [])
+      .filter((name) => name !== view?.personName)
+      .join(", ");
   return (
     <OrgFrame orgId={orgId} nav="overview" title="Overview">
       {overview.isPending ? (
@@ -499,92 +510,116 @@ export function OverviewScreen() {
         </EmptyState>
       ) : (
         <div className={styles.overview}>
-          <header className={styles.greeting}>
-            <h1>{view.org.name}</h1>
-            <p>
-              {fullDay(view.today)}
-              {termLine(view) ? ` · ${termLine(view)}` : ""}
-            </p>
-          </header>
-          {view.week.students === 0 && !district ? (
-            <FirstRun orgId={orgId} canImport={canImport} />
+          {(first || noSchools) && <PageHead title="Overview" />}
+          {noSchools ? (
+            <EmptyState title="No schools yet" action={addSchool}>
+              Each one keeps its own classes, students and staff. You see how
+              all of them are doing here.
+            </EmptyState>
+          ) : first ? (
+            <FirstClasses
+              orgId={orgId}
+              canImport={canImport}
+              other={
+                org?.can?.includes("classes.create") ? (
+                  <Link
+                    to="/$"
+                    params={{ _splat: orgPath(orgId, "classes") }}
+                    state={sheetState("add") as never}
+                    className={buttonClass("secondary")}
+                  >
+                    Add one class
+                  </Link>
+                ) : undefined
+              }
+            />
           ) : (
             <>
               <div className={styles.read}>
                 <div className={styles.lede}>
-                  <p className={styles.ledeFigures}>
-                    {number(view.week.active)} of {number(view.week.students)}{" "}
-                    students practiced this week, for{" "}
-                    {number(view.week.minutes)} minutes so far.
+                  {/* The answer is the screen's title; the bar above says
+                      whose it is. */}
+                  <h1 className={styles.ledeFigures}>
+                    {!view.week.students
+                      ? "No students yet"
+                      : free?.kind === "start" && !view.week.active
+                        ? `${number(view.week.students)} ${view.week.students === 1 ? "student is" : "students are"} ready to start`
+                        : unbegun && canPractice && !district
+                          ? `Practice is on for ${number(view.week.students)} ${view.week.students === 1 ? "student" : "students"}`
+                          : `${number(view.week.active)} of ${number(view.week.students)} ${view.week.students === 1 ? "student has" : "students have"} practiced this week`}
+                  </h1>
+                  <p className={styles.ledeDay}>
+                    {fullDay(view.today)}
+                    {termLine(view) ? ` · ${termLine(view)}` : ""}
                   </p>
-                </div>
-                <Seats orgId={orgId} seats={view.seats} />
-                <section
-                  aria-labelledby="overview-trend"
-                  className={styles.trend}
-                >
-                  <div className={styles.trendHead}>
-                    <h2 id="overview-trend" className={styles.sectionTitle}>
-                      Weekly practice
-                      {view.term.name === "Last 12 weeks"
-                        ? ", last 12 weeks"
-                        : `, ${view.term.name}`}
-                    </h2>
-                    <div className={styles.trendToggle}>
-                      <Segmented
-                        label="Show"
-                        options={MEASURES}
-                        value={measure}
-                        compact
-                        dense
-                        onChange={setMeasure}
+                  {free && (
+                    <p className={styles.ledeGrowth}>{practiceWords(free)}</p>
+                  )}
+                  {free?.kind === "start" &&
+                    org?.can?.includes("pilot.manage") && (
+                      <div className={styles.ledeAction}>
+                        <StartSchoolPractice classIds={free.classIds} />
+                      </div>
+                    )}
+                  {/* Practice is on and nobody has begun: their cards are
+                      what gets them in. */}
+                  {unbegun &&
+                    !district &&
+                    canPractice &&
+                    free?.kind !== "start" &&
+                    org?.can?.includes("signin.manage") && (
+                      <div className={styles.ledeAction}>
+                        <PrintSchoolCards
+                          orgId={orgId}
+                          classIds={(view.classes ?? [])
+                            .filter((row) => row.students > 0)
+                            .map((row) => row.id)}
+                        />
+                      </div>
+                    )}
+                  {(view.week.lastActive > 0 || grown) && (
+                    <p className={styles.ledeMore}>
+                      {[
+                        view.week.lastActive > 0 &&
+                          `Last week, ${number(view.week.lastActive)} did.`,
+                        grown,
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                    </p>
+                  )}
+                  {hasLeaderNote(view) && (
+                    <div className={styles.ledeAction}>
+                      <LeaderNote
+                        view={view}
+                        practice={practice}
+                        demo={org?.demo === true}
                       />
                     </div>
-                  </div>
-                  <TrendChart
-                    weeks={view.trend}
-                    today={view.today}
-                    measure={measure}
-                  />
-                  <Practice
-                    part="map"
-                    orgId={orgId}
-                    rows={(view.classes ?? view.schools ?? []).length}
-                    measure={measure}
-                    sort={search.rows}
-                    dots={dots}
-                    onDots={() => undefined}
-                  />
-                </section>
-                {view.attention.length > 0 && (
+                  )}
+                </div>
+                <WhereToLook
+                  attention={attention}
+                  quiet={quiet}
+                  hrefOf={(row) =>
+                    district
+                      ? orgPath(row.id)
+                      : `${classPath(orgId, row.id)}/time`
+                  }
+                  about={teachersOf}
+                />
+                {view.trend.filter((week) => week.minutes > 0).length > 1 && (
                   <section
-                    aria-labelledby="overview-attention"
-                    className={styles.sideColumn}
+                    aria-labelledby="overview-trend"
+                    className={styles.glance}
                   >
-                    <h2 id="overview-attention" className={styles.sectionTitle}>
-                      Needs attention
+                    <h2 id="overview-trend" className={styles.glanceTitle}>
+                      Minutes a week
                     </h2>
-                    <Attention items={view.attention} />
+                    <TrendChart weeks={view.trend} today={view.today} small />
                   </section>
                 )}
-                <StandingCurves
-                  orgId={orgId}
-                  sectionClass={styles.standingSection}
-                  factsClass={styles.standingFacts}
-                  titleClass={styles.sectionTitle}
-                />
               </div>
-              <Practice
-                part="dose"
-                orgId={orgId}
-                rows={(view.classes ?? view.schools ?? []).length}
-                measure={measure}
-                sort={search.rows}
-                dots={dots}
-                onDots={(next) =>
-                  setSearch({ dot: next === "classes" ? "classes" : undefined })
-                }
-              />
               <section aria-labelledby="overview-usage">
                 {/* How the list's figures are made: a tap away, never a
                     paragraph under the table. */}
@@ -597,9 +632,9 @@ export function OverviewScreen() {
                         pace of level on the days its uncertainty was at most
                         0.6 grades, across the days the term has run, from{" "}
                         {number(placed)} {placed === 1 ? "student" : "students"}
-                        . Each growth figure opens its 95% range; — is not
-                        settled yet. Practiced means at least 5 active minutes
-                        or 5 problems this week.
+                        . It is said to the nearest half grade, and opens where
+                        it likely sits (95%). Practiced means at least 5 active
+                        minutes or 5 problems this week.
                       </p>
                     }
                   >
@@ -607,25 +642,16 @@ export function OverviewScreen() {
                       {district ? "Schools" : "Classes"}
                     </h2>
                   </InfoPopover>
+                  {addSchool}
                 </div>
                 {view.schools?.length ? (
                   <SchoolTable rows={view.schools} />
-                ) : view.schools ? (
-                  <p className={styles.quiet}>
-                    No schools yet.{" "}
-                    <Link
-                      to="/$"
-                      params={{ _splat: orgPath(orgId, "schools") }}
-                      state={sheetState("add") as never}
-                    >
-                      Add a school
-                    </Link>
-                  </p>
                 ) : view.classes?.length ? (
                   <ClassTable
                     orgId={orgId}
                     rows={view.classes}
                     self={view.personName}
+                    invited={invited}
                   />
                 ) : (
                   <p className={styles.quiet}>
@@ -640,7 +666,19 @@ export function OverviewScreen() {
                   </p>
                 )}
               </section>
+              {!view.attention.some((item) => ABOUT_SEATS.has(item.id)) && (
+                <Seats orgId={orgId} seats={view.seats} />
+              )}
             </>
+          )}
+          {canAdd && org && (
+            <AddSchool
+              orgId={orgId}
+              timezone={org.timezone}
+              adopts={org.kind === "district"}
+              open={adding}
+              onOpenChange={setAdding}
+            />
           )}
         </div>
       )}

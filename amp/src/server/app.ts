@@ -137,7 +137,7 @@ type AppOptions = {
   arcade?: { shelf?: Shelf; origins: readonly string[] };
   /** The games anyone may play on the web with no account
    * (docs/public-arcade.md): the shelf, whether an account made now earns
-   * play (rewards offered to every family), and where its counts are kept.
+   * play (rewards offered to every family, and on to start), and where its counts are kept.
    * Absent: no such route exists. Where rewards are offered nowhere, only
    * the public games' files are served. */
   publicArcade?: {

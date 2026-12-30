@@ -24,7 +24,7 @@ import type {
 import { LIVE_RULES, liveTotals } from "../../../../schools/live/status";
 import { queryClient, sessionOptions } from "../../../lib/query";
 import { liveKey } from "../../live/api";
-import { FamilyLive } from "../FamilyLive";
+import { FamilyLive, FamilyLiveStart } from "../FamilyLive";
 import type { FamilyCockpitProps } from "../FamilyCockpit";
 import { loadFamilyCockpit } from "../cockpit-chunk";
 
@@ -190,11 +190,6 @@ const props = (
   place,
   can: { resolve: true, resetPictures: true },
   people,
-  levelShown: new Map([
-    [learner(1), true],
-    [learner(2), false],
-    [learner(3), false],
-  ]),
   ...patch,
 });
 
@@ -237,6 +232,7 @@ async function mount(data: LiveSnapshot, given: FamilyCockpitProps = props()) {
       <main>
         <FamilyLive {...given} />
         <p>Beside</p>
+        <FamilyLiveStart place={given.place} />
       </main>
     ),
   });
@@ -275,7 +271,8 @@ test("a session started elsewhere while Today is open: the cockpit's code arrive
   const said = vi.spyOn(console, "error");
   try {
     await mount(snapshot({ session: null, rows: [] }));
-    expect(document.querySelector('[data-family-live="rest"]')).toBeTruthy();
+    // Nothing above the children: the way to start one is after them.
+    expect(document.querySelector("[data-family-live]")).toBeNull();
     const resting = chunk.asked;
     // The other parent starts it: the stream brings the session here, and
     // the cockpit's place is held while its code is on the way.
@@ -319,7 +316,8 @@ test("a session started elsewhere while Today is open: the cockpit's code arrive
 
 test("at rest: one quiet Start live session, and none of the roster's code", async () => {
   await mount(snapshot({ session: null, rows: [] }));
-  expect(document.querySelector('[data-family-live="rest"]')).toBeTruthy();
+  // Nothing above the children: the way to start one is after them.
+  expect(document.querySelector("[data-family-live]")).toBeNull();
   expect(document.querySelector("[data-live-roster]")).toBeNull();
   expect(document.querySelector("[data-live-totals]")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Start live session" }));
@@ -369,7 +367,7 @@ test("running: every child, in a family's words, a row opens the child's page", 
   expect(document.body.textContent).not.toMatch(FOREIGN);
 });
 
-test("levels follow each child's own setting, in grade words", async () => {
+test("a parent reads each child's level in grade words, whatever the child sees", async () => {
   await mount(snapshot());
   await waitFor(() =>
     expect(document.querySelectorAll("[data-live-row]").length).toBe(3),
@@ -379,7 +377,7 @@ test("levels follow each child's own setting, in grade words", async () => {
   expect(pip.textContent).toContain("Gr 4");
   expect(pip.textContent).not.toContain("3.6");
   const wren = document.querySelector(`[data-live-row="${person(2)}"]`)!;
-  expect(wren.textContent).not.toContain("Gr");
+  expect(wren.textContent).toContain("Gr");
   expect(wren.textContent).not.toMatch(/\d\.\d/);
 });
 

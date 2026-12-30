@@ -108,10 +108,11 @@ export function JoinClass({
             <Link
               to="/school/$org/classes/$class/start"
               params={place}
-              className={styles.act}
+              className={`${styles.act} ${styles.boardAct}`}
+              title="Full screen"
             >
               <Glyph kind="expand" />
-              Full screen
+              <span className={styles.actWords}>Full screen</span>
             </Link>
           )}
         </span>

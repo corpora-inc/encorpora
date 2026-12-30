@@ -290,7 +290,8 @@ const layout = (page: Page) =>
         : `${selector} missing`;
     }),
   );
-const boundaryText = /This screen could not be loaded|Something went wrong/;
+const boundaryText =
+  /This screen could not be loaded|AMP couldn’t be reached|Something went wrong/;
 const heading = "AMP + effort = mastery.";
 
 async function run(

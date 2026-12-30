@@ -164,7 +164,7 @@ export function weeklyStop(
 /** Puts a leased row back in the queue as if this attempt had not been made:
  * the provider certainly has not taken it. Its record is given back too,
  * unless an earlier attempt's outcome is still unknown. */
-async function returnRow(pool: Pool, { id, lease }: LeasedRow) {
+export async function returnRow(pool: Pool, { id, lease }: LeasedRow) {
   await pool.query(
     `WITH back AS (UPDATE amp_parent_followup_outbox SET attempts=attempts-1,
          first_dispatch_at=CASE WHEN attempts=1 THEN NULL ELSE first_dispatch_at END,
@@ -311,7 +311,7 @@ async function deliverOne(
 }
 
 /** The provider's next day: midnight UTC. */
-const nextQuotaDay = () => {
+export const nextQuotaDay = () => {
   const now = new Date();
   return new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),

@@ -121,6 +121,8 @@ export async function startShellFixture({
     host: "127.0.0.1",
     port: webPort,
     strictPort: true,
+    // Edits elsewhere in the tree never reload a page mid-check.
+    hmr: false,
     proxy: { "/api": { target: `http://127.0.0.1:${apiPort}` } },
   };
   const apiEnvironment = process.env.NODE_ENV;

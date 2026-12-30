@@ -307,8 +307,8 @@ type Level = { level: number; low: number; high: number; answered: number };
 ```
 
 Levels are numbers on the grade axis (K = 0 … Precalculus = 12): the best
-guess and the likely range (`levelRange`). Strings never name a grade; a screen
-shows grade numbers only when that child's `gradeLevelShown` is on.
+guess and the likely range (`levelRange`). Strings never name a grade. A
+grown-up's screen names grades; `gradeLevelShown` is about the child's own.
 
 - **Week.** `totals()` over Monday through today, the same rollups as Today:
   active days, minutes to a tenth, problems, right answers and right answers

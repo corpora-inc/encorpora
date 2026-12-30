@@ -7,6 +7,7 @@ import {
 } from "../src/schools/grade-policy";
 import {
   dayOfWeek,
+  firstDays,
   inSentence,
   joinNames,
   skillsEarnedWords,
@@ -22,6 +23,7 @@ import {
   practiceCounts,
 } from "../src/schools/practice-rules";
 import { summarize } from "../src/schools/practice-stats";
+import { lessonFor, pickLesson } from "../src/schools/today-lesson";
 
 /** A Friday. */
 const TODAY = "2026-11-06";
@@ -84,7 +86,11 @@ const input = (patch: Partial<TodayInput> = {}): TodayInput => ({
   course: { from: 4.5, to: 5.5, label: "Grade 5" },
   weeklyTargetMinutes: 60,
   skillTitle: (id) => (id === "fraction-addition" ? "Fraction addition" : id),
-  lessonFor: () => "fraction-add",
+  lessonFor: () => ({
+    templateId: "fraction-add",
+    title: "Add fractions",
+    missed: true,
+  }),
   ...patch,
 });
 const kinds = (todos: ReturnType<typeof todayTodos>) =>
@@ -263,6 +269,7 @@ test("a shared gap names the skill and the students, and opens the lesson", () =
     templateId: "fraction-add",
     skillId: "fraction-addition",
     label: "Open the lesson",
+    lesson: { title: "Add fractions", missed: true },
   });
   assert.deepEqual(
     first!.students.map((entry) => entry.id),
@@ -343,6 +350,20 @@ test("one student stuck, with the action on their work", () => {
     label: "See Noor’s work",
   });
   assert.doesNotMatch(stuck.detail, /\b(he|she|his|her|him)\b/i);
+});
+
+test("misses count only after the last right answer: 'none right since' is true", () => {
+  const stuckFor = (recent: RecentOutcome[]) =>
+    todayTodos(input({ skills: [gap("noor", recent)] })).find(
+      (todo) => todo.kind === "stuck",
+    );
+  // Three misses in the window, a right answer between them: one miss since.
+  assert.equal(stuckFor([miss(5), miss(4), right(3), miss(1)]), undefined);
+  // Right, then three misses: the three are counted, and no more.
+  assert.equal(
+    stuckFor([miss(9), miss(8), right(7), miss(3), miss(2), miss(1)])?.detail,
+    "3 misses without help in 14 days, none right since.",
+  );
 });
 
 test("a student in a shared gap isn't also listed as stuck on it", () => {
@@ -696,4 +717,164 @@ test("today's practiced count never passes the week's, whatever the work", () =>
         `${counts.today} of ${students.length} students practiced today`,
       );
   }
+});
+
+test("a group's lesson is the problem type most students miss, at the class's grade", () => {
+  const types = [
+    { id: "career-pay", title: "Career pay", gradeBand: "6–8" },
+    { id: "rename", title: "Rename a fraction", gradeBand: "6–8" },
+    { id: "stories", title: "Money stories", gradeBand: "3–5" },
+  ];
+  const missed = (...pairs: [string, string][]) =>
+    pairs.map(([studentId, templateId]) => ({ studentId, templateId }));
+  // One student's three tries at a story never choose for the other two.
+  const group = missed(
+    ["sam", "career-pay"],
+    ["sam", "career-pay"],
+    ["sam", "career-pay"],
+    ["hana", "rename"],
+    ["marcus", "rename"],
+  );
+  assert.deepEqual(pickLesson(types, group, 7), {
+    templateId: "rename",
+    title: "Rename a fraction",
+    missed: true,
+  });
+  // A lesson at the class's grade comes before a commoner miss above it.
+  assert.deepEqual(pickLesson(types, group, 5), {
+    templateId: "stories",
+    title: "Money stories",
+    missed: false,
+  });
+  // No type known: a lesson on the skill at their grade, and it says so.
+  assert.deepEqual(pickLesson(types, [], 5), {
+    templateId: "stories",
+    title: "Money stories",
+    missed: false,
+  });
+  assert.equal(pickLesson([], group, 5), null);
+  // The real decimals skill, for grade 5: never the career-pay story.
+  assert.notEqual(
+    lessonFor("decimal-algorithms", [], 5)?.templateId,
+    "lifetime-income-salary",
+  );
+});
+
+const NEW_CLASS = ["Amara", "Diego", "Lena", "Noor"].map((name) =>
+  student(name, { daysEver: 1, weekProblems: 9, review: 0 }),
+);
+const met = (id: string, skillId: string, recent: RecentOutcome[]) => ({
+  studentId: id,
+  skillId,
+  recent,
+});
+test("a new class: what nearly all who tried it got right, and what they missed", () => {
+  const given = input({
+    students: NEW_CLASS,
+    skills: [
+      met("amara", "rounding", [right()]),
+      met("diego", "rounding", [right()]),
+      met("lena", "rounding", [right()]),
+      met("amara", "fraction-addition", [miss()]),
+      met("diego", "fraction-addition", [miss()]),
+      met("noor", "fraction-addition", [miss()]),
+    ],
+  });
+  const todos = todayTodos(given);
+  assert.equal(todos[0]!.title, "3 students missed fraction addition");
+  assert.equal(todos[0]!.action.kind, "lesson");
+  assert.deepEqual(firstDays(given, todos), {
+    title: "All 3 students who tried rounding were right without help",
+    detail: "",
+  });
+});
+test("a new class: who needed help tried it too, and is never left out of the count", () => {
+  const names = Array.from({ length: 10 }, (_, i) => `Student${i}`);
+  const helped = (correct: boolean): RecentOutcome => ({
+    ...(correct ? right() : miss()),
+    assisted: true,
+  });
+  const says = (alone: number, withHelp: number, missed = 0) => {
+    const outcomes = [
+      ...Array.from({ length: alone }, () => right()),
+      ...Array.from({ length: withHelp }, (_, i) => helped(i % 2 === 0)),
+      ...Array.from({ length: missed }, () => miss()),
+    ];
+    return firstDays(
+      input({
+        students: names.map((name) => student(name, { daysEver: 1 })),
+        skills: outcomes.map((outcome, i) =>
+          met(names[i]!.toLowerCase(), "rounding", [outcome]),
+        ),
+      }),
+      [],
+    )!.title;
+  };
+  const early = "Too early to say what the class can do";
+  assert.equal(says(3, 7), early);
+  assert.equal(says(7, 3), early);
+  assert.equal(says(2, 0), early);
+  assert.equal(says(4, 0, 2), early);
+  assert.equal(
+    says(8, 2),
+    "8 of the 10 students who tried rounding were right without help",
+  );
+  assert.equal(
+    says(4, 0, 1),
+    "4 of the 5 students who tried rounding were right without help",
+  );
+  assert.equal(
+    says(10, 0),
+    "All 10 students who tried rounding were right without help",
+  );
+});
+test("a new class with skills that tie: the one nearest its grade first, the others named", () => {
+  const all = (skillId: string) =>
+    ["amara", "diego", "noor"].map((id) => met(id, skillId, [miss()]));
+  const [gap] = todayTodos(
+    input({
+      students: NEW_CLASS.map((entry) => ({ ...entry, gradeLevel: 5 })),
+      course: { from: 5, to: 5, label: "Grade 5" },
+      skills: [...all("angles"), ...all("volume")],
+      skillBand: (id) => (id === "volume" ? "5" : "2"),
+    }),
+  );
+  assert.equal(gap!.title, "3 students missed volume");
+  assert.equal(
+    gap!.detail,
+    "As many missed one other: angles. This one is closest to the class’s grade.",
+  );
+});
+test("a new class with thin evidence: too early, and when to look", () => {
+  const given = input({
+    students: NEW_CLASS,
+    skills: [
+      met("amara", "rounding", [right()]),
+      met("diego", "rounding", [right()]),
+      // Help, or a miss beside it, is not a skill shown.
+      met("lena", "rounding", [{ ...right(), assisted: true }]),
+      met("noor", "rounding", [miss(2), right(1)]),
+    ],
+  });
+  const line = firstDays(given, todayTodos(given));
+  assert.equal(line?.title, "Too early to say what the class can do");
+  assert.match(line!.detail, /After a few more sessions/);
+  // Past its first days, or no work at all: no line.
+  assert.equal(firstDays(input(), []), null);
+  const later = NEW_CLASS.map((s) => ({ ...s, daysEver: 3 }));
+  assert.equal(firstDays(input({ students: later }), []), null);
+});
+test("a child's first minute is its problems, never 0 minutes", () => {
+  const say = (weekMinutes: number, weekProblems: number) =>
+    todayTodos(
+      input({
+        family: true,
+        students: [
+          student("Kit", { weekMinutes, weekProblems, todayProblems: 3 }),
+        ],
+      }),
+    ).find((todo) => todo.kind === "good-day")?.detail;
+  assert.equal(say(0, 3), "3 problems so far this week.");
+  assert.equal(say(0.4, 1), "1 problem so far this week, in under a minute.");
+  assert.equal(say(12, 30), "12 minutes so far this week.");
 });

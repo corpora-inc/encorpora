@@ -6,6 +6,7 @@ import { AppError } from "../../lib/AppError";
 import { track } from "../../lib/analytics";
 import { ownPracticeAllowed } from "../../../learning/starting-point";
 import { authConfigOptions, meOptions } from "../../lib/query";
+import { StudyPlaceCard } from "../research/StudyPlaceCard";
 import { qk } from "../../lib/keys";
 import { useSession } from "../../lib/session";
 import { cleverEnabled } from "../school/clever/enabled";
@@ -178,6 +179,9 @@ function StarterScreen() {
   return (
     <Page data-starter={choice ?? ""}>
       <PageHeader title={adding ? "Add a place" : "What brings you to AMP?"} />
+      {/* A study member who never set up has this as their home: the
+          study's word on their place is here too (features/research). */}
+      {account && <StudyPlaceCard me={account} />}
       <ul className={styles.choices}>
         {shown.map((entry) => {
           const content = (

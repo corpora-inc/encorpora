@@ -150,6 +150,17 @@ const devNewUserPlugin: Plugin = {
   },
 };
 
+/** "Latest changes" on `/dev/personas` (scripts/dev-changes.ts): serve only,
+ * as the switcher is. */
+const devChangesPlugin: Plugin = {
+  name: "amp-dev-changes",
+  apply: "serve",
+  async configureServer(server) {
+    const { devChanges } = await import("./scripts/dev-changes.ts");
+    server.middlewares.use(devChanges());
+  },
+};
+
 /** Money art in the browser is files: hashed, cached for good, fetched once
  * and decoded before a money problem shows (`src/web/scene/money-art.ts`).
  * Every other renderer (print, the server, film) keeps the embedded copies,
@@ -267,6 +278,7 @@ export default defineConfig({
     devSiteIcons,
     previewPrices,
     devNewUserPlugin,
+    devChangesPlugin,
     sceneArtFiles,
     homeDocument,
     noRegexLookbehind,

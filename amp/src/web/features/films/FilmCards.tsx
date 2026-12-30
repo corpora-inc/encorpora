@@ -1,15 +1,15 @@
-import { Link } from "@tanstack/react-router";
-import { useState, type CSSProperties } from "react";
-import { filmDuration, filmSpokenDuration } from "./FilmLink";
+import type { CSSProperties } from "react";
+import { FilmCard } from "./FilmCard";
 import type { SkillFilm } from "./skill-films";
+import "./film-card.css";
 import styles from "./FilmCards.module.css";
 
 /**
- * A skill's films as compact cards: a picture of the film, the problem
- * type's title, then a play glyph and its length. Each plays in the lesson
- * player, at its own address, and comes back here. One film is a row, its
- * title beside its picture; several are two to a row at every width, each
- * whole; with no films, nothing.
+ * A skill's films as compact cards (FilmCard.tsx): a picture of the film,
+ * the problem type's title, then the play mark and its length. Each plays
+ * in the lesson player, at its own address, and comes back here. One film
+ * is a row, its title beside its picture; several are two to a row at every
+ * width, each whole; with no films, nothing.
  */
 export function FilmCards({
   films,
@@ -20,76 +20,24 @@ export function FilmCards({
   area: number;
 }) {
   if (!films.length) return null;
+  const single = films.length === 1;
   return (
     <ul
       className={styles.cards}
       style={{ "--area": `var(--atlas-area-${area})` } as CSSProperties}
       data-film-cards={films.length}
-      data-single={films.length === 1 || undefined}
+      data-single={single || undefined}
     >
       {films.map((film) => (
         <li key={film.templateId}>
-          <Link
-            className={styles.card}
-            to="/lessons/$templateId/watch"
-            params={{ templateId: film.templateId }}
-            data-film-card={film.templateId}
-          >
-            <Poster film={film} />
-            <span className={styles.words}>
-              <span className={styles.title}>
-                {film.title}
-                <span className="sr-only">
-                  {`, lesson film, ${filmSpokenDuration(film.duration)}`}
-                </span>
-              </span>
-              <span className={styles.length} aria-hidden="true">
-                <PlayGlyph />
-                {filmDuration(film.duration)}
-              </span>
-            </span>
-          </Link>
+          <FilmCard
+            templateId={film.templateId}
+            film={{ duration: film.duration, poster: film.poster ?? null }}
+            title={film.title}
+            row={single}
+          />
         </li>
       ))}
     </ul>
   );
 }
-
-/** The film's picture: a frame of its opening, with nothing over it. A film
- * with no picture, or one that doesn't load (offline), shows the board with
- * the play glyph at its centre. */
-function Poster({ film }: { film: SkillFilm }) {
-  const [failed, setFailed] = useState("");
-  const picture = film.poster !== failed ? film.poster : undefined;
-  return (
-    <span
-      className={styles.poster}
-      data-film-poster={picture ? "picture" : "board"}
-      aria-hidden="true"
-    >
-      {picture ? (
-        <img
-          src={picture}
-          alt=""
-          width={640}
-          height={360}
-          decoding="async"
-          draggable={false}
-          onError={() => {
-            console.error("A film's picture did not load", picture);
-            setFailed(picture);
-          }}
-        />
-      ) : (
-        <span className={styles.play}>
-          <PlayGlyph />
-        </span>
-      )}
-    </span>
-  );
-}
-const PlayGlyph = () => (
-  <svg viewBox="0 0 24 24">
-    <path d="M8 5.5v13l11-6.5z" />
-  </svg>
-);

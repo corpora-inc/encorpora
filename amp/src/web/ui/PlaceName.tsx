@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./AppBar.module.css";
 
 /** Below this width the bar names only the shorter name. */
@@ -14,10 +14,14 @@ const PHONE = "(max-width: 767px)";
 export function PlaceName({
   name,
   short,
+  mark,
 }: {
   name: string;
   /** A shorter name ("Grade 4 Math" for "Grade 4 Math · Alder Grove"). */
   short?: string | null;
+  /** Right after the name that shows: the chevron of a name that is a menu
+   * (navigation/PlaceMenu.tsx). It counts in whether the name fits. */
+  mark?: ReactNode;
 }) {
   const names = short && short !== name ? [name, short] : [name];
   const box = useRef<HTMLSpanElement>(null);
@@ -76,6 +80,7 @@ export function PlaceName({
           aria-hidden={index === shown ? undefined : true}
         >
           {value}
+          {mark}
         </span>
       ))}
     </span>

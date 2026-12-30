@@ -4,6 +4,14 @@ import { SessionControl, type SessionControlProps } from "../SessionControl";
 import { iso, session, START } from "./fixtures";
 
 afterEach(cleanup);
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
 
 const base: SessionControlProps = {
   live: null,
@@ -29,15 +37,20 @@ test("at rest: Start with the chosen length, and every length to choose from", (
   );
   fireEvent.click(screen.getByRole("button", { name: "Start class" }));
   expect(start).toHaveBeenCalledWith(15);
-  const radios = screen.getAllByRole("radio").map((radio) => radio.textContent);
-  expect(radios).toEqual(["No limit", "10 min", "15 min", "20 min", "30 min"]);
-  fireEvent.click(screen.getByRole("radio", { name: "No limit" }));
+  // One picker, the same at every width.
+  const picker = screen.getByRole("button", { name: /Session length/ });
+  expect(picker.textContent).toContain("15 min");
+  fireEvent.click(picker);
+  const options = screen.getAllByRole("option");
+  expect(options.map((option) => option.textContent)).toEqual([
+    "No limit",
+    "10 min",
+    "15 min",
+    "20 min",
+    "30 min",
+  ]);
+  fireEvent.click(options[0]!);
   expect(length).toHaveBeenCalledWith(null);
-  // The narrow form steps through the same lengths.
-  const spin = screen.getByRole("spinbutton");
-  expect(spin.getAttribute("aria-valuetext")).toBe("15 min");
-  fireEvent.keyDown(spin, { key: "ArrowUp" });
-  expect(length).toHaveBeenLastCalledWith(20);
 });
 
 test("starting shows the wave on Start and takes no second tap", () => {
