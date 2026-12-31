@@ -3,7 +3,7 @@
  * why. Deterministic, pure, and traceable — the driving action is named in
  * the output so a decision trace can point at it.
  */
-import { mayShipAsDefault, type EvidenceRef, type LanguageCode } from "@corpan-beyond/schema";
+import { mayShipAsDefault, type EvidenceGrade, type EvidenceRef, type LanguageCode } from "@corpan-beyond/schema";
 import type { MergedAction, MergedPlan, ShipMode } from "@corpan-beyond/personalization";
 import type { CapsuleVariant, GrammarCapsule } from "./capsule.js";
 
@@ -13,6 +13,8 @@ export interface CapsulePlan {
   capsuleVersion: string;
   variantId: string;
   summary: string;
+  /** The winning variant's own evidence grade, for honest display. */
+  variantGrade: EvidenceGrade;
   /** The action that switched this variant on. */
   drivingPropertyId: string;
   donor: LanguageCode;
@@ -76,6 +78,7 @@ export function selectCapsules(
       capsuleVersion: capsule.version,
       variantId: best.variant.id,
       summary: best.variant.summary,
+      variantGrade: best.variant.grade,
       drivingPropertyId: best.action.propertyId,
       donor: best.action.donor,
       weight: best.action.weight,

@@ -46,7 +46,9 @@ the same parameter packs.
 ## Status
 
 In development, and used by no product. The engines and the first parameter packs, for
-English, are here; no app hosts them. Inventory and scaffolding do not establish
+English, are here; the only host is the in-tree [reference host](packages/host-web/README.md),
+built the house way (React and the shared UI parts) so its screens can move into a
+product when an integration decision is made. Inventory and scaffolding do not establish
 instruction, assessment, or learning outcomes; claims about efficacy are governed by the
 evidence rules in [AGENTS.md](AGENTS.md).
 
