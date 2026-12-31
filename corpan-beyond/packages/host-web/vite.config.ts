@@ -19,7 +19,7 @@ export default defineConfig({
     fs: {
       // The dev server must be allowed to serve the house parts' source,
       // which lives at the monorepo root, outside corpan-beyond.
-      allow: [at("../.."), at("../../../ui")],
+      allow: [at("../.."), at("../../../ui/parts")],
     },
   },
 });
