@@ -487,7 +487,7 @@ async function pass(days: number) {
     "UPDATE amp_research_consents SET consented_at=consented_at-$1::interval",
     "UPDATE amp_access_gifts SET activated_at=activated_at-$1::interval WHERE source='research' AND ends_at>now()+interval '1 day'",
     "UPDATE amp_attempts SET created_at=created_at-$1::interval",
-    `UPDATE amp_study_place_notices SET created_at=created_at-$1::interval,quiet_since=quiet_since-$1::interval,
+    `UPDATE amp_study_place_notices SET created_at=created_at-$1::interval,
        noticed_at=noticed_at-$1::interval,reminded_at=reminded_at-$1::interval,lapsed_at=lapsed_at-$1::interval`,
     "UPDATE amp_parent_followup_outbox SET accepted_at=accepted_at-$1::interval,send_by=send_by-$1::interval WHERE stage LIKE 'study-place-%'",
     "UPDATE amp_acquisition_messages SET sent_at=sent_at-$1::interval",
@@ -514,7 +514,7 @@ const placeRun = () =>
  * Keeping a place (docs/research-join.md): the job itself tells a quiet
  * account and later lapses it, and the account's home and Account, Privacy
  * say so. Told: "held until <day>", and what keeps it. Lapsed: the day,
- * that progress is kept, and the one button; pressed, the place is back and
+ * that a lapse deletes nothing, and the one button; pressed, the place is back and
  * the card is gone, with nothing agreed again.
  */
 async function keepingAPlace(page: Page, account: string, tag: string) {
@@ -624,7 +624,7 @@ async function keepingAPlace(page: Page, account: string, tag: string) {
   await line.waitFor();
   check(
     `${tag} Privacy says the place lapsed, and offers it back`,
-    /^Your study place lapsed on [A-Z][a-z]+ \d{1,2}\. Progress is kept\.$/.test(
+    /^Your study place lapsed on [A-Z][a-z]+ \d{1,2}\. A lapse deletes nothing\.$/.test(
       (await line.innerText()).replace(/\s+/g, " ").trim(),
     ) && (await page.locator("[data-research-restore]").count()) === 1,
     await line.innerText(),
@@ -634,10 +634,10 @@ async function keepingAPlace(page: Page, account: string, tag: string) {
   await home.waitFor();
   const gone = await home.innerText();
   check(
-    `${tag} the home says the place lapsed and progress is kept`,
+    `${tag} the home says the place lapsed and that a lapse deletes nothing`,
     (await home.getAttribute("data-study-place")) === "lapsed" &&
       day.test(gone.split("\n")[0]!.trim()) &&
-      gone.includes("Progress is kept."),
+      gone.includes("A lapse deletes nothing."),
     gone,
   );
   await withCard(`${tag} place lapsed`);

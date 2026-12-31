@@ -632,8 +632,9 @@ export function studyPlacePreviews(): {
         firstName: "Jordan",
         inClass: false,
         classHeld: false,
-        since: "2027-01-12",
+        classThrough: null,
         until: "2027-02-11",
+        lapsedOn: null,
         firstWords: false,
         ...content,
       },
@@ -668,12 +669,17 @@ export function studyPlacePreviews(): {
     {
       id: "study-place-lapsed-family",
       title: "Study place · lapsed · a family",
-      email: place("lapsed"),
+      email: place("lapsed", { lapsedOn: "2027-02-12" }),
     },
     {
       id: "study-place-lapsed-educator",
       title: "Study place · lapsed · an educator with a class",
-      email: place("lapsed", { inClass: true, classHeld: true }),
+      email: place("lapsed", {
+        inClass: true,
+        classHeld: true,
+        lapsedOn: "2027-02-12",
+        classThrough: "2027-02-25",
+      }),
     },
   ];
 }

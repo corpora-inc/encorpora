@@ -85,6 +85,13 @@ const holder = (over: Partial<PlaceRow> = {}): PlaceRow => ({
   notice_why: null,
   now: NOW,
   ...over,
+  // Unless a test says otherwise, the last activity was an answer.
+  practiced_at:
+    over.practiced_at !== undefined
+      ? over.practiced_at
+      : over.last_at !== undefined
+        ? over.last_at
+        : ago(5),
 });
 /** The same with an open notice, made and accepted `days` ago. */
 const told = (days: number, over: Partial<PlaceRow> = {}) =>
@@ -585,8 +592,9 @@ const content = (over: Partial<PlaceMailContent> = {}): PlaceMailContent => ({
   firstName: "Rosa",
   inClass: false,
   classHeld: false,
-  since: "2027-01-12",
+  classThrough: null,
   until: "2027-02-11",
+  lapsedOn: "2027-02-12",
   firstWords: false,
   ...over,
 });
@@ -609,24 +617,33 @@ test("the notice: the approved words, the dates as calendar dates", () => {
   assert.deepEqual(paragraphs(notice.text).slice(0, 8), [
     "Hi Rosa,",
     "The AMP study has 1,000 places, and we keep them for accounts that are practicing. To keep a place, someone on the account practices at least once every 30 days. One answered problem counts.",
-    "Nobody on your account has practiced in AMP since January 12.",
+    "Nobody on your account has practiced in AMP in the last two weeks.",
     "Your place is held until February 11. One answered problem before then keeps it: https://amp.corpora.inc/",
-    "If the place lapses, free study access ends. Progress stays, sharing continues until you stop it, and you can take the place back with one click while places remain.",
+    "If the place lapses, free study access ends. A lapse deletes nothing, sharing continues until you stop it, and you can take the place back with one click while places remain.",
     "Reply with any question. I read every reply.",
     "Skylar\nfounder",
     "Questions? Reply, or write to support@corpora.inc.",
   ]);
-  // One sentence, true whichever the day is: an answer's, a removal's or
-  // the day the account took its place. Never "yet", never when anyone
-  // practiced. An educator's class; the first members' sentence.
+  // One sentence, true whatever the last activity was: an answer, a
+  // removal, the day the account took its place, or a removal the privacy
+  // log has since forgotten. Never "yet", never when anyone practiced: a
+  // notice names one day only, the day the place is held until, so a mail
+  // kept after a learner's data is gone holds nothing of an answer. An
+  // educator's class; the first members' sentence.
   for (const inClass of [false, true]) {
     const text = mail("notice", { inClass }).text;
-    assert.doesNotMatch(text, /practiced yet|last practiced/);
+    assert.doesNotMatch(text, /practiced yet|last practiced|since [A-Z]/);
     assert.equal(text.match(/Nobody [^.]*\./g)?.length, 1);
+    assert.deepEqual(
+      text.match(
+        /(January|February|March|April|May|June|July|August|September|October|November|December) \d+/g,
+      ),
+      ["February 11"],
+    );
   }
   assert.ok(
     mail("notice", { inClass: true }).text.includes(
-      "\n\nNobody in your class has practiced in AMP since January 12.\n\n",
+      "\n\nNobody in your class has practiced in AMP in the last two weeks.\n\n",
     ),
   );
   assert.equal(
@@ -647,37 +664,48 @@ test("the reminder and the lapse note: the approved words", () => {
   assert.deepEqual(paragraphs(reminder.text).slice(0, 4), [
     "Hi Rosa,",
     "One answered problem by February 11 keeps your place in the AMP study: https://amp.corpora.inc/",
-    "After that the place lapses and free study access ends. Progress stays, and you can take the place back while places remain.",
+    "After that the place lapses and free study access ends. A lapse deletes nothing, and you can take the place back while places remain.",
     "Skylar",
   ]);
   const lapsed = mail("lapsed");
   assert.equal(lapsed.subject, "Your study place has lapsed");
   assert.deepEqual(paragraphs(lapsed.text).slice(0, 5), [
     "Hi Rosa,",
-    "Nobody on your account practiced in the last 30 days, so your place in the AMP study has lapsed and free study access has ended. Progress is kept.",
-    "To take the place back, sign in and choose Take your place back: https://amp.corpora.inc/",
+    "Your place in the AMP study lapsed on February 12, after 30 days without practice, and free study access has ended. A lapse deletes nothing.",
+    "To take the place back while places remain, sign in and choose Take your place back: https://amp.corpora.inc/",
     "Reply with any question. I read every reply.",
     "Skylar",
   ]);
-  assert.ok(
-    mail("lapsed", { inClass: true }).text.includes(
-      "Nobody in your class practiced in the last 30 days",
-    ),
-  );
+  // It says when the place lapsed, never what has or has not happened
+  // since: a note that goes days late is as true as one that goes at once.
+  for (const inClass of [false, true])
+    assert.doesNotMatch(
+      mail("lapsed", { inClass }).text,
+      /Nobody|last 30 days|more days/,
+    );
 });
 
-test("where study access holds a class open, the notice and the lapse note say the class has 14 more days", () => {
+test("where study access holds a class open, the notice says the class has 14 days after a lapse and the lapse note names the day", () => {
   const held = { inClass: true, classHeld: true };
   const notice = paragraphs(mail("notice", held).text);
   assert.equal(
     notice[notice.indexOf("Reply with any question. I read every reply.") - 1],
     "Your class can keep practicing for 14 days after a lapse.",
   );
-  assert.deepEqual(paragraphs(mail("lapsed", held).text).slice(1, 4), [
-    "Nobody in your class practiced in the last 30 days, so your place in the AMP study has lapsed and free study access has ended. Progress is kept.",
-    "Your class can keep practicing for 14 more days.",
-    "To take the place back, sign in and choose Take your place back: https://amp.corpora.inc/",
-  ]);
+  assert.deepEqual(
+    paragraphs(
+      mail("lapsed", { ...held, classThrough: "2027-02-25" }).text,
+    ).slice(1, 4),
+    [
+      "Your place in the AMP study lapsed on February 12, after 30 days without practice, and free study access has ended. A lapse deletes nothing.",
+      "Your class can keep practicing through February 25.",
+      "To take the place back while places remain, sign in and choose Take your place back: https://amp.corpora.inc/",
+    ],
+  );
+  // That day past (the note went late), or not known: no such sentence.
+  assert.ok(
+    !mail("lapsed", held).text.includes("Your class can keep practicing"),
+  );
   assert.equal(STUDY_CLASS_GRACE_DAYS, 14);
   // A teacher whose class study access does not hold (a tutor's group, a
   // school with a license of its own), and a family: no such sentence.
@@ -718,9 +746,9 @@ test("the notice and the lapse note are notices about access: an address, a reas
 
 test("three templates, each approved on its own; the rule's switch is a stage name the job accepts", () => {
   assert.deepEqual(STUDY_PLACE_TEMPLATES, {
-    notice: "study-place-notice-v1",
-    reminder: "study-place-reminder-v1",
-    lapsed: "study-place-lapsed-v1",
+    notice: "study-place-notice-v2",
+    reminder: "study-place-reminder-v2",
+    lapsed: "study-place-lapsed-v2",
   });
   for (const version of Object.values(STUDY_PLACE_TEMPLATES))
     assert.ok(templateVersions.includes(version));
@@ -737,5 +765,76 @@ test("three templates, each approved on its own; the rule's switch is a stage na
       AMP_PARENT_FOLLOWUP_STAGES: "welcome,nudge,first_result,weekly",
     }),
     false,
+  );
+});
+
+test("a notice closed by a removal says so; the report can tell practice from a removal", () => {
+  const made = { notice_created_at: ago(10), noticed_at: ago(10) };
+  // An answer since the notice.
+  assert.deepEqual(decidePlace(told(10, { ...made, last_at: ago(2) })), {
+    action: "close",
+    reason: "practiced",
+  });
+  // A removal since the notice, and no answer since: not practice.
+  for (const practiced_at of [null, ago(40)])
+    assert.deepEqual(
+      decidePlace(told(10, { ...made, last_at: ago(2), practiced_at })),
+      { action: "close", reason: "removed" },
+    );
+  // The place taken back since the notice (neither): the old word.
+  assert.deepEqual(
+    decidePlace(
+      told(10, {
+        ...made,
+        last_at: ago(40),
+        practiced_at: ago(40),
+        restored_at: ago(1),
+      }),
+    ),
+    { action: "close", reason: "practiced" },
+  );
+});
+
+test("a notice nobody was told of closes once the account is not quiet, though nothing is newer than the notice; one that was told stands", () => {
+  // Made 3 days ago on 20 quiet days; its mail still waits. Then an
+  // answer of 5 days ago reaches the account (a student moved into the
+  // class): older than the notice, and inside the last 16 days.
+  const waiting = { noticed_at: null, last_at: ago(5) };
+  assert.deepEqual(decidePlace(told(3, waiting)), {
+    action: "close",
+    reason: "practiced",
+  });
+  // A removal that old, with no answer inside the 16 days: not practice.
+  assert.deepEqual(
+    decidePlace(told(3, { ...waiting, practiced_at: ago(40) })),
+    {
+      action: "close",
+      reason: "removed",
+    },
+  );
+  // Stopped unsent, or a notice in the app no screen has shown: the same.
+  for (const over of [
+    { notice_stopped: "practiced" },
+    { notice_channel: "app" as const },
+  ])
+    assert.deepEqual(decidePlace(told(3, { ...waiting, ...over })), {
+      action: "close",
+      reason: "practiced",
+    });
+  // Quiet for 16 days or more, the notice waits for its mail as before.
+  assert.deepEqual(
+    decidePlace(told(3, { noticed_at: null, last_at: ago(16) })),
+    {
+      action: "waiting",
+      stopped: null,
+    },
+  );
+  // A notice that was told is not closed by it: the place is held 30 days
+  // from that answer, 25 days on, where the notice alone gave 11 more.
+  const stands = decidePlace(told(3, { last_at: ago(5) }));
+  assert.equal(stands.action, "held");
+  assert.equal(
+    stands.action === "held" && stands.until.getTime(),
+    ago(5).getTime() + 30 * DAY,
   );
 });
