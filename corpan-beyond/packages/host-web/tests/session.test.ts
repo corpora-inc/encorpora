@@ -9,6 +9,7 @@ import { CONTRASTS } from "../src/app/data.js";
 import { introduceCard, makeModel } from "../src/app/cards.js";
 import { buildPlan, flaggedActions } from "../src/app/plan.js";
 import { assembleSession, dailySeed } from "../src/app/session.js";
+import { auditPlan, buildRegistry } from "../src/app/experiments.js";
 
 const ja: LearnerProfile = { native: "ja", known: [], target: "en" };
 const cmn: LearnerProfile = { native: "cmn", known: [], target: "en" };
@@ -17,6 +18,8 @@ const assemble = (profile: LearnerProfile, manifests = {}) => {
   const { plan, problems } = buildPlan(profile);
   expect(problems).toEqual([]);
   const log = new EventLog();
+  const audit = auditPlan(plan, buildRegistry().registry);
+  expect(audit.errors).toEqual([]);
   return {
     out: assembleSession({
       plan,
@@ -25,6 +28,7 @@ const assemble = (profile: LearnerProfile, manifests = {}) => {
       seed: 20261229,
       nowMs: 1_767_000_000_000,
       manifests,
+      servableFlags: audit.servable,
     }),
     log,
     plan,
@@ -65,10 +69,16 @@ describe("assembleSession", () => {
     expect(first.out.cards.map((c) => c.id)).toEqual(
       second.out.cards.map((c) => c.id),
     );
+    // Every served item's trace is in the log (other engines log theirs
+    // too: vocabulary picks, feedback contracts, reading selections).
     const traces = first.log.traces();
-    expect(traces.length).toBe(
-      first.out.cards.length + first.out.perception.length,
-    );
+    const logged = new Set(traces.map((t) => t.traceId));
+    for (const card of first.out.cards) {
+      expect(logged.has(card.trace.traceId)).toBe(true);
+    }
+    for (const served of first.out.perception) {
+      expect(logged.has(served.trace.traceId)).toBe(true);
+    }
     const ids = traces.map((t) => t.traceId);
     expect(new Set(ids).size).toBe(ids.length);
   });

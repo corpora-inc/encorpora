@@ -19,16 +19,31 @@ import {
   routeOnboarding,
   DEFAULT_PLACEMENT_POLICY,
   type OnboardingRoute,
+  type PlacementBand,
 } from "@corpan-beyond/engine-placement";
 import {
   trialToReviewEvent,
   type BankManifest,
 } from "@corpan-beyond/engine-perception/browser";
 import {
+  DEFAULT_INTERCOMPREHENSION_POLICY,
+  planFastTracks,
+  type FastTrack,
+} from "@corpan-beyond/engine-intercomprehension";
+import {
+  computeStreak,
+  DEFAULT_MOTIVATION_POLICY,
+  difficultyMessage,
+  timersVisible,
+  type DifficultyMessage,
+  type StreakResult,
+} from "@corpan-beyond/engine-motivation";
+import type { ScaffoldLevel } from "@corpan-beyond/engine-script";
+import {
   EventLog,
   type SyncConsent,
 } from "@corpan-beyond/telemetry";
-import { CONTRASTS } from "../app/data.js";
+import { CELLS, CONTRASTS } from "../app/data.js";
 import { buildPlan } from "../app/plan.js";
 import { makeModel, reviewCard, type CardStore } from "../app/cards.js";
 import {
@@ -47,6 +62,8 @@ import {
   type AssembledSession,
   type CardPayload,
 } from "../app/session.js";
+import { auditPlan, buildRegistry, type PlanAudit } from "../app/experiments.js";
+import { scaffoldKindFor } from "../app/scaffold.js";
 import {
   clearSnapshot,
   loadSnapshot,
@@ -56,17 +73,34 @@ import {
 
 export const LEARNER_ID = "demo-learner";
 const model = makeModel();
+/** One registry for the host, derived from the shipped cells; its build
+ * problems (none expected) surface on the Data screen. */
+const registryBuild = buildRegistry();
 /** One tracer per placement run: the sequence counter is what keeps
  * traceIds unique when answers land in the same millisecond. */
 let placementTracer: SessionTracer | undefined;
 
+export type SessionPhase =
+  | "lesson"
+  | "cards"
+  | "sprint"
+  | "reading"
+  | "perception"
+  | "summary";
+
 export interface SessionRun {
   assembled: AssembledSession;
-  phase: "lesson" | "cards" | "perception" | "summary";
+  phase: SessionPhase;
   cardIndex: number;
   perceptionIndex: number;
   trialIndex: number;
   trialsServed: number;
+  sprintRound: number;
+  sprintItem: number;
+  /** Missed sprint labels, shown only in the end-of-session recap (the
+   * E6/E7 contract: never interrupt timed retrieval). */
+  sprintMisses: string[];
+  readingIndex: number;
   lastAnswer?: { choiceIndex: number; correctIndex: number };
   counts: {
     rated: number;
@@ -75,6 +109,8 @@ export interface SessionRun {
     trials: number;
     trialsCorrect: number;
     interference: number;
+    sprintHits: number;
+    sprintMisses: number;
   };
 }
 
@@ -85,8 +121,15 @@ export interface App {
   route?: OnboardingRoute;
   plan?: MergedPlan;
   planProblems: string[];
+  /** E9's receptive-first tracks for this profile (often none: no cell
+   * toward English carries fastTrack today, and that is the data). */
+  fastTracks: FastTrack[];
+  /** The governance audit of the plan's experiment flags. */
+  audit?: PlanAudit;
+  registryProblems: string[];
   placement?: PlacementState;
   placementOutcome?: PlacementOutcome;
+  placedBand?: PlacementBand;
   session?: SessionRun;
   store: CardStore;
   log: EventLog;
@@ -94,6 +137,10 @@ export interface App {
   manifests: Record<string, BankManifest>;
   bankNotes: string[];
   bankBase: string;
+  /** E13: timers are hidden unless the learner opted in. */
+  timersOptIn?: boolean;
+  /** E4: the learner's standing scaffold choice; it always wins. */
+  scaffoldOverride?: ScaffoldLevel;
   busy: boolean;
 }
 
@@ -101,6 +148,8 @@ export const state: App = {
   draftNative: "ja",
   draftKnown: [],
   planProblems: [],
+  fastTracks: [],
+  registryProblems: registryBuild.problems,
   store: {},
   log: new EventLog(),
   consent: { telemetry: false },
@@ -141,11 +190,32 @@ function persist(): void {
     store: state.store,
     logJsonl: state.log.toJsonl(),
     consent: state.consent,
-    ...(state.placementOutcome !== undefined
-      ? { placementBand: state.placementOutcome.band }
+    ...(state.placedBand !== undefined
+      ? { placementBand: state.placedBand }
+      : {}),
+    ...(state.timersOptIn !== undefined
+      ? { timersOptIn: state.timersOptIn }
+      : {}),
+    ...(state.scaffoldOverride !== undefined
+      ? { scaffoldOverride: state.scaffoldOverride }
       : {}),
   };
   saveSnapshot(localStorage, snapshot);
+}
+
+/** Plan-derived state that must stay consistent with the plan. */
+function derivePlanState(profile: LearnerProfile, plan: MergedPlan): void {
+  state.fastTracks = planFastTracks({
+    policy: DEFAULT_INTERCOMPREHENSION_POLICY,
+    profile,
+    cells: CELLS,
+    packVersions: plan.cellsUsed,
+    nowMs: Date.now(),
+  });
+  for (const track of state.fastTracks) {
+    state.log.append({ type: "trace", ...track.trace });
+  }
+  state.audit = auditPlan(plan, registryBuild.registry);
 }
 
 /** Restores the saved device state. Returns the screen to start on. */
@@ -155,11 +225,21 @@ export function boot(): "plan" | "profile" {
   state.store = snapshot.store ?? {};
   state.log = EventLog.fromJsonl(snapshot.logJsonl ?? "");
   state.consent = snapshot.consent ?? { telemetry: false };
+  if (snapshot.placementBand !== undefined) {
+    state.placedBand = snapshot.placementBand as PlacementBand;
+  }
+  if (snapshot.timersOptIn !== undefined) {
+    state.timersOptIn = snapshot.timersOptIn;
+  }
+  if (snapshot.scaffoldOverride !== undefined) {
+    state.scaffoldOverride = snapshot.scaffoldOverride as ScaffoldLevel;
+  }
   if (snapshot.profile) {
     state.profile = snapshot.profile;
     const built = buildPlan(snapshot.profile);
     state.plan = built.plan;
     state.planProblems = built.problems;
+    derivePlanState(snapshot.profile, built.plan);
     return "plan";
   }
   return "profile";
@@ -199,6 +279,7 @@ export function createProfile(): boolean {
   }
   state.profile = profile;
   state.plan = built.plan;
+  derivePlanState(profile, built.plan);
   persist();
   notify();
   return true;
@@ -262,9 +343,32 @@ export function answerPlacement(choiceIndex: number): void {
       now,
     );
     state.store = state.placementOutcome.store;
+    state.placedBand = state.placementOutcome.band;
   }
   persist();
   notify();
+}
+
+/** The first phase that has anything to show, in session order. */
+function firstPhase(assembled: AssembledSession): SessionPhase {
+  if (assembled.capsules.length > 0) return "lesson";
+  return nextAfter(assembled, "lesson");
+}
+
+function nextAfter(assembled: AssembledSession, from: SessionPhase): SessionPhase {
+  const order: Array<[SessionPhase, boolean]> = [
+    ["lesson", assembled.capsules.length > 0],
+    ["cards", assembled.cards.length > 0],
+    ["sprint", assembled.sprint.rounds.length > 0],
+    ["reading", assembled.reading.selections.length > 0],
+    ["perception", assembled.perception.length > 0],
+    ["summary", true],
+  ];
+  const at = order.findIndex(([phase]) => phase === from);
+  for (const [phase, available] of order.slice(at + 1)) {
+    if (available) return phase;
+  }
+  return "summary";
 }
 
 export async function startSession(): Promise<boolean> {
@@ -281,6 +385,9 @@ export async function startSession(): Promise<boolean> {
     }
     state.bankNotes = notes;
     const now = Date.now();
+    const scaffoldKind = state.profile
+      ? scaffoldKindFor(state.profile.native)
+      : undefined;
     const assembled = assembleSession({
       plan: state.plan,
       store: state.store,
@@ -288,14 +395,32 @@ export async function startSession(): Promise<boolean> {
       seed: dailySeed(now),
       nowMs: now,
       manifests: state.manifests,
+      servableFlags: state.audit?.servable ?? new Set(),
+      ...(state.placedBand !== undefined
+        ? { placedBand: state.placedBand }
+        : {}),
+      ...(scaffoldKind !== undefined
+        ? {
+            scaffold: {
+              kind: scaffoldKind,
+              ...(state.scaffoldOverride !== undefined
+                ? { override: state.scaffoldOverride }
+                : {}),
+            },
+          }
+        : {}),
     });
     state.session = {
       assembled,
-      phase: assembled.capsules.length > 0 ? "lesson" : "cards",
+      phase: firstPhase(assembled),
       cardIndex: 0,
       perceptionIndex: 0,
       trialIndex: 0,
       trialsServed: 0,
+      sprintRound: 0,
+      sprintItem: 0,
+      sprintMisses: [],
+      readingIndex: 0,
       counts: {
         rated: 0,
         grammarCorrect: 0,
@@ -303,6 +428,8 @@ export async function startSession(): Promise<boolean> {
         trials: 0,
         trialsCorrect: 0,
         interference: 0,
+        sprintHits: 0,
+        sprintMisses: 0,
       },
     };
     persist();
@@ -316,16 +443,7 @@ export async function startSession(): Promise<boolean> {
 export function advancePhase(): void {
   const run = state.session;
   if (!run) return;
-  if (run.phase === "lesson")
-    run.phase =
-      run.assembled.cards.length > 0
-        ? "cards"
-        : run.assembled.perception.length > 0
-          ? "perception"
-          : "summary";
-  else if (run.phase === "cards")
-    run.phase = run.assembled.perception.length > 0 ? "perception" : "summary";
-  else run.phase = "summary";
+  run.phase = nextAfter(run.assembled, run.phase);
   delete run.lastAnswer;
   notify();
 }
@@ -416,6 +534,54 @@ export function confirmGrammar(): void {
   rateCard(run.lastAnswer.choiceIndex === run.lastAnswer.correctIndex ? 3 : 1);
 }
 
+/** E6 sprint answer, self-judged (E7: defer-to-learner). A sprint answer
+ * is a real review: it advances the card's schedule and is logged with
+ * the round's trace. Misses recap at session end, never mid-sprint. */
+export function answerSprint(hit: boolean): void {
+  const run = state.session;
+  const round = run?.assembled.sprint.rounds.at(run.sprintRound);
+  const item = round?.items.at(run?.sprintItem ?? 0);
+  if (!run || !round || !item) return;
+  const now = Date.now();
+  const reviewed = reviewCard(model, state.store, item.id, hit ? 3 : 1, now);
+  state.store = reviewed.store;
+  if (hit) run.counts.sprintHits += 1;
+  else {
+    run.counts.sprintMisses += 1;
+    run.sprintMisses.push(item.label);
+  }
+  state.log.append({
+    type: "review",
+    learnerId: LEARNER_ID,
+    cardId: item.id,
+    timestampMs: now,
+    rating: hit ? 3 : 1,
+    state: reviewed.stateBefore.view.state,
+    target: "en",
+    modality: "read",
+    sessionPosition:
+      run.counts.rated + run.counts.sprintHits + run.counts.sprintMisses,
+    traceId: round.trace.traceId,
+  });
+  if (run.sprintItem + 1 < round.items.length) run.sprintItem += 1;
+  else if (run.sprintRound + 1 < run.assembled.sprint.rounds.length) {
+    run.sprintRound += 1;
+    run.sprintItem = 0;
+  } else advancePhase();
+  persist();
+  notify();
+}
+
+/** Next reading text, or on the last one onward to the next phase. */
+export function continueReading(): void {
+  const run = state.session;
+  if (!run) return;
+  if (run.readingIndex + 1 < run.assembled.reading.selections.length) {
+    run.readingIndex += 1;
+    notify();
+  } else advancePhase();
+}
+
 export function answerTrial(choiceIndex: 0 | 1): void {
   const run = state.session;
   const served = run?.assembled.perception.at(run.perceptionIndex);
@@ -442,6 +608,55 @@ export function answerTrial(choiceIndex: 0 | 1): void {
     run.perceptionIndex += 1;
     run.trialIndex = 0;
   } else run.phase = "summary";
+  persist();
+  notify();
+}
+
+// ---------- E13: honest difficulty, streak, timers ----------
+
+/** The E13 difficulty copy for a card with history; new cards have no
+ * prediction to speak from, so they get none. */
+export function difficultyFor(
+  cardId: string,
+  nowMs: number,
+): DifficultyMessage | undefined {
+  const memory = state.store[cardId];
+  if (!memory || memory.view.reps === 0) return undefined;
+  const recall = model.retrievability(memory, nowMs);
+  if (!(recall >= 0 && recall <= 1)) return undefined;
+  return difficultyMessage(recall);
+}
+
+/** Streak from actual study days in the log; grace days are named. */
+export function streakNow(nowMs: number): StreakResult {
+  const days = [
+    ...new Set(
+      state.log
+        .reviews()
+        .map((r) => new Date(r.timestampMs).toISOString().slice(0, 10)),
+    ),
+  ];
+  const today = new Date(nowMs).toISOString().slice(0, 10);
+  return computeStreak(days, DEFAULT_MOTIVATION_POLICY, today);
+}
+
+export function sprintTimerVisible(): boolean {
+  return timersVisible(
+    DEFAULT_MOTIVATION_POLICY.timersDefaultVisible,
+    state.timersOptIn,
+  );
+}
+
+export function toggleTimers(): void {
+  state.timersOptIn = !sprintTimerVisible();
+  persist();
+  notify();
+}
+
+/** E4 override: the learner's choice, applied immediately and stored. */
+export function setScaffoldOverride(level: ScaffoldLevel | undefined): void {
+  if (level === undefined) delete state.scaffoldOverride;
+  else state.scaffoldOverride = level;
   persist();
   notify();
 }

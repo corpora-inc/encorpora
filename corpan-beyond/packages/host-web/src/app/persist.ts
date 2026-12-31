@@ -23,6 +23,10 @@ export interface Snapshot {
   logJsonl: string;
   consent: SyncConsent;
   placementBand?: string;
+  /** E13: the learner's timer opt-in; hidden by default. */
+  timersOptIn?: boolean;
+  /** E4: the learner's standing scaffold choice; it always wins. */
+  scaffoldOverride?: string;
 }
 
 export function saveSnapshot(kv: KeyValueStore, snapshot: Snapshot): void {
