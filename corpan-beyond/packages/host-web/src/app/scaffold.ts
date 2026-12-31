@@ -13,17 +13,13 @@ import {
 } from "@corpan-beyond/engine-script";
 import type { StoredReview } from "@corpan-beyond/telemetry";
 
-/** Native languages written in Latin script need no pronunciation
- * scaffold; Japanese gets katakana glosses (furigana-style), others a
- * romanization-style reading. Content decides what the scaffold shows;
- * this only names the kind for the decision trace. */
+/** The scaffold a learner's native script calls for, limited to what the
+ * lexicon can actually show: its pronunciations are katakana, so only a
+ * Japanese native gets a scaffold today. A romanization scaffold for
+ * other non-Latin scripts arrives with romanization content; labeling
+ * katakana as romanization would be a lie in the trace and on screen. */
 export function scaffoldKindFor(native: string): ScaffoldKind | undefined {
-  const latin = new Set([
-    "en", "es", "pt", "fr", "it", "ro", "ca", "de", "nl", "sv", "no", "da",
-    "pl", "cs", "tr", "fi", "hu", "id", "ms", "tl", "jv", "vi",
-  ]);
-  if (latin.has(native)) return undefined;
-  return native === "ja" ? "furigana" : "romanization";
+  return native === "ja" ? "furigana" : undefined;
 }
 
 export interface UnitEvidence {

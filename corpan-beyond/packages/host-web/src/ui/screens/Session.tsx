@@ -119,10 +119,12 @@ function VocabCard({ card }: { card: ServedCard }) {
       {surface?.note && <p className="hint">{surface.note}</p>}
       <Reveal entry={entry} />
       <p className="meta">
-        {pick.acceleratedBy
-          ? `Pulled forward: cognate with ${languageLabel(pick.acceleratedBy)} ` +
-            `(via ${pick.acceleratedByProperty ?? "the plan"}).`
-          : "In frequency order."}
+        {pick === undefined
+          ? "Scheduled review of an earlier introduction."
+          : pick.acceleratedBy
+            ? `Pulled forward: cognate with ${languageLabel(pick.acceleratedBy)} ` +
+              `(via ${pick.acceleratedByProperty ?? "the plan"}).`
+            : "In frequency order."}
         {scaffold
           ? ` Scaffold ${scaffold.level}: ${scaffold.reason}`
           : ""}

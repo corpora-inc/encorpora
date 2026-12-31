@@ -52,6 +52,31 @@ describe("E12 vocabulary wiring", () => {
     }
   });
 
+  it("keeps introduced vocabulary in the review loop (review-only)", () => {
+    // A lexeme with a store card left today's batch, but its due reviews
+    // must still serve; the card comes back in review mode, like
+    // placement-seeded cards do.
+    const cardId = vocabCardId("vx-door");
+    const due: CardStore = {
+      [cardId]: { ...seasoned(2), view: { ...seasoned(2).view, dueMs: NOW - 1 } },
+    };
+    const out = assembleSession({
+      plan: planOf(ja),
+      store: due,
+      log: new EventLog(),
+      seed: 20261229,
+      nowMs: NOW,
+      servableFlags: new Set(),
+    });
+    const served = out.cards.find((c) => c.id === cardId);
+    expect(served?.mode).toBe("review-due");
+    expect(served?.payload.kind).toBe("vocab");
+    expect(
+      served?.payload.kind === "vocab" ? served.payload.pick : null,
+    ).toBeUndefined();
+    expect(out.vocab.batch.some((p) => p.lexeme.id === "vx-door")).toBe(false);
+  });
+
   it("never batches confusable set-mates and excludes known lexemes", () => {
     const store: CardStore = { [vocabCardId("vx-door")]: seasoned(10) };
     const selection = buildVocabBatch(planOf(ja), store, NOW);
@@ -130,6 +155,20 @@ describe("E6 sprint and E7 feedback wiring", () => {
     ).toBe("door");
   });
 
+  it("sprints only over catalog-covered cards: the gate holds under time pressure", () => {
+    // A seasoned store card whose id today's gate-filtered catalog does
+    // not cover (for example a withheld flagged drill) must not sprint,
+    // and must never surface as a raw internal id.
+    const store: CardStore = {
+      "prop:xx:some-withheld-flag": seasoned(30),
+      [vocabCardId("vx-door")]: seasoned(30),
+    };
+    const { sprint } = assemble(store);
+    const sprinted = sprint.rounds.flatMap((r) => r.items.map((i) => i.id));
+    expect(sprinted).not.toContain("prop:xx:some-withheld-flag");
+    expect(sprinted).toContain(vocabCardId("vx-door"));
+  });
+
   it("decides the feedback contracts the session screens follow", () => {
     const { sprint, reading } = assemble({});
     expect(sprint.feedback.timing).toBe("session-end");
@@ -205,9 +244,11 @@ describe("governance wiring", () => {
 });
 
 describe("E4 scaffold wiring", () => {
-  it("maps native script to a scaffold kind", () => {
+  it("scaffolds only where the content can honestly serve one", () => {
     expect(scaffoldKindFor("ja")).toBe("furigana");
-    expect(scaffoldKindFor("cmn")).toBe("romanization");
+    // The lexicon's pronunciations are katakana; until romanization
+    // content exists, other scripts get no scaffold rather than a lie.
+    expect(scaffoldKindFor("cmn")).toBeUndefined();
     expect(scaffoldKindFor("es")).toBeUndefined();
   });
 

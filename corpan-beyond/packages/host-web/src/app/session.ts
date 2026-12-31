@@ -68,7 +68,7 @@ import {
   type PlacementItem,
 } from "./content.js";
 import { dueCards, type CardStore } from "./cards.js";
-import { lexiconById, type VocabEntry } from "./lexicon.js";
+import { LEXICON, lexiconById, type VocabEntry } from "./lexicon.js";
 import { buildVocabBatch, surfaceFor, vocabCardId } from "./vocab.js";
 import {
   auditGeneration,
@@ -124,7 +124,9 @@ export type CardPayload =
   | {
       kind: "vocab";
       entry: VocabEntry;
-      pick: VocabularyPick;
+      /** Present on today's introductions; a store-resident review card
+       * was picked by an earlier session's batch. */
+      pick?: VocabularyPick;
       surface?: SurfaceSelection;
       scaffold?: ScaffoldDecision;
     };
@@ -278,12 +280,10 @@ export function assembleSession(input: AssembleInput): AssembledSession {
       });
     }
   }
-  vocabSelection.batch.forEach((pick, i) => {
-    logTrace(pick.trace);
-    const entry = lexiconById.get(pick.lexeme.id);
-    if (!entry) return;
+  let vocabSeq = 0;
+  const addVocabCard = (entry: VocabEntry, pick?: VocabularyPick): void => {
     const cardId = vocabCardId(entry.id);
-    const surface = surfaceFor(entry.id, input.nowMs, i, packVersions);
+    const surface = surfaceFor(entry.id, input.nowMs, vocabSeq, packVersions);
     if (surface) logTrace(surface.trace);
     const scaffold = input.scaffold
       ? scaffoldFor(
@@ -294,18 +294,32 @@ export function assembleSession(input: AssembleInput): AssembledSession {
           input.scaffold.override,
           packVersions,
           input.nowMs,
-          i,
+          vocabSeq,
         )
       : undefined;
     if (scaffold) logTrace(scaffold.trace);
+    vocabSeq += 1;
     catalog.set(cardId, {
       kind: "vocab",
       entry,
-      pick,
+      ...(pick !== undefined ? { pick } : {}),
       ...(surface !== undefined ? { surface } : {}),
       ...(scaffold !== undefined ? { scaffold } : {}),
     });
-  });
+  };
+  for (const pick of vocabSelection.batch) {
+    logTrace(pick.trace);
+    const entry = lexiconById.get(pick.lexeme.id);
+    if (entry) addVocabCard(entry, pick);
+  }
+  // Introduced vocabulary stays in the loop: a lexeme whose card lives in
+  // the store was picked by an earlier batch, and its due reviews (and the
+  // E4 scaffold fade, which runs on this unit's own exposures) must keep
+  // advancing — review-only, exactly like the placement block below.
+  for (const entry of LEXICON) {
+    const cardId = vocabCardId(entry.id);
+    if (cardId in input.store && !catalog.has(cardId)) addVocabCard(entry);
+  }
   // Placement-credited items are review-only: they enter the store through
   // savings credit, never as new introductions, but once seeded their
   // schedule must actually advance, so they are servable here.
@@ -316,10 +330,11 @@ export function assembleSession(input: AssembleInput): AssembledSession {
   // Confusable sets: contrast groups plus the lexicon's semantic sets, so
   // the planner interleaves vocabulary confusables too (T1, never batch).
   const confusableSets = contrastConfusableSets(drills);
-  for (const pick of vocabSelection.batch) {
-    for (const setId of pick.lexeme.confusableSets ?? []) {
+  for (const [cardId, payload] of catalog) {
+    if (payload.kind !== "vocab") continue;
+    for (const setId of payload.entry.confusableSets ?? []) {
       const members = confusableSets.get(setId) ?? [];
-      members.push(vocabCardId(pick.lexeme.id));
+      members.push(cardId);
       confusableSets.set(setId, members);
     }
   }
@@ -415,13 +430,17 @@ export function assembleSession(input: AssembleInput): AssembledSession {
     }
     return id;
   };
+  // Only catalog-covered cards may sprint: the catalog already passed the
+  // governance gate, and it is what gives every item a readable label.
   const fluency = buildFluencySession({
     policy: DEFAULT_FLUENCY_POLICY,
     seed: input.seed,
-    items: Object.entries(input.store).map(([id, state]) => ({
-      id,
-      stabilityDays: state.view.stability,
-    })),
+    items: Object.entries(input.store)
+      .filter(([id]) => catalog.has(id))
+      .map(([id, state]) => ({
+        id,
+        stabilityDays: state.view.stability,
+      })),
     packVersions,
     nowMs: input.nowMs,
   });
