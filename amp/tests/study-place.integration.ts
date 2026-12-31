@@ -3813,10 +3813,16 @@ test(
       // every table, both exports. And no stored mail names an answer's
       // day.
       const left = `${await everyTime(pool)} ${await exported(pool, "t")} ${await exported(pool, "p")}`;
+      // (A version is a date the product's own words carry, the class
+      // agreement's for one, and no time of anything: 17 days after such a
+      // date it is the answer's day by chance.)
+      const dated = left
+        .replace(/<(\w*version)>[^<]*<\/\1>/g, "")
+        .replace(/"\w*[Vv]ersion":"[^"]*"/g, "");
       for (const at of times) {
         assert.ok(!left.includes(stamp(at)), stamp(at));
         assert.ok(!namesDay(left, placeDate(dayIn(at, null))));
-        assert.ok(!left.includes(dayIn(at, null)));
+        assert.ok(!dated.includes(dayIn(at, null)), dayIn(at, null));
       }
       assert.doesNotMatch(left, /quietSince/);
       for (const id of ["t", "p"])
