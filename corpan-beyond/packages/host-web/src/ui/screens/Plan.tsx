@@ -5,8 +5,25 @@ import type { MergedAction } from "@corpan-beyond/personalization/browser";
 import { languageLabel } from "../../app/content.js";
 import { defaultActions, flaggedActions } from "../../app/plan.js";
 import { dueCards } from "../../app/cards.js";
-import { startSession, useApp } from "../store.js";
+import { startSession, streakNow, useApp } from "../store.js";
 import { Card, FlagBadge, GradeBadge, Weightbar } from "../bits.jsx";
+
+/** E13: the streak is computed from actual study days; any missed day the
+ * streak absorbed is named, so no repair is invisible. */
+function Streak() {
+  const streak = streakNow(Date.now());
+  if (streak.length === 0) return null;
+  return (
+    <p className="hint">
+      Streak: {streak.length} day(s)
+      {streak.graceUsed.length > 0
+        ? `, holding across ${streak.graceUsed.join(", ")} by grace`
+        : ""}
+      {streak.brokeOn ? ` (counting stopped at ${streak.brokeOn}, a missed day)` : ""}
+      .
+    </p>
+  );
+}
 
 function ActionItem({ action }: { action: MergedAction }) {
   return (
@@ -103,8 +120,36 @@ export function PlanScreen() {
           </>
         )}
       </Card>
+      {app.fastTracks.length > 0 && (
+        <Card>
+          <h2>Receptive fast-tracks</h2>
+          <p className="hint">
+            A track exists only where the ordered pair&rsquo;s transfer cell
+            says so. Production is staged in, never skipped.
+          </p>
+          <ul className="list">
+            {app.fastTracks.map((track) => (
+              <li key={track.donor}>
+                {languageLabel(track.donor)} &rarr;{" "}
+                {languageLabel(track.target)} ({track.donorProficiency}){" "}
+                <GradeBadge grade={track.grade} />{" "}
+                {track.shipMode === "experiment-flag" && (
+                  <FlagBadge flagId={`fast-track:${track.donor}`} />
+                )}
+                <div className="hint">
+                  Stages:{" "}
+                  {track.stages
+                    .map((s) => `${s.stage} (production ${s.production})`)
+                    .join(" → ")}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       <Card>
         <h2>Today</h2>
+        <Streak />
         <p>{due} card(s) due now.</p>
         <div className="row">
           <Button
